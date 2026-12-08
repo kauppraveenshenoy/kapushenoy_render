@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Research Without the Jargon — Dr. Praveen Shenoy K | research.kapushenoy.com</title>
-  <meta name="description" content="Publications and published Indian patents by Dr. Praveen Shenoy K in Smart Materials (Magnetorheological Elastomers), Vibration Isolation, Robotics, and Flight Control.">
+  <title>Research, Patents &amp; Consultancy — Dr. Praveen Shenoy K | research.kapushenoy.com</title>
+  <meta name="description" content="Publications, Indian patents, CRC Press book chapter, funded projects, and industrial vibration consultancy by Dr. Praveen Shenoy K in Magnetorheological Elastomers (MRE), Vibration Control, Modal Analysis, and Aerospace Systems.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,6 +19,10 @@
       --accent-soft: #EBF2F8;
       --warm: #B84A27;
       --warm-soft: #F7EAE4;
+      --green: #166534;
+      --green-soft: #E6F5ED;
+      --purple: #6B21A8;
+      --purple-soft: #F3E8FF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -28,7 +32,7 @@
       line-height: 1.65;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
 
     header {
       border-bottom: 1px solid var(--border);
@@ -62,7 +66,7 @@
       font-size: clamp(1.9rem, 4vw, 2.7rem);
       line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;
     }
-    .hero p { color: var(--muted); max-width: 660px; font-size: 0.98rem; margin-bottom: 18px; }
+    .hero p { color: var(--muted); max-width: 680px; font-size: 0.97rem; margin-bottom: 18px; }
 
     .author-avatar {
       width: 112px;
@@ -75,9 +79,7 @@
     }
     .author-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .index-links {
-      display: flex; flex-wrap: wrap; gap: 8px;
-    }
+    .index-links { display: flex; flex-wrap: wrap; gap: 8px; }
     .idx-chip {
       font-size: 0.8rem; font-weight: 600;
       padding: 6px 12px; border-radius: 7px;
@@ -88,7 +90,7 @@
 
     .stats-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 12px;
       margin-top: 26px;
     }
@@ -107,17 +109,19 @@
     }
     .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
 
-    .filters {
-      display: flex; flex-wrap: wrap; gap: 9px;
-      margin: 28px 0 22px;
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin: 28px 0 20px;
     }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 8px 15px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -128,58 +132,121 @@
       border-color: var(--ink);
     }
 
-    .paper-list { display: flex; flex-direction: column; gap: 20px; padding-bottom: 64px; }
+    .search-box {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--ink);
+      min-width: 220px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+
+    .paper-list { display: flex; flex-direction: column; gap: 16px; padding-bottom: 44px; }
     .paper-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 26px;
+      padding: 22px 24px;
     }
     .paper-meta {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      font-size: 0.79rem; color: var(--muted); margin-bottom: 9px;
     }
     .tag {
       background: var(--accent-soft); color: var(--accent);
       font-weight: 700; padding: 3px 10px; border-radius: 5px;
     }
+    .tag.patent-granted { background: var(--green-soft); color: var(--green); }
     .tag.patent { background: var(--warm-soft); color: var(--warm); }
+    .tag.chapter { background: var(--purple-soft); color: var(--purple); }
+    .tag.proc { background: #EEF2F6; color: #334155; }
+    .tag.award { background: #FEF3C7; color: #92400E; }
+
     .paper-card h2 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.38rem; font-weight: 600; margin-bottom: 14px; line-height: 1.3;
+      font-size: 1.28rem; font-weight: 600; margin-bottom: 12px; line-height: 1.32;
     }
 
     .mode-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .mode-toggle {
       display: inline-flex; background: #F1EFEA; border-radius: 8px; padding: 3px;
     }
     .mode-btn {
-      border: none; background: transparent; padding: 6px 13px; border-radius: 6px;
-      font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      border: none; background: transparent; padding: 5px 12px; border-radius: 6px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer;
     }
     .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-    .copy-btn {
+    .action-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .copy-btn, .doi-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 5px 11px; border-radius: 6px; font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .copy-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .copy-btn:hover, .doi-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .doi-btn { color: var(--accent); border-color: #C7D9EA; background: var(--accent-soft); }
 
-    .paper-body { font-size: 0.94rem; color: var(--muted); }
+    .paper-body { font-size: 0.92rem; color: var(--muted); }
     .paper-body strong { color: var(--ink); }
     .citation-box {
       display: none;
       background: #F6F5F0;
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 14px;
+      padding: 13px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--ink);
       line-height: 1.55;
+      word-break: break-word;
+    }
+
+    /* Projects, Consultancy & Service Sections */
+    .sec-block {
+      border-top: 1px solid var(--border);
+      padding: 42px 0;
+    }
+    .sec-block h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+    .sec-sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 20px;
+    }
+    .info-date {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--warm); margin-bottom: 5px;
+    }
+    .info-card h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.15rem; line-height: 1.3; margin-bottom: 6px;
+    }
+    .info-org { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+    .info-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.55; }
+
+    .journal-chips {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .j-chip {
+      font-size: 0.8rem; font-weight: 600; padding: 6px 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--ink);
     }
 
     footer {
@@ -190,6 +257,7 @@
     @media (max-width: 680px) {
       .hero { grid-template-columns: 1fr; }
       .author-avatar { order: -1; width: 92px; height: 112px; }
+      .search-box { width: 100%; }
     }
   </style>
 </head>
@@ -204,18 +272,18 @@
   <main class="container">
     <section class="hero">
       <div>
-        <p class="eyebrow">Dr. Praveen Shenoy K &middot; Publications &amp; Patents</p>
+        <p class="eyebrow">Dr. Praveen Shenoy K &middot; Publications, Patents &amp; Consultancy</p>
         <h1>Research Without the Jargon</h1>
         <p>
-          Academic papers shouldn't only be readable by five specialists. Every publication and patent below
-          includes a <strong>Plain-English Story</strong> explaining the real-world problem it solves—plus
-          the <strong>Formal Citation</strong> one click away.
+          Spanning <strong>Magnetorheological Elastomers (MREs)</strong>, <strong>Semi-Active Torsional &amp; Power-Tool Vibration Control</strong>,
+          <strong>Experimental Modal Analysis</strong>, <strong>Remote Triggered LabVIEW Labs</strong>, and <strong>Aerospace / CubeSat Systems</strong>.
+          Every patent and publication includes a plain-English summary plus one-click citation copy.
         </p>
         <div class="index-links">
-          <a class="idx-chip" href="https://scholar.google.com/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar &#8599;</a>
+          <a class="idx-chip" href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar &#8599;</a>
           <a class="idx-chip" href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID: 0000-0002-6014-3391 &#8599;</a>
-          <a class="idx-chip" href="https://www.scopus.com/inward/authorDetails.url?authorID=57200293246&partnerID=MN8TOARS" target="_blank" rel="noopener">Scopus ID 57200293246 &#8599;</a>
-          <a class="idx-chip" href="https://www.scopus.com/inward/authorDetails.url?authorID=57212088527&partnerID=MN8TOARS" target="_blank" rel="noopener">Scopus ID 57212088527 &#8599;</a>
+          <a class="idx-chip" href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN: 414430 &#8599;</a>
+          <a class="idx-chip" href="https://www.webofscience.com/wos/author/record/IZE-4207-2023" target="_blank" rel="noopener">WoS: IZE-4207-2023 &#8599;</a>
           <a class="idx-chip" href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
         </div>
       </div>
@@ -225,167 +293,534 @@
     </section>
 
     <div class="stats-strip" aria-label="Research metrics">
-      <div class="stat-card"><div class="stat-num">88+</div><div class="stat-lbl">Google Scholar Citations</div></div>
-      <div class="stat-card"><div class="stat-num">5</div><div class="stat-lbl">h-index (Scholar)</div></div>
-      <div class="stat-card"><div class="stat-num">2</div><div class="stat-lbl">Published Indian Patents</div></div>
-      <div class="stat-card"><div class="stat-num">MRE &amp; Flight</div><div class="stat-lbl">Core Research Themes</div></div>
+      <div class="stat-card"><div class="stat-num">10</div><div class="stat-lbl">Published Journal Articles</div></div>
+      <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">IEEE / IoP / AIP Proceedings</div></div>
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Indian Patents (1 Granted &middot; 2 Pub.)</div></div>
+      <div class="stat-card"><div class="stat-num">1</div><div class="stat-lbl">CRC Press Book Chapter (2026)</div></div>
+      <div class="stat-card"><div class="stat-num">18</div><div class="stat-lbl">Funded, R&amp;D &amp; Consultancy Projects</div></div>
     </div>
 
-    <div class="filters" role="group" aria-label="Filter research work">
-      <button class="filter-btn active" data-filter="all">All Work (6)</button>
-      <button class="filter-btn" data-filter="mre">Smart Materials &amp; Vibration</button>
-      <button class="filter-btn" data-filter="flight">Robotics &amp; Flight Control</button>
-      <button class="filter-btn" data-filter="patent">Published Patents</button>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter research work">
+        <button class="filter-btn active" data-filter="all">All (32)</button>
+        <button class="filter-btn" data-filter="patent">Patents (3)</button>
+        <button class="filter-btn" data-filter="chapter">Book Chapter (1)</button>
+        <button class="filter-btn" data-filter="journal">Journals (10)</button>
+        <button class="filter-btn" data-filter="proceeding">Proceedings (14)</button>
+        <button class="filter-btn" data-filter="communicated">Communicated (4)</button>
+      </div>
+      <input class="search-box" id="pubSearch" type="search" placeholder="Search MRE, CubeSat, IEEE..." oninput="renderPubs()" aria-label="Search publications">
     </div>
 
-    <div class="paper-list">
-      <!-- Paper 1 -->
-      <article class="paper-card" data-category="mre">
-        <div class="paper-meta">
-          <span class="tag">Journal Paper</span>
-          <span>Smart Materials &middot; Vibration Isolation &middot; NITK Collaboration</span>
-        </div>
-        <h2>Magnetorheological Elastomer-Based Variable Stiffness Flexible Coupling for Torsional Vibration Isolation</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
-        </div>
-        <div class="paper-body plain-view">
-          <p><strong>The real-world problem:</strong> Spinning shafts in engines and machinery vibrate violently when they hit resonant speeds, causing wear and failure. Ordinary rubber couplings only block one fixed frequency.</p>
-          <p style="margin-top: 8px;"><strong>Our breakthrough:</strong> We fabricated a coupling out of <em>Magnetorheological Elastomer (MRE)</em>—smart rubber embedded with magnetic particles. Turning on a small magnetic field (12.38 mT) stiffened the rubber on demand (from 37.4 to 61.6 N&middot;m/rad), shifting the shaft away from dangerous vibration!</p>
-        </div>
-        <div class="citation-box cite-view">
-          Shenoy K., P., et al. (2021). "Magnetorheological elastomer-based variable stiffness flexible coupling for torsional vibration isolation." Transactions of the Canadian Society for Mechanical Engineering. DOI: 10.1139/tcsme-2021-0007.
-        </div>
-      </article>
+    <div class="paper-list" id="paperList"></div>
 
-      <!-- Paper 2 -->
-      <article class="paper-card" data-category="mre">
-        <div class="paper-meta">
-          <span class="tag">Journal Paper</span>
-          <span>Smart Materials &middot; Fuzzy Control &middot; Human Ergonomics</span>
+    <!-- FUNDED & RESEARCH PROJECTS -->
+    <section class="sec-block" id="projects">
+      <h2>Funded &amp; Collaborative Research Projects</h2>
+      <p class="sec-sub">Sponsored biomedical, aerospace, and smart-material vibration projects developed with NITK Surathkal, KSCST, Srinivas University, and Lakshya Space.</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-date">Funded &middot; KSCST 49th Series SPP</div>
+          <h3>Semi-Active Vibration Control for Aircraft Landing Gear using MRE Isolators</h3>
+          <div class="info-org">Karnataka State Council for Science &amp; Technology (No. 7.1.01/SPP/580)</div>
+          <p>Funded student-faculty research project developing magnetorheological elastomer semi-active isolation systems to attenuate touchdown and runway vibrations in aircraft landing gear.</p>
         </div>
-        <h2>Implementation of Model-Free Fuzzy Control on a Novel Magnetorheological Elastomer-Based Handle for a Rotary Hammer</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
+        <div class="info-card">
+          <div class="info-date">Funded &middot; March 2022 – Present &middot; Est. &#8377;4 Lakhs</div>
+          <h3>Low-Cost Open-Source EECP Physiotherapy Unit</h3>
+          <div class="info-org">Sponsored by Srinivas University &middot; Phase-01 Deployed at SIMS Mukka</div>
+          <p>Portable, open-source External Enhanced Counter Pulsation (EECP) non-invasive cardiovascular therapy unit synchronizing leg/buttock cuffs with the heartbeat. Phase-01 is actively deployed at Srinivas Institute of Medical Sciences, Mukka.</p>
         </div>
-        <div class="paper-body plain-view">
-          <p><strong>The real-world problem:</strong> Workers using heavy rotary hammers and drills suffer long-term nerve and blood-vessel damage from relentless hand-arm vibration.</p>
-          <p style="margin-top: 8px;"><strong>What we built:</strong> A smart MRE grip controlled by a model-free fuzzy controller that senses hammering shocks and automatically adjusts stiffness in real time to cushion the operator's hands.</p>
+        <div class="info-card">
+          <div class="info-date">Funded &middot; Dec 2025 – Present</div>
+          <h3>Physiotherapy Actuator for Non-Invasive RBC Enhancer</h3>
+          <div class="info-org">Srinivas University</div>
+          <p>Design and prototyping of a specialized actuator mechanism for non-invasive physiotherapy red blood cell enhancement applications.</p>
         </div>
-        <div class="citation-box cite-view">
-          Kamath, N., Praveen Shenoy, K., &amp; Susheelkumar, G. N. "Implementation of model free fuzzy control on a novel magnetorheological elastomer-based handle for a rotary hammer." (Indexed in Google Scholar / Scopus).
+        <div class="info-card">
+          <div class="info-date">Collaboration &middot; Feb 2025 – Present</div>
+          <h3>Sensor Fusion &amp; PID Control of MRE Vibration Isolators</h3>
+          <div class="info-org">SIT Mangaluru in association with CSD, NITK Surathkal</div>
+          <p>Ongoing twin research streams combining multi-sensor data fusion, additive-doped MRE characterization (Cr, Zn, Al, Cu), and closed-loop PID semi-active landing-gear isolation.</p>
         </div>
-      </article>
+        <div class="info-card">
+          <div class="info-date">Collaboration &middot; Sep 2023 – Present &middot; Est. &#8377;2–3 Lakhs</div>
+          <h3>Sounding Rockets Using Bio-Propellants</h3>
+          <div class="info-org">Jointly Sponsored by Srinivas University &amp; Lakshya Space</div>
+          <p>Design, numerical analysis, and 3D-printed manufacturing of sounding rockets exploring eco-friendly solid and biodegradable sugar/bio-derived propellants.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-date">Collaboration &middot; 2022 – Present</div>
+          <h3>Open-Source 3D-Printed CubeSat &amp; AI Weather Forecasting</h3>
+          <div class="info-org">Lakshya Space &amp; SIT Mangaluru</div>
+          <p>3D-printed CubeSat carrying thermal, pressure, humidity, and air-quality sensors lofted via quadcopters and helium balloons—upgraded from linear to AI-based atmospheric forecasting.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-date">Collaboration &middot; Oct 2023 – Present</div>
+          <h3>Flight Dynamics &amp; PID Control of Co-Axial Rotor</h3>
+          <div class="info-org">SIT Mangaluru in collaboration with CSD, NITK Surathkal</div>
+          <p>Feedback sensor integration and optimized PID controller design for stabilizing a gimbaled co-axial rotor aircraft system.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- Paper 3 -->
-      <article class="paper-card" data-category="flight">
-        <div class="paper-meta">
-          <span class="tag">Journal Paper</span>
-          <span>2018 &middot; Multimodal UAV / UGV / USV</span>
+    <!-- INDUSTRIAL CONSULTANCY -->
+    <section class="sec-block" id="consultancy">
+      <h2>Industrial Research &amp; Vibration Consultancy (8 Projects)</h2>
+      <p class="sec-sub">Hands-on field diagnostics, acoustic/vibration troubleshooting, and precision isolation engineering for industry and civic infrastructure.</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-date">Jul – Sep 2021</div>
+          <h3>Precision Instrument Passive Vibration Isolation Unit</h3>
+          <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
+          <p>Modal analysis, coupled/linear stiffness &amp; vibration testing, relative part displacement, and yaw/pitch/roll stability analysis for a precision instrument isolator.</p>
         </div>
-        <h2>Design and Development of a Novel Triphibian Quadcopter</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
+        <div class="info-card">
+          <div class="info-date">Jan 2021</div>
+          <h3>700 HP Water Pump Motor Vibration &amp; Foundation Analysis</h3>
+          <div class="info-org">Mangalore City Corporation</div>
+          <p>Diagnosed severe vibration and foundation cracking caused by backpressure from a 70 m high water storage head, recommending engineered vibration isolation measures.</p>
         </div>
-        <div class="paper-body plain-view">
-          <p><strong>The real-world problem:</strong> During floods or disaster rescues, standard drones run out of battery hovering, ground robots get stopped by water, and boats can't cross rubble.</p>
-          <p style="margin-top: 8px;"><strong>What we built:</strong> One compact multi-rotor robot capable of traveling across <strong>all three terrains—air, land, and water</strong>—validated with real flight and surface tests.</p>
+        <div class="info-card">
+          <div class="info-date">Feb 2021</div>
+          <h3>Power Window DC Motor Acoustic &amp; Vibration Fault Identification</h3>
+          <div class="info-org">Aditya Auto Products &amp; Engineering</div>
+          <p>Identified root causes of excessive acoustic noise and vibrations leading to QC rejections in automotive power-window DC motors and proposed design remedies.</p>
         </div>
-        <div class="citation-box cite-view">
-          Prajwal Shenoy, T., Praveen Shenoy, K., Khan, L., Aziz, S., Afran, S., &amp; Kumar, K. (2018). "Design and development of a novel triphibian quadcopter." International Journal of Engineering and Technology (UAE), Vol. 7(2), pp. 1–4. DOI: 10.14419/ijet.v7i2.21.11822.
+        <div class="info-card">
+          <div class="info-date">Dec 2020</div>
+          <h3>40 HP Motor Shaft &amp; Pulley Vibration Diagnostics</h3>
+          <div class="info-org">Mukka Proteins</div>
+          <p>Investigated elevated plant vibrations following pulley modifications, pinpointing shaft alignment/defect sources and prescribing corrective balancing measures.</p>
         </div>
-      </article>
+        <div class="info-card">
+          <div class="info-date">May 2017</div>
+          <h3>Coke Drum Structure Wind-Driven Vibration Measurement</h3>
+          <div class="info-org">Mangalore Refinery and Petrochemicals Ltd. (MRPL)</div>
+          <p>Acquired dynamic amplitude and frequency spectra at elevated pipe joints of a giant crane-bearing coke drum structure experiencing wind-induced displacements.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-date">Jul – Sep 2021</div>
+          <h3>AR/VR Kinematics Technical Solution</h3>
+          <div class="info-org">FEAST Software Private Limited</div>
+          <p>Led technical kinematics inputs for translating core mechanical engineering concepts into interactive Augmented &amp; Virtual Reality modules.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-date">Jan 2016 – Dec 2020</div>
+          <h3>Sound Level Measurement (SPL) for Residential &amp; Industrial Sites</h3>
+          <div class="info-org">Multi-Organization Acoustic Consultancy</div>
+          <p>Conducted industrial and residential Sound Pressure Level (SPL) audits using calibrated Sound Level Meters across A, C, and Z frequency weightings and Fast/Slow/Impulse time weightings.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-date">Jan 2015 – Aug 2021</div>
+          <h3>Vibration Studies of Beams &amp; Structures</h3>
+          <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
+          <p>Long-running experimental structural dynamics, free/forced beam vibration studies, and modal characterization supporting CSD laboratory, R&amp;D, and external testing projects.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- Paper 4 -->
-      <article class="paper-card" data-category="flight">
-        <div class="paper-meta">
-          <span class="tag">Conference Paper</span>
-          <span>2020 &middot; Control Systems &middot; GCASSTE</span>
-        </div>
-        <h2>Trajectory Tracking of a 3-DOF Helicopter by LQR-Based PID Controller</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
-        </div>
-        <div class="paper-body plain-view">
-          <p><strong>The real-world problem:</strong> Helicopters are famously twitchy—tilting one rotor affects pitch, elevation, and travel all at once.</p>
-          <p style="margin-top: 8px;"><strong>What we did:</strong> Combined classic PID control with Linear Quadratic Regulator (LQR) optimization so a 3-degree-of-freedom helicopter follows smooth flight paths accurately without wobbling.</p>
-        </div>
-        <div class="citation-box cite-view">
-          Praveen Shenoy, K., &amp; Ashwini, T. P. (2020). "Trajectory Tracking of a 3-DOF Helicopter by LQR based PID Controller." Presented at GCASSTE 2020, MITE, Moodbidri.
-        </div>
-      </article>
-
-      <!-- Patent 1 -->
-      <article class="paper-card" data-category="patent">
-        <div class="paper-meta">
-          <span class="tag patent">Published Indian Patent</span>
-          <span>App. No. 201741027807 &middot; MAHE &amp; Centre for Avionics</span>
-        </div>
-        <h2>Triphibious Vehicle</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
-        </div>
-        <div class="paper-body plain-view">
-          <p><strong>What it covers:</strong> The patented mechanical and avionics architecture enabling a single unmanned vehicle to transition smoothly between flight, road locomotion, and water navigation.</p>
-        </div>
-        <div class="citation-box cite-view">
-          Indian Patent Application No. 201741027807 (Published). Title: "Triphibious Vehicle." Filed August 4, 2017 via Manipal Academy of Higher Education (MAHE) &amp; Centre for Avionics, Manipal.
-        </div>
-      </article>
-
-      <!-- Patent 2 -->
-      <article class="paper-card" data-category="patent">
-        <div class="paper-meta">
-          <span class="tag patent">Published Indian Patent</span>
-          <span>App. No. 201841045058 &middot; Industrial Automation (PLC)</span>
-        </div>
-        <h2>Automated Food Processing Machine Using Programmable Logic Controller</h2>
-        <div class="mode-row">
-          <div class="mode-toggle">
-            <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Story</button>
-            <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
-          </div>
-          <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
-        </div>
-        <div class="paper-body plain-view">
-          <p><strong>What it covers:</strong> Brings reliable industrial PLC automation to food processing—improving hygiene, repeatability, and speed while cutting down manual drudgery.</p>
-        </div>
-        <div class="citation-box cite-view">
-          Indian Patent Application No. 201841045058 (Published). Title: "Automated Food Processing Machine Using Programmable Logic Controller." Filed November 29, 2018 via Manipal Academy of Higher Education, Manipal.
-        </div>
-      </article>
-    </div>
+    <!-- PEER REVIEW & RECOGNITION -->
+    <section class="sec-block" id="review">
+      <h2>Peer Review, Awards &amp; Key Invited Talks</h2>
+      <p class="sec-sub">Active peer reviewer (2020 – Present, Web of Science ResearcherID: <strong>IZE-4207-2023</strong>) for 11 international journals:</p>
+      <div class="journal-chips">
+        <span class="j-chip">Smart Materials and Structures (IoP)</span>
+        <span class="j-chip">Scientific Reports (Springer Nature)</span>
+        <span class="j-chip">Physics Scripta (IoP)</span>
+        <span class="j-chip">Measurement Science &amp; Technology (IoP)</span>
+        <span class="j-chip">Smart Structures &amp; Systems (Techno Press)</span>
+        <span class="j-chip">J. Intelligent Material Systems &amp; Structures (SAGE)</span>
+        <span class="j-chip">J. Low Frequency Noise, Vibration &amp; Active Control (SAGE)</span>
+        <span class="j-chip">J. Brazilian Soc. Mechanical Sciences &amp; Eng. (Elsevier)</span>
+        <span class="j-chip">Australian J. Structural Engineering (Taylor &amp; Francis)</span>
+        <span class="j-chip">Engineering Research Express (IoP)</span>
+        <span class="j-chip">Frontiers in Mechanical Engineering</span>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="container">
-      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Full, live-updated publication list available on
-      <a href="https://scholar.google.com/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener" style="text-decoration: underline;">Google Scholar</a> &amp;
-      <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener" style="text-decoration: underline;">ORCID</a>.
+      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Live-updated publication record on
+      <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener" style="text-decoration: underline;">Google Scholar</a>,
+      <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener" style="text-decoration: underline;">ORCID</a> &amp;
+      <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener" style="text-decoration: underline;">VIDWAN</a>.
     </div>
   </footer>
 
   <script>
+    const PUBLICATIONS = [
+      /* ===== PATENTS (3) ===== */
+      {
+        cat: 'patent',
+        badge: 'Granted Indian Patent',
+        badgeClass: 'patent-granted',
+        meta: 'Indian Patent No. 563104 · Aug 17, 2021 · Semi-Active Vibration Isolation',
+        title: 'A Torsional Vibration Isolator Based on Shear Mode Operation',
+        plain: '<strong>The problem:</strong> Passive vibration dampers lose effectiveness when engine speeds or shaft loads change. <strong>The invention:</strong> A semi-active torsional vibration isolator operating in shear mode that adapts its stiffness on demand under changing load conditions.',
+        cite: 'Praveen Shenoy K et al. "A torsional vibration isolator based on shear mode operation." Indian Patent No. 563104 (Granted, Aug 17, 2021).',
+        url: ''
+      },
+      {
+        cat: 'patent',
+        badge: 'Published Indian Patent',
+        badgeClass: 'patent',
+        meta: 'IPO: 202441051440 A · Jul 12, 2024 · Aerospace & Flight Control',
+        title: 'Flight Dynamics and Control of Co-Axial Rotors',
+        plain: '<strong>What it covers:</strong> A gimbal-mounted co-axial rotor aircraft architecture integrated with ESC, landing gear, and a Proportional-Integral-Derivative (PID) control algorithm that dynamically adjusts propeller angles for superior hover stability and efficiency.',
+        cite: 'Praveen Shenoy K et al. "Flight Dynamics and Control of Co-Axial rotors." Indian Patent Office Publication IPO: 202441051440 A (Published, Jul 12, 2024).',
+        url: ''
+      },
+      {
+        cat: 'patent',
+        badge: 'Published Indian Patent',
+        badgeClass: 'patent',
+        meta: 'IPO: 202341047739 · Jul 15, 2023 · Funded under KAPILA Scheme',
+        title: 'Weather Forecast Using Arduino-Based CubeSatellites (Under KAPILA Scheme)',
+        plain: '<strong>What it covers:</strong> Combines low-cost Arduino-based CubeSats with drone deployment to capture localized atmospheric and weather data in hard-to-reach terrains—supported under the Government of India KAPILA scheme.',
+        cite: 'Praveen Shenoy K et al. "Weather forecast using Arduino based cubesatellites (Under KAPILA scheme)." Indian Patent Office Publication IPO: 202341047739 (Published, Jul 15, 2023).',
+        url: ''
+      },
+
+      /* ===== BOOK CHAPTER (1) ===== */
+      {
+        cat: 'chapter',
+        badge: 'Book Chapter · CRC Press',
+        badgeClass: 'chapter',
+        meta: 'Jan 27, 2026 · Taylor & Francis Group · ISBN 9781032975054',
+        title: 'Adaptive Vibration Isolation in Electric Vehicles Using Magnetorheological Elastomers: Characterization and Applications',
+        plain: '<strong>Why it matters:</strong> Electric vehicles lack engine noise masking, making motor torque ripples and road vibrations far more noticeable. This chapter details how smart Magnetorheological Elastomers (MREs) are characterized and engineered to deliver quiet, adaptive EV vibration isolation.',
+        cite: 'Praveen Shenoy K. (2026). "Adaptive Vibration Isolation in Electric Vehicles Using Magnetorheological Elastomers: Characterization and Applications." In Lightweight Materials for Electric Vehicles: Sustainable Materials, Production Process, and Modeling Techniques (Eds. R. Suresh et al.), CRC Press, Taylor & Francis Group, Jan 27, 2026. ISBN 9781032975054.',
+        url: 'https://www.routledge.com/Lightweight-Materials-for-Electric-Vehicles-Sustainable-Materials-Production-Process-and-Modeling-Techniques/Suresh-Prasad-Kumar-KN-Joshi/p/book/9781032975054'
+      },
+
+      /* ===== PUBLISHED JOURNALS (10) ===== */
+      {
+        cat: 'journal',
+        badge: 'Journal · Elsevier',
+        badgeClass: '',
+        meta: 'Physics Open · July 2025 · Adaptive Torsional Vibration',
+        title: 'Dynamic Performance of Magnetorheological Elastomer Isolators for Adaptive Torsional Vibration Control in SDoF Systems: An Experimental Study',
+        plain: '<strong>Key takeaway:</strong> Experimentally validates how an MRE isolator adapts stiffness under magnetic excitation to detune torsional resonance in single-degree-of-freedom rotating shaft systems.',
+        cite: 'Praveen Shenoy K et al. (2025). "Dynamic performance of magnetorheological Elastomer isolators for adaptive torsional vibration control in SDoF Systems: An experimental study." Physics Open, Elsevier (July 2025). DOI: 10.1016/j.physo.2025.100289',
+        url: 'https://doi.org/10.1016/j.physo.2025.100289'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Sage',
+        badgeClass: '',
+        meta: 'Noise & Vibration Worldwide · June 2025 · Hand-Arm Ergonomics',
+        title: 'Dynamic Response of MRE Under Power Tool Excitation: Implications for Hand-Arm Vibration Reduction',
+        plain: '<strong>Key takeaway:</strong> Evaluates real-world power tool vibration spectra on MRE mounts, showing how smart elastomers protect construction and industrial operators from Hand-Arm Vibration Syndrome (HAVS).',
+        cite: 'Praveen Shenoy K et al. (2025). "Dynamic Response of MRE under Power Tool Excitation: Implications for Hand-Arm Vibration Reduction." Noise & Vibration Worldwide, Sage (June 2025). DOI: 10.1177/09574565251382129',
+        url: 'https://doi.org/10.1177/09574565251382129'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · IoP',
+        badgeClass: '',
+        meta: 'Physica Scripta · January 2025 · Fuzzy Semi-Active Control',
+        title: 'Implementation of Model-Free Fuzzy Control on a Novel Magnetorheological Elastomer-Based Handle for a Rotary Hammer',
+        plain: '<strong>Key takeaway:</strong> Integrates a model-free fuzzy logic controller with a custom MRE rotary-hammer grip to sense impact shocks and dynamically tune handle stiffness without needing complex mathematical plant models.',
+        cite: 'Praveen Shenoy K et al. (2025). "Implementation of Model Free Fuzzy Control on a Novel Magnetorheological Elastomer-based Handle for a Rotary Hammer." Physica Scripta, IoP (January 2025). DOI: 10.1088/1402-4896/adab40',
+        url: 'https://iopscience.iop.org/article/10.1088/1402-4896/adab40/pdf'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Elsevier',
+        badgeClass: '',
+        meta: 'Energy 360 · July 2024 · Thermal & Energy Systems',
+        title: 'Advancements in Dynamic Simulation Techniques for Refrigeration Cycles: A Comprehensive Review',
+        plain: '<strong>Key takeaway:</strong> Synthesizes modern dynamic modeling and transient simulation strategies for next-generation energy-efficient refrigeration cycles.',
+        cite: 'Praveen Shenoy K et al. (2024). "Advancements in Dynamic Simulation Techniques for Refrigeration Cycles: A Comprehensive Review." Energy 360, Elsevier (July 2024). DOI: 10.1016/j.energ.2024.100007',
+        url: 'https://doi.org/10.1016/j.energ.2024.100007'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Elsevier',
+        badgeClass: '',
+        meta: 'Applied Thermal Engineering · January 2024 · Micro-ORC & ANN',
+        title: 'Experimental Investigation and ANN Analysis of a Four-Intersecting-Vane Rotary Expander in a Micro-Scale Organic Rankine Cycle System',
+        plain: '<strong>Key takeaway:</strong> Pairs lab experiments with Artificial Neural Networks (ANN) to predict performance of a compact rotary expander for waste-heat power recovery.',
+        cite: 'Praveen Shenoy K et al. (2024). "Experimental investigation and ANN analysis of a four-intersecting-vane rotary expander in a micro-scale organic Rankine cycle system." Applied Thermal Engineering, Elsevier (January 2024). DOI: 10.1016/j.applthermaleng.2024.122501',
+        url: 'https://doi.org/10.1016/j.applthermaleng.2024.122501'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Elsevier',
+        badgeClass: '',
+        meta: 'Applied Energy · October 2023 · CFD & Experiment',
+        title: 'Theoretical, CFD Modelling and Experimental Investigation of a Four-Intersecting-Vane Rotary Expander',
+        plain: '<strong>Key takeaway:</strong> Combines analytical thermodynamics, 3D Computational Fluid Dynamics, and physical bench testing to optimize rotary expander efficiency.',
+        cite: 'Praveen Shenoy K et al. (2023). "Theoretical, CFD modelling and experimental investigation of a four-intersecting-vane rotary expander." Applied Energy, Elsevier (October 2023). DOI: 10.1016/j.apenergy.2023.122145',
+        url: 'https://doi.org/10.1016/j.apenergy.2023.122145'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · JOAASR',
+        badgeClass: '',
+        meta: 'Journal of Advanced Applied Scientific Research · January 2023 · UAVs',
+        title: 'Designing of Voice-Controlled Drone Using BT-Voice Control for Arduino',
+        plain: '<strong>Key takeaway:</strong> Demonstrates accessible human-drone interaction by translating Bluetooth voice commands into stable Arduino flight control instructions.',
+        cite: 'Praveen Shenoy K et al. (2023). "Designing of voice-controlled drone using BT-voice control for Arduino." Journal of Advanced Applied Scientific Research (January 2023).',
+        url: 'https://joaasr.com/index.php/joaasr/article/view/639'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Elsevier',
+        badgeClass: '',
+        meta: 'Journal of Magnetism and Magnetic Materials · January 2020 · MRE Characterization',
+        title: 'A Novel Approach to Characterize the Magnetic Field and Frequency Dependent Dynamic Properties of Magnetorheological Elastomer for Torsional Loading Conditions',
+        plain: '<strong>Key takeaway:</strong> Introduces a dedicated experimental methodology to measure how an MRE\'s torsional shear stiffness and damping shift across both magnetic flux density and excitation frequency.',
+        cite: 'Praveen Shenoy K et al. (2020). "A novel approach to characterize the magnetic field and frequency dependent dynamic properties of magnetorheological elastomer for torsional loading conditions." Journal of Magnetism and Magnetic Materials, Elsevier (January 2020). DOI: 10.1016/j.jmmm.2019.166169',
+        url: 'https://doi.org/10.1016/j.jmmm.2019.166169'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · Springer',
+        badgeClass: '',
+        meta: 'Journal of Central South University · January 2020 · Torsional Isolator',
+        title: 'Performance of Magnetorheological Elastomer Based Torsional Vibration Isolation System for Dynamic Loading Conditions',
+        plain: '<strong>Key takeaway:</strong> Demonstrates real-time torsional vibration reduction across varying dynamic loading regimes using an MRE-based semi-active isolator.',
+        cite: 'Praveen Shenoy K et al. (2020). "Performance of magnetorheological elastomer based torsional vibration isolation system for dynamic loading conditions." Journal of Central South University, Springer (January 2020). DOI: 10.1007/s11771-020-4284-3',
+        url: 'https://doi.org/10.1007/s11771-020-4284-3'
+      },
+      {
+        cat: 'journal',
+        badge: 'Journal · IOP Science',
+        badgeClass: '',
+        meta: 'Smart Materials and Structures · January 2019 · Viscoelastic MRE',
+        title: 'A Novel Method for Dynamic Characterization of Angular Displacement-Dependent Viscoelastic Properties of Magnetorheological Elastomer Under Torsional Loading Conditions',
+        plain: '<strong>Key takeaway:</strong> Establishes how strain/angular amplitude affects the viscoelastic storage and loss moduli of MREs in torsion—forming a cornerstone of Ph.D. research at NITK Surathkal.',
+        cite: 'Praveen Shenoy K et al. (2019). "A novel method for dynamic characterization of angular displacement-dependent viscoelastic properties of magnetorheological elastomer under torsional loading conditions." Smart Materials and Structures, IOP Science (January 2019). DOI: 10.1088/1361-665X/ab1f34',
+        url: 'https://doi.org/10.1088/1361-665X/ab1f34'
+      },
+
+      /* ===== PUBLISHED CONFERENCE PROCEEDINGS (14) ===== */
+      {
+        cat: 'proceeding',
+        badge: 'IEEE Proceedings',
+        badgeClass: 'proc',
+        meta: 'July 2026 · Aerospace & AI',
+        title: 'AI-Based Forecasting and Anomaly Detection of Altitude-Dependent Atmospheric Data from CubeSat',
+        plain: '<strong>Summary:</strong> Applies machine learning forecasting and anomaly detection to multi-altitude sensor telemetry captured by an open-source CubeSat.',
+        cite: 'Praveen Shenoy K et al. (2026). "AI-Based Forecasting and Anomaly Detection of Altitude-Dependent Atmospheric Data from CubeSat." IEEE Conference Proceedings (July 2026).',
+        url: 'https://ieeexplore.ieee.org/document/11582890'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IEEE Proceedings',
+        badgeClass: 'proc',
+        meta: 'July 2026 · Structural Health Monitoring (SHM)',
+        title: 'Sensor Data Fusion for Structural Health Monitoring of Aerospace-Relevant Magnetorheological Elastomer Sandwich Structures',
+        plain: '<strong>Summary:</strong> Fuses multi-sensor vibration signals to monitor structural integrity and damage signatures in aerospace MRE sandwich composites.',
+        cite: 'Praveen Shenoy K et al. (2026). "Sensor Data Fusion for Structural Health Monitoring of Aerospace-Relevant Magnetorheological Elastomer Sandwich Structures." IEEE Conference Proceedings (July 2026).',
+        url: 'https://ieeexplore.ieee.org/document/11582895'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IEEE Proceedings',
+        badgeClass: 'proc',
+        meta: 'November 2025 · INSPIRE-2025 · Physics-Informed AI',
+        title: 'Hysteresis-Informed Neural Networks for Force-Displacement Dynamic Modeling of Magnetorheological Elastomers Isolators',
+        plain: '<strong>Summary:</strong> Embeds hysteresis physics into neural networks to accurately capture nonlinear force-displacement loops of MRE vibration isolators.',
+        cite: 'Praveen Shenoy K et al. (2025). "Hysteresis-Informed Neural Networks for Force-Displacement Dynamic Modeling of Magnetorheological Elastomers isolators." IEEE Conference Proceedings (November 2025).',
+        url: 'https://ieeexplore.ieee.org/document/11300646'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IoP JPCS',
+        badgeClass: 'proc',
+        meta: 'December 2025 · Remote Triggered Labs',
+        title: 'Cross Platform Web Accessible Remote Laboratory Architecture Using NI PXI, LabVIEW Web Server and Javascript Libraries',
+        plain: '<strong>Summary:</strong> Lets engineering students control real NI PXI vibration hardware remotely from any browser using LabVIEW Web Server and modern JavaScript.',
+        cite: 'Praveen Shenoy K et al. (2025). "Cross Platform Web Accessible Remote Laboratory Architecture using NI PXI, LabVIEW Web Server and Javascript Libraries." IoP Journal of Physics: Conference Series 3151, 012013 (Dec 2025). DOI: 10.1088/1742-6596/3151/1/012013',
+        url: 'https://iopscience.iop.org/article/10.1088/1742-6596/3151/1/012013'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IoP JPCS',
+        badgeClass: 'proc',
+        meta: 'December 2025 · Semi-Active Control',
+        title: 'Semi-Active Vibration Isolation of a Modular Magnetorheological Elastomer Device with ON-OFF and Fuzzy Logic Control',
+        plain: '<strong>Summary:</strong> Compares bang-bang ON-OFF switching against smooth Fuzzy Logic control on a modular MRE vibration isolator.',
+        cite: 'Praveen Shenoy K et al. (2025). "Semi-Active vibration isolation of a Modular Magnetorheological Elastomer Device with ON-OFF and Fuzzy Logic control." IoP Journal of Physics: Conference Series 3151, 012016 (Dec 2025). DOI: 10.1088/1742-6596/3151/1/012016',
+        url: 'https://iopscience.iop.org/article/10.1088/1742-6596/3151/1/012016'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IoP JPCS',
+        badgeClass: 'proc',
+        meta: 'December 2025 · Power Tool Ergonomics',
+        title: 'Tunable Vibration Control in Power Tool Handles Using Magnetorheological Elastomer',
+        plain: '<strong>Summary:</strong> Investigates tunable magnetic stiffening in MRE tool handles to suppress harsh vibrations transmitted to workers\' hands.',
+        cite: 'Praveen Shenoy K et al. (2025). "Tunable Vibration Control in Power tool handles using Magnetorheological Elastomer." IoP Journal of Physics: Conference Series 3151, 012014 (Dec 2025). DOI: 10.1088/1742-6596/3151/1/012014',
+        url: 'https://iopscience.iop.org/article/10.1088/1742-6596/3151/1/012014'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'IoP JPCS',
+        badgeClass: 'proc',
+        meta: 'December 2025 · RTIMES-2025 · Experimental Modal Analysis',
+        title: 'Experimental Modal Analysis Using Impact Hammer Testing with Random Forest-Based Prediction of Magnetorheological Elastomer Dynamics',
+        plain: '<strong>Summary:</strong> Combines impact-hammer modal testing with Random Forest machine learning to predict MRE natural frequencies and damping behavior.',
+        cite: 'Praveen Shenoy K et al. (2025). "Experimental Modal Analysis Using Impact Hammer Testing with Random Forest-Based Prediction of Magnetorheological Elastomer Dynamics." IoP Journal of Physics: Conference Series 3151, 012007 (Dec 2025). DOI: 10.1088/1742-6596/3151/1/012007',
+        url: 'https://iopscience.iop.org/article/10.1088/1742-6596/3151/1/012007'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'AIP Proceedings',
+        badgeClass: 'proc',
+        meta: 'March 2025 · AIP Conf. Proc. 3299, 020008 · Flight Control',
+        title: 'Hardware in Loop (HIL) Simulation for Three Degrees of Freedom Hover Using Pixhawk Flight Controller in Matlab Simulink',
+        plain: '<strong>Summary:</strong> Validates 3-DOF hover stabilization algorithms in real time by connecting an actual Pixhawk autopilot directly to a MATLAB/Simulink flight plant.',
+        cite: 'Praveen Shenoy K et al. (2025). "Hardware in Loop (HIL) simulation for Three degrees of freedom hover using Pixhawk flight controller in Matlab Simulink." AIP Conf. Proc. 3299, 020008 (March 2025). DOI: 10.1063/5.0279576',
+        url: 'https://doi.org/10.1063/5.0279576'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'AIP Proceedings',
+        badgeClass: 'proc',
+        meta: 'March 2025 · AIP Conf. Proc. 3299, 020010 · Aerodynamics',
+        title: 'Numerical Simulation and Optimization of Modified Blended Wing Body',
+        plain: '<strong>Summary:</strong> Uses aerodynamic CFD simulations to optimize lift-to-drag efficiency of a modified Blended Wing Body (BWB) aircraft configuration.',
+        cite: 'Praveen Shenoy K et al. (2025). "Numerical Simulation and Optimization of Modified Blended Wing Body." AIP Conf. Proc. 3299, 020010 (March 2025). DOI: 10.1063/5.0279577',
+        url: 'https://doi.org/10.1063/5.0279577'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'AIP Proceedings',
+        badgeClass: 'proc',
+        meta: 'March 2025 · AIP Conf. Proc. 3299, 050004 · Vibration Control',
+        title: 'Experimental Investigation for Vibration Attenuation for Power Tools',
+        plain: '<strong>Summary:</strong> Bench-tests vibration attenuation strategies for handheld rotary power tools to reduce harmful mechanical vibration transmission.',
+        cite: 'Praveen Shenoy K et al. (2025). "Experimental Investigation for Vibration Attenuation for Power Tools." AIP Conf. Proc. 3299, 050004 (March 2025). DOI: 10.1063/5.0279269',
+        url: 'https://doi.org/10.1063/5.0279269'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'AIP Proceedings',
+        badgeClass: 'proc',
+        meta: 'March 2025 · AIP Conf. Proc. 3299, 050005 · Remote Vibration Lab',
+        title: 'Design and Experimental Analysis of a Non-Magnetic Cantilever Beam in a Remotely Controlled Free Vibration Setup Using LabVIEW',
+        plain: '<strong>Summary:</strong> Builds and validates a remotely triggered LabVIEW free-vibration cantilever beam rig—directly inspiring the interactive Cantilever Modal Analysis Lab on this site.',
+        cite: 'Praveen Shenoy K et al. (2025). "Design and Experimental Analysis of a Non-Magnetic Cantilever Beam in a Remotely Controlled Free Vibration Setup using LabVIEW." AIP Conf. Proc. 3299, 050005 (March 2025). DOI: 10.1063/5.0279384',
+        url: 'https://doi.org/10.1063/5.0279384'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'AIP Proceedings',
+        badgeClass: 'proc',
+        meta: 'February 2024 · AIP Conf. Proc. 3060, 050007 · Torsional MRE',
+        title: 'Investigation of Field Dependent Variations of Torsional Stiffness of Magnetorheological Elastomer',
+        plain: '<strong>Summary:</strong> Quantifies how increasing applied magnetic flux density shifts torsional stiffness in magnetorheological elastomer isolators.',
+        cite: 'Praveen Shenoy K et al. (2024). "Investigation of field dependent variations of torsional stiffness of magnetorheological Elastomer." AIP Conf. Proc. 3060, 050007 (Feb 2024). DOI: 10.1063/5.0195731',
+        url: 'https://doi.org/10.1063/5.0195731'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'Elsevier MT:P',
+        badgeClass: 'proc',
+        meta: 'Materials Today: Proceedings · Vol. 80, Part 2, 2023, p. 517',
+        title: 'A Comparative Analysis of Exergy Using Dual Blends of Biodiesel in a DI Engine',
+        plain: '<strong>Summary:</strong> Evaluates second-law exergy efficiency and irreversibilities for dual biodiesel blends running in a direct-injection diesel engine.',
+        cite: 'Praveen Shenoy K et al. (2023). "A comparative analysis of exergy using dual blends of biodiesel in a DI engine." Materials Today: Proceedings, Elsevier, Vol. 80, Part 2, p. 517. DOI: 10.1016/j.matpr.2022.11.040',
+        url: 'https://doi.org/10.1016/j.matpr.2022.11.040'
+      },
+      {
+        cat: 'proceeding',
+        badge: 'MATEC Web of Conf.',
+        badgeClass: 'proc',
+        meta: 'January 2018 · RiMES 2017 · Torsional Vibration',
+        title: 'Experimental Investigation of Torsional Vibration Isolation Using Magneto Rheological Elastomer',
+        plain: '<strong>Summary:</strong> Early experimental proof-of-concept demonstrating torsional resonance shifting using MREs.',
+        cite: 'Praveen Shenoy K et al. (2018). "Experimental investigation of torsional vibration isolation using Magneto Rheological Elastomer." MATEC Web of Conferences 144, 01007 (2018). DOI: 10.1051/matecconf/201814401007',
+        url: 'https://doi.org/10.1051/matecconf/201814401007'
+      },
+
+      /* ===== COMMUNICATED MANUSCRIPTS (4) ===== */
+      {
+        cat: 'communicated',
+        badge: 'Communicated · IEEE',
+        badgeClass: 'proc',
+        meta: 'April 2026 · RTIMES-2026 · SHM & Modal Analysis',
+        title: 'Impact-Hammer-Based Sensor Fusion for Field-Dependent Structural Health Monitoring of Magnetorheological Elastomer Sandwich Structures',
+        plain: '<strong>Status:</strong> Communicated to IEEE Conference Proceedings (presented at RTIMES-2026). Uses impact-hammer modal testing with multi-sensor fusion on field-tunable MRE sandwich structures.',
+        cite: 'Praveen Shenoy K et al. (Communicated, April 2026). "Impact-Hammer-Based Sensor Fusion for Field-Dependent Structural Health Monitoring of Magnetorheological Elastomer Sandwich Structures." IEEE Conference Proceedings.',
+        url: ''
+      },
+      {
+        cat: 'communicated',
+        badge: 'Communicated · IEEE',
+        badgeClass: 'proc',
+        meta: 'February 2026 · Machine Learning & MRE',
+        title: 'Gradient Boosting Regression for the Predictive Modeling of Dynamic Responses in CIP-Based Magnetorheological Elastomers',
+        plain: '<strong>Status:</strong> Communicated to IEEE Conference Proceedings. Models nonlinear dynamic stiffness and damping of Carbonyl Iron Particle (CIP) MREs using gradient boosting.',
+        cite: 'Praveen Shenoy K et al. (Communicated, Feb 2026). "Gradient Boosting Regression for the Predictive Modeling of Dynamic Responses in CIP-Based Magnetorheological Elastomers." IEEE Conference Proceedings.',
+        url: ''
+      },
+      {
+        cat: 'communicated',
+        badge: 'Communicated · IEEE',
+        badgeClass: 'proc',
+        meta: 'February 2026 · GSEACT 2026 · Deep Learning',
+        title: 'Sequence-to-Sequence Modeling of Hysteresis in Magnetorheological Elastomers Using Bidirectional LSTM Networks',
+        plain: '<strong>Status:</strong> Communicated to IEEE Conference Proceedings (presented at IEEE GSEACT 2026, Hyderabad). Captures rate-dependent magnetic-viscoelastic hysteresis using BiLSTM deep learning.',
+        cite: 'Praveen Shenoy K et al. (Communicated, Feb 2026). "Sequence-to-Sequence Modeling of Hysteresis in Magnetorheological Elastomers using Bidirectional LSTM Networks." IEEE Conference Proceedings.',
+        url: ''
+      },
+      {
+        cat: 'communicated',
+        badge: 'Best Paper Award · AIP',
+        badgeClass: 'award',
+        meta: 'February 2025 · MSMAT 2025 (Award MAT 1017) · Communicated',
+        title: 'Dynamic Characterisation Studies on the Stiffness and Damping of Magnetorheological Elastomer Smart Torsional Vibration Isolator',
+        plain: '<strong>Honors:</strong> Awarded <strong>Best Paper Award (MAT 1017)</strong> at the 6th International Conference on Materials Science &amp; Mathematics for Advanced Technology (MSMAT 2025), NMAMIT Nitte.',
+        cite: 'Praveen Shenoy K et al. (Communicated, Feb 2025; Best Paper Award MAT 1017 at MSMAT 2025). "Dynamic characterisation studies on the stiffness and damping of Magnetorheological Elastomer smart Torsional vibration isolator." AIP Conference Proceedings.',
+        url: ''
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function renderPubs() {
+      const q = (document.getElementById('pubSearch').value || '').trim().toLowerCase();
+      const list = document.getElementById('paperList');
+      const items = PUBLICATIONS.filter(p => {
+        const matchCat = activeFilter === 'all' || p.cat === activeFilter;
+        const hay = (p.title + ' ' + p.meta + ' ' + p.badge + ' ' + p.plain + ' ' + p.cite).toLowerCase();
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      if (!items.length) {
+        list.innerHTML = '<div class="paper-card"><p class="paper-body">No matching publications found. Try clearing your search filter.</p></div>';
+        return;
+      }
+
+      list.innerHTML = items.map(p => `
+        <article class="paper-card" data-category="${p.cat}">
+          <div class="paper-meta">
+            <span class="tag ${p.badgeClass}">${p.badge}</span>
+            <span>${p.meta}</span>
+          </div>
+          <h2>${p.title}</h2>
+          <div class="mode-row">
+            <div class="mode-toggle">
+              <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Summary</button>
+              <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
+            </div>
+            <div class="action-btns">
+              ${p.url ? `<a class="doi-btn" href="${p.url}" target="_blank" rel="noopener">View Paper / DOI &#8599;</a>` : ''}
+              <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
+            </div>
+          </div>
+          <div class="paper-body plain-view"><p>${p.plain}</p></div>
+          <div class="citation-box cite-view">${p.cite}</div>
+        </article>
+      `).join('');
+    }
+
     function toggleMode(btn, mode) {
       const card = btn.closest('.paper-card');
       card.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -407,12 +842,12 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const filter = btn.dataset.filter;
-        document.querySelectorAll('.paper-card').forEach(card => {
-          card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
-        });
+        activeFilter = btn.dataset.filter;
+        renderPubs();
       });
     });
+
+    renderPubs();
   </script>
 </body>
 </html>

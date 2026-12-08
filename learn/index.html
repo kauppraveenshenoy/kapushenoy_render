@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
-  <meta name="description" content="Interactive core engineering visual labs (Circuits, Beam Mechanics, Signals & Fourier Waves, Calculus) plus a 2-team classroom quiz battle by Dr. Kapu Shenoy.">
+  <meta name="description" content="12 interactive engineering visual labs — including a 5-lab Vibrations & Smart Materials (MRE) suite, Aeronautics, Flight Control, Propulsion, Circuits, Beams, Fourier & Calculus — plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -87,9 +87,9 @@
     }
     .nav-tab {
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.79rem;
       font-weight: 600;
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
@@ -99,8 +99,31 @@
     }
     .nav-tab:hover { background: #EEF2F8; color: var(--ink); }
     .nav-tab.active { background: var(--ink); color: #FFFFFF; }
+    .nav-tab.vib-tab { border-color: #F6D8A8; color: #9A5506; background: var(--amber-soft); }
+    .nav-tab.vib-tab.active { background: var(--amber); color: #FFFFFF; border-color: var(--amber); }
     .nav-tab.battle-tab { border-color: #F4B9BA; color: var(--red); background: var(--red-soft); }
     .nav-tab.battle-tab.active { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+
+    .hub-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .hub-fbtn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .hub-fbtn:hover { border-color: var(--ink); color: var(--ink); }
+    .hub-fbtn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
     .nav-right {
       display: flex;
@@ -533,14 +556,18 @@
         <button class="nav-tab" data-v="signals" onclick="showView('signals')">3. Fourier</button>
         <button class="nav-tab" data-v="calculus" onclick="showView('calculus')">4. Calculus</button>
         <button class="nav-tab" data-v="aero" onclick="showView('aero')">5. Airfoil</button>
-        <button class="nav-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE</button>
+        <button class="nav-tab vib-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE</button>
         <button class="nav-tab" data-v="pid" onclick="showView('pid')">7. Drone PID</button>
         <button class="nav-tab" data-v="nozzle" onclick="showView('nozzle')">8. Mach Nozzle</button>
+        <button class="nav-tab vib-tab" data-v="sdof" onclick="showView('sdof')">9. SDOF Damping</button>
+        <button class="nav-tab vib-tab" data-v="tmd" onclick="showView('tmd')">10. 2-DOF TMD</button>
+        <button class="nav-tab vib-tab" data-v="modal" onclick="showView('modal')">11. Modal Hammer</button>
+        <button class="nav-tab vib-tab" data-v="rotor" onclick="showView('rotor')">12. Rotor &amp; HAVS</button>
         <button class="nav-tab battle-tab" data-v="battle" onclick="showView('battle')">&#9889; Class Battle</button>
       </nav>
       <div class="nav-right">
         <button class="btn" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
-        <a class="back-link" href="../>&larr; Main Site</a>
+        <a class="back-link" href="../">&larr; Main Site</a>
       </div>
     </div>
   </header>
@@ -550,58 +577,74 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow">Core, Aeronautical, Drone Control &amp; Smart Materials &middot; 8 Interactive Labs</div>
+          <div class="eyebrow">Vibrations, Smart Materials, Aeronautics &amp; Core Engineering &middot; 12 Interactive Labs</div>
           <h1>Engineering Made Simple</h1>
           <p>
-            Instead of memorizing equations off static slides, drag sliders, stall an airfoil in a wind tunnel,
-            tune a Quadcopter / 3-DOF Helicopter PID controller against wind gusts, launch supersonic Mach diamonds
-            through a De Laval rocket nozzle, silence resonance with smart MREs, and battle live on a smartboard.
+            Drag sliders, strike a cantilever beam with a virtual impact hammer to read FFT mode peaks, freeze resonance
+            using a 2-DOF Tuned Mass Damper or smart MRE isolator, test rotating unbalance with Fuzzy Control, stall an airfoil,
+            tune a 3-DOF drone PID controller, and battle live on a smartboard.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('pid')">Try Drone PID Lab &rarr;</button>
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('modal')">Try Impact Hammer Modal Lab &rarr;</button>
           <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
         </div>
       </div>
 
+      <div class="hub-filters" role="group" aria-label="Filter labs by domain">
+        <button class="hub-fbtn active" onclick="filterHub('all', this)">All Labs (12 + Battle)</button>
+        <button class="hub-fbtn" onclick="filterHub('vib', this)">Vibrations &amp; Smart MREs (5)</button>
+        <button class="hub-fbtn" onclick="filterHub('aero', this)">Aeronautics &amp; Control (3)</button>
+        <button class="hub-fbtn" onclick="filterHub('core', this)">Core Engineering (4)</button>
+      </div>
+
       <div class="hub-grid">
-        <button class="lab-card" onclick="showView('circuits')">
+        <button class="lab-card" data-hubcat="vib" onclick="showView('sdof')">
           <div>
-            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Electrical &middot; Lab 01</span>
-            <h2>Live Circuit Sandbox</h2>
-            <p>Watch electrons flow faster as voltage rises, compare Series vs. Parallel bulbs, and see Ohm's Law &amp; Power in real time.</p>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Vibrations &middot; Lab 09 &middot; New</span>
+            <h2>SDOF Free &amp; Damped Vibration</h2>
+            <p>Pluck a spring-mass-damper to compare Undamped, Underdamped, Critically Damped, and Overdamped motion with live exponential decay envelope &amp; log decrement.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('beam')">
+        <button class="lab-card" data-hubcat="vib" onclick="showView('tmd')">
           <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Mechanics &middot; Lab 02</span>
-            <h2>Beam Bending &amp; Load Lab</h2>
-            <p>Slide a heavy load across a bridge beam to see support reactions, beam sag, Bending Moment Diagram, and Factor of Safety update live.</p>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Vibrations &middot; Lab 10 &middot; New</span>
+            <h2>2-DOF Tuned Mass Damper (TMD)</h2>
+            <p>Attach a tuned secondary absorber to a resonating machine! Watch the single resonance peak split into two and freeze primary mass motion right at anti-resonance.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('signals')">
+        <button class="lab-card" data-hubcat="vib" onclick="showView('modal')">
           <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Signals &middot; Lab 03</span>
-            <h2>Wave &amp; Fourier Oscilloscope</h2>
-            <p>Tune amplitude &amp; frequency, add odd harmonics to watch a sine wave morph into a square wave, and test a live noise filter.</p>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Modal Analysis &middot; Lab 11 &middot; New</span>
+            <h2>Impact Hammer &amp; Beam Modal Lab</h2>
+            <p>Inspired by Dr. Praveen Shenoy's LabVIEW Cantilever &amp; EMA papers! Strike a beam with an impact hammer to inspect Modes 1–3, nodal points, ring-down, and live FRF peaks.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('calculus')">
+        <button class="lab-card" data-hubcat="vib" onclick="showView('rotor')">
           <div>
-            <span class="tag" style="background:var(--green-soft);color:var(--green);">Engineering Math &middot; Lab 04</span>
-            <h2>Calculus Alive: Slope &amp; Area</h2>
-            <p>Slide a tangent line across engineering curves to feel derivatives (dy/dx), and increase Riemann rectangles to watch integrals converge.</p>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Machinery &amp; HAVS &middot; Lab 12 &middot; New</span>
+            <h2>Rotating Unbalance &amp; Fuzzy MRE</h2>
+            <p>Sweep an unbalanced rotor past critical speed (1500 RPM) and compare Passive Rubber against Smart Fuzzy-Controlled MRE mounts for motor &amp; power-tool isolation.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('aero')">
+        <button class="lab-card" data-hubcat="vib" onclick="showView('mre')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Smart Materials &middot; Lab 06</span>
+            <h2>MRE Torsional Vibration Isolator</h2>
+            <p>Inspired by Dr. Praveen Shenoy's Granted Patent (563104) &amp; Ph.D. at NITK! Apply a magnetic field to stiffen a shear-mode MRE coupling and detune resonance.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('aero')">
           <div>
             <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Aeronautical &middot; Lab 05</span>
             <h2>Airfoil Wind Tunnel &amp; Stall</h2>
@@ -610,25 +653,16 @@
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('mre')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Smart Materials &middot; Lab 06</span>
-            <h2>MRE Vibration Isolation Lab</h2>
-            <p>Inspired by Dr. Praveen Shenoy's research! Turn on a magnetic field to stiffen a Magnetorheological Elastomer mount and stop resonance shaking.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" onclick="showView('pid')">
+        <button class="lab-card" data-hubcat="aero" onclick="showView('pid')">
           <div>
             <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Flight Control &middot; Lab 07</span>
             <h2>Quadcopter &amp; 3-DOF PID Stability</h2>
-            <p>Inspired by Dr. Praveen Shenoy's 3-DOF Helicopter &amp; UAV control work! Tune K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub> and blast wind gusts to see real-time stabilization.</p>
+            <p>Inspired by Dr. Praveen Shenoy's 3-DOF Hover HIL &amp; Co-Axial Rotor Patent! Tune K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub> and blast wind gusts to watch real-time stabilization.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" onclick="showView('nozzle')">
+        <button class="lab-card" data-hubcat="aero" onclick="showView('nozzle')">
           <div>
             <span class="tag" style="background:var(--red-soft);color:var(--red);">Propulsion &middot; Lab 08</span>
             <h2>Rocket &amp; Jet Mach Nozzle Lab</h2>
@@ -637,11 +671,47 @@
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" style="border-color:#F4B9BA;" onclick="showView('battle')">
+        <button class="lab-card" data-hubcat="core" onclick="showView('circuits')">
+          <div>
+            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Electrical &middot; Lab 01</span>
+            <h2>Live Circuit Sandbox</h2>
+            <p>Watch electrons flow faster as voltage rises, compare Series vs. Parallel bulbs, and see Ohm's Law &amp; Power in real time.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="core" onclick="showView('beam')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Mechanics &middot; Lab 02</span>
+            <h2>Beam Bending &amp; Load Lab</h2>
+            <p>Slide a heavy load across a bridge beam to see support reactions, beam sag, Bending Moment Diagram, and Factor of Safety update live.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="core" onclick="showView('signals')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Signals &middot; Lab 03</span>
+            <h2>Wave &amp; Fourier Oscilloscope</h2>
+            <p>Tune amplitude &amp; frequency, add odd harmonics to watch a sine wave morph into a square wave, and test a live noise filter.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="core" onclick="showView('calculus')">
+          <div>
+            <span class="tag" style="background:var(--green-soft);color:var(--green);">Engineering Math &middot; Lab 04</span>
+            <h2>Calculus Alive: Slope &amp; Area</h2>
+            <p>Slide a tangent line across engineering curves to feel derivatives (dy/dx), and increase Riemann rectangles to watch integrals converge.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="battle" style="border-color:#F4B9BA;" onclick="showView('battle')">
           <div>
             <span class="tag" style="background:var(--red-soft);color:var(--red);">Live Smartboard Mode &middot; 2 Teams</span>
             <h2>Engineering Tug-of-War Quiz</h2>
-            <p>Split the lecture hall into two teams! Fast head-to-head questions across Aeronautics, PID Control, Propulsion, MREs, Circuits, Mechanics &amp; Math.</p>
+            <p>Split the lecture hall into two teams! Fast head-to-head questions across Vibrations &amp; MREs, Modal Analysis, Aeronautics, PID Control, Circuits, Mechanics &amp; Math.</p>
           </div>
           <span class="card-go" style="color:var(--red);">Launch Classroom Battle &rarr;</span>
         </button>
@@ -917,7 +987,7 @@
     <div class="container">
       <div class="lab-header">
         <div>
-          <div class="eyebrow">Lab 06 &middot; Smart Materials &amp; Vibration Control (Dr. Praveen Shenoy's Research)</div>
+          <div class="eyebrow">Lab 06 &middot; Smart Materials &amp; Vibration Control (Dr. Praveen Shenoy's Patent 563104 &amp; NITK Ph.D.)</div>
           <h1>Magnetorheological Elastomer (MRE) Vibration Isolator</h1>
           <p>When a rotating shaft hits its natural frequency, resonance causes violent shaking. Turn up the magnetic field to stiffen the smart MRE coupling on demand and detune resonance!</p>
         </div>
@@ -1077,6 +1147,249 @@
     </div>
   </section>
 
+  <!-- ==================== LAB 9: SDOF FREE & DAMPED VIBRATION ==================== -->
+  <section id="view-sdof" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 09 &middot; Mechanical Vibrations &middot; SDOF Dynamics</div>
+          <h1>SDOF Free &amp; Damped Vibration Lab</h1>
+          <p>Pluck a spring-mass-damper system and sweep damping ratio (&zeta;) from pure undamped oscillation to critical and overdamped return—watching the decay envelope and logarithmic decrement live.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="sdofPluck()">&#9654; Pluck &amp; Release</button>
+          <button class="btn" onclick="sdofPreset(0.00)">Undamped (&zeta;=0)</button>
+          <button class="btn" onclick="sdofPreset(0.12)">Underdamped (0.12)</button>
+          <button class="btn" onclick="sdofPreset(1.00)">Critical (1.0)</button>
+          <button class="btn" onclick="sdofPreset(1.60)">Overdamped (1.6)</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Spring-Mass-Damper Rig &amp; Time Response x(t)</span>
+            <span id="sdofStatus" style="color:var(--blue);">Underdamped Oscillation</span>
+          </div>
+          <canvas id="sdofCanvas" class="sim-canvas" width="640" height="340"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Natural Freq (f<sub>n</sub>)</div><div class="metric-val" id="mSdofFn">1.59 Hz</div></div>
+            <div class="metric"><div class="metric-label">Damped Freq (f<sub>d</sub>)</div><div class="metric-val" id="mSdofFd">1.58 Hz</div></div>
+            <div class="metric"><div class="metric-label">Damping Coeff (c)</div><div class="metric-val" id="mSdofC">4.80 N&middot;s/m</div></div>
+            <div class="metric"><div class="metric-label">Log Decrement (&delta;)</div><div class="metric-val" id="mSdofDel">0.76</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>SDOF System Parameters</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Mass (m)</span><code id="lblSdofM">2.0 kg</code></div>
+            <input id="slSdofM" type="range" min="0.5" max="10.0" step="0.5" value="2.0" oninput="updateSdof(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Spring Stiffness (k)</span><code id="lblSdofK">200 N/m</code></div>
+            <input id="slSdofK" type="range" min="20" max="400" step="10" value="200" oninput="updateSdof(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Damping Ratio (&zeta; = c / c<sub>c</sub>)</span><code id="lblSdofZ">0.12</code></div>
+            <input id="slSdofZ" type="range" min="0.00" max="2.00" step="0.02" value="0.12" oninput="updateSdof(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Initial Pluck Displacement (x<sub>0</sub>)</span><code id="lblSdofX0">40 mm</code></div>
+            <input id="slSdofX0" type="range" min="10" max="50" step="5" value="40" oninput="updateSdof(true)">
+          </div>
+
+          <div class="formula-bar">m&middot;x&Prime; + c&middot;x&prime; + k&middot;x = 0 &nbsp;|&nbsp; &omega;<sub>n</sub> = &radic;(k/m) &nbsp;|&nbsp; &delta; = 2&pi;&zeta;/&radic;(1-&zeta;&sup2;)</div>
+
+          <div class="callout" id="sdofInsight">
+            <strong>Try this in class:</strong> Compare <strong>Critical (&zeta; = 1.0)</strong> vs <strong>Overdamped (&zeta; = 1.6)</strong>. Notice that Critically Damped returns to equilibrium <em>fastest</em> without overshooting—which is why car door closers and precision gauges target &zeta; &approx; 0.7–1.0!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 10: 2-DOF TUNED MASS DAMPER (TMD) ==================== -->
+  <section id="view-tmd" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 10 &middot; Multi-DOF Vibrations &middot; Passive Attenuation</div>
+          <h1>2-DOF Tuned Mass Damper (Vibration Absorber) Lab</h1>
+          <p>When a machine hits resonance at 20 Hz, attach a tuned secondary absorber mass (m<sub>2</sub>) to split the peak in two and cancel primary shaking via out-of-phase motion!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn active-toggle" id="btnTmdOn" onclick="toggleTmdActive()">Absorber (TMD): ON</button>
+          <button class="btn" onclick="tmdPreset('frahm')">Undamped Anti-Resonance</button>
+          <button class="btn primary" onclick="tmdPreset('denhartog')">Optimal Den Hartog TMD</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>2-DOF Stacked Rig &amp; Split-Peak Frequency Response</span>
+            <span id="tmdStatus" style="color:var(--green);">&#10003; Primary Resonance Cancelled!</span>
+          </div>
+          <canvas id="tmdCanvas" class="sim-canvas" width="640" height="340"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Primary Amp |X<sub>1</sub>/X<sub>st</sub>|</div><div class="metric-val" id="mTmdX1">0.35&times;</div></div>
+            <div class="metric"><div class="metric-label">Absorber Amp |X<sub>2</sub>/X<sub>st</sub>|</div><div class="metric-val" id="mTmdX2">6.40&times;</div></div>
+            <div class="metric"><div class="metric-label">Vibration Drop</div><div class="metric-val" id="mTmdDrop">-97%</div></div>
+            <div class="metric"><div class="metric-label">Split Peaks (f<sub>I</sub>, f<sub>II</sub>)</div><div class="metric-val" id="mTmdSplit">16.6 / 24.1</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Primary Machine (f<sub>1</sub> = 20 Hz) &amp; Absorber Tuning</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Excitation Frequency (f)</span><code id="lblTmdF">20.0 Hz</code></div>
+            <input id="slTmdF" type="range" min="10.0" max="32.0" step="0.2" value="20.0" oninput="updateTmd()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Absorber Mass Ratio (&mu; = m<sub>2</sub> / m<sub>1</sub>)</span><code id="lblTmdMu">0.15</code></div>
+            <input id="slTmdMu" type="range" min="0.05" max="0.30" step="0.01" value="0.15" oninput="updateTmd()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Tuning Ratio (&beta; = f<sub>a</sub> / f<sub>1</sub>)</span><code id="lblTmdBeta">1.00</code></div>
+            <input id="slTmdBeta" type="range" min="0.75" max="1.25" step="0.01" value="1.00" oninput="updateTmd()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Absorber Damping (&zeta;<sub>2</sub>)</span><code id="lblTmdZ2">0.02</code></div>
+            <input id="slTmdZ2" type="range" min="0.00" max="0.30" step="0.01" value="0.02" oninput="updateTmd()">
+          </div>
+
+          <div class="formula-bar">Den Hartog Optimal: &beta;<sub>opt</sub> = 1/(1+&mu;) &nbsp;|&nbsp; &zeta;<sub>2,opt</sub> = &radic;(3&mu; / 8(1+&mu;))</div>
+
+          <div class="callout" id="tmdInsight">
+            <strong>Watch the Magic:</strong> Toggle <strong>Absorber: OFF / ON</strong> while at <strong>20.0 Hz</strong>. When tuned (&beta; = 1.0, &zeta;<sub>2</sub> &approx; 0), the small mass m<sub>2</sub> oscillates 180&deg; out of phase—creating an equal and opposite force that holds the heavy machine m<sub>1</sub> almost completely still!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 11: IMPACT HAMMER & CANTILEVER MODAL ANALYSIS ==================== -->
+  <section id="view-modal" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 11 &middot; Experimental Modal Analysis (Dr. Praveen Shenoy's LabVIEW &amp; EMA Research)</div>
+          <h1>Cantilever Beam Impact Hammer &amp; Modal Analysis Lab</h1>
+          <p>Strike a clamped cantilever beam with a virtual impact hammer! Inspect Euler–Bernoulli Modes 1, 2 &amp; 3, locate stationary nodal points, and read live IEPE accelerometer ring-down &amp; FRF frequency peaks.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="triggerHammerStrike()">&#128296; Strike Impact Hammer!</button>
+          <button class="btn active-toggle" id="btnModeAll" onclick="setModalMode(0)">All Modes</button>
+          <button class="btn" id="btnMode1" onclick="setModalMode(1)">Mode 1</button>
+          <button class="btn" id="btnMode2" onclick="setModalMode(2)">Mode 2</button>
+          <button class="btn" id="btnMode3" onclick="setModalMode(3)">Mode 3</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Cantilever Beam Mode Shapes + Accelerometer Ring-Down &amp; FRF</span>
+            <span id="modalStatus" style="color:var(--blue);">All 3 Bending Modes Active</span>
+          </div>
+          <canvas id="modalCanvas" class="sim-canvas" width="640" height="360"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Mode 1 Freq (f<sub>1</sub>)</div><div class="metric-val" id="mModF1">18.4 Hz</div></div>
+            <div class="metric"><div class="metric-label">Mode 2 Freq (f<sub>2</sub>)</div><div class="metric-val" id="mModF2">115.2 Hz</div></div>
+            <div class="metric"><div class="metric-label">Mode 3 Freq (f<sub>3</sub>)</div><div class="metric-val" id="mModF3">322.5 Hz</div></div>
+            <div class="metric"><div class="metric-label">Modal Damping (&zeta;)</div><div class="metric-val" id="mModZ">1.5%</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Remote Vibration Lab Setup (Beam &amp; Sensor)</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Beam Material / Smart Core</span><code id="lblModMat">Aluminum 6061</code></div>
+            <select id="selModMat" class="btn" style="width:100%;text-align:left;padding:9px 12px;" onchange="updateModal(true)">
+              <option value="alu" selected>Aluminum 6061 (Non-Magnetic Reference)</option>
+              <option value="steel">Mild Steel (High Stiffness E = 200 GPa)</option>
+              <option value="mre0">MRE Sandwich Composite (B = 0 mT — Soft)</option>
+              <option value="mre15">MRE Sandwich Composite (B = 15 mT — Magnetized!)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Beam Free Length (L)</span><code id="lblModL">0.45 m</code></div>
+            <input id="slModL" type="range" min="0.25" max="0.65" step="0.05" value="0.45" oninput="updateModal(true)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Tip Sensor / Added Mass (m<sub>tip</sub>)</span><code id="lblModTip">0 g</code></div>
+            <input id="slModTip" type="range" min="0" max="150" step="10" value="0" oninput="updateModal(true)">
+          </div>
+
+          <div class="formula-bar">f<sub>n</sub> = (&lambda;<sub>n</sub>&sup2; / 2&pi;L&sup2;)&radic;(EI / &rho;A) &nbsp;|&nbsp; Ratio f<sub>1</sub>:f<sub>2</sub>:f<sub>3</sub> = 1 : 6.27 : 17.55</div>
+
+          <div class="callout" id="modalInsight">
+            <strong>Try Dr. Shenoy's MRE Sandwich Experiment:</strong> Switch material between <strong>MRE Sandwich (B = 0 mT)</strong> and <strong>(B = 15 mT)</strong>, then click <strong>Strike Impact Hammer</strong>! Watch all three FRF peaks shift right as the magnetic field stiffens the sandwich beam, while faster ring-down shows higher viscoelastic damping!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 12: ROTATING UNBALANCE & POWER-TOOL HAVS ==================== -->
+  <section id="view-rotor" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 12 &middot; Rotating Machinery &amp; Hand-Arm Vibration (Dr. Praveen Shenoy's Consultancy &amp; Sage/IoP Research)</div>
+          <h1>Rotating Unbalance, Critical Speed &amp; Fuzzy MRE Lab</h1>
+          <p>Spin an unbalanced motor or power-tool rotor past its critical speed (1500 RPM). See why unbalance force grows with &omega;&sup2;, and activate Smart Fuzzy MRE Control to crush resonance &amp; protect hands!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn" onclick="rotorPreset('sub')">Sub-Critical (800 RPM)</button>
+          <button class="btn" onclick="rotorPreset('crit')" style="border-color:#F4B9BA;color:var(--red);">Critical Speed (1500 RPM)</button>
+          <button class="btn" onclick="rotorPreset('super')">Super-Critical (3000 RPM)</button>
+          <button class="btn primary" onclick="rotorPreset('fuzzy')">&#9889; Enable Fuzzy MRE</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Unbalanced Rotor Rig &amp; Speed-Sweep Response Curve</span>
+            <span id="rotorStatus" style="color:var(--red);">&#9888; Critical Speed Resonance!</span>
+          </div>
+          <canvas id="rotorCanvas" class="sim-canvas" width="640" height="340"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Rotor Speed (N)</div><div class="metric-val" id="mRotRpm">1500 RPM</div></div>
+            <div class="metric"><div class="metric-label">Unbalance Force (F<sub>u</sub>)</div><div class="metric-val" id="mRotF">6.17 N</div></div>
+            <div class="metric"><div class="metric-label">ISO RMS Velocity</div><div class="metric-val" id="mRotVel">11.2 mm/s</div></div>
+            <div class="metric"><div class="metric-label">Hand-Arm Accel (a<sub>rms</sub>)</div><div class="metric-val" id="mRotAcc">1.76 m/s&sup2;</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Rotor Speed &amp; Isolation Mount Mode</span></div>
+          <div class="toggle-row">
+            <button class="btn active-toggle" id="btnRotPass" onclick="setRotorMode('passive')">Passive Rubber</button>
+            <button class="btn" id="btnRotDamp" onclick="setRotorMode('damped')">High-Damping Mount</button>
+            <button class="btn" id="btnRotFuzzy" onclick="setRotorMode('fuzzy')">Smart MRE (Fuzzy)</button>
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Shaft Speed (N)</span><code id="lblRotN">1500 RPM (25.0 Hz)</code></div>
+            <input id="slRotN" type="range" min="300" max="3600" step="30" value="1500" oninput="updateRotor()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Eccentric Unbalance (m<sub>e</sub>&middot;e)</span><code id="lblRotMe">25 g&middot;cm</code></div>
+            <input id="slRotMe" type="range" min="5" max="60" step="5" value="25" oninput="updateRotor()">
+          </div>
+
+          <div class="formula-bar">F<sub>u</sub> = m<sub>e</sub>&middot;e&middot;&omega;&sup2; &nbsp;|&nbsp; X = (m<sub>e</sub>e/M)&middot;r&sup2; / &radic;((1-r&sup2;)&sup2; + (2&zeta;r)&sup2;)</div>
+
+          <div class="callout" id="rotorInsight">
+            <strong>Industrial &amp; Power-Tool Insight:</strong> At <strong>1500 RPM (25 Hz)</strong>, shaft rotation matches the passive mount's critical speed, spiking ISO vibration velocity into the Danger zone. Click <strong>Smart MRE (Fuzzy)</strong> to let the controller shift stiffness near resonance and soften again above 2000 RPM!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== 2-TEAM CLASSROOM ENGINEERING BATTLE ==================== -->
   <section id="view-battle" class="view">
     <div class="battle-wrap">
@@ -1090,7 +1403,8 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <select id="bTopic" class="btn" onchange="resetBattle()">
             <option value="all">All Engineering Subjects</option>
-            <option value="aero">Aeronautics &amp; Smart MREs</option>
+            <option value="vib">Vibrations, Modal &amp; Smart MREs</option>
+            <option value="aero">Aeronautics, PID &amp; Propulsion</option>
             <option value="circuits">Circuits &amp; Ohm's Law</option>
             <option value="mechanics">Mechanics &amp; Units</option>
             <option value="signals">Signals &amp; Waves</option>
@@ -1196,6 +1510,15 @@
       else document.exitFullscreen?.();
     }
 
+    function filterHub(cat, btn) {
+      document.querySelectorAll('.hub-fbtn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.lab-card[data-hubcat]').forEach(card => {
+        const c = card.dataset.hubcat;
+        card.style.display = (cat === 'all' || c === cat) ? 'flex' : 'none';
+      });
+    }
+
     function showView(v) {
       currentView = v;
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
@@ -1211,6 +1534,10 @@
       if (v === 'mre') updateMre();
       if (v === 'pid') updatePidParams(false);
       if (v === 'nozzle') updateNozzle();
+      if (v === 'sdof') updateSdof(false);
+      if (v === 'tmd') updateTmd();
+      if (v === 'modal') updateModal(false);
+      if (v === 'rotor') updateRotor();
       if (v === 'battle' && !bInitialized) resetBattle();
     }
 
@@ -2447,13 +2774,889 @@
       requestAnimationFrame(drawNozzleFrame);
     }
 
+    /* ================= SHARED HELPER: DRAW COIL SPRING & DASHPOT ================= */
+    function drawCoilSpring(ctx, x, y1, y2, coils, width, color) {
+      ctx.strokeStyle = color || '#334155';
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      const pad = 8;
+      const sy1 = y1 + pad, sy2 = y2 - pad;
+      const span = Math.max(10, sy2 - sy1);
+      ctx.lineTo(x, sy1);
+      for (let i = 0; i < coils; i++) {
+        const yy1 = sy1 + ((i + 0.25) / coils) * span;
+        const yy2 = sy1 + ((i + 0.75) / coils) * span;
+        ctx.lineTo(x - width, yy1);
+        ctx.lineTo(x + width, yy2);
+      }
+      ctx.lineTo(x, sy2);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+    }
+
+    function drawDashpot(ctx, x, yTop, yBot, zetaColor) {
+      const mid = (yTop + yBot) * 0.5;
+      const cylTop = yTop + Math.max(14, (yBot - yTop) * 0.28);
+      const cylH = Math.max(24, Math.min(48, (yBot - yTop) * 0.44));
+      ctx.strokeStyle = zetaColor || '#1D5CD6';
+      ctx.lineWidth = 2.4;
+      // Top rod to piston
+      ctx.beginPath();
+      ctx.moveTo(x, yTop);
+      ctx.lineTo(x, mid);
+      ctx.stroke();
+      // Piston plate
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, mid);
+      ctx.lineTo(x + 9, mid);
+      ctx.stroke();
+      // Cylinder U-housing from bottom
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x - 13, cylTop);
+      ctx.lineTo(x - 13, cylTop + cylH);
+      ctx.lineTo(x + 13, cylTop + cylH);
+      ctx.lineTo(x + 13, cylTop);
+      ctx.moveTo(x, cylTop + cylH);
+      ctx.lineTo(x, yBot);
+      ctx.stroke();
+    }
+
+    /* ================= LAB 9: SDOF FREE & DAMPED VIBRATION ================= */
+    let sdofSt = { m: 2.0, k: 200, zeta: 0.12, x0: 40, wn: 10, wd: 9.93, t: 0 };
+
+    function evalSdofX(t, st) {
+      const { wn, zeta, x0 } = st;
+      if (zeta < 0.999) {
+        const wd = wn * Math.sqrt(1 - zeta * zeta);
+        return x0 * Math.exp(-zeta * wn * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
+      } else if (zeta <= 1.001) {
+        return x0 * (1 + wn * t) * Math.exp(-wn * t);
+      } else {
+        const s = Math.sqrt(zeta * zeta - 1);
+        const r1 = wn * (-zeta + s);
+        const r2 = wn * (-zeta - s);
+        return x0 * (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1);
+      }
+    }
+
+    function sdofPluck() {
+      sdofSt.t = 0;
+      playTone(440, 0.09);
+    }
+
+    function sdofPreset(z) {
+      document.getElementById('slSdofZ').value = z.toFixed(2);
+      updateSdof(true);
+    }
+
+    function updateSdof(resetClock) {
+      const m = parseFloat(document.getElementById('slSdofM').value);
+      const k = parseFloat(document.getElementById('slSdofK').value);
+      const zeta = parseFloat(document.getElementById('slSdofZ').value);
+      const x0 = parseFloat(document.getElementById('slSdofX0').value);
+
+      const wn = Math.sqrt(k / m);
+      const fn = wn / (2 * Math.PI);
+      const wd = zeta < 1 ? wn * Math.sqrt(1 - zeta * zeta) : 0;
+      const fd = wd / (2 * Math.PI);
+      const c = 2 * zeta * Math.sqrt(k * m);
+      const delta = (zeta > 0 && zeta < 1) ? (2 * Math.PI * zeta) / Math.sqrt(1 - zeta * zeta) : null;
+
+      sdofSt = { m, k, zeta, x0, wn, wd, t: resetClock ? 0 : sdofSt.t };
+
+      document.getElementById('lblSdofM').textContent = m.toFixed(1) + ' kg';
+      document.getElementById('lblSdofK').textContent = k + ' N/m';
+      document.getElementById('lblSdofZ').textContent = zeta.toFixed(2);
+      document.getElementById('lblSdofX0').textContent = x0 + ' mm';
+
+      document.getElementById('mSdofFn').textContent = fn.toFixed(2) + ' Hz';
+      document.getElementById('mSdofFd').textContent = zeta < 1 ? fd.toFixed(2) + ' Hz' : 'Non-osc.';
+      document.getElementById('mSdofC').textContent = c.toFixed(2) + ' N·s/m';
+      document.getElementById('mSdofDel').textContent = zeta === 0 ? '0.00' : (delta !== null ? delta.toFixed(2) : 'N/A');
+
+      const st = document.getElementById('sdofStatus');
+      const ins = document.getElementById('sdofInsight');
+      if (zeta < 0.005) {
+        st.textContent = 'Undamped Harmonic Motion (ζ = 0)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Zero Energy Loss (ζ = 0):</strong> With no damper, the mass oscillates forever at f<sub>n</sub> = ' + fn.toFixed(2) + ' Hz exchanging kinetic and spring potential energy endlessly!';
+      } else if (zeta < 0.99) {
+        st.textContent = 'Underdamped Ring-Down (0 < ζ < 1)';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Underdamped Oscillation (ζ = ' + zeta.toFixed(2) + '):</strong> Peaks shrink exponentially inside the dashed envelope ±x<sub>0</sub>e<sup>-ζωₙt</sup>. Measuring any two successive peaks gives the Logarithmic Decrement <strong>δ = ' + delta.toFixed(2) + '</strong>!';
+      } else if (zeta <= 1.03) {
+        st.textContent = '✓ Critically Damped (ζ = 1.00 — Fastest Return!)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Critical Damping (ζ = 1.0):</strong> The fastest possible return to equilibrium with <em>zero</em> overshoot! Ideal for precision instruments, suspension tuning, and recoil absorbers.';
+      } else {
+        st.textContent = 'Overdamped Sluggish Return (ζ > 1)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Overdamped (ζ = ' + zeta.toFixed(2) + '):</strong> Too much viscous drag slows the mass down—it creeps back to zero much slower than Critical Damping!';
+      }
+    }
+
+    function drawSdofFrame() {
+      if (currentView === 'sdof') {
+        const c = document.getElementById('sdofCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        const tMax = 5.0;
+        sdofSt.t += 0.016;
+        if (sdofSt.t > tMax) sdofSt.t = 0;
+
+        const curXmm = evalSdofX(sdofSt.t, sdofSt);
+        const dispPx = (curXmm / 50) * 62;
+
+        // Left: Ceiling + Spring + Dashpot + Mass (x: 20..235)
+        const rigX = 128, ceilY = 38, eqY = 190;
+        const massY = eqY + dispPx;
+
+        // Ceiling hatch
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(58, ceilY - 12, 140, 12);
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('SDOF RIG (m-k-c)', rigX, 20);
+
+        // Equilibrium dashed line
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(42, eqY + 26); ctx.lineTo(220, eqY + 26); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#64748B'; ctx.font = '600 10px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText('x=0', 42, eqY + 22);
+
+        // Spring (left) and Dashpot (right)
+        drawCoilSpring(ctx, rigX - 28, ceilY, massY, 7, 11, '#1E293B');
+        const dCol = sdofSt.zeta < 0.01 ? '#CBD5E1' : (sdofSt.zeta > 1.03 ? '#CC3336' : '#1D5CD6');
+        drawDashpot(ctx, rigX + 28, ceilY, massY, dCol);
+
+        // Mass block
+        ctx.fillStyle = sdofSt.zeta <= 1.03 && sdofSt.zeta >= 0.99 ? '#E6F5ED' : '#EBF2FF';
+        ctx.strokeStyle = sdofSt.zeta <= 1.03 && sdofSt.zeta >= 0.99 ? '#16794B' : '#1D5CD6';
+        ctx.lineWidth = 3;
+        ctx.fillRect(rigX - 46, massY, 92, 52);
+        ctx.strokeRect(rigX - 46, massY, 92, 52);
+        ctx.fillStyle = '#132030'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`m=${sdofSt.m.toFixed(1)}kg`, rigX, massY + 24);
+        ctx.font = '600 10px JetBrains Mono, monospace'; ctx.fillStyle = '#526173';
+        ctx.fillText(`x=${curXmm.toFixed(1)}mm`, rigX, massY + 41);
+
+        // Right: Time-Domain Response Plot x(t) (x: 262..620, y: 42..294)
+        const gx = 262, gy = 42, gw = 358, gh = 250;
+        const midY = gy + gh / 2;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.strokeRect(gx, gy, gw, gh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx, midY); ctx.lineTo(gx + gw, midY); ctx.stroke();
+
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('FREE VIBRATION RESPONSE x(t) & DECAY ENVELOPE', gx + gw / 2, 26);
+        ctx.fillText('Time t: 0.0 s ───────────── 5.0 s', gx + gw / 2, gy + gh + 20);
+
+        const tToX = (tt) => gx + (tt / tMax) * gw;
+        const xToY = (xmm) => midY - (xmm / 55) * (gh / 2 - 14);
+
+        // Exponential envelope if underdamped (0 < zeta < 1)
+        if (sdofSt.zeta > 0.005 && sdofSt.zeta < 0.99) {
+          ctx.strokeStyle = 'rgba(185, 107, 8, 0.65)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+          [1, -1].forEach(sign => {
+            ctx.beginPath();
+            for (let i = 0; i <= 160; i++) {
+              const tt = (i / 160) * tMax;
+              const env = sign * sdofSt.x0 * Math.exp(-sdofSt.zeta * sdofSt.wn * tt);
+              const px = tToX(tt), py = xToY(env);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+        }
+
+        // Exact response curve x(t)
+        ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const tt = (i / 240) * tMax;
+          const px = tToX(tt), py = xToY(evalSdofX(tt, sdofSt));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live moving tracer dot
+        const dotX = tToX(sdofSt.t), dotY = xToY(curXmm);
+        ctx.strokeStyle = 'rgba(204, 51, 54, 0.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(dotX, gy); ctx.lineTo(dotX, gy + gh); ctx.stroke();
+        ctx.fillStyle = '#CC3336';
+        ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      requestAnimationFrame(drawSdofFrame);
+    }
+
+    /* ================= LAB 10: 2-DOF TUNED MASS DAMPER (TMD) ================= */
+    let tmdActive = true, tmdPhase = 0;
+    let tmdSt = { f: 20.0, mu: 0.15, beta: 1.0, z2: 0.02, amp1: 0.35, ph1: 0, amp2: 6.4, ph2: Math.PI, baseAmp: 12.5, f1Split: 16.6, f2Split: 24.1 };
+
+    function solve2Dof(freq, mu, beta, z2, active) {
+      const f1 = 20.0, z1 = 0.04;
+      const g = freq / f1;
+      if (!active) {
+        const re = 1 - g * g, im = 2 * z1 * g;
+        const mag2 = re * re + im * im;
+        const x1Re = re / mag2, x1Im = -im / mag2;
+        return { amp1: Math.hypot(x1Re, x1Im), ph1: Math.atan2(x1Im, x1Re), amp2: 0, ph2: 0 };
+      }
+      // Complex coefficients: A*X1 - B*X2 = 1, -C*X1 + D*X2 = 0
+      const aRe = 1 + mu * beta * beta - g * g;
+      const aIm = 2 * z1 * g + 2 * mu * z2 * beta * g;
+      const bRe = mu * beta * beta;
+      const bIm = 2 * mu * z2 * beta * g;
+      const cRe = beta * beta;
+      const cIm = 2 * z2 * beta * g;
+      const dRe = beta * beta - g * g;
+      const dIm = 2 * z2 * beta * g;
+
+      // det = A*D - B*C
+      const adRe = aRe * dRe - aIm * dIm, adIm = aRe * dIm + aIm * dRe;
+      const bcRe = bRe * cRe - bIm * cIm, bcIm = bRe * cIm + bIm * cRe;
+      const detRe = adRe - bcRe, detIm = adIm - bcIm;
+      const detMag2 = detRe * detRe + detIm * detIm + 1e-12;
+
+      const x1Re = (dRe * detRe + dIm * detIm) / detMag2;
+      const x1Im = (dIm * detRe - dRe * detIm) / detMag2;
+      const x2Re = (cRe * detRe + cIm * detIm) / detMag2;
+      const x2Im = (cIm * detRe - cRe * detIm) / detMag2;
+
+      return {
+        amp1: Math.hypot(x1Re, x1Im), ph1: Math.atan2(x1Im, x1Re),
+        amp2: Math.hypot(x2Re, x2Im), ph2: Math.atan2(x2Im, x2Re)
+      };
+    }
+
+    function toggleTmdActive() {
+      tmdActive = !tmdActive;
+      const b = document.getElementById('btnTmdOn');
+      b.textContent = tmdActive ? 'Absorber (TMD): ON' : 'Absorber (TMD): OFF';
+      b.classList.toggle('active-toggle', tmdActive);
+      updateTmd();
+    }
+
+    function tmdPreset(kind) {
+      tmdActive = true;
+      const b = document.getElementById('btnTmdOn');
+      b.textContent = 'Absorber (TMD): ON'; b.classList.add('active-toggle');
+      const mu = parseFloat(document.getElementById('slTmdMu').value);
+      if (kind === 'frahm') {
+        document.getElementById('slTmdF').value = 20.0;
+        document.getElementById('slTmdBeta').value = 1.00;
+        document.getElementById('slTmdZ2').value = 0.00;
+      } else if (kind === 'denhartog') {
+        const bOpt = 1 / (1 + mu);
+        const zOpt = Math.sqrt((3 * mu) / (8 * (1 + mu)));
+        document.getElementById('slTmdF').value = 20.0;
+        document.getElementById('slTmdBeta').value = bOpt.toFixed(2);
+        document.getElementById('slTmdZ2').value = zOpt.toFixed(2);
+      }
+      updateTmd();
+    }
+
+    function updateTmd() {
+      const f = parseFloat(document.getElementById('slTmdF').value);
+      const mu = parseFloat(document.getElementById('slTmdMu').value);
+      const beta = parseFloat(document.getElementById('slTmdBeta').value);
+      const z2 = parseFloat(document.getElementById('slTmdZ2').value);
+
+      document.getElementById('lblTmdF').textContent = f.toFixed(1) + ' Hz';
+      document.getElementById('lblTmdMu').textContent = mu.toFixed(2);
+      document.getElementById('lblTmdBeta').textContent = beta.toFixed(2);
+      document.getElementById('lblTmdZ2').textContent = z2.toFixed(2);
+
+      const res = solve2Dof(f, mu, beta, z2, tmdActive);
+      const base = solve2Dof(f, mu, beta, z2, false);
+      const drop = base.amp1 > 0.01 ? ((base.amp1 - res.amp1) / base.amp1) * 100 : 0;
+
+      // Exact undamped split natural frequencies (roots of g^4 - (1 + (1+mu)*beta^2)g^2 + beta^2 = 0)
+      const b2 = beta * beta;
+      const sum = 1 + (1 + mu) * b2;
+      const disc = Math.sqrt(Math.max(0, sum * sum - 4 * b2));
+      const f1Split = 20.0 * Math.sqrt(Math.max(0.05, 0.5 * (sum - disc)));
+      const f2Split = 20.0 * Math.sqrt(Math.max(0.05, 0.5 * (sum + disc)));
+
+      tmdSt = { f, mu, beta, z2, ...res, baseAmp: base.amp1, f1Split, f2Split };
+
+      document.getElementById('mTmdX1').textContent = res.amp1.toFixed(2) + '×';
+      document.getElementById('mTmdX2').textContent = tmdActive ? res.amp2.toFixed(2) + '×' : 'OFF';
+      document.getElementById('mTmdDrop').textContent = tmdActive ? (drop >= 0 ? '-' + drop.toFixed(0) + '%' : '+' + Math.abs(drop).toFixed(0) + '%') : '0%';
+      document.getElementById('mTmdSplit').textContent = tmdActive ? `${f1Split.toFixed(1)} / ${f2Split.toFixed(1)}` : '20.0 Hz';
+
+      const st = document.getElementById('tmdStatus');
+      const ins = document.getElementById('tmdInsight');
+      if (!tmdActive) {
+        st.textContent = res.amp1 > 4 ? '⚠ No TMD — Severe Resonance!' : 'Passive 1-DOF System';
+        st.style.color = res.amp1 > 4 ? 'var(--red)' : 'var(--muted)';
+        ins.className = res.amp1 > 4 ? 'callout warn' : 'callout';
+        ins.innerHTML = '<strong>Absorber Detached:</strong> Right now the primary machine has a single sharp resonance peak at <strong>20.0 Hz</strong> (12.5× amplification!). Click <strong>Absorber: OFF → ON</strong> to watch the TMD neutralize it!';
+      } else if (res.amp1 < 1.2) {
+        st.textContent = '✓ Anti-Resonance Notch — Machine Stabilized!';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Vibration Absorbed!</strong> The small secondary mass m<sub>2</sub> (' + Math.round(mu * 100) + '% of m<sub>1</sub>) oscillates out of phase, cutting primary shaking by <strong>' + Math.max(0, drop).toFixed(0) + '%</strong>! Try sweeping f toward ' + f1Split.toFixed(1) + ' or ' + f2Split.toFixed(1) + ' Hz to see the two new split peaks.';
+      } else if (res.amp1 > 4.5) {
+        st.textContent = '⚠ Hitting Split Resonance Peak!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Split-Peak Tradeoff!</strong> Adding an undamped absorber creates two side peaks at <strong>' + f1Split.toFixed(1) + ' Hz</strong> and <strong>' + f2Split.toFixed(1) + ' Hz</strong>. Click <strong>Optimal Den Hartog TMD</strong> to add optimal absorber damping and flatten both peaks!';
+      } else {
+        st.textContent = 'Broadband Damped TMD Active';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Broadband Control:</strong> With absorber damping ζ<sub>2</sub> = ' + z2.toFixed(2) + ', both split peaks stay bounded across the entire frequency band—exactly how skyscrapers and turbine dampers are designed!';
+      }
+    }
+
+    function drawTmdFrame() {
+      if (currentView === 'tmd') {
+        const c = document.getElementById('tmdCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        tmdPhase += 0.14 * (tmdSt.f / 20.0);
+
+        // Left side: 2-DOF Stacked Rig (x: 20..248)
+        const rx = 132, groundY = 300, m1BaseY = 188, m2BaseY = 86;
+        const px1 = Math.max(-28, Math.min(28, tmdSt.amp1 * 3.8 * Math.sin(tmdPhase + tmdSt.ph1)));
+        const px2 = tmdActive ? Math.max(-32, Math.min(32, tmdSt.amp2 * 3.4 * Math.sin(tmdPhase + tmdSt.ph2))) : 0;
+        const y1 = m1BaseY + px1;
+        const y2 = m2BaseY + px2;
+
+        ctx.fillStyle = '#475569'; ctx.fillRect(58, groundY, 148, 12);
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('2-DOF MACHINE + TMD RIG', rx, 20);
+
+        // Primary spring & damper (ground -> m1)
+        drawCoilSpring(ctx, rx - 24, y1 + 52, groundY, 6, 10, '#334155');
+        drawDashpot(ctx, rx + 24, y1 + 52, groundY, '#64748B');
+
+        // Primary Mass m1
+        const hot1 = tmdSt.amp1 > 4.0;
+        ctx.fillStyle = hot1 ? '#FEE2E2' : '#E6F5ED';
+        ctx.strokeStyle = hot1 ? '#CC3336' : '#16794B';
+        ctx.lineWidth = 3;
+        ctx.fillRect(rx - 52, y1, 104, 52);
+        ctx.strokeRect(rx - 52, y1, 104, 52);
+        ctx.fillStyle = '#132030'; ctx.font = '700 12px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('PRIMARY m₁', rx, y1 + 24);
+        ctx.font = '600 10px JetBrains Mono, monospace'; ctx.fillStyle = '#526173';
+        ctx.fillText(`|X₁|=${tmdSt.amp1.toFixed(2)}×`, rx, y1 + 40);
+
+        // Secondary Absorber m2 (if active)
+        if (tmdActive) {
+          drawCoilSpring(ctx, rx - 16, y2 + 38, y1, 5, 8, '#1D5CD6');
+          drawDashpot(ctx, rx + 18, y2 + 38, y1, '#B96B08');
+          ctx.fillStyle = '#EBF2FF'; ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.8;
+          ctx.fillRect(rx - 36, y2, 72, 38); ctx.strokeRect(rx - 36, y2, 72, 38);
+          ctx.fillStyle = '#1D5CD6'; ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.fillText('TMD m₂', rx, y2 + 23);
+        } else {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '600 11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('(Absorber Detached)', rx, y1 - 18);
+        }
+
+        // Right side: Frequency Response Curve |X1/Xst| vs Frequency (10..32 Hz)
+        const gx = 272, gy = 40, gw = 346, gh = 248;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('PRIMARY RESPONSE |X₁/X_st| (Passive vs With TMD)', gx + gw / 2, 24);
+        ctx.fillText('Forcing Frequency: 10 Hz ──────── 32 Hz', gx + gw / 2, gy + gh + 20);
+
+        const fToX = (fr) => gx + ((fr - 10) / 22) * gw;
+        const aToY = (amp) => gy + gh - Math.min(gh - 8, (amp / 13.5) * (gh - 12));
+
+        // 20 Hz primary natural frequency vertical guide
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(fToX(20), gy); ctx.lineTo(fToX(20), gy + gh); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Passive curve (without TMD) in dashed red
+        ctx.strokeStyle = 'rgba(204, 51, 54, 0.5)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let fr = 10; fr <= 32; fr += 0.2) {
+          const r = solve2Dof(fr, tmdSt.mu, tmdSt.beta, tmdSt.z2, false);
+          const px = fToX(fr), py = aToY(r.amp1);
+          if (fr === 10) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Active TMD curve in solid blue
+        if (tmdActive) {
+          ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let fr = 10; fr <= 32; fr += 0.2) {
+            const r = solve2Dof(fr, tmdSt.mu, tmdSt.beta, tmdSt.z2, true);
+            const px = fToX(fr), py = aToY(r.amp1);
+            if (fr === 10) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Operating point dot
+        const curX = fToX(tmdSt.f), curY = aToY(tmdSt.amp1);
+        ctx.fillStyle = tmdSt.amp1 > 4 ? '#CC3336' : '#16794B';
+        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      requestAnimationFrame(drawTmdFrame);
+    }
+
+    /* ================= LAB 11: IMPACT HAMMER & CANTILEVER MODAL ANALYSIS ================= */
+    const MOD_LAM = [1.875104, 4.694091, 7.854757];
+    const MOD_SIG = MOD_LAM.map(l => (Math.sinh(l) - Math.sin(l)) / (Math.cosh(l) + Math.cos(l)));
+    const MOD_NORM = MOD_LAM.map((l, i) => Math.abs((Math.cosh(l) - Math.cos(l)) - MOD_SIG[i] * (Math.sinh(l) - Math.sin(l))));
+    const MOD_MATS = {
+      alu:   { name: 'Aluminum 6061', E: 69e9,  rho: 2700, zeta: 0.015, col: '#64748B' },
+      steel: { name: 'Mild Steel',    E: 200e9, rho: 7850, zeta: 0.012, col: '#334155' },
+      mre0:  { name: 'MRE Sandwich (0 mT)',  E: 18e9, rho: 3400, zeta: 0.045, col: '#475569' },
+      mre15: { name: 'MRE Sandwich (15 mT)', E: 31e9, rho: 3400, zeta: 0.075, col: '#1D5CD6' }
+    };
+
+    let modalSt = { mat: 'alu', L: 0.45, tipG: 0, modeIso: 0, freqs: [18.4, 115.2, 322.5], zeta: 0.015, strikeT: 0.01, hammerAnim: 0 };
+
+    function evalModeShape(idx, xi) {
+      const l = MOD_LAM[idx], sig = MOD_SIG[idx];
+      return ((Math.cosh(l * xi) - Math.cos(l * xi)) - sig * (Math.sinh(l * xi) - Math.sin(l * xi))) / MOD_NORM[idx];
+    }
+
+    function setModalMode(m) {
+      modalSt.modeIso = m;
+      [0, 1, 2, 3].forEach(k => {
+        const id = k === 0 ? 'btnModeAll' : ('btnMode' + k);
+        document.getElementById(id).classList.toggle('active-toggle', m === k);
+      });
+      modalSt.strikeT = 0;
+      updateModal(false);
+    }
+
+    function triggerHammerStrike() {
+      modalSt.strikeT = 0;
+      modalSt.hammerAnim = 24;
+      playTone(320, 0.08, 'triangle');
+      setTimeout(() => playTone(640, 0.06, 'sine'), 40);
+    }
+
+    function updateModal(doStrike) {
+      const matKey = document.getElementById('selModMat').value;
+      const L = parseFloat(document.getElementById('slModL').value);
+      const tipG = parseFloat(document.getElementById('slModTip').value);
+      const mat = MOD_MATS[matKey];
+
+      // Rectangular beam: b = 25 mm, h = 4 mm
+      const b = 0.025, h = 0.004;
+      const I = (b * Math.pow(h, 3)) / 12;
+      const A = b * h;
+      const mBeam = mat.rho * A * L;
+      const mTip = tipG / 1000;
+      const mr = mTip / Math.max(0.01, mBeam);
+
+      // Tip-mass frequency reduction factors (Rayleigh approximation per mode)
+      const tipScale = [
+        1 / Math.sqrt(1 + 4.12 * mr),
+        1 / Math.sqrt(1 + 2.35 * mr),
+        1 / Math.sqrt(1 + 1.65 * mr)
+      ];
+      const baseCoeff = Math.sqrt((mat.E * I) / (mat.rho * A)) / (2 * Math.PI * L * L);
+      const freqs = MOD_LAM.map((l, i) => l * l * baseCoeff * tipScale[i]);
+
+      modalSt.mat = matKey; modalSt.L = L; modalSt.tipG = tipG;
+      modalSt.freqs = freqs; modalSt.zeta = mat.zeta;
+      if (doStrike) { modalSt.strikeT = 0; modalSt.hammerAnim = 18; }
+
+      document.getElementById('lblModMat').textContent = mat.name;
+      document.getElementById('lblModL').textContent = L.toFixed(2) + ' m';
+      document.getElementById('lblModTip').textContent = tipG + ' g';
+
+      document.getElementById('mModF1').textContent = freqs[0].toFixed(1) + ' Hz';
+      document.getElementById('mModF2').textContent = freqs[1].toFixed(1) + ' Hz';
+      document.getElementById('mModF3').textContent = freqs[2].toFixed(1) + ' Hz';
+      document.getElementById('mModZ').textContent = (mat.zeta * 100).toFixed(1) + '%';
+
+      const st = document.getElementById('modalStatus');
+      const ins = document.getElementById('modalInsight');
+      const labels = ['All 3 Bending Modes Active (Impact)', 'Mode 1 Isolated (0 Nodes)', 'Mode 2 Isolated (1 Node at 0.78L)', 'Mode 3 Isolated (2 Nodes at 0.50L & 0.87L)'];
+      st.textContent = labels[modalSt.modeIso];
+      st.style.color = matKey === 'mre15' ? 'var(--green)' : 'var(--blue)';
+
+      if (matKey === 'mre15') {
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Magnetic Field Active (15 mT):</strong> The MRE core stiffened—shifting f<sub>1</sub> up to <strong>' + freqs[0].toFixed(1) + ' Hz</strong> and boosting modal damping to <strong>' + (mat.zeta * 100).toFixed(1) + '%</strong>, matching Dr. Shenoy\'s Impact-Hammer MRE sandwich structure experiments!';
+      } else if (tipG > 0) {
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Mass Loading Effect!</strong> Mounting a <strong>' + tipG + ' g</strong> sensor/tip mass lowered f<sub>1</sub> to <strong>' + freqs[0].toFixed(1) + ' Hz</strong>. Always use lightweight IEPE accelerometers in real modal tests to avoid biasing natural frequencies!';
+      } else {
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Modal Analysis Tip:</strong> Click <strong>Mode 2</strong> or <strong>Mode 3</strong> to see the glowing amber <strong>Nodal Points</strong> (stationary spots along the beam). Never mount an accelerometer right on a node—it will read zero amplitude for that mode!';
+      }
+    }
+
+    function drawModalFrame() {
+      if (currentView === 'modal') {
+        const c = document.getElementById('modalCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        modalSt.strikeT += 0.016;
+        if (modalSt.hammerAnim > 0) modalSt.hammerAnim--;
+
+        // Visual frequencies scaled smoothly for 60fps legibility while preserving 1 : 2.8 : 5.2 visual harmonics
+        const visW = [10.5, 29.0, 52.0];
+        const weights = modalSt.modeIso === 0 ? [1.0, 0.42, 0.22] : [modalSt.modeIso === 1 ? 1 : 0, modalSt.modeIso === 2 ? 1 : 0, modalSt.modeIso === 3 ? 1 : 0];
+        const dampRate = modalSt.modeIso === 0 ? (0.45 + modalSt.zeta * 14) : 0.04; // isolate mode stays alive longer to study shape
+
+        // Top half: Cantilever Beam (x: 68..540, cy = 96)
+        const bx0 = 68, beamPx = 240 + ((modalSt.L - 0.25) / 0.40) * 230, cy = 98;
+        const mat = MOD_MATS[modalSt.mat];
+
+        // Clamped wall
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(36, 36, 32, 124);
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('CLAMP', 52, 174);
+
+        // Undeformed neutral dashed line
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(bx0, cy); ctx.lineTo(bx0 + beamPx, cy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Compute deformed beam points
+        const deflAt = (xi, tt) => {
+          let y = 0;
+          for (let k = 0; k < 3; k++) {
+            if (!weights[k]) continue;
+            const env = Math.exp(-dampRate * (1 + k * 0.55) * tt);
+            y += weights[k] * env * evalModeShape(k, xi) * Math.sin(visW[k] * tt);
+          }
+          return y * 36;
+        };
+
+        // Draw beam body
+        ctx.strokeStyle = mat.col; ctx.lineWidth = modalSt.mat.startsWith('mre') ? 10 : 7; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let s = 0; s <= 60; s++) {
+          const xi = s / 60;
+          const px = bx0 + xi * beamPx;
+          const py = cy + deflAt(xi, modalSt.strikeT);
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Highlight MRE smart core stripe when MRE Sandwich selected
+        if (modalSt.mat.startsWith('mre')) {
+          ctx.strokeStyle = modalSt.mat === 'mre15' ? '#60A5FA' : '#CBD5E1';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let s = 0; s <= 60; s++) {
+            const xi = s / 60;
+            const px = bx0 + xi * beamPx;
+            const py = cy + deflAt(xi, modalSt.strikeT);
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // IEPE Accelerometer mounted near tip (xi = 0.92)
+        const accXi = 0.92;
+        const accX = bx0 + accXi * beamPx, accY = cy + deflAt(accXi, modalSt.strikeT);
+        ctx.fillStyle = '#0F766E'; ctx.fillRect(accX - 7, accY - 14, 14, 10);
+        ctx.fillStyle = '#0F766E'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('IEPE', accX, accY - 18);
+
+        // Tip added mass if > 0
+        if (modalSt.tipG > 0) {
+          const tipX = bx0 + beamPx, tipY = cy + deflAt(1.0, modalSt.strikeT);
+          const rTip = 6 + (modalSt.tipG / 150) * 8;
+          ctx.fillStyle = '#B96B08'; ctx.beginPath(); ctx.arc(tipX, tipY, rTip, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Nodal points markers for Mode 2 (0.783) and Mode 3 (0.504, 0.868)
+        const nodes = modalSt.modeIso === 2 ? [0.783] : (modalSt.modeIso === 3 ? [0.504, 0.868] : []);
+        nodes.forEach(nx => {
+          const px = bx0 + nx * beamPx;
+          ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(px, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#B96B08'; ctx.font = '700 10px JetBrains Mono, monospace';
+          ctx.fillText('NODE', px, cy + 20);
+        });
+
+        // Animated Impact Hammer at xi = 0.35
+        const hitX = bx0 + 0.35 * beamPx;
+        const swing = modalSt.hammerAnim > 0 ? Math.sin((modalSt.hammerAnim / 24) * Math.PI) * 0.85 : 0;
+        ctx.save();
+        ctx.translate(hitX + 42, 34);
+        ctx.rotate(-0.55 + swing * 0.65);
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-42, 32); ctx.stroke();
+        ctx.fillStyle = '#CC3336'; ctx.fillRect(-52, 22, 16, 22);
+        ctx.restore();
+        if (modalSt.hammerAnim > 14) {
+          ctx.strokeStyle = 'rgba(204, 51, 54, 0.75)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(hitX, cy, (26 - modalSt.hammerAnim) * 2.8, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Bottom-Left: IEPE Accelerometer Ring-Down Time Trace (x: 22..304, y: 196..336)
+        const tx = 22, ty = 196, tw = 282, th = 140;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.4; ctx.strokeRect(tx, ty, tw, th);
+        ctx.strokeStyle = '#E2E8F0'; ctx.beginPath(); ctx.moveTo(tx, ty + th / 2); ctx.lineTo(tx + tw, ty + th / 2); ctx.stroke();
+        ctx.fillStyle = '#526173'; ctx.font = '700 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('ACCELEROMETER RING-DOWN a(t)', tx + 6, ty + 14);
+
+        ctx.strokeStyle = '#0F766E'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 150; i++) {
+          const tt = (i / 150) * 3.0;
+          const val = deflAt(0.92, tt);
+          const px = tx + (i / 150) * tw;
+          const py = ty + th / 2 + val * 1.15;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Bottom-Right: Live Frequency Response Function FRF / FFT Spectrum (x: 324..618, y: 196..336)
+        const fx = 324, fy = 196, fw = 294, fh = 140;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(fx, fy, fw, fh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.4; ctx.strokeRect(fx, fy, fw, fh);
+        ctx.fillStyle = '#526173'; ctx.font = '700 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('FRF / FFT SPECTRUM (Resonant Peaks f₁, f₂, f₃)', fx + 6, fy + 14);
+
+        const fMaxPlot = Math.max(380, modalSt.freqs[2] * 1.18);
+        ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const f = (i / 180) * fMaxPlot;
+          let mag = 0.04;
+          for (let k = 0; k < 3; k++) {
+            const gain = modalSt.modeIso === 0 ? [1.0, 0.72, 0.48][k] : (modalSt.modeIso === k + 1 ? 1.0 : 0.08);
+            const r = f / Math.max(1, modalSt.freqs[k]);
+            const resp = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * modalSt.zeta * r, 2));
+            mag += gain * Math.min(24, resp) * 0.08;
+          }
+          const dbNorm = Math.min(1, Math.log10(1 + mag * 14) / 1.55);
+          const px = fx + (i / 180) * fw;
+          const py = fy + fh - 10 - dbNorm * (fh - 30);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Peak Labels f1, f2, f3
+        modalSt.freqs.forEach((fVal, k) => {
+          const px = fx + (fVal / fMaxPlot) * fw;
+          if (px > fx + 6 && px < fx + fw - 12) {
+            ctx.fillStyle = (modalSt.modeIso === 0 || modalSt.modeIso === k + 1) ? '#CC3336' : '#94A3B8';
+            ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+            ctx.fillText(`f${k + 1}`, px, fy + 28 + k * 9);
+          }
+        });
+      }
+      requestAnimationFrame(drawModalFrame);
+    }
+
+    /* ================= LAB 12: ROTATING UNBALANCE & POWER-TOOL HAVS ================= */
+    let rotorMode = 'passive', rotorAngle = 0;
+    let rotorSt = { rpm: 1500, me: 25, fnEff: 25, zetaEff: 0.08, fu: 6.17, xMm: 0.1, vRms: 11.2, aRms: 1.76 };
+
+    function evalRotorAt(rpm, meGcm, mode) {
+      const M = 20.0; // kg machine/tool housing mass
+      const meKgM = meGcm * 1e-5; // g·cm -> kg·m
+      const f = rpm / 60.0;
+      const w = 2 * Math.PI * f;
+      let fn = 25.0, zeta = 0.08; // Passive rubber critical speed = 1500 RPM
+      if (mode === 'damped') { fn = 25.0; zeta = 0.35; }
+      else if (mode === 'fuzzy') {
+        // Model-free fuzzy semi-active MRE strategy: stiffen near 1500 RPM resonance, soften at super-critical RPM!
+        if (rpm >= 1050 && rpm <= 1980) { fn = 34.5; zeta = 0.30; }
+        else if (rpm > 1980) { fn = 20.5; zeta = 0.22; }
+        else { fn = 26.0; zeta = 0.24; }
+      }
+      const r = f / fn;
+      const fu = meKgM * w * w;
+      const X = ((meKgM / M) * r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+      const vRms = (w * X * 1000) / Math.SQRT2; // mm/s (ISO 10816)
+      const aRms = (w * w * X) / Math.SQRT2; // m/s^2 (Hand-Arm Vibration)
+      return { fn, zeta, fu, xMm: X * 1000, vRms, aRms };
+    }
+
+    function setRotorMode(m) {
+      rotorMode = m;
+      document.getElementById('btnRotPass').classList.toggle('active-toggle', m === 'passive');
+      document.getElementById('btnRotDamp').classList.toggle('active-toggle', m === 'damped');
+      document.getElementById('btnRotFuzzy').classList.toggle('active-toggle', m === 'fuzzy');
+      updateRotor();
+    }
+
+    function rotorPreset(kind) {
+      if (kind === 'sub') { document.getElementById('slRotN').value = 810; setRotorMode('passive'); }
+      else if (kind === 'crit') { document.getElementById('slRotN').value = 1500; setRotorMode('passive'); }
+      else if (kind === 'super') { document.getElementById('slRotN').value = 3000; setRotorMode('passive'); }
+      else if (kind === 'fuzzy') { document.getElementById('slRotN').value = 1500; setRotorMode('fuzzy'); }
+    }
+
+    function updateRotor() {
+      const rpm = parseFloat(document.getElementById('slRotN').value);
+      const me = parseFloat(document.getElementById('slRotMe').value);
+      document.getElementById('lblRotN').textContent = `${rpm} RPM (${(rpm / 60).toFixed(1)} Hz)`;
+      document.getElementById('lblRotMe').textContent = `${me} g·cm`;
+
+      const res = evalRotorAt(rpm, me, rotorMode);
+      rotorSt = { rpm, me, fnEff: res.fn, zetaEff: res.zeta, fu: res.fu, xMm: res.xMm, vRms: res.vRms, aRms: res.aRms };
+
+      document.getElementById('mRotRpm').textContent = rpm + ' RPM';
+      document.getElementById('mRotF').textContent = res.fu.toFixed(2) + ' N';
+      document.getElementById('mRotVel').textContent = res.vRms.toFixed(2) + ' mm/s';
+      document.getElementById('mRotAcc').textContent = res.aRms.toFixed(2) + ' m/s²';
+
+      const st = document.getElementById('rotorStatus');
+      const ins = document.getElementById('rotorInsight');
+      if (res.vRms > 7.1) {
+        st.textContent = '⚠ ISO Danger / High HAVS Exposure!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Severe Vibration (' + res.vRms.toFixed(1) + ' mm/s RMS):</strong> Above ISO 10816 Unacceptable limit (7.1 mm/s)! Operating near critical speed (' + Math.round(res.fn * 60) + ' RPM) risks bearing damage and Hand-Arm Vibration Syndrome. Switch to <strong>Smart MRE (Fuzzy)</strong>!';
+      } else if (res.vRms > 2.8) {
+        st.textContent = '⚡ Caution Zone (ISO 2.8–7.1 mm/s)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Moderate Vibration:</strong> Acceptable for short runs, but dynamic shaft balancing or semi-active MRE isolation is recommended to prolong bearing life and operator comfort.';
+      } else {
+        st.textContent = rotorMode === 'fuzzy' ? '✓ Fuzzy MRE Controlled — Safe Zone!' : '✓ Smooth Operation (ISO Good < 2.8 mm/s)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = rotorMode === 'fuzzy'
+          ? '<strong>Fuzzy MRE Controller Active!</strong> Automatically stiffened to f<sub>n</sub> = ' + res.fn.toFixed(1) + ' Hz around resonance (and softens at high RPM), keeping RMS vibration at just <strong>' + res.vRms.toFixed(2) + ' mm/s</strong>!'
+          : '<strong>Smooth Running:</strong> Operating away from critical speed keeps transmitted vibration well inside the ISO Safe Zone!';
+      }
+    }
+
+    function drawRotorFrame() {
+      if (currentView === 'rotor') {
+        const c = document.getElementById('rotorCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        rotorAngle += 0.05 + (rotorSt.rpm / 3600) * 0.32;
+
+        // Left: Vibrating Rotor Housing on Springs/MRE Mounts (x: 20..248)
+        const cx = 132, baseY = 278;
+        const vibAmpPx = Math.min(22, rotorSt.xMm * 220);
+        const dy = Math.sin(rotorAngle) * vibAmpPx;
+        const dx = Math.cos(rotorAngle) * vibAmpPx * 0.35;
+        const hy = 152 + dy, hx = cx + dx;
+
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('UNBALANCED ROTOR / TOOL MOUNT', cx, 22);
+
+        // Ground / Handle base
+        ctx.fillStyle = '#475569'; ctx.fillRect(54, baseY, 156, 14);
+        ctx.fillStyle = '#132030'; ctx.font = '600 10px Plus Jakarta Sans, sans-serif';
+        ctx.fillText(rotorMode === 'fuzzy' ? 'SMART MRE FUZZY ISOLATOR' : 'FOUNDATION / TOOL HANDLE', cx, baseY + 28);
+
+        // Mount springs / MRE columns
+        const mountCol = rotorMode === 'fuzzy' ? '#1D5CD6' : (rotorMode === 'damped' ? '#0F766E' : '#475569');
+        drawCoilSpring(ctx, cx - 38, hy + 46, baseY, 5, 9, mountCol);
+        drawCoilSpring(ctx, cx + 38, hy + 46, baseY, 5, 9, mountCol);
+        if (rotorMode !== 'passive') drawDashpot(ctx, cx, hy + 46, baseY, mountCol);
+
+        // Motor / Tool Housing
+        const hot = rotorSt.vRms > 7.1;
+        ctx.fillStyle = hot ? '#FEE2E2' : (rotorMode === 'fuzzy' ? '#EBF2FF' : '#F1F5F9');
+        ctx.strokeStyle = hot ? '#CC3336' : (rotorMode === 'fuzzy' ? '#1D5CD6' : '#132030');
+        ctx.lineWidth = 3;
+        ctx.fillRect(hx - 58, hy - 46, 116, 92);
+        ctx.strokeRect(hx - 58, hy - 46, 116, 92);
+
+        // Spinning Rotor Disc inside housing
+        ctx.fillStyle = '#CBD5E1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(hx, hy, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Eccentric unbalance mass dot rotating on disc rim
+        const ex = hx + Math.cos(rotorAngle) * 24, ey = hy + Math.sin(rotorAngle) * 24;
+        ctx.strokeStyle = '#CC3336'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = '#CC3336';
+        ctx.beginPath(); ctx.arc(ex, ey, 4.5 + (rotorSt.me / 60) * 4.5, 0, Math.PI * 2); ctx.fill();
+
+        // Center shaft hub
+        ctx.fillStyle = '#132030'; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Right: Speed-Sweep Vibration Velocity Plot (300..3600 RPM)
+        const gx = 272, gy = 40, gw = 346, gh = 248;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('ROTOR SPEED SWEEP (RMS Velocity mm/s vs RPM)', gx + gw / 2, 24);
+        ctx.fillText('Shaft Speed: 300 RPM ──────── 3600 RPM', gx + gw / 2, gy + gh + 20);
+
+        const rpmToX = (n) => gx + ((n - 300) / 3300) * gw;
+        const vToY = (v) => gy + gh - Math.min(gh - 8, (v / 18) * (gh - 12));
+
+        // ISO Danger threshold line (7.1 mm/s)
+        const isoY = vToY(7.1);
+        ctx.strokeStyle = 'rgba(204, 51, 54, 0.45)'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, isoY); ctx.lineTo(gx + gw, isoY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#CC3336'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('ISO Danger (7.1 mm/s)', gx + gw - 6, isoY - 4);
+
+        // Passive Rubber baseline curve (dashed grey)
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let n = 300; n <= 3600; n += 30) {
+          const v = evalRotorAt(n, rotorSt.me, 'passive').vRms;
+          const px = rpmToX(n), py = vToY(v);
+          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Active selected mount curve
+        ctx.strokeStyle = rotorMode === 'fuzzy' ? '#16794B' : '#1D5CD6'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let n = 300; n <= 3600; n += 30) {
+          const v = evalRotorAt(n, rotorSt.me, rotorMode).vRms;
+          const px = rpmToX(n), py = vToY(v);
+          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current Operating Point
+        const curX = rpmToX(rotorSt.rpm), curY = vToY(rotorSt.vRms);
+        ctx.fillStyle = rotorSt.vRms > 7.1 ? '#CC3336' : '#16794B';
+        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      requestAnimationFrame(drawRotorFrame);
+    }
+
     /* ================= CLASSROOM 2-TEAM ENGINEERING QUIZ BATTLE ================= */
     const Q_BANK = [
+      { cat: 'vib', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
+      { cat: 'vib', q: 'Why do engineers shift natural frequency away from motor RPM?', opts: ['Avoid resonance', 'Increase noise', 'Waste less paint', 'Slow the motor'], ans: 'Avoid resonance' },
+      { cat: 'vib', q: 'Which damping ratio (ζ) gives the fastest return to zero with NO overshoot?', opts: ['ζ = 1.0 (Critical)', 'ζ = 0.0 (Undamped)', 'ζ = 0.1 (Underdamped)', 'ζ = 3.0 (Overdamped)'], ans: 'ζ = 1.0 (Critical)' },
+      { cat: 'vib', q: 'What does an undamped Tuned Mass Damper (TMD) do to a single resonance peak?', opts: ['Splits it into two peaks', 'Deletes mass', 'Doubles shaft RPM', 'Turns it to DC'], ans: 'Splits it into two peaks' },
+      { cat: 'vib', q: 'At a nodal point of a vibrating cantilever beam (e.g., 0.78L in Mode 2), deflection is:', opts: ['Always zero', 'Maximum peak', 'Infinite', 'Equal to force'], ans: 'Always zero' },
+      { cat: 'vib', q: 'Centrifugal unbalance force F = m_e·e·ω² scales with rotor speed (ω) as:', opts: ['Square of speed (ω²)', 'Linearly (ω)', 'Inverse (1/ω)', 'Constant'], ans: 'Square of speed (ω²)' },
+      { cat: 'vib', q: 'In Experimental Modal Analysis, what instrument delivers a broadband impulse to excite all beam modes?', opts: ['Impact Hammer', 'Voltmeter', 'Barometer', 'Thermocouple'], ans: 'Impact Hammer' },
+      { cat: 'vib', q: 'Adding a heavy accelerometer to the tip of a light cantilever beam causes its natural frequency to:', opts: ['Decrease', 'Increase', 'Double', 'Stay infinite'], ans: 'Decrease' },
       { cat: 'aero', q: 'What happens to Lift when an airfoil pitches past its critical stall angle (~15°)?', opts: ['Lift drops sharply', 'Lift doubles', 'Drag hits zero', 'Airspeed triples'], ans: 'Lift drops sharply' },
       { cat: 'aero', q: 'In Lift = ½ρV²SC_L, if airspeed (V) doubles, aerodynamic Lift becomes:', opts: ['4× larger', '2× larger', 'Half as big', 'Unchanged'], ans: '4× larger' },
-      { cat: 'aero', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
-      { cat: 'aero', q: 'Why do engineers shift natural frequency away from motor RPM?', opts: ['Avoid resonance', 'Increase noise', 'Waste less paint', 'Slow the motor'], ans: 'Avoid resonance' },
-      { cat: 'aero', q: 'A Triphibian UAV is designed to operate across which three media?', opts: ['Air, Land & Water', 'Air, Space & Ice', 'Oil, Gas & Steam', 'Sand, Mud & Snow'], ans: 'Air, Land & Water' },
+      { cat: 'aero', q: 'In a co-axial rotor aircraft, counter-rotating blades naturally cancel:', opts: ['Reaction yaw torque', 'Gravity', 'Air density', 'Lift force'], ans: 'Reaction yaw torque' },
       { cat: 'aero', q: 'In a Drone PID flight controller, which term acts like a shock absorber to damp oscillation?', opts: ['Derivative (Kd)', 'Proportional (Kp)', 'Integral (Ki)', 'Gravity bias'], ans: 'Derivative (Kd)' },
       { cat: 'aero', q: 'Which PID gain eliminates steady-state pitch/altitude sag caused by constant wind?', opts: ['Integral (Ki)', 'Derivative (Kd)', 'Zero gain', 'Friction'], ans: 'Integral (Ki)' },
       { cat: 'aero', q: 'When a De Laval rocket nozzle is choked, what is the Mach number right at the throat?', opts: ['Mach 1.0', 'Mach 0.0', 'Mach 3.0', 'Mach 0.5'], ans: 'Mach 1.0' },
@@ -2582,12 +3785,20 @@
     updateMre();
     updatePidParams(false);
     updateNozzle();
+    updateSdof(true);
+    updateTmd();
+    updateModal(false);
+    updateRotor();
     drawCircuitFrame();
     drawSignalFrame();
     drawAeroFrame();
     drawMreFrame();
     drawPidFrame();
     drawNozzleFrame();
+    drawSdofFrame();
+    drawTmdFrame();
+    drawModalFrame();
+    drawRotorFrame();
   </script>
 </body>
 </html>
