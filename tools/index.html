@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering &amp; Aeronautical Tools — tools.kapushenoy.com</title>
+  <meta name="description" content="Free, fast browser calculators for Aeronautical, Mechatronics, Mechanical, and Engineering students by Dr. Praveen Shenoy K.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --ink: #132030;
+      --muted: #526173;
+      --border: #DCE2EC;
+      --accent: #A35A0A;
+      --accent-soft: #FEF4E3;
+      --blue: #1D5CD6;
+      --blue-soft: #EBF2FF;
+      --green: #16794B;
+      --green-soft: #E6F5ED;
+      --red: #CC3336;
+      --red-soft: #FDECEC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.24rem; font-weight: 700; }
+    .brand span { color: var(--accent); }
+    .back-link { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+    .back-link:hover { color: var(--ink); }
+
+    .hero {
+      padding: 44px 0 30px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.65rem);
+      line-height: 1.15; margin-bottom: 10px;
+    }
+    .hero p { color: var(--muted); max-width: 680px; font-size: 0.97rem; }
+
+    .cat-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 26px 0 20px;
+    }
+    .cat-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); padding: 7px 14px; border-radius: 999px;
+      font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active, .cat-btn:hover { background: var(--ink); color: #FFF; border-color: var(--ink); }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 20px;
+      padding-bottom: 56px;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(19, 32, 48, 0.04);
+    }
+    .tool-tag {
+      display: inline-block;
+      font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 3px 9px; border-radius: 5px;
+      background: var(--accent-soft); color: var(--accent); margin-bottom: 10px;
+    }
+    .tool-card h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.35rem; margin-bottom: 5px;
+    }
+    .tool-desc { font-size: 0.87rem; color: var(--muted); margin-bottom: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%; padding: 9px 11px;
+      border: 1.5px solid var(--border); border-radius: 9px;
+      font-family: inherit; font-size: 0.9rem;
+      background: #FAFBFD; color: var(--ink);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); background: #FFF; }
+
+    .out-box {
+      margin-top: 14px;
+      background: #F6F8FC;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+    }
+    .out-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 4px 0; font-size: 0.85rem;
+    }
+    .out-row + .out-row { border-top: 1px dashed var(--border); }
+    .out-row span { color: var(--muted); }
+    .out-row strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem; color: var(--ink);
+    }
+    .pill-status {
+      display: inline-block; margin-top: 8px;
+      font-size: 0.78rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px;
+    }
+    .st-ok { background: var(--green-soft); color: var(--green); }
+    .st-warn { background: var(--accent-soft); color: var(--accent); }
+    .st-bad { background: var(--red-soft); color: var(--red); }
+
+    .formula-note {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* SGPA dynamic rows */
+    .sgpa-row {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center;
+    }
+    .mini-btn {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--ink); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0; font-size: 0.86rem; color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">kapushenoy.com/<span>tools</span></div>
+      <a class="back-link" href="../">&larr; Back to kapushenoy.com</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Dr. Praveen Shenoy K &middot; Free Browser Utilities</p>
+      <h1>Engineering &amp; Aeronautical Calculators</h1>
+      <p>Fast, ad-free, offline-friendly engineering solvers for Aeronautical, Mechatronics, Mechanical, and VTU students—built to run right in your browser during labs and homework.</p>
+    </section>
+
+    <div class="cat-bar" role="group" aria-label="Filter calculators">
+      <button class="cat-btn active" data-cat="all">All Tools (6)</button>
+      <button class="cat-btn" data-cat="aero">Aeronautical &amp; Fluids</button>
+      <button class="cat-btn" data-cat="mech">Mechatronics &amp; Structures</button>
+      <button class="cat-btn" data-cat="student">Student &amp; Units</button>
+    </div>
+
+    <section class="tools-grid">
+      <!-- 1. AIRFOIL LIFT & DRAG -->
+      <article class="tool-card" data-cat="aero">
+        <div>
+          <span class="tool-tag" style="background:var(--blue-soft);color:var(--blue);">Aeronautical</span>
+          <h2>Airfoil Lift &amp; Drag Calculator</h2>
+          <p class="tool-desc">Estimate aerodynamic Lift, Drag, and L/D efficiency at any airspeed &amp; altitude.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="aAlt">Altitude Preset (Air Density &rho;)</label>
+              <select id="aAlt" onchange="calcAero()">
+                <option value="1.225">Sea Level — 1.225 kg/m³</option>
+                <option value="0.909">3,000 m (10,000 ft) — 0.909 kg/m³</option>
+                <option value="0.736">5,000 m — 0.736 kg/m³</option>
+                <option value="0.413">10,000 m (Cruise) — 0.413 kg/m³</option>
+              </select>
+            </div>
+            <div class="field"><label for="aV">Airspeed V (m/s)</label><input id="aV" type="number" value="45" step="1" oninput="calcAero()"></div>
+            <div class="field"><label for="aS">Wing Area S (m²)</label><input id="aS" type="number" value="12" step="0.5" oninput="calcAero()"></div>
+            <div class="field"><label for="aCl">Lift Coeff (C<sub>L</sub>)</label><input id="aCl" type="number" value="0.85" step="0.05" oninput="calcAero()"></div>
+            <div class="field"><label for="aCd">Drag Coeff (C<sub>D</sub>)</label><input id="aCd" type="number" value="0.045" step="0.005" oninput="calcAero()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="out-box">
+            <div class="out-row"><span>Dynamic Pressure (q)</span><strong id="oQ">1.24 kPa</strong></div>
+            <div class="out-row"><span>Lift Force (L)</span><strong id="oLift">12.65 kN</strong></div>
+            <div class="out-row"><span>Drag Force (D)</span><strong id="oDrag">0.67 kN</strong></div>
+            <div class="out-row"><span>Glide Ratio (L / D)</span><strong id="oLD">18.9</strong></div>
+          </div>
+          <div class="formula-note">L = ½&rho;V²SC_L &nbsp;|&nbsp; D = ½&rho;V²SC_D</div>
+        </div>
+      </article>
+
+      <!-- 2. REYNOLDS NUMBER -->
+      <article class="tool-card" data-cat="aero">
+        <div>
+          <span class="tool-tag" style="background:var(--blue-soft);color:var(--blue);">Fluid Mechanics</span>
+          <h2>Reynolds Number &amp; Flow Regime</h2>
+          <p class="tool-desc">Check whether internal pipe or external airfoil flow is Laminar, Transitional, or Turbulent.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="rFluid">Fluid (Kinematic Viscosity &nu; at 20&deg;C)</label>
+              <select id="rFluid" onchange="calcRe()">
+                <option value="1.51e-5">Air — 1.51 &times; 10⁻⁵ m²/s</option>
+                <option value="1.004e-6">Water — 1.00 &times; 10⁻⁶ m²/s</option>
+                <option value="1.1e-4">Engine Oil (SAE 30) — 1.10 &times; 10⁻⁴ m²/s</option>
+              </select>
+            </div>
+            <div class="field"><label for="rV">Flow Velocity (m/s)</label><input id="rV" type="number" value="20" step="0.5" oninput="calcRe()"></div>
+            <div class="field"><label for="rL">Chord / Diameter L (m)</label><input id="rL" type="number" value="0.5" step="0.05" oninput="calcRe()"></div>
+            <div class="field full">
+              <label for="rType">Geometry</label>
+              <select id="rType" onchange="calcRe()">
+                <option value="ext">External Flow (Wing / Flat Plate)</option>
+                <option value="pipe">Internal Pipe Flow</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="out-box">
+            <div class="out-row"><span>Reynolds Number (Re)</span><strong id="oRe">6.62 &times; 10⁵</strong></div>
+            <div id="oReBadge" class="pill-status st-warn">Turbulent Flow</div>
+          </div>
+          <div class="formula-note">Re = (V &middot; L) / &nu;</div>
+        </div>
+      </article>
+
+      <!-- 3. GEAR RATIO & TORQUE -->
+      <article class="tool-card" data-cat="mech">
+        <div>
+          <span class="tool-tag">Mechatronics &amp; Robotics</span>
+          <h2>Gear Ratio, Speed &amp; Torque Solver</h2>
+          <p class="tool-desc">Size robot drivetrains and mechanical gearboxes with efficiency loss included.</p>
+          <div class="form-grid">
+            <div class="field"><label for="gZ1">Driver Teeth (Z<sub>1</sub>)</label><input id="gZ1" type="number" value="18" min="6" oninput="calcGear()"></div>
+            <div class="field"><label for="gZ2">Driven Teeth (Z<sub>2</sub>)</label><input id="gZ2" type="number" value="54" min="6" oninput="calcGear()"></div>
+            <div class="field"><label for="gRpm">Input Speed (RPM)</label><input id="gRpm" type="number" value="1200" step="50" oninput="calcGear()"></div>
+            <div class="field"><label for="gTq">Input Torque (N&middot;m)</label><input id="gTq" type="number" value="2.5" step="0.1" oninput="calcGear()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="out-box">
+            <div class="out-row"><span>Gear Ratio (Z₂ : Z₁)</span><strong id="oGR">3.00 : 1</strong></div>
+            <div class="out-row"><span>Output Speed</span><strong id="oRpm">400 RPM</strong></div>
+            <div class="out-row"><span>Output Torque (95% eff.)</span><strong id="oTq">7.13 N&middot;m</strong></div>
+            <div id="oGearBadge" class="pill-status st-ok">Torque Multiplier (Speed Reducer)</div>
+          </div>
+          <div class="formula-note">GR = Z2/Z1 &nbsp;|&nbsp; N_out = N_in/GR &nbsp;|&nbsp; T_out = &eta;&middot;T_in&middot;GR</div>
+        </div>
+      </article>
+
+      <!-- 4. BEAM STRESS & FOS -->
+      <article class="tool-card" data-cat="mech">
+        <div>
+          <span class="tool-tag">Structures &amp; Materials</span>
+          <h2>Beam Bending Stress &amp; Safety Check</h2>
+          <p class="tool-desc">Check rectangular beam cross-sections against real aerospace &amp; structural alloys.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="bMat">Material Yield Strength (&sigma;<sub>y</sub>)</label>
+              <select id="bMat" onchange="calcStress()">
+                <option value="276">Aluminum 6061-T6 (276 MPa)</option>
+                <option value="250">Mild Structural Steel (250 MPa)</option>
+                <option value="880">Titanium Ti-6Al-4V (880 MPa)</option>
+                <option value="503">Aerospace Al 7075-T6 (503 MPa)</option>
+              </select>
+            </div>
+            <div class="field full"><label for="bM">Bending Moment M (kN&middot;m)</label><input id="bM" type="number" value="12" step="1" oninput="calcStress()"></div>
+            <div class="field"><label for="bW">Width b (mm)</label><input id="bW" type="number" value="50" step="5" oninput="calcStress()"></div>
+            <div class="field"><label for="bH">Height h (mm)</label><input id="bH" type="number" value="100" step="5" oninput="calcStress()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="out-box">
+            <div class="out-row"><span>Section Modulus (Z)</span><strong id="oZ">83.3 cm³</strong></div>
+            <div class="out-row"><span>Max Bending Stress (&sigma;)</span><strong id="oSig">144.0 MPa</strong></div>
+            <div class="out-row"><span>Factor of Safety (FoS)</span><strong id="oFos">1.92</strong></div>
+            <div id="oFosBadge" class="pill-status st-ok">Safe Structural Design</div>
+          </div>
+          <div class="formula-note">&sigma; = M / Z, &nbsp; Z = bh² / 6 &nbsp;|&nbsp; FoS = &sigma;_y / &sigma;</div>
+        </div>
+      </article>
+
+      <!-- 5. VTU / AICTE CGPA & SGPA -->
+      <article class="tool-card" data-cat="student">
+        <div>
+          <span class="tool-tag" style="background:var(--green-soft);color:var(--green);">Student Essential</span>
+          <h2>VTU &amp; AICTE CGPA / SGPA Calculator</h2>
+          <p class="tool-desc">Convert CGPA to Percentage or compute your exact semester SGPA below.</p>
+          <div class="form-grid">
+            <div class="field"><label for="cVal">CGPA (out of 10)</label><input id="cVal" type="number" value="8.45" step="0.01" min="0" max="10" oninput="calcCGPA()"></div>
+            <div class="field">
+              <label for="cMode">University Rule</label>
+              <select id="cMode" onchange="calcCGPA()">
+                <option value="vtu">VTU ((CGPA - 0.75) &times; 10)</option>
+                <option value="9.5">AICTE / CBSE (CGPA &times; 9.5)</option>
+                <option value="10">Direct (CGPA &times; 10)</option>
+              </select>
+            </div>
+          </div>
+          <div class="out-box" style="margin-top:6px;margin-bottom:14px;">
+            <div class="out-row"><span>Equivalent Percentage</span><strong id="oPct">77.00%</strong></div>
+          </div>
+
+          <label style="margin-bottom:6px;">Quick Semester SGPA (Credits &times; Grade Point)</label>
+          <div id="sgpaList"></div>
+          <button class="mini-btn" onclick="addSgpaRow()">+ Add Subject</button>
+        </div>
+        <div class="out-box">
+          <div class="out-row"><span>Computed Semester SGPA</span><strong id="oSgpa">8.67</strong></div>
+        </div>
+      </article>
+
+      <!-- 6. ENGINEERING UNIT CONVERTER -->
+      <article class="tool-card" data-cat="student">
+        <div>
+          <span class="tool-tag" style="background:var(--green-soft);color:var(--green);">Lab Quick Reference</span>
+          <h2>Engineering Unit Converter</h2>
+          <p class="tool-desc">Instant SI &harr; Imperial conversions for aerodynamics, thermodynamics, and labs.</p>
+          <div class="field">
+            <label for="uVal">Input Value</label>
+            <input id="uVal" type="number" value="100" step="any" oninput="calcUnit()">
+          </div>
+          <div class="field">
+            <label for="uType">Conversion Pair</label>
+            <select id="uType" onchange="calcUnit()">
+              <option value="kts_ms">Knots &rarr; m/s (Airspeed)</option>
+              <option value="ms_mach">m/s &rarr; Mach (Sea Level, 340.3 m/s)</option>
+              <option value="bar_psi">Bar &rarr; PSI (Pressure)</option>
+              <option value="kw_hp">Kilowatts (kW) &rarr; Horsepower (HP)</option>
+              <option value="nm_ftlb">N&middot;m &rarr; ft-lb (Torque)</option>
+              <option value="c_k">Celsius (&deg;C) &rarr; Kelvin (K)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="out-box">
+            <div class="out-row"><span>Converted Value</span><strong id="oUnit" style="font-size:1.2rem;color:var(--blue);">51.44 m/s</strong></div>
+          </div>
+          <div class="formula-note" id="oUnitFormula">1 knot = 0.514444 m/s</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Built for students &amp; labs by Dr. Praveen Shenoy K.
+    </div>
+  </footer>
+
+  <script>
+    // Filter buttons
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = btn.dataset.cat;
+        document.querySelectorAll('.tool-card').forEach(card => {
+          card.style.display = (c === 'all' || card.dataset.cat === c) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    function calcAero() {
+      const rho = parseFloat(document.getElementById('aAlt').value);
+      const V = parseFloat(document.getElementById('aV').value) || 0;
+      const S = parseFloat(document.getElementById('aS').value) || 0;
+      const Cl = parseFloat(document.getElementById('aCl').value) || 0;
+      const Cd = parseFloat(document.getElementById('aCd').value) || 0.0001;
+      const q = 0.5 * rho * V * V;
+      const L = q * S * Cl;
+      const D = q * S * Cd;
+      document.getElementById('oQ').textContent = (q / 1000).toFixed(2) + ' kPa';
+      document.getElementById('oLift').textContent = (L / 1000).toFixed(2) + ' kN';
+      document.getElementById('oDrag').textContent = (D / 1000).toFixed(2) + ' kN';
+      document.getElementById('oLD').textContent = (Cl / Cd).toFixed(1);
+    }
+
+    function calcRe() {
+      const nu = parseFloat(document.getElementById('rFluid').value);
+      const V = parseFloat(document.getElementById('rV').value) || 0;
+      const L = parseFloat(document.getElementById('rL').value) || 0;
+      const geo = document.getElementById('rType').value;
+      const Re = (V * L) / nu;
+      document.getElementById('oRe').textContent = Re >= 10000 ? Re.toExponential(2) : Re.toFixed(0);
+      const b = document.getElementById('oReBadge');
+      if (geo === 'pipe') {
+        if (Re < 2300) { b.textContent = 'Laminar Pipe Flow (Re < 2300)'; b.className = 'pill-status st-ok'; }
+        else if (Re <= 4000) { b.textContent = 'Transitional Pipe Flow'; b.className = 'pill-status st-warn'; }
+        else { b.textContent = 'Turbulent Pipe Flow (Re > 4000)'; b.className = 'pill-status st-bad'; }
+      } else {
+        if (Re < 5e5) { b.textContent = 'Laminar Boundary Layer (Re < 5×10⁵)'; b.className = 'pill-status st-ok'; }
+        else { b.textContent = 'Turbulent Boundary Layer (Re ≥ 5×10⁵)'; b.className = 'pill-status st-warn'; }
+      }
+    }
+
+    function calcGear() {
+      const z1 = Math.max(1, parseFloat(document.getElementById('gZ1').value) || 1);
+      const z2 = Math.max(1, parseFloat(document.getElementById('gZ2').value) || 1);
+      const rpm = parseFloat(document.getElementById('gRpm').value) || 0;
+      const tq = parseFloat(document.getElementById('gTq').value) || 0;
+      const gr = z2 / z1;
+      document.getElementById('oGR').textContent = gr.toFixed(2) + ' : 1';
+      document.getElementById('oRpm').textContent = (rpm / gr).toFixed(0) + ' RPM';
+      document.getElementById('oTq').textContent = (tq * gr * 0.95).toFixed(2) + ' N·m';
+      const b = document.getElementById('oGearBadge');
+      if (gr > 1.05) { b.textContent = 'Torque Multiplier (Speed Reducer)'; b.className = 'pill-status st-ok'; }
+      else if (gr < 0.95) { b.textContent = 'Overdrive (Speed Multiplier)'; b.className = 'pill-status st-warn'; }
+      else { b.textContent = 'Direct 1:1 Drive'; b.className = 'pill-status st-ok'; }
+    }
+
+    function calcStress() {
+      const sy = parseFloat(document.getElementById('bMat').value);
+      const M = (parseFloat(document.getElementById('bM').value) || 0) * 1e6; // N-mm
+      const b = Math.max(1, parseFloat(document.getElementById('bW').value) || 1);
+      const h = Math.max(1, parseFloat(document.getElementById('bH').value) || 1);
+      const Z = (b * h * h) / 6; // mm^3
+      const sig = M / Z; // MPa
+      const fos = sig > 0 ? sy / sig : 99;
+      document.getElementById('oZ').textContent = (Z / 1000).toFixed(1) + ' cm³';
+      document.getElementById('oSig').textContent = sig.toFixed(1) + ' MPa';
+      document.getElementById('oFos').textContent = fos > 50 ? '50+' : fos.toFixed(2);
+      const badge = document.getElementById('oFosBadge');
+      if (fos < 1.0) { badge.textContent = '⚠ Yielding / Failure (FoS < 1.0)'; badge.className = 'pill-status st-bad'; }
+      else if (fos < 1.5) { badge.textContent = 'Marginal Safety (1.0 ≤ FoS < 1.5)'; badge.className = 'pill-status st-warn'; }
+      else { badge.textContent = '✓ Safe Structural Design (FoS ≥ 1.5)'; badge.className = 'pill-status st-ok'; }
+    }
+
+    function calcCGPA() {
+      const c = parseFloat(document.getElementById('cVal').value) || 0;
+      const m = document.getElementById('cMode').value;
+      const pct = m === 'vtu' ? Math.max(0, (c - 0.75) * 10) : m === '9.5' ? c * 9.5 : c * 10;
+      document.getElementById('oPct').textContent = Math.min(100, pct).toFixed(2) + '%';
+    }
+
+    let sgpaRows = [{ cr: 4, gp: 9 }, { cr: 4, gp: 8 }, { cr: 3, gp: 9 }];
+    function renderSgpa() {
+      const wrap = document.getElementById('sgpaList');
+      wrap.innerHTML = sgpaRows.map((r, i) => `
+        <div class="sgpa-row">
+          <input type="number" min="1" max="6" value="${r.cr}" placeholder="Credits" aria-label="Credits" oninput="sgpaRows[${i}].cr=parseFloat(this.value)||0;calcSgpa()">
+          <input type="number" min="0" max="10" value="${r.gp}" placeholder="Grade Pt" aria-label="Grade point" oninput="sgpaRows[${i}].gp=parseFloat(this.value)||0;calcSgpa()">
+          <button class="mini-btn" onclick="sgpaRows.splice(${i},1);renderSgpa()" title="Remove">&times;</button>
+        </div>`).join('');
+      calcSgpa();
+    }
+    function addSgpaRow() { sgpaRows.push({ cr: 3, gp: 8 }); renderSgpa(); }
+    function calcSgpa() {
+      let tc = 0, pts = 0;
+      sgpaRows.forEach(r => { tc += r.cr; pts += r.cr * r.gp; });
+      document.getElementById('oSgpa').textContent = tc > 0 ? (pts / tc).toFixed(2) : '0.00';
+    }
+
+    function calcUnit() {
+      const v = parseFloat(document.getElementById('uVal').value) || 0;
+      const t = document.getElementById('uType').value;
+      const map = {
+        kts_ms: [(v * 0.514444).toFixed(2) + ' m/s', '1 knot = 0.514444 m/s'],
+        ms_mach: ['Mach ' + (v / 340.3).toFixed(3), 'Sea-level speed of sound = 340.3 m/s'],
+        bar_psi: [(v * 14.5038).toFixed(2) + ' PSI', '1 bar = 14.5038 PSI'],
+        kw_hp: [(v * 1.34102).toFixed(2) + ' HP', '1 kW = 1.34102 Mechanical HP'],
+        nm_ftlb: [(v * 0.73756).toFixed(2) + ' ft-lb', '1 N·m = 0.73756 ft-lb'],
+        c_k: [(v + 273.15).toFixed(2) + ' K', 'K = °C + 273.15']
+      };
+      document.getElementById('oUnit').textContent = map[t][0];
+      document.getElementById('oUnitFormula').textContent = map[t][1];
+    }
+
+    calcAero(); calcRe(); calcGear(); calcStress(); calcCGPA(); renderSgpa(); calcUnit();
+  </script>
+</body>
+</html>

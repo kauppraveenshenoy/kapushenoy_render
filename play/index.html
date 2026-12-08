@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Standard 1 Classroom Games — play.kapushenoy.com</title>
+  <meta name="description" content="5 interactive 2-team touchscreen classroom games for Standard 1 students: Tug of War Math, Shape Race, Word Rocket Launch, Clock Bell Battle, and EVS Sorting Dash.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F2F6FC;
+      --surface: #FFFFFF;
+      --ink: #14202E;
+      --muted: #52606D;
+      --border: #D9E2EF;
+      --blue: #1D63DC;
+      --blue-dark: #1449A8;
+      --blue-soft: #EAF2FF;
+      --red: #D9383A;
+      --red-dark: #A62224;
+      --red-soft: #FDECEC;
+      --green: #16874A;
+      --green-soft: #E5F6EC;
+      --amber: #D97706;
+      --amber-soft: #FEF4E2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span { color: var(--blue); }
+
+    .team-setup {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .team-input {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      width: 118px;
+      text-align: center;
+      user-select: text;
+    }
+    .team-input.blue { border-color: #93B8F7; background: var(--blue-soft); color: var(--blue-dark); }
+    .team-input.red { border-color: #F4A6A7; background: var(--red-soft); color: var(--red-dark); }
+    .vs-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn.primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+
+    /* Views */
+    .view { display: none; flex: 1; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* ================= HUB VIEW ================= */
+    .hub-container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+
+    .hub-hero {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+    .hub-hero h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hub-hero p { color: var(--muted); font-size: 1rem; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue);
+      box-shadow: 0 12px 28px rgba(20, 32, 46, 0.09);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+    }
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .game-card h2 { font-family: 'Fredoka', sans-serif; font-size: 1.38rem; margin-bottom: 6px; }
+    .game-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+    .card-cta { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; font-weight: 700; color: var(--blue); }
+
+    /* ================= SHARED 2-TEAM CLASSROOM ARENA LAYOUT ================= */
+    .sub-bar {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sub-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .battle-grid {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      display: grid;
+      grid-template-columns: 1fr 310px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .battle-grid.wide-center {
+      grid-template-columns: 295px 1fr 295px;
+    }
+
+    .team-box {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 18px rgba(20, 32, 46, 0.05);
+    }
+    .team-box.blue-side { border-color: #B4CEFA; }
+    .team-box.red-side { border-color: #F4B9BA; }
+
+    .team-hdr {
+      padding: 10px 16px;
+      color: #FFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .blue-side .team-hdr { background: var(--blue); }
+    .red-side .team-hdr { background: var(--red); }
+
+    .score-pill {
+      background: rgba(0,0,0,0.22);
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+    }
+
+    .team-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .center-stage {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(20, 32, 46, 0.05);
+    }
+
+    .stage-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+    }
+    .timer-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #F1F5F9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-bar {
+      text-align: center;
+      background: #F4F7FC;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Winner Overlay (shared across all 5 games) */
+    .win-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 32, 46, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .win-overlay.show { display: flex; }
+    .win-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 32px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .win-card h2 { font-family: 'Fredoka', sans-serif; font-size: 2.1rem; }
+
+    /* ================= GAME 1: TUG OF WAR ================= */
+    .q-banner {
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+    .blue-side .q-banner { background: var(--blue-soft); color: var(--blue-dark); }
+    .red-side .q-banner { background: var(--red-soft); color: var(--red-dark); }
+    .q-dots { font-size: 0.98rem; margin-top: 4px; letter-spacing: 2px; }
+
+    .ans-box {
+      height: 46px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: #FAFCFF;
+    }
+    .ans-box.wrong { background: var(--red-soft); border-color: var(--red); animation: shake 0.28s ease; }
+    .ans-box.ok { background: var(--green-soft); border-color: var(--green); }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .kbtn {
+      height: 50px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFD;
+      border-radius: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .kbtn:active { transform: scale(0.92); }
+    .kbtn.clr { background: var(--red-soft); color: var(--red); border-color: #F4C4C4; }
+    .kbtn.go-b { background: var(--blue); color: #FFF; border-color: var(--blue); }
+    .kbtn.go-r { background: var(--red); color: #FFF; border-color: var(--red); }
+
+    #ropeGroup { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    #meterKnot { transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* ================= GAME 2: SHAPES & PATTERNS RACE ================= */
+    .opt-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+    }
+    .choice-tile {
+      background: #F9FBFF;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.1s ease, border-color 0.12s ease;
+    }
+    .choice-tile:active { transform: scale(0.94); }
+    .choice-tile.wrong { background: var(--red-soft); border-color: var(--red); animation: shake 0.28s ease; }
+
+    .pat-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 1.55rem;
+      padding: 8px;
+      border-radius: 12px;
+      background: #F6F9FE;
+      border: 1.5px solid var(--border);
+    }
+
+    /* Vertical Race Tracks (Center for Games 2, 3, 4, 5) */
+    .track-arena {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px 4px;
+      min-height: 280px;
+    }
+    .lane {
+      background: #F5F8FD;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 6px;
+      overflow: hidden;
+    }
+    .lane.blue-lane { border-color: #B4CEFA; background: #F5F9FF; }
+    .lane.red-lane { border-color: #F4B9BA; background: #FFF7F7; }
+    .finish-flag { font-size: 1.25rem; font-family: 'Fredoka', sans-serif; font-weight: 700; }
+    .racer {
+      position: absolute;
+      bottom: 14px;
+      font-size: 2.3rem;
+      transition: bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= GAME 3: PHONICS ROCKET RACE ================= */
+    .ph-clue-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .ph-pic {
+      font-size: 3.4rem;
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 2px solid #F5D79E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .word-slots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .w-slot {
+      width: 56px;
+      height: 60px;
+      border-radius: 12px;
+      border: 2.5px dashed var(--border);
+      background: #F8FAFD;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .blue-side .w-slot.filled { border-style: solid; border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .red-side .w-slot.filled { border-style: solid; border-color: var(--red); background: var(--red-soft); color: var(--red-dark); }
+
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .letter-grid.std2 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .lt-btn {
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .lt-btn:active { transform: translateY(2px); box-shadow: none; }
+    .lt-btn:disabled { opacity: 0.3; }
+
+    /* ================= GAME 4: CLOCK BELL BATTLE ================= */
+    .clock-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .clock-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .clk-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #F8FAFD;
+      cursor: pointer;
+    }
+    .clk-btn.half-on { background: var(--amber-soft); border-color: #EAB308; color: var(--amber); }
+    .clk-btn.bell-b { background: var(--blue); color: #FFF; border-color: var(--blue); }
+    .clk-btn.bell-r { background: var(--red); color: #FFF; border-color: var(--red); }
+
+    /* ================= GAME 5: EVS SORTING DASH ================= */
+    .evs-card {
+      text-align: center;
+      background: #F8FAFD;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px;
+    }
+    .evs-emoji { font-size: 4rem; line-height: 1.1; }
+    .evs-name { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .evs-bins {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .evs-bin {
+      padding: 18px 10px;
+      border-radius: 14px;
+      border: 2.5px solid transparent;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .evs-bin:active { transform: scale(0.95); }
+    .evs-bin.a { background: var(--green-soft); color: var(--green); border-color: #B4E4C8; }
+    .evs-bin.b { background: var(--amber-soft); color: var(--amber); border-color: #F4D59A; }
+
+    /* Tower blocks in EVS center */
+    .tower-col {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 5px;
+      width: 100%;
+      padding: 6px;
+      flex: 1;
+    }
+    .t-block {
+      height: 26px;
+      border-radius: 7px;
+      animation: popIn 0.25s ease;
+    }
+    .t-block.b { background: var(--blue); }
+    .t-block.r { background: var(--red); }
+
+    @keyframes popIn {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.28s ease; }
+
+    @media (max-width: 980px) {
+      .battle-grid, .battle-grid.wide-center {
+        grid-template-columns: 1fr 1fr;
+      }
+      .center-stage {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .track-arena { min-height: 170px; }
+    }
+    @media (max-width: 580px) {
+      .battle-grid, .battle-grid.wide-center { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- SHARED WINNER POPUP -->
+  <div class="win-overlay" id="winOverlay">
+    <div class="win-card">
+      <div style="font-size:3.2rem;">&#127942;</div>
+      <h2 id="winTitle">Team Blue Wins!</h2>
+      <p id="winSub" style="color:var(--muted);font-size:1rem;"></p>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="btn primary" style="padding:11px 22px;font-size:1rem;" onclick="replayCurrent()">Play Again</button>
+        <button class="btn" style="padding:11px 18px;font-size:1rem;" onclick="closeWinAndHub()">All Games</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP TEACHER BAR -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" onclick="openView('hub')">
+        kapushenoy.com/<span>play</span> &middot; Classroom Games
+      </div>
+
+      <div class="team-setup" title="Select Grade & Edit Team Names">
+        <select id="globalGrade" class="btn" style="background:var(--amber-soft);border-color:#F4D59A;color:var(--amber);" onchange="onGradeChange()" aria-label="Select Standard">
+          <option value="1" selected>Standard 1 (Ages 6–7)</option>
+          <option value="2">Standard 2 (Ages 7–8)</option>
+        </select>
+        <input class="team-input blue" id="globalBlue" value="Team Blue" oninput="syncTeamNames()" aria-label="Blue team name">
+        <span class="vs-pill">VS</span>
+        <input class="team-input red" id="globalRed" value="Team Red" oninput="syncTeamNames()" aria-label="Red team name">
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn" id="voiceBtn" onclick="toggleVoice()">Voice: ON</button>
+        <button class="btn" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
+        <button class="btn" onclick="toggleFullscreen()">&#x26F6; Fullscreen</button>
+        <a class="btn" href="../" style="text-decoration:none;">&larr; Home</a>
+        <button class="btn primary" id="homeBtn" style="display:none;" onclick="openView('hub')">&larr; Games</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HUB VIEW ==================== -->
+  <section id="view-hub" class="view active">
+    <div class="hub-container">
+      <div class="hub-hero">
+        <h1 id="hubTitle">Standard 1 Classroom Games</h1>
+        <p id="hubDesc">Built for classroom smartboards &amp; touchscreens! Switch between <strong>Standard 1</strong> and <strong>Standard 2</strong> at the top, enter team names (e.g., <strong>Girls vs Boys</strong>), and start a live match.</p>
+      </div>
+
+      <div class="game-grid">
+        <button class="game-card" onclick="openView('tug')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:var(--blue-soft);">&#129354;</div>
+              <span class="mode-badge">2-Team Tug of War</span>
+            </div>
+            <h2>1. Tug of War: Math Battle</h2>
+            <p>Std 1: Countable dots, add &amp; subtract within 20. Std 2: 2-digit add/sub &amp; multiplication tables!</p>
+          </div>
+          <span class="card-cta">Start Classroom Match &rarr;</span>
+        </button>
+
+        <button class="game-card" onclick="openView('shapes')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:var(--amber-soft);">&#127950;</div>
+              <span class="mode-badge">2-Team Car Race</span>
+            </div>
+            <h2>2. Shapes &amp; Patterns Race</h2>
+            <p>Std 1: 2D shapes &amp; visual patterns. Std 2: Polygons &amp; skip-counting number patterns!</p>
+          </div>
+          <span class="card-cta">Start Classroom Match &rarr;</span>
+        </button>
+
+        <button class="game-card" onclick="openView('phonics')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:var(--red-soft);">&#128640;</div>
+              <span class="mode-badge">2-Team Rocket Race</span>
+            </div>
+            <h2>3. Phonics Word Rocket</h2>
+            <p>Std 1: 3-letter words (CAT, SUN). Std 2: 4-letter blend words (FROG, STAR, SHIP) with voice audio!</p>
+          </div>
+          <span class="card-cta">Start Classroom Match &rarr;</span>
+        </button>
+
+        <button class="game-card" onclick="openView('clock')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:#E6F6FA;">&#128338;</div>
+              <span class="mode-badge">2-Team Bell Battle</span>
+            </div>
+            <h2>4. Clock &amp; Time Bell Battle</h2>
+            <p>Std 1: Whole hours (3:00). Std 2: Half-past times (3:30, 7:30) with moving minute &amp; hour hands!</p>
+          </div>
+          <span class="card-cta">Start Classroom Match &rarr;</span>
+        </button>
+
+        <button class="game-card" onclick="openView('evs')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:var(--green-soft);">&#127793;</div>
+              <span class="mode-badge">2-Team Tower Dash</span>
+            </div>
+            <h2>5. EVS Sorting Tower Dash</h2>
+            <p>6 classroom topics across Std 1 &amp; Std 2: Living/Non-Living, Fruits/Veggies, Herbivores/Carnivores, Solids/Liquids &amp; more!</p>
+          </div>
+          <span class="card-cta">Start Classroom Match &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME 1: TUG OF WAR ==================== -->
+  <section id="view-tug" class="view">
+    <div class="sub-bar">
+      <div class="sub-title" id="tugHeading">&#129354; Tug of War: Math Battle</div>
+      <div class="sub-controls">
+        <select id="tugLevel" class="btn" onchange="tugReset()">
+          <option value="count">Std 1: Count Dots (1–10)</option>
+          <option value="add10" selected>Std 1: Add up to 10 (Dots)</option>
+          <option value="add20">Std 1: Add up to 20</option>
+          <option value="sub10">Std 1: Subtract within 10</option>
+          <option value="add2d">Std 2: 2-Digit Addition</option>
+          <option value="sub2d">Std 2: 2-Digit Subtraction</option>
+          <option value="mul2">Std 2: Times Tables (×2,3,4,5,10)</option>
+        </select>
+        <button class="btn primary" onclick="tugReset()">Restart Match</button>
+      </div>
+    </div>
+
+    <div class="battle-grid wide-center">
+      <!-- Blue -->
+      <div class="team-box blue-side">
+        <div class="team-hdr"><span class="lbl-blue">Team Blue</span><span class="score-pill" id="tBlueScore">0</span></div>
+        <div class="team-body">
+          <div class="q-banner"><div id="tBlueQ">2 + 3 = ?</div><div class="q-dots" id="tBlueDots"></div></div>
+          <div class="ans-box" id="tBlueAns">_</div>
+          <div class="keypad">
+            <button class="kbtn" onclick="tugKey('blue','1')">1</button><button class="kbtn" onclick="tugKey('blue','2')">2</button><button class="kbtn" onclick="tugKey('blue','3')">3</button>
+            <button class="kbtn" onclick="tugKey('blue','4')">4</button><button class="kbtn" onclick="tugKey('blue','5')">5</button><button class="kbtn" onclick="tugKey('blue','6')">6</button>
+            <button class="kbtn" onclick="tugKey('blue','7')">7</button><button class="kbtn" onclick="tugKey('blue','8')">8</button><button class="kbtn" onclick="tugKey('blue','9')">9</button>
+            <button class="kbtn clr" onclick="tugClear('blue')">C</button><button class="kbtn" onclick="tugKey('blue','0')">0</button><button class="kbtn go-b" onclick="tugSubmit('blue')">&#10003;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Rope -->
+      <div class="center-stage">
+        <div class="stage-hdr"><span>FIRST TO 5 PULLS WINS</span><span class="timer-tag" id="tTimer">00:00</span></div>
+        <div style="text-align:center;padding:10px 0;">
+          <svg style="width:100%;max-width:540px;height:auto;" viewBox="0 0 560 215" role="img" aria-label="Tug of war">
+            <rect x="0" y="172" width="560" height="43" rx="10" fill="#EDF2F7"/>
+            <line x1="280" y1="20" x2="280" y2="176" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 6"/>
+            <line x1="120" y1="145" x2="120" y2="180" stroke="#1D63DC" stroke-width="3" stroke-dasharray="4 4"/>
+            <line x1="440" y1="145" x2="440" y2="180" stroke="#D9383A" stroke-width="3" stroke-dasharray="4 4"/>
+            <text x="76" y="198" font-size="11" font-weight="700" fill="#1D63DC">BLUE WIN LINE</text>
+            <text x="394" y="198" font-size="11" font-weight="700" fill="#D9383A">RED WIN LINE</text>
+            <g id="ropeGroup">
+              <line x1="85" y1="122" x2="475" y2="122" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
+              <polygon points="280,122 272,146 288,146" fill="#F59E0B"/>
+              <circle cx="280" cy="122" r="6" fill="#B45309"/>
+              <g transform="translate(115,68)"><circle cx="20" cy="16" r="14" fill="#FBBF8E"/><path d="M8,13 Q20,0 32,13" fill="#1E293B"/><rect x="8" y="32" width="24" height="36" rx="8" fill="#1D63DC"/><line x1="28" y1="45" x2="48" y2="54" stroke="#1D63DC" stroke-width="7" stroke-linecap="round"/><line x1="14" y1="68" x2="4" y2="100" stroke="#1E3A5F" stroke-width="8" stroke-linecap="round"/><line x1="26" y1="68" x2="34" y2="100" stroke="#1E3A5F" stroke-width="8" stroke-linecap="round"/></g>
+              <g transform="translate(175,70)"><circle cx="20" cy="16" r="14" fill="#F3B27A"/><path d="M8,14 Q20,2 32,14" fill="#0F172A"/><rect x="8" y="32" width="24" height="34" rx="8" fill="#2563EB"/><line x1="28" y1="44" x2="46" y2="52" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/><line x1="14" y1="66" x2="6" y2="98" stroke="#1E3A5F" stroke-width="8" stroke-linecap="round"/><line x1="26" y1="66" x2="34" y2="98" stroke="#1E3A5F" stroke-width="8" stroke-linecap="round"/></g>
+              <g transform="translate(345,70)"><circle cx="20" cy="16" r="14" fill="#FBBF8E"/><path d="M8,14 Q20,2 32,14" fill="#1E293B"/><rect x="8" y="32" width="24" height="34" rx="8" fill="#D9383A"/><line x1="12" y1="44" x2="-6" y2="52" stroke="#D9383A" stroke-width="7" stroke-linecap="round"/><line x1="14" y1="66" x2="6" y2="98" stroke="#7F1D1D" stroke-width="8" stroke-linecap="round"/><line x1="26" y1="66" x2="34" y2="98" stroke="#7F1D1D" stroke-width="8" stroke-linecap="round"/></g>
+              <g transform="translate(405,68)"><circle cx="20" cy="16" r="14" fill="#E8A87C"/><path d="M8,13 Q20,0 32,13" fill="#0F172A"/><rect x="8" y="32" width="24" height="36" rx="8" fill="#EF4444"/><line x1="12" y1="45" x2="-8" y2="54" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/><line x1="14" y1="68" x2="6" y2="100" stroke="#7F1D1D" stroke-width="8" stroke-linecap="round"/><line x1="26" y1="68" x2="36" y2="100" stroke="#7F1D1D" stroke-width="8" stroke-linecap="round"/></g>
+            </g>
+          </svg>
+          <div style="height:12px;background:linear-gradient(90deg,var(--blue-soft),#EEF2F7,var(--red-soft));border-radius:999px;border:1px solid var(--border);position:relative;margin-top:8px;">
+            <div id="meterKnot" style="width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #FFF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+          </div>
+        </div>
+        <div class="status-bar" id="tStatus">Tap your answer and press &#10003; to pull!</div>
+      </div>
+
+      <!-- Red -->
+      <div class="team-box red-side">
+        <div class="team-hdr"><span class="lbl-red">Team Red</span><span class="score-pill" id="tRedScore">0</span></div>
+        <div class="team-body">
+          <div class="q-banner"><div id="tRedQ">4 + 1 = ?</div><div class="q-dots" id="tRedDots"></div></div>
+          <div class="ans-box" id="tRedAns">_</div>
+          <div class="keypad">
+            <button class="kbtn" onclick="tugKey('red','1')">1</button><button class="kbtn" onclick="tugKey('red','2')">2</button><button class="kbtn" onclick="tugKey('red','3')">3</button>
+            <button class="kbtn" onclick="tugKey('red','4')">4</button><button class="kbtn" onclick="tugKey('red','5')">5</button><button class="kbtn" onclick="tugKey('red','6')">6</button>
+            <button class="kbtn" onclick="tugKey('red','7')">7</button><button class="kbtn" onclick="tugKey('red','8')">8</button><button class="kbtn" onclick="tugKey('red','9')">9</button>
+            <button class="kbtn clr" onclick="tugClear('red')">C</button><button class="kbtn" onclick="tugKey('red','0')">0</button><button class="kbtn go-r" onclick="tugSubmit('red')">&#10003;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME 2: SHAPES & PATTERNS CAR RACE ==================== -->
+  <section id="view-shapes" class="view">
+    <div class="sub-bar">
+      <div class="sub-title">&#127950; Shapes &amp; Patterns Race (First to 7!)</div>
+      <div class="sub-controls">
+        <select id="shapeModeSel" class="btn" onchange="shapeReset()">
+          <option value="find">Find the Shape</option>
+          <option value="pattern">Complete the Pattern</option>
+          <option value="both" selected>Mixed (Shapes + Patterns)</option>
+        </select>
+        <button class="btn primary" onclick="shapeReset()">Restart Race</button>
+      </div>
+    </div>
+
+    <div class="battle-grid">
+      <div class="team-box blue-side">
+        <div class="team-hdr"><span class="lbl-blue">Team Blue</span><span class="score-pill" id="sBlueScore">0 / 7</span></div>
+        <div class="team-body" id="sBlueBody"></div>
+      </div>
+
+      <div class="center-stage">
+        <div class="stage-hdr"><span>RACE TO FINISH</span><span class="timer-tag">&#127937; 7 PTS</span></div>
+        <div class="track-arena">
+          <div class="lane blue-lane">
+            <span class="finish-flag">&#127937;</span>
+            <div class="racer" id="carBlue">&#128665;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--blue);" class="lbl-blue">Blue</span>
+          </div>
+          <div class="lane red-lane">
+            <span class="finish-flag">&#127937;</span>
+            <div class="racer" id="carRed">&#128663;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--red);" class="lbl-red">Red</span>
+          </div>
+        </div>
+        <div class="status-bar" id="sStatus">Each right tap moves your car forward!</div>
+      </div>
+
+      <div class="team-box red-side">
+        <div class="team-hdr"><span class="lbl-red">Team Red</span><span class="score-pill" id="sRedScore">0 / 7</span></div>
+        <div class="team-body" id="sRedBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME 3: PHONICS WORD ROCKET RACE ==================== -->
+  <section id="view-phonics" class="view">
+    <div class="sub-bar">
+      <div class="sub-title">&#128640; Phonics Word Rocket Race (First to 5 Words!)</div>
+      <div class="sub-controls">
+        <button class="btn primary" onclick="phReset()">Restart Launch</button>
+      </div>
+    </div>
+
+    <div class="battle-grid">
+      <div class="team-box blue-side">
+        <div class="team-hdr"><span class="lbl-blue">Team Blue</span><span class="score-pill" id="pBlueScore">0 / 5</span></div>
+        <div class="team-body" id="pBlueBody"></div>
+      </div>
+
+      <div class="center-stage">
+        <div class="stage-hdr"><span>RACE TO THE MOON</span><span class="timer-tag">&#127769; 5 WORDS</span></div>
+        <div class="track-arena">
+          <div class="lane blue-lane">
+            <span class="finish-flag">&#127769;</span>
+            <div class="racer" id="rkBlue">&#128640;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--blue);" class="lbl-blue">Blue</span>
+          </div>
+          <div class="lane red-lane">
+            <span class="finish-flag">&#127769;</span>
+            <div class="racer" id="rkRed">&#128640;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--red);" class="lbl-red">Red</span>
+          </div>
+        </div>
+        <div class="status-bar" id="pStatus">Spell each 3-letter word to blast off!</div>
+      </div>
+
+      <div class="team-box red-side">
+        <div class="team-hdr"><span class="lbl-red">Team Red</span><span class="score-pill" id="pRedScore">0 / 5</span></div>
+        <div class="team-body" id="pRedBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME 4: CLOCK BELL BATTLE ==================== -->
+  <section id="view-clock" class="view">
+    <div class="sub-bar">
+      <div class="sub-title">&#128338; Clock &amp; Time Bell Battle (First to 5 Bells!)</div>
+      <div class="sub-controls">
+        <button class="btn primary" onclick="clkReset()">Restart Battle</button>
+      </div>
+    </div>
+
+    <div class="battle-grid">
+      <div class="team-box blue-side">
+        <div class="team-hdr"><span class="lbl-blue">Team Blue</span><span class="score-pill" id="cBlueScore">0 / 5</span></div>
+        <div class="team-body">
+          <div class="q-banner" id="cBluePrompt" style="font-size:1.3rem;">Show 3 o'clock!</div>
+          <div class="clock-center">
+            <svg id="cBlueSvg" width="190" height="190" viewBox="0 0 240 240"></svg>
+            <div class="clock-btns">
+              <button class="clk-btn" onclick="clkShift('blue',-1)">&larr; -1 hr</button>
+              <button class="clk-btn" onclick="clkShift('blue',1)">+1 hr &rarr;</button>
+              <button class="clk-btn" id="cBlueHalf" style="display:none;" onclick="clkToggleHalf('blue')">Min: :00</button>
+              <button class="clk-btn bell-b" onclick="clkCheck('blue')">&#128276; Ring Bell!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-stage">
+        <div class="stage-hdr"><span>GOLDEN BELL RACE</span><span class="timer-tag">&#128276; 5 PTS</span></div>
+        <div class="track-arena">
+          <div class="lane blue-lane">
+            <span class="finish-flag">&#127942;</span>
+            <div class="racer" id="bellBlue">&#128276;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--blue);" class="lbl-blue">Blue</span>
+          </div>
+          <div class="lane red-lane">
+            <span class="finish-flag">&#127942;</span>
+            <div class="racer" id="bellRed">&#128276;</div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--red);" class="lbl-red">Red</span>
+          </div>
+        </div>
+        <div class="status-bar" id="cStatus">Tap numbers on your clock or +/- then Ring Bell!</div>
+      </div>
+
+      <div class="team-box red-side">
+        <div class="team-hdr"><span class="lbl-red">Team Red</span><span class="score-pill" id="cRedScore">0 / 5</span></div>
+        <div class="team-body">
+          <div class="q-banner" id="cRedPrompt" style="font-size:1.3rem;">Show 8 o'clock!</div>
+          <div class="clock-center">
+            <svg id="cRedSvg" width="190" height="190" viewBox="0 0 240 240"></svg>
+            <div class="clock-btns">
+              <button class="clk-btn" onclick="clkShift('red',-1)">&larr; -1 hr</button>
+              <button class="clk-btn" onclick="clkShift('red',1)">+1 hr &rarr;</button>
+              <button class="clk-btn" id="cRedHalf" style="display:none;" onclick="clkToggleHalf('red')">Min: :00</button>
+              <button class="clk-btn bell-r" onclick="clkCheck('red')">&#128276; Ring Bell!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME 5: EVS SORTING TOWER DASH ==================== -->
+  <section id="view-evs" class="view">
+    <div class="sub-bar">
+      <div class="sub-title">&#127793; EVS Sorting Tower Dash (First to 7 Blocks!)</div>
+      <div class="sub-controls">
+        <select id="evsTopicSel" class="btn" onchange="evsReset()">
+          <option value="0">Std 1: Living vs. Non-Living</option>
+          <option value="1">Std 1: Fruits vs. Vegetables</option>
+          <option value="2">Std 1: Land vs. Water Animals</option>
+          <option value="3">Std 2: Herbivore vs. Carnivore</option>
+          <option value="4">Std 2: Solid vs. Liquid</option>
+          <option value="5">Std 2: Healthy vs. Junk Food</option>
+        </select>
+        <button class="btn primary" onclick="evsReset()">Restart Dash</button>
+      </div>
+    </div>
+
+    <div class="battle-grid">
+      <div class="team-box blue-side">
+        <div class="team-hdr"><span class="lbl-blue">Team Blue</span><span class="score-pill" id="eBlueScore">0 / 7</span></div>
+        <div class="team-body">
+          <div class="evs-card" id="eBlueCard">
+            <div class="evs-emoji" id="eBlueEmoji">&#128054;</div>
+            <div class="evs-name" id="eBlueWord">Puppy</div>
+          </div>
+          <div class="evs-bins">
+            <button class="evs-bin a" id="eBlueBinA" onclick="evsPick('blue','A')">Living</button>
+            <button class="evs-bin b" id="eBlueBinB" onclick="evsPick('blue','B')">Non-Living</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-stage">
+        <div class="stage-hdr"><span>TOWER BUILDER</span><span class="timer-tag">&#127959; 7 BLOCKS</span></div>
+        <div class="track-arena">
+          <div class="lane blue-lane">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--blue);" class="lbl-blue">Blue</span>
+            <div class="tower-col" id="towerBlue"></div>
+          </div>
+          <div class="lane red-lane">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--red);" class="lbl-red">Red</span>
+            <div class="tower-col" id="towerRed"></div>
+          </div>
+        </div>
+        <div class="status-bar" id="eStatus">Sort fast to build your team's tower first!</div>
+      </div>
+
+      <div class="team-box red-side">
+        <div class="team-hdr"><span class="lbl-red">Team Red</span><span class="score-pill" id="eRedScore">0 / 7</span></div>
+        <div class="team-body">
+          <div class="evs-card" id="eRedCard">
+            <div class="evs-emoji" id="eRedEmoji">&#129704;</div>
+            <div class="evs-name" id="eRedWord">Rock</div>
+          </div>
+          <div class="evs-bins">
+            <button class="evs-bin a" id="eRedBinA" onclick="evsPick('red','A')">Living</button>
+            <button class="evs-bin b" id="eRedBinB" onclick="evsPick('red','B')">Non-Living</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ================= GLOBAL CLASSROOM UTILITIES ================= */
+    let activeGame = 'hub';
+    let soundOn = true, voiceOn = true, audioCtx = null;
+
+    function getGrade() {
+      return document.getElementById('globalGrade')?.value || '1';
+    }
+
+    function onGradeChange() {
+      const g = getGrade();
+      document.getElementById('hubTitle').textContent = `Standard ${g} Classroom Games`;
+      document.getElementById('tugLevel').value = g === '2' ? 'add2d' : 'add10';
+      document.getElementById('evsTopicSel').value = g === '2' ? '3' : '0';
+      if (activeGame === 'tug') tugReset();
+      if (activeGame === 'shapes') shapeReset();
+      if (activeGame === 'phonics') phReset();
+      if (activeGame === 'clock') clkReset();
+      if (activeGame === 'evs') evsReset();
+    }
+
+    function teamName(side) {
+      return document.getElementById(side === 'blue' ? 'globalBlue' : 'globalRed').value.trim() || (side === 'blue' ? 'Team Blue' : 'Team Red');
+    }
+
+    function syncTeamNames() {
+      const b = teamName('blue'), r = teamName('red');
+      document.querySelectorAll('.lbl-blue').forEach(el => el.textContent = b);
+      document.querySelectorAll('.lbl-red').forEach(el => el.textContent = r);
+    }
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function playTone(freq, dur = 0.13, type = 'triangle') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.11, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playVictory() {
+      playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110);
+      setTimeout(() => playTone(784, 0.14), 220); setTimeout(() => playTone(1046, 0.3), 340);
+    }
+
+    function speak(txt) {
+      if (!voiceOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.rate = 0.95; u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
+    }
+    function toggleVoice() {
+      voiceOn = !voiceOn;
+      document.getElementById('voiceBtn').textContent = voiceOn ? 'Voice: ON' : 'Voice: OFF';
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    /* Confetti Celebration */
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = ['#1D63DC', '#D9383A', '#F59E0B', '#16874A', '#EC4899'];
+      const parts = Array.from({ length: 110 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6, color: colors[rand(0, colors.length - 1)],
+        rot: Math.random() * 360, vr: (Math.random() - 0.5) * 10
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        if (++frames < 130) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      tick();
+    }
+
+    function showWinner(side, detail) {
+      playVictory();
+      launchConfetti();
+      const name = teamName(side);
+      const t = document.getElementById('winTitle');
+      t.textContent = `${name} Wins!`;
+      t.style.color = side === 'blue' ? 'var(--blue)' : 'var(--red)';
+      document.getElementById('winSub').textContent = detail;
+      document.getElementById('winOverlay').classList.add('show');
+      speak(`${name} wins! Amazing teamwork!`);
+    }
+
+    function closeWinAndHub() {
+      document.getElementById('winOverlay').classList.remove('show');
+      openView('hub');
+    }
+
+    function replayCurrent() {
+      document.getElementById('winOverlay').classList.remove('show');
+      if (activeGame === 'tug') tugReset();
+      if (activeGame === 'shapes') shapeReset();
+      if (activeGame === 'phonics') phReset();
+      if (activeGame === 'clock') clkReset();
+      if (activeGame === 'evs') evsReset();
+    }
+
+    function openView(name) {
+      activeGame = name;
+      document.getElementById('winOverlay').classList.remove('show');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.getElementById('homeBtn').style.display = name === 'hub' ? 'none' : 'inline-block';
+      syncTeamNames();
+      if (name === 'tug') tugReset();
+      if (name === 'shapes') shapeReset();
+      if (name === 'phonics') phReset();
+      if (name === 'clock') clkReset();
+      if (name === 'evs') evsReset();
+    }
+
+    /* ================= GAME 1: TUG OF WAR ================= */
+    const TUG_WIN = 5;
+    let tugPos = 0, tugSc = { blue: 0, red: 0 }, tugIn = { blue: '', red: '' };
+    let tugQ = { blue: null, red: null }, tugSec = 0, tugTimer = null, tugOver = false;
+
+    function makeTugQ() {
+      const lv = document.getElementById('tugLevel').value;
+      if (lv === 'count') {
+        const n = rand(2, 9);
+        return { text: 'Count the dots!', dots: '● '.repeat(n).trim(), ans: n };
+      } else if (lv === 'add10') {
+        const a = rand(1, 5), b = rand(1, 5);
+        return { text: `${a} + ${b} = ?`, dots: `${'●'.repeat(a)}  +  ${'●'.repeat(b)}`, ans: a + b };
+      } else if (lv === 'add20') {
+        const a = rand(4, 11), b = rand(2, 9);
+        return { text: `${a} + ${b} = ?`, dots: '', ans: a + b };
+      } else if (lv === 'sub10') {
+        const a = rand(4, 10), b = rand(1, a - 1);
+        return { text: `${a} - ${b} = ?`, dots: '', ans: a - b };
+      } else if (lv === 'add2d') {
+        const a = rand(12, 49), b = rand(11, 48);
+        return { text: `${a} + ${b} = ?`, dots: 'Standard 2 • 2-Digit Add', ans: a + b };
+      } else if (lv === 'sub2d') {
+        const a = rand(35, 89), b = rand(11, a - 10);
+        return { text: `${a} - ${b} = ?`, dots: 'Standard 2 • 2-Digit Sub', ans: a - b };
+      } else {
+        const tables = [2, 3, 4, 5, 10];
+        const a = tables[rand(0, tables.length - 1)], b = rand(2, 10);
+        return { text: `${a} × ${b} = ?`, dots: 'Standard 2 • Times Table', ans: a * b };
+      }
+    }
+
+    function nextTug(side) {
+      tugQ[side] = makeTugQ(); tugIn[side] = '';
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      document.getElementById('t' + C + 'Q').textContent = tugQ[side].text;
+      document.getElementById('t' + C + 'Dots').textContent = tugQ[side].dots;
+      document.getElementById('t' + C + 'Ans').textContent = '_';
+    }
+
+    function tugKey(side, d) {
+      if (tugOver || tugIn[side].length >= 3) return;
+      tugIn[side] += d;
+      document.getElementById('t' + (side === 'blue' ? 'Blue' : 'Red') + 'Ans').textContent = tugIn[side];
+    }
+
+    function tugClear(side) {
+      if (tugOver) return;
+      tugIn[side] = '';
+      document.getElementById('t' + (side === 'blue' ? 'Blue' : 'Red') + 'Ans').textContent = '_';
+    }
+
+    function tugSubmit(side) {
+      if (tugOver || tugIn[side] === '') return;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      const box = document.getElementById('t' + C + 'Ans');
+      if (parseInt(tugIn[side], 10) === tugQ[side].ans) {
+        playTone(side === 'blue' ? 587 : 659, 0.13);
+        tugSc[side]++;
+        document.getElementById('t' + C + 'Score').textContent = tugSc[side];
+        tugPos += (side === 'blue' ? -1 : 1);
+        document.getElementById('ropeGroup').style.transform = `translateX(${tugPos * 26}px)`;
+        document.getElementById('meterKnot').style.left = (50 + (tugPos / TUG_WIN) * 44) + '%';
+        box.classList.add('ok'); setTimeout(() => box.classList.remove('ok'), 180);
+        document.getElementById('tStatus').textContent = `${teamName(side)} pulled the rope!`;
+        if (Math.abs(tugPos) >= TUG_WIN) {
+          tugOver = true; clearInterval(tugTimer);
+          showWinner(side, `Final Score: ${tugSc.blue} – ${tugSc.red}`);
+        } else nextTug(side);
+      } else {
+        playTone(190, 0.18, 'sawtooth');
+        box.classList.add('wrong'); tugIn[side] = '';
+        setTimeout(() => { box.classList.remove('wrong'); box.textContent = '_'; }, 280);
+      }
+    }
+
+    function tugReset() {
+      clearInterval(tugTimer); tugPos = 0; tugSc = { blue: 0, red: 0 }; tugSec = 0; tugOver = false;
+      document.getElementById('tBlueScore').textContent = '0';
+      document.getElementById('tRedScore').textContent = '0';
+      document.getElementById('tTimer').textContent = '00:00';
+      document.getElementById('ropeGroup').style.transform = 'translateX(0px)';
+      document.getElementById('meterKnot').style.left = '50%';
+      document.getElementById('tStatus').textContent = 'Tap your answer and press ✓ to pull!';
+      nextTug('blue'); nextTug('red');
+      tugTimer = setInterval(() => {
+        tugSec++;
+        document.getElementById('tTimer').textContent =
+          `${String(Math.floor(tugSec / 60)).padStart(2, '0')}:${String(tugSec % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    /* ================= GAME 2: SHAPES & PATTERNS RACE ================= */
+    const SHAPE_WIN = 7;
+    const SHAPES = [
+      { id: 'circle', name: 'Circle', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#1D63DC"/></svg>' },
+      { id: 'square', name: 'Square', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><rect x="14" y="14" width="52" height="52" rx="4" fill="#16874A"/></svg>' },
+      { id: 'triangle', name: 'Triangle', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><polygon points="40,12 70,66 10,66" fill="#D9383A"/></svg>' },
+      { id: 'rectangle', name: 'Rectangle', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><rect x="8" y="22" width="64" height="36" rx="4" fill="#D97706"/></svg>' },
+      { id: 'star', name: 'Star', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><polygon points="40,8 49,30 72,30 53,44 60,68 40,54 20,68 27,44 8,30 31,30" fill="#EAB308"/></svg>' }
+    ];
+    const SHAPES_STD2 = [
+      ...SHAPES,
+      { id: 'pentagon', name: 'Pentagon', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><polygon points="40,10 70,32 58,66 22,66 10,32" fill="#7C3AED"/></svg>' },
+      { id: 'hexagon', name: 'Hexagon', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><polygon points="24,14 56,14 72,40 56,66 24,66 8,40" fill="#0891B2"/></svg>' },
+      { id: 'oval', name: 'Oval', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><ellipse cx="40" cy="40" rx="33" ry="20" fill="#DB2777"/></svg>' },
+      { id: 'diamond', name: 'Diamond', svg: '<svg width="56" height="56" viewBox="0 0 80 80"><polygon points="40,8 68,40 40,72 12,40" fill="#0D9488"/></svg>' }
+    ];
+    const PATTERNS = [
+      { seq: ['🔴','🔵','🔴','🔵','🔴'], ans: '🔵', opts: ['🔵','🟢','🟡','🔺'] },
+      { seq: ['⭐','⭐','🌙','⭐','⭐'], ans: '🌙', opts: ['🌙','☀️','⭐','☁️'] },
+      { seq: ['🍎','🍌','🍎','🍌','🍎'], ans: '🍌', opts: ['🍇','🍌','🍎','🍊'] },
+      { seq: ['🔺','🟦','🔺','🟦','🔺'], ans: '🟦', opts: ['🟦','🟢','🔺','🟡'] },
+      { seq: ['🐶','🐱','🐶','🐱','🐶'], ans: '🐱', opts: ['🐸','🐱','🐶','🐰'] }
+    ];
+    const NUM_PATTERNS = [
+      { seq: ['2,', '4,', '6,', '8,'], ans: '10', opts: ['9','10','11','12'] },
+      { seq: ['5,', '10,', '15,', '20,'], ans: '25', opts: ['22','25','30','24'] },
+      { seq: ['10,', '20,', '30,', '40,'], ans: '50', opts: ['45','50','60','55'] },
+      { seq: ['3,', '6,', '9,', '12,'], ans: '15', opts: ['14','15','16','18'] },
+      { seq: ['4,', '8,', '12,', '16,'], ans: '20', opts: ['18','19','20','24'] },
+      { seq: ['20,', '18,', '16,', '14,'], ans: '12', opts: ['10','12','13','11'] }
+    ];
+    let sSc = { blue: 0, red: 0 }, sAns = { blue: '', red: '' }, sOver = false;
+
+    function renderShapeSide(side) {
+      const g = getGrade();
+      const modeSel = document.getElementById('shapeModeSel').value;
+      const mode = modeSel === 'both' ? (Math.random() < 0.5 ? 'find' : 'pattern') : modeSel;
+      const box = document.getElementById(side === 'blue' ? 'sBlueBody' : 'sRedBody');
+
+      if (mode === 'find') {
+        const pool = g === '2' ? SHAPES_STD2 : SHAPES;
+        const picks = [...pool].sort(() => Math.random() - 0.5).slice(0, 4);
+        const target = picks[rand(0, 3)];
+        sAns[side] = target.id;
+        box.innerHTML = `
+          <div class="q-banner" style="font-size:1.35rem;">Tap the ${target.name}!</div>
+          <div class="opt-grid-2">
+            ${picks.map(s => `<button class="choice-tile" onclick="shapePick('${side}','${s.id}',this)">${s.svg}<span>${s.name}</span></button>`).join('')}
+          </div>`;
+      } else {
+        const patPool = g === '2' ? NUM_PATTERNS : PATTERNS;
+        const pat = patPool[rand(0, patPool.length - 1)];
+        sAns[side] = pat.ans;
+        const opts = [...pat.opts].sort(() => Math.random() - 0.5);
+        box.innerHTML = `
+          <div class="q-banner" style="font-size:1.2rem;">${g === '2' ? 'Skip Counting: What comes next?' : 'What comes next?'}</div>
+          <div class="pat-strip">${pat.seq.join(' ')} <strong>?</strong></div>
+          <div class="opt-grid-2">
+            ${opts.map(o => `<button class="choice-tile" style="font-size:${g === '2' ? '1.8rem' : '2.1rem'};" onclick="shapePick('${side}','${o}',this)">${o}</button>`).join('')}
+          </div>`;
+      }
+    }
+
+    function shapePick(side, val, btn) {
+      if (sOver) return;
+      if (String(val) === String(sAns[side])) {
+        playTone(side === 'blue' ? 587 : 659, 0.13);
+        sSc[side]++;
+        const C = side === 'blue' ? 'Blue' : 'Red';
+        document.getElementById('s' + C + 'Score').textContent = `${sSc[side]} / ${SHAPE_WIN}`;
+        const pct = 8 + (sSc[side] / SHAPE_WIN) * 72;
+        document.getElementById('car' + C).style.bottom = pct + '%';
+        document.getElementById('sStatus').textContent = `${teamName(side)} zoomed ahead!`;
+        if (sSc[side] >= SHAPE_WIN) {
+          sOver = true;
+          showWinner(side, `Final Race Score: ${sSc.blue} – ${sSc.red}`);
+        } else renderShapeSide(side);
+      } else {
+        playTone(190, 0.18, 'sawtooth');
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 300);
+      }
+    }
+
+    function shapeReset() {
+      sSc = { blue: 0, red: 0 }; sOver = false;
+      document.getElementById('sBlueScore').textContent = `0 / ${SHAPE_WIN}`;
+      document.getElementById('sRedScore').textContent = `0 / ${SHAPE_WIN}`;
+      document.getElementById('carBlue').style.bottom = '8%';
+      document.getElementById('carRed').style.bottom = '8%';
+      document.getElementById('sStatus').textContent = 'Each right tap moves your car forward!';
+      renderShapeSide('blue'); renderShapeSide('red');
+    }
+
+    /* ================= GAME 3: PHONICS WORD ROCKET RACE ================= */
+    const PH_WIN = 5;
+    const WORDS = [
+      { word: 'CAT', emoji: '🐱' }, { word: 'DOG', emoji: '🐶' },
+      { word: 'SUN', emoji: '☀️' }, { word: 'BUS', emoji: '🚌' },
+      { word: 'HAT', emoji: '🎩' }, { word: 'PIG', emoji: '🐷' },
+      { word: 'BED', emoji: '🛏️' }, { word: 'CUP', emoji: '☕' },
+      { word: 'BOX', emoji: '📦' }, { word: 'PEN', emoji: '🖊️' }
+    ];
+    const WORDS_STD2 = [
+      { word: 'FROG', emoji: '🐸' }, { word: 'STAR', emoji: '⭐' },
+      { word: 'SHIP', emoji: '🚢' }, { word: 'TREE', emoji: '🌳' },
+      { word: 'FISH', emoji: '🐟' }, { word: 'MOON', emoji: '🌙' },
+      { word: 'CAKE', emoji: '🎂' }, { word: 'BIRD', emoji: '🐦' },
+      { word: 'DRUM', emoji: '🥁' }, { word: 'BOOK', emoji: '📖' }
+    ];
+    let pSc = { blue: 0, red: 0 }, pCur = { blue: null, red: null }, pTyped = { blue: [], red: [] }, pOver = false;
+
+    function nextPhSide(side) {
+      const bankList = getGrade() === '2' ? WORDS_STD2 : WORDS;
+      pCur[side] = bankList[rand(0, bankList.length - 1)];
+      pTyped[side] = [];
+      renderPhSide(side);
+    }
+
+    function renderPhSide(side) {
+      const item = pCur[side];
+      const len = item.word.length;
+      const extraCount = len === 4 ? 4 : 3;
+      const extras = 'AEIOUBCDFGHLMNPRST'.split('').filter(c => !item.word.includes(c)).sort(() => Math.random() - 0.5).slice(0, extraCount);
+      const bank = [...item.word.split(''), ...extras].sort(() => Math.random() - 0.5);
+      const box = document.getElementById(side === 'blue' ? 'pBlueBody' : 'pRedBody');
+      const slotMarkup = Array.from({ length: len }, () => '<div class="w-slot"></div>').join('');
+      box.innerHTML = `
+        <div class="ph-clue-row">
+          <div class="ph-pic">${item.emoji}</div>
+          <button class="btn" onclick="speak('${item.word.toLowerCase()}')">&#128266; Hear Word</button>
+        </div>
+        <div class="word-slots" id="pslots-${side}">
+          ${slotMarkup}
+        </div>
+        <div class="letter-grid ${len === 4 ? 'std2' : ''}">
+          ${bank.map(ch => `<button class="lt-btn" onclick="phTap('${side}','${ch}',this)">${ch}</button>`).join('')}
+        </div>
+        <button class="btn" style="align-self:center;" onclick="phClear('${side}')">Clear</button>`;
+    }
+
+    function phClear(side) {
+      pTyped[side] = [];
+      renderPhSide(side);
+    }
+
+    function phTap(side, ch, btn) {
+      const targetLen = pCur[side].word.length;
+      if (pOver || pTyped[side].length >= targetLen) return;
+      playTone(500, 0.08);
+      pTyped[side].push(ch);
+      btn.disabled = true;
+      const slots = document.getElementById('pslots-' + side);
+      slots.innerHTML = Array.from({ length: targetLen }, (_, i) =>
+        `<div class="w-slot ${pTyped[side][i] ? 'filled' : ''}">${pTyped[side][i] || ''}</div>`
+      ).join('');
+
+      if (pTyped[side].length === targetLen) {
+        if (pTyped[side].join('') === pCur[side].word) {
+          playTone(side === 'blue' ? 660 : 740, 0.16);
+          pSc[side]++;
+          const C = side === 'blue' ? 'Blue' : 'Red';
+          document.getElementById('p' + C + 'Score').textContent = `${pSc[side]} / ${PH_WIN}`;
+          document.getElementById('rk' + C).style.bottom = (8 + (pSc[side] / PH_WIN) * 72) + '%';
+          document.getElementById('pStatus').textContent = `${teamName(side)} spelled ${pCur[side].word}!`;
+          if (pSc[side] >= PH_WIN) {
+            pOver = true;
+            showWinner(side, `Words Spelled: ${pSc.blue} – ${pSc.red}`);
+          } else setTimeout(() => nextPhSide(side), 450);
+        } else {
+          playTone(190, 0.18, 'sawtooth');
+          slots.classList.add('shake');
+          setTimeout(() => phClear(side), 450);
+        }
+      }
+    }
+
+    function phReset() {
+      pSc = { blue: 0, red: 0 }; pOver = false;
+      const len = getGrade() === '2' ? 4 : 3;
+      document.getElementById('pBlueScore').textContent = `0 / ${PH_WIN}`;
+      document.getElementById('pRedScore').textContent = `0 / ${PH_WIN}`;
+      document.getElementById('rkBlue').style.bottom = '8%';
+      document.getElementById('rkRed').style.bottom = '8%';
+      document.getElementById('pStatus').textContent = `Spell each ${len}-letter word to blast off!`;
+      nextPhSide('blue'); nextPhSide('red');
+    }
+
+    /* ================= GAME 4: CLOCK BELL BATTLE ================= */
+    const CLK_WIN = 5;
+    const CLK_HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    let cSc = { blue: 0, red: 0 }, cTar = { blue: 3, red: 8 }, cTarMin = { blue: 0, red: 0 };
+    let cCur = { blue: 12, red: 12 }, cCurMin = { blue: 0, red: 0 }, cOver = false;
+
+    function updateHalfBtn(side) {
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      const btn = document.getElementById('c' + C + 'Half');
+      const isStd2 = getGrade() === '2';
+      btn.style.display = isStd2 ? 'inline-block' : 'none';
+      btn.textContent = cCurMin[side] === 30 ? 'Min: :30' : 'Min: :00';
+      btn.classList.toggle('half-on', cCurMin[side] === 30);
+    }
+
+    function drawSideClock(side) {
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      const svg = document.getElementById('c' + C + 'Svg');
+      const accent = side === 'blue' ? '#1D63DC' : '#D9383A';
+      let nums = '';
+      for (let i = 1; i <= 12; i++) {
+        const ang = (i * 30 - 90) * Math.PI / 180;
+        const x = 120 + Math.cos(ang) * 86, y = 120 + Math.sin(ang) * 86 + 6;
+        nums += `<text x="${x}" y="${y}" text-anchor="middle" font-size="19" font-weight="700" fill="#14202E" font-family="Fredoka,sans-serif" style="cursor:pointer;" onclick="clkSet('${side}',${i})">${i}</text>`;
+      }
+      const mAng = cCurMin[side] === 30 ? 180 : 0;
+      const hAng = (cCur[side] % 12) * 30 + (cCurMin[side] === 30 ? 15 : 0);
+      svg.innerHTML = `
+        <circle cx="120" cy="120" r="108" fill="#FFF" stroke="${accent}" stroke-width="8"/>
+        ${nums}
+        <line x1="120" y1="120" x2="120" y2="48" stroke="#64748B" stroke-width="5" stroke-linecap="round" transform="rotate(${mAng} 120 120)"/>
+        <line x1="120" y1="120" x2="120" y2="68" stroke="${accent}" stroke-width="9" stroke-linecap="round" transform="rotate(${hAng} 120 120)"/>
+        <circle cx="120" cy="120" r="8" fill="#14202E"/>`;
+      updateHalfBtn(side);
+    }
+
+    function nextClkSide(side) {
+      const isStd2 = getGrade() === '2';
+      cTar[side] = CLK_HOURS[rand(0, 11)];
+      cTarMin[side] = isStd2 ? (Math.random() < 0.65 ? 30 : 0) : 0;
+      cCur[side] = ((cTar[side] + rand(2, 9)) % 12) + 1;
+      cCurMin[side] = 0;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      document.getElementById('c' + C + 'Prompt').textContent =
+        cTarMin[side] === 30 ? `Show ${cTar[side]}:30 (Half past ${cTar[side]})!` : `Show ${cTar[side]} o'clock!`;
+      drawSideClock(side);
+    }
+
+    function clkSet(side, h) { if (cOver) return; playTone(460, 0.06); cCur[side] = h; drawSideClock(side); }
+    function clkShift(side, d) { if (cOver) return; playTone(460, 0.06); cCur[side] = ((cCur[side] - 1 + d + 12) % 12) + 1; drawSideClock(side); }
+    function clkToggleHalf(side) { if (cOver) return; playTone(540, 0.06); cCurMin[side] = cCurMin[side] === 0 ? 30 : 0; drawSideClock(side); }
+
+    function clkCheck(side) {
+      if (cOver) return;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      if (cCur[side] === cTar[side] && cCurMin[side] === cTarMin[side]) {
+        playTone(side === 'blue' ? 660 : 740, 0.16);
+        cSc[side]++;
+        document.getElementById('c' + C + 'Score').textContent = `${cSc[side]} / ${CLK_WIN}`;
+        document.getElementById('bell' + C).style.bottom = (8 + (cSc[side] / CLK_WIN) * 72) + '%';
+        const timeStr = cTarMin[side] === 30 ? `${cTar[side]}:30` : `${cTar[side]} o'clock`;
+        document.getElementById('cStatus').textContent = `${teamName(side)} rang the bell for ${timeStr}!`;
+        if (cSc[side] >= CLK_WIN) {
+          cOver = true;
+          showWinner(side, `Bells Rung: ${cSc.blue} – ${cSc.red}`);
+        } else nextClkSide(side);
+      } else {
+        playTone(190, 0.18, 'sawtooth');
+        const svg = document.getElementById('c' + C + 'Svg');
+        svg.classList.add('shake'); setTimeout(() => svg.classList.remove('shake'), 300);
+      }
+    }
+
+    function clkReset() {
+      cSc = { blue: 0, red: 0 }; cOver = false;
+      document.getElementById('cBlueScore').textContent = `0 / ${CLK_WIN}`;
+      document.getElementById('cRedScore').textContent = `0 / ${CLK_WIN}`;
+      document.getElementById('bellBlue').style.bottom = '8%';
+      document.getElementById('bellRed').style.bottom = '8%';
+      document.getElementById('cStatus').textContent =
+        getGrade() === '2'
+          ? 'Set the hour and toggle Min :00 / :30, then Ring Bell!'
+          : 'Tap numbers on your clock or +/- then Ring Bell!';
+      nextClkSide('blue'); nextClkSide('red');
+    }
+
+    /* ================= GAME 5: EVS SORTING TOWER DASH ================= */
+    const EVS_WIN = 7;
+    const EVS_SETS = [
+      { a: 'Living 🌱', b: 'Non-Living 🪨', items: [
+        { e:'🐶', w:'Puppy', g:'A' }, { e:'🌳', w:'Tree', g:'A' }, { e:'🦋', w:'Butterfly', g:'A' }, { e:'🐟', w:'Fish', g:'A' },
+        { e:'🪨', w:'Rock', g:'B' }, { e:'✏️', w:'Pencil', g:'B' }, { e:'🚗', w:'Toy Car', g:'B' }, { e:'🪑', w:'Chair', g:'B' }
+      ]},
+      { a: 'Fruit 🍎', b: 'Vegetable 🥕', items: [
+        { e:'🍎', w:'Apple', g:'A' }, { e:'🥭', w:'Mango', g:'A' }, { e:'🍌', w:'Banana', g:'A' }, { e:'🍇', w:'Grapes', g:'A' },
+        { e:'🥕', w:'Carrot', g:'B' }, { e:'🥔', w:'Potato', g:'B' }, { e:'🥦', w:'Broccoli', g:'B' }, { e:'🧅', w:'Onion', g:'B' }
+      ]},
+      { a: 'Land 🦁', b: 'Water 🐳', items: [
+        { e:'🦁', w:'Lion', g:'A' }, { e:'🐘', w:'Elephant', g:'A' }, { e:'🐇', w:'Rabbit', g:'A' }, { e:'🐯', w:'Tiger', g:'A' },
+        { e:'🐳', w:'Whale', g:'B' }, { e:'🐬', w:'Dolphin', g:'B' }, { e:'🐙', w:'Octopus', g:'B' }, { e:'🐠', w:'Fish', g:'B' }
+      ]},
+      { a: 'Herbivore 🌿', b: 'Carnivore 🥩', items: [
+        { e:'🐄', w:'Cow', g:'A' }, { e:'🐘', w:'Elephant', g:'A' }, { e:'🦌', w:'Deer', g:'A' }, { e:'🦒', w:'Giraffe', g:'A' },
+        { e:'🦁', w:'Lion', g:'B' }, { e:'🐯', w:'Tiger', g:'B' }, { e:'🦈', w:'Shark', g:'B' }, { e:'🦅', w:'Eagle', g:'B' }
+      ]},
+      { a: 'Solid 🧊', b: 'Liquid 💧', items: [
+        { e:'🧊', w:'Ice Cube', g:'A' }, { e:'🧱', w:'Brick', g:'A' }, { e:'📚', w:'Book', g:'A' }, { e:'🪵', w:'Wood', g:'A' },
+        { e:'💧', w:'Water', g:'B' }, { e:'🥛', w:'Milk', g:'B' }, { e:'🧃', w:'Juice', g:'B' }, { e:'🍯', w:'Honey', g:'B' }
+      ]},
+      { a: 'Healthy 🥗', b: 'Junk Food 🍔', items: [
+        { e:'🥗', w:'Salad', g:'A' }, { e:'🍎', w:'Apple', g:'A' }, { e:'🥛', w:'Milk', g:'A' }, { e:'🥚', w:'Boiled Egg', g:'A' },
+        { e:'🍔', w:'Burger', g:'B' }, { e:'🍟', w:'French Fries', g:'B' }, { e:'🍩', w:'Donut', g:'B' }, { e:'🥤', w:'Cola Soda', g:'B' }
+      ]}
+    ];
+    let eSc = { blue: 0, red: 0 }, eCur = { blue: null, red: null }, eOver = false;
+
+    function nextEvsSide(side) {
+      const set = EVS_SETS[parseInt(document.getElementById('evsTopicSel').value, 10)];
+      eCur[side] = set.items[rand(0, set.items.length - 1)];
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      document.getElementById('e' + C + 'Emoji').textContent = eCur[side].e;
+      document.getElementById('e' + C + 'Word').textContent = eCur[side].w;
+      document.getElementById('e' + C + 'BinA').textContent = set.a;
+      document.getElementById('e' + C + 'BinB').textContent = set.b;
+    }
+
+    function evsPick(side, choice) {
+      if (eOver) return;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      if (choice === eCur[side].g) {
+        playTone(side === 'blue' ? 587 : 659, 0.13);
+        eSc[side]++;
+        document.getElementById('e' + C + 'Score').textContent = `${eSc[side]} / ${EVS_WIN}`;
+        const blk = document.createElement('div');
+        blk.className = 't-block ' + (side === 'blue' ? 'b' : 'r');
+        document.getElementById('tower' + C).appendChild(blk);
+        document.getElementById('eStatus').textContent = `${teamName(side)} stacked a block!`;
+        if (eSc[side] >= EVS_WIN) {
+          eOver = true;
+          showWinner(side, `Tower Blocks: ${eSc.blue} – ${eSc.red}`);
+        } else nextEvsSide(side);
+      } else {
+        playTone(190, 0.18, 'sawtooth');
+        const card = document.getElementById('e' + C + 'Card');
+        card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 280);
+      }
+    }
+
+    function evsReset() {
+      eSc = { blue: 0, red: 0 }; eOver = false;
+      document.getElementById('eBlueScore').textContent = `0 / ${EVS_WIN}`;
+      document.getElementById('eRedScore').textContent = `0 / ${EVS_WIN}`;
+      document.getElementById('towerBlue').innerHTML = '';
+      document.getElementById('towerRed').innerHTML = '';
+      document.getElementById('eStatus').textContent = 'Sort fast to build your team\'s tower first!';
+      nextEvsSide('blue'); nextEvsSide('red');
+    }
+
+    syncTeamNames();
+  </script>
+</body>
+</html>

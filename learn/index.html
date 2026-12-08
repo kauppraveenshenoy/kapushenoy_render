@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Made Simple — learn.kapushenoy.com</title>
+  <meta name="description" content="Interactive core engineering visual labs (Circuits, Beam Mechanics, Signals & Fourier Waves, Calculus) plus a 2-team classroom quiz battle by Dr. Kapu Shenoy.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --ink: #132030;
+      --muted: #526173;
+      --border: #DCE2EC;
+      --blue: #1D5CD6;
+      --blue-soft: #EBF2FF;
+      --red: #CC3336;
+      --red-soft: #FDECEC;
+      --green: #16794B;
+      --green-soft: #E6F5ED;
+      --amber: #B96B08;
+      --amber-soft: #FEF4E3;
+      --teal: #0F766E;
+      --teal-soft: #E6F6F4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand span { color: var(--blue); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-tab {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nav-tab:hover { background: #EEF2F8; color: var(--ink); }
+    .nav-tab.active { background: var(--ink); color: #FFFFFF; }
+    .nav-tab.battle-tab { border-color: #F4B9BA; color: var(--red); background: var(--red-soft); }
+    .nav-tab.battle-tab.active { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.14s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+    .btn.active-toggle { background: var(--blue); color: #FFF; border-color: var(--blue); }
+
+    .back-link {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    /* Views */
+    .view { display: none; flex: 1; }
+    .view.active { display: block; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 52px;
+    }
+
+    /* Hub Hero */
+    .hero {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 32px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .hero-copy { max-width: 680px; }
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .hero p { color: var(--muted); font-size: 0.98rem; }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .lab-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .lab-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+      box-shadow: 0 12px 28px rgba(19, 32, 48, 0.07);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .lab-card h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.42rem;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .lab-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .card-go {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    /* Shared Lab Layout */
+    .lab-header {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lab-header h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.2rem);
+      line-height: 1.2;
+    }
+    .lab-header p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #FAFBFD;
+      border: 1px solid var(--border);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric {
+      background: #F7F9FC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .control-top code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 11px;
+      background: #F6F8FC;
+      border-left: 3.5px solid var(--blue);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .callout.warn { background: var(--red-soft); border-left-color: var(--red); color: #7F1D1D; }
+    .callout.good { background: var(--green-soft); border-left-color: var(--green); color: #14532D; }
+    .formula-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      background: #132030;
+      color: #E2E8F0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    /* ================= CLASSROOM 2-TEAM ENGINEERING BATTLE ================= */
+    .battle-wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+    }
+    .battle-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .team-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .t-in {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      width: 124px;
+      text-align: center;
+    }
+    .t-in.blue { border: 2px solid #93B8F7; background: var(--blue-soft); color: var(--blue); }
+    .t-in.red { border: 2px solid #F4A6A7; background: var(--red-soft); color: var(--red); }
+
+    .battle-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .b-side {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .b-side.blue { border-color: #B2CDF9; }
+    .b-side.red { border-color: #F4B9BA; }
+
+    .b-hdr {
+      padding: 11px 16px;
+      color: #FFF;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .b-side.blue .b-hdr { background: var(--blue); }
+    .b-side.red .b-hdr { background: var(--red); }
+
+    .b-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .b-qtag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .b-qtext {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.32;
+      min-height: 62px;
+    }
+    .b-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: auto;
+    }
+    .b-opt {
+      padding: 14px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFD;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .b-opt:hover { border-color: var(--blue); }
+    .b-opt:active { transform: scale(0.96); }
+    .b-opt.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); animation: shake 0.28s ease; }
+
+    .b-center {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #engRopeGroup { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    #engKnot { transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Winner Modal */
+    .win-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 32, 48, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .win-modal.show { display: flex; }
+    .win-box {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 960px) {
+      .lab-split { grid-template-columns: 1fr; }
+      .battle-grid { grid-template-columns: 1fr 1fr; }
+      .b-center { grid-column: 1 / -1; order: -1; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 24px 20px; }
+      .battle-grid { grid-template-columns: 1fr; }
+      .b-opts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="win-modal" id="winModal">
+    <div class="win-box">
+      <div style="font-size:2.8rem;">&#127942;</div>
+      <h2 id="winHeading" style="font-family:'Newsreader',serif;font-size:1.9rem;">Team Blue Wins!</h2>
+      <p id="winDetail" style="color:var(--muted);font-size:0.95rem;"></p>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn primary" style="padding:10px 20px;" onclick="resetBattle()">Play Again</button>
+        <button class="btn" style="padding:10px 18px;" onclick="document.getElementById('winModal').classList.remove('show')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" onclick="showView('hub')">kapushenoy.com/<span>learn</span></div>
+      <nav class="nav-tabs" aria-label="Engineering Labs">
+        <button class="nav-tab active" data-v="hub" onclick="showView('hub')">All Labs</button>
+        <button class="nav-tab" data-v="circuits" onclick="showView('circuits')">1. Circuits</button>
+        <button class="nav-tab" data-v="beam" onclick="showView('beam')">2. Beam Mechanics</button>
+        <button class="nav-tab" data-v="signals" onclick="showView('signals')">3. Signals &amp; Fourier</button>
+        <button class="nav-tab" data-v="calculus" onclick="showView('calculus')">4. Calculus</button>
+        <button class="nav-tab" data-v="aero" onclick="showView('aero')">5. Airfoil &amp; Stall</button>
+        <button class="nav-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE Vibration</button>
+        <button class="nav-tab battle-tab" data-v="battle" onclick="showView('battle')">&#9889; Class Battle</button>
+      </nav>
+      <div class="nav-right">
+        <button class="btn" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
+        <a class="back-link" href="../">&larr; Main Site</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HUB VIEW ==================== -->
+  <section id="view-hub" class="view active">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Core, Aeronautical &amp; Smart Materials Engineering &middot; 6 Interactive Labs</div>
+          <h1>Engineering Made Simple</h1>
+          <p>
+            Instead of memorizing equations off static slides, drag sliders, overload circuits, bend beams,
+            stall an airfoil in a live wind tunnel, silence resonance with smart magnetorheological materials,
+            and challenge your class in a live 2-team smartboard battle.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('aero')">Try Wind Tunnel Lab &rarr;</button>
+          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
+        </div>
+      </div>
+
+      <div class="hub-grid">
+        <button class="lab-card" onclick="showView('circuits')">
+          <div>
+            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Electrical &middot; Lab 01</span>
+            <h2>Live Circuit Sandbox</h2>
+            <p>Watch electrons flow faster as voltage rises, compare Series vs. Parallel bulbs, and see Ohm's Law &amp; Power in real time.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('beam')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Mechanics &middot; Lab 02</span>
+            <h2>Beam Bending &amp; Load Lab</h2>
+            <p>Slide a heavy load across a bridge beam to see support reactions, beam sag, Bending Moment Diagram, and Factor of Safety update live.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('signals')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Signals &middot; Lab 03</span>
+            <h2>Wave &amp; Fourier Oscilloscope</h2>
+            <p>Tune amplitude &amp; frequency, add odd harmonics to watch a sine wave morph into a square wave, and test a live noise filter.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('calculus')">
+          <div>
+            <span class="tag" style="background:var(--green-soft);color:var(--green);">Engineering Math &middot; Lab 04</span>
+            <h2>Calculus Alive: Slope &amp; Area</h2>
+            <p>Slide a tangent line across engineering curves to feel derivatives (dy/dx), and increase Riemann rectangles to watch integrals converge.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('aero')">
+          <div>
+            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Aeronautical &middot; Lab 05</span>
+            <h2>Airfoil Wind Tunnel &amp; Stall</h2>
+            <p>Pitch a wing in a live airflow tunnel! Watch streamlines curve for lift—and suddenly break into turbulent aerodynamic stall past 15&deg;.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('mre')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Smart Materials &middot; Lab 06</span>
+            <h2>MRE Vibration Isolation Lab</h2>
+            <p>Inspired by Dr. Praveen Shenoy's research! Turn on a magnetic field to stiffen a Magnetorheological Elastomer mount and stop resonance shaking.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" style="border-color:#F4B9BA;" onclick="showView('battle')">
+          <div>
+            <span class="tag" style="background:var(--red-soft);color:var(--red);">Live Smartboard Mode &middot; 2 Teams</span>
+            <h2>Engineering Tug-of-War Quiz</h2>
+            <p>Split the lecture hall into two teams! Fast head-to-head questions across Circuits, Mechanics, Aeronautics, MREs, Signals &amp; Math.</p>
+          </div>
+          <span class="card-go" style="color:var(--red);">Launch Classroom Battle &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 1: LIVE CIRCUIT SANDBOX ==================== -->
+  <section id="view-circuits" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 01 &middot; Electrical Engineering</div>
+          <h1>Live Circuit Sandbox (Ohm's Law &amp; Series vs. Parallel)</h1>
+          <p>Change Voltage and Resistors to watch current speed, bulb brightness, and total resistance react instantly.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn active-toggle" id="btnSeries" onclick="setCircuitMode('series')">Series Circuit</button>
+          <button class="btn" id="btnParallel" onclick="setCircuitMode('parallel')">Parallel Circuit</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Live Animated Circuit</span>
+            <span id="cirStatusBadge" style="color:var(--green);">Safe Operating Range</span>
+          </div>
+          <canvas id="circuitCanvas" class="sim-canvas" width="640" height="330"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Total Resistance (R<sub>eq</sub>)</div><div class="metric-val" id="mReq">100.0 &Omega;</div></div>
+            <div class="metric"><div class="metric-label">Total Current (I)</div><div class="metric-val" id="mCur">0.120 A</div></div>
+            <div class="metric"><div class="metric-label">Total Power (P)</div><div class="metric-val" id="mPow">1.44 W</div></div>
+            <div class="metric"><div class="metric-label">Bulb Glow</div><div class="metric-val" id="mGlow">Medium</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Bench Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Supply Voltage (V)</span><code id="lblV">12 V</code></div>
+            <input id="slV" type="range" min="1" max="24" step="1" value="12" oninput="updateCircuit()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Resistor / Load R<sub>1</sub></span><code id="lblR1">50 &Omega;</code></div>
+            <input id="slR1" type="range" min="10" max="200" step="5" value="50" oninput="updateCircuit()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Resistor / Load R<sub>2</sub></span><code id="lblR2">50 &Omega;</code></div>
+            <input id="slR2" type="range" min="10" max="200" step="5" value="50" oninput="updateCircuit()">
+          </div>
+
+          <div class="formula-bar" id="cirFormula">Series: R_eq = R1 + R2  |  I = V / R_eq  |  P = V &times; I</div>
+
+          <div class="callout" id="cirInsight">
+            <strong>Plain-English Intuition:</strong> In a <strong>Series</strong> circuit, current has only one path—adding a second resistor squeezes the flow like adding a second narrow pipe.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 2: BEAM BENDING & MECHANICS ==================== -->
+  <section id="view-beam" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 02 &middot; Engineering Mechanics &amp; Statics</div>
+          <h1>Simply Supported Beam &amp; Bending Moment Lab</h1>
+          <p>Slide a heavy load across a 10 m bridge beam to watch support reactions, sag, and the Bending Moment Diagram respond live.</p>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Beam Deflection &amp; Bending Moment Diagram (BMD)</span>
+            <span id="beamFosBadge" style="color:var(--green);">Factor of Safety: Safe</span>
+          </div>
+          <canvas id="beamCanvas" class="sim-canvas" width="640" height="350"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Left Reaction (R<sub>A</sub>)</div><div class="metric-val" id="mRa">25.0 kN</div></div>
+            <div class="metric"><div class="metric-label">Right Reaction (R<sub>B</sub>)</div><div class="metric-val" id="mRb">25.0 kN</div></div>
+            <div class="metric"><div class="metric-label">Max Moment (M<sub>max</sub>)</div><div class="metric-val" id="mMmax">125 kN&middot;m</div></div>
+            <div class="metric"><div class="metric-label">Factor of Safety</div><div class="metric-val" id="mFos">1.60</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Load Controls (Span L = 10 m)</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Point Load Weight (P)</span><code id="lblP">50 kN</code></div>
+            <input id="slP" type="range" min="10" max="100" step="2" value="50" oninput="drawBeam()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Load Position from Left Support A (a)</span><code id="lblA">5.0 m</code></div>
+            <input id="slA" type="range" min="0.5" max="9.5" step="0.5" value="5" oninput="drawBeam()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Beam Allowable Moment Capacity</span><code id="lblMall">200 kN&middot;m</code></div>
+            <input id="slMall" type="range" min="100" max="300" step="10" value="200" oninput="drawBeam()">
+          </div>
+
+          <div class="formula-bar">R_A = P(L - a)/L &nbsp;|&nbsp; R_B = P&middot;a/L &nbsp;|&nbsp; M_max = P&middot;a&middot;(L - a)/L</div>
+
+          <div class="callout" id="beamInsight">
+            <strong>Notice this!</strong> Bending moment peaks when the load sits right in the <strong>middle (a = 5 m)</strong>—even though the load weight didn't change! That's why bridge trusses are thickest at mid-span.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 3: SIGNALS & FOURIER OSCILLOSCOPE ==================== -->
+  <section id="view-signals" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 03 &middot; Signals, Systems &amp; Physics</div>
+          <h1>Live Wave &amp; Fourier Synthesizer</h1>
+          <p>See how simple sine waves stack together to create digital square waves—and test how filters remove sensor noise.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn active-toggle" id="sigPlayBtn" onclick="toggleSigPlay()">Pause Wave</button>
+          <button class="btn" id="sigNoiseBtn" onclick="toggleSigNoise()">Sensor Noise: OFF</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Digital Oscilloscope</span>
+            <span style="font-family:'JetBrains Mono',monospace;" id="sigModeLbl">Pure Sine Wave (1st Harmonic)</span>
+          </div>
+          <canvas id="sigCanvas" class="sim-canvas" width="640" height="320"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Period (T = 1/f)</div><div class="metric-val" id="mT">0.50 s</div></div>
+            <div class="metric"><div class="metric-label">Angular Freq (&omega;)</div><div class="metric-val" id="mW">12.6 rad/s</div></div>
+            <div class="metric"><div class="metric-label">Peak-to-Peak</div><div class="metric-val" id="mVpp">2.00 V</div></div>
+            <div class="metric"><div class="metric-label">RMS (Sine)</div><div class="metric-val" id="mRms">0.71 V</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Signal Generator Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Amplitude (A)</span><code id="lblAmp">1.0 V</code></div>
+            <input id="slAmp" type="range" min="0.2" max="1.6" step="0.1" value="1.0" oninput="updateSigStats()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Frequency (f)</span><code id="lblFreq">2.0 Hz</code></div>
+            <input id="slFreq" type="range" min="0.5" max="6.0" step="0.5" value="2.0" oninput="updateSigStats()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Fourier Odd Harmonics (Sine &rarr; Square Wave!)</span><code id="lblHarm">1 (Pure Sine)</code></div>
+            <input id="slHarm" type="range" min="1" max="9" step="1" value="1" oninput="updateSigStats()">
+          </div>
+
+          <div class="formula-bar">y(t) = &Sigma; (1/n) &middot; A &middot; sin(2&pi; &middot; n&middot;f&middot;t), &nbsp; n = 1, 3, 5...</div>
+
+          <div class="callout">
+            <strong>Try this in class:</strong> Slide <strong>Fourier Odd Harmonics</strong> from <code>1</code> up to <code>9</code>. Students will literally watch smooth sine waves add up into a sharp digital <strong>square wave</strong>!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 4: CALCULUS ALIVE ==================== -->
+  <section id="view-calculus" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 04 &middot; Engineering Mathematics</div>
+          <h1>Calculus Alive: Derivative Slope &amp; Integral Area</h1>
+          <p>Forget dry symbol manipulation—drag the point to feel instantaneous rate of change (dy/dx) and slice the area under the curve.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <select id="calcFn" class="btn" onchange="drawCalc()">
+            <option value="quad">f(x) = 0.25x²</option>
+            <option value="sine" selected>f(x) = 2 sin(x) + 2.5</option>
+            <option value="cubic">f(x) = 0.12x³ - 0.9x + 2.5</option>
+          </select>
+          <button class="btn active-toggle" id="btnRiemann" onclick="toggleRiemann()">Show Integral Area: ON</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Live Function Plot (Tangent Line + Riemann Rectangles)</span>
+            <span id="slopeState" style="color:var(--green);">Rising (+ slope)</span>
+          </div>
+          <canvas id="calcCanvas" class="sim-canvas" width="640" height="330"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Point x<sub>0</sub></div><div class="metric-val" id="mX0">0.00</div></div>
+            <div class="metric"><div class="metric-label">Height f(x<sub>0</sub>)</div><div class="metric-val" id="mFx">2.50</div></div>
+            <div class="metric"><div class="metric-label">Derivative f'(x<sub>0</sub>)</div><div class="metric-val" id="mDf">2.00</div></div>
+            <div class="metric"><div class="metric-label">Area &int;<sub>-3</sub><sup>3</sup> f(x)dx</div><div class="metric-val" id="mArea">15.00</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Calculus Explorer Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Slide Tangent Point (x<sub>0</sub>)</span><code id="lblX0">0.0</code></div>
+            <input id="slX0" type="range" min="-3.0" max="3.0" step="0.1" value="0.0" oninput="drawCalc()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Integral Rectangles (N)</span><code id="lblN">12 slices</code></div>
+            <input id="slN" type="range" min="4" max="60" step="2" value="12" oninput="drawCalc()">
+          </div>
+
+          <div class="formula-bar">Slope = dy/dx = lim[h&rarr;0] (f(x+h) - f(x)) / h &nbsp;|&nbsp; Area = &Sigma; f(x_i)&Delta;x</div>
+
+          <div class="callout" id="calcInsight">
+            <strong>Find the Peak!</strong> Slide <code>x₀</code> until the tangent line turns completely flat (<strong>f'(x₀) = 0</strong>). Every optimization problem in engineering—minimum cost, maximum efficiency—starts by setting the derivative to zero!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 5: AIRFOIL WIND TUNNEL & STALL ==================== -->
+  <section id="view-aero" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 05 &middot; Aeronautical Engineering</div>
+          <h1>Live Airfoil Wind Tunnel &amp; Aerodynamic Stall</h1>
+          <p>Pitch the wing's Angle of Attack (&alpha;) and adjust airspeed to watch streamlines bend for lift—and detach into stall past 15&deg;.</p>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Subsonic Wind Tunnel Streamlines</span>
+            <span id="aeroStatus" style="color:var(--green);">&#10003; Attached Smooth Airflow</span>
+          </div>
+          <canvas id="aeroCanvas" class="sim-canvas" width="640" height="330"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Lift Coeff (C<sub>L</sub>)</div><div class="metric-val" id="mCl">0.72</div></div>
+            <div class="metric"><div class="metric-label">Drag Coeff (C<sub>D</sub>)</div><div class="metric-val" id="mCd">0.032</div></div>
+            <div class="metric"><div class="metric-label">Lift Force (L)</div><div class="metric-val" id="mAeroL">4.41 kN</div></div>
+            <div class="metric"><div class="metric-label">Glide Ratio (L/D)</div><div class="metric-val" id="mAeroLD">22.5</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Wind Tunnel Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Angle of Attack (&alpha;)</span><code id="lblAoA">6&deg;</code></div>
+            <input id="slAoA" type="range" min="-4" max="22" step="1" value="6" oninput="updateAero()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Airspeed (V)</span><code id="lblAeroV">50 m/s</code></div>
+            <input id="slAeroV" type="range" min="15" max="90" step="5" value="50" oninput="updateAero()">
+          </div>
+
+          <div class="formula-bar">L = &frac12;&rho;V&sup2;S&middot;C_L(&alpha;) &nbsp;|&nbsp; Critical Stall Angle &alpha;_crit &approx; 15&deg;</div>
+
+          <div class="callout" id="aeroInsight">
+            <strong>Try this in class:</strong> Slowly increase Angle of Attack past <strong>15&deg;</strong>. Notice how Lift suddenly <em>collapses</em> and Drag skyrockets as airflow separates from the upper wing surface—that is <strong>Aerodynamic Stall</strong>!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 6: SMART MATERIALS (MRE) VIBRATION LAB ==================== -->
+  <section id="view-mre" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 06 &middot; Smart Materials &amp; Vibration Control (Dr. Praveen Shenoy's Research)</div>
+          <h1>Magnetorheological Elastomer (MRE) Vibration Isolator</h1>
+          <p>When a rotating shaft hits its natural frequency, resonance causes violent shaking. Turn up the magnetic field to stiffen the smart MRE coupling on demand and detune resonance!</p>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Live Torsional / Mount Vibration Rig + Frequency Response</span>
+            <span id="mreStatus" style="color:var(--red);">&#9888; Resonance Peak! Turn up Magnetic Field</span>
+          </div>
+          <canvas id="mreCanvas" class="sim-canvas" width="640" height="340"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">MRE Stiffness (k)</div><div class="metric-val" id="mMreK">37.4 N&middot;m/rad</div></div>
+            <div class="metric"><div class="metric-label">Natural Freq (f<sub>n</sub>)</div><div class="metric-val" id="mMreFn">26.0 Hz</div></div>
+            <div class="metric"><div class="metric-label">Transmissibility</div><div class="metric-val" id="mMreTr">4.12&times;</div></div>
+            <div class="metric"><div class="metric-label">Vibration Drop</div><div class="metric-val" id="mMreDrop">0%</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Smart Isolator Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Applied Magnetic Field (B)</span><code id="lblMag">0.0 mT</code></div>
+            <input id="slMag" type="range" min="0" max="15" step="0.5" value="0" oninput="updateMre()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Motor Excitation Frequency (f)</span><code id="lblExFreq">26.0 Hz</code></div>
+            <input id="slExFreq" type="range" min="14" max="38" step="0.5" value="26" oninput="updateMre()">
+          </div>
+
+          <div class="formula-bar">f_n(B) = (1/2&pi;) &radic;(k(B) / J) &nbsp;|&nbsp; Real MRE shift: 26 Hz &rarr; 30+ Hz</div>
+
+          <div class="callout" id="mreInsight">
+            <strong>Watch the Physics!</strong> Right now the motor runs at <strong>26 Hz</strong>—matching the unmagnetized MRE natural frequency (violent resonance!). Slide <strong>Magnetic Field (B)</strong> up to <strong>12.5 mT</strong> to stiffen the elastomer and watch the shaking calm down instantly!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2-TEAM CLASSROOM ENGINEERING BATTLE ==================== -->
+  <section id="view-battle" class="view">
+    <div class="battle-wrap">
+      <div class="battle-top">
+        <div class="team-name-row">
+          <strong style="font-family:'Newsreader',serif;font-size:1.3rem;">&#9889; Classroom Tug-of-War Quiz</strong>
+          <input class="t-in blue" id="bBlueName" value="Team Blue" oninput="syncBattleNames()" aria-label="Blue team name">
+          <span style="font-weight:700;color:var(--muted);font-size:0.82rem;">VS</span>
+          <input class="t-in red" id="bRedName" value="Team Red" oninput="syncBattleNames()" aria-label="Red team name">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="bTopic" class="btn" onchange="resetBattle()">
+            <option value="all">All Engineering Subjects</option>
+            <option value="aero">Aeronautics &amp; Smart MREs</option>
+            <option value="circuits">Circuits &amp; Ohm's Law</option>
+            <option value="mechanics">Mechanics &amp; Units</option>
+            <option value="signals">Signals &amp; Waves</option>
+            <option value="math">Calculus &amp; Math</option>
+          </select>
+          <button class="btn primary" onclick="resetBattle()">New Match</button>
+        </div>
+      </div>
+
+      <div class="battle-grid">
+        <!-- Blue Side -->
+        <div class="b-side blue">
+          <div class="b-hdr"><span id="bBlueTitle">Team Blue</span><span id="bBlueScore">0</span></div>
+          <div class="b-body">
+            <div class="b-qtag" id="bBlueCat">CIRCUITS</div>
+            <div class="b-qtext" id="bBlueQ">Loading...</div>
+            <div class="b-opts" id="bBlueOpts"></div>
+          </div>
+        </div>
+
+        <!-- Center Arena -->
+        <div class="b-center">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border);font-weight:700;font-size:0.86rem;">
+            <span>FIRST TO 5 PULLS WINS</span>
+            <span id="bTimer" style="font-family:'JetBrains Mono',monospace;">00:00</span>
+          </div>
+
+          <div style="padding:14px 0;text-align:center;">
+            <svg style="width:100%;height:auto;" viewBox="0 0 300 175" role="img" aria-label="Engineering tug of war">
+              <rect x="0" y="135" width="300" height="40" rx="8" fill="#EEF2F8"/>
+              <line x1="150" y1="12" x2="150" y2="145" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 5"/>
+              <line x1="45" y1="115" x2="45" y2="150" stroke="#1D5CD6" stroke-width="3" stroke-dasharray="4 4"/>
+              <line x1="255" y1="115" x2="255" y2="150" stroke="#CC3336" stroke-width="3" stroke-dasharray="4 4"/>
+              <text x="16" y="164" font-size="10" font-weight="700" fill="#1D5CD6">BLUE WIN</text>
+              <text x="234" y="164" font-size="10" font-weight="700" fill="#CC3336">RED WIN</text>
+              <g id="engRopeGroup">
+                <line x1="30" y1="88" x2="270" y2="88" stroke="#7C5329" stroke-width="6" stroke-linecap="round"/>
+                <!-- Center gear/marker -->
+                <circle cx="150" cy="88" r="14" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
+                <circle cx="150" cy="88" r="5" fill="#FFF"/>
+                <!-- Blue Engineer -->
+                <g transform="translate(55, 42)">
+                  <path d="M8,14 A12,12 0 0,1 32,14 Z" fill="#F59E0B"/>
+                  <circle cx="20" cy="20" r="10" fill="#FBBF8E"/>
+                  <rect x="10" y="32" width="20" height="32" rx="6" fill="#1D5CD6"/>
+                  <line x1="26" y1="44" x2="44" y2="46" stroke="#1D5CD6" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="14" y1="64" x2="8" y2="92" stroke="#132030" stroke-width="7" stroke-linecap="round"/>
+                  <line x1="25" y1="64" x2="31" y2="92" stroke="#132030" stroke-width="7" stroke-linecap="round"/>
+                </g>
+                <!-- Red Engineer -->
+                <g transform="translate(205, 42)">
+                  <path d="M8,14 A12,12 0 0,1 32,14 Z" fill="#F59E0B"/>
+                  <circle cx="20" cy="20" r="10" fill="#E8A87C"/>
+                  <rect x="10" y="32" width="20" height="32" rx="6" fill="#CC3336"/>
+                  <line x1="14" y1="44" x2="-4" y2="46" stroke="#CC3336" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="15" y1="64" x2="9" y2="92" stroke="#132030" stroke-width="7" stroke-linecap="round"/>
+                  <line x1="26" y1="64" x2="32" y2="92" stroke="#132030" stroke-width="7" stroke-linecap="round"/>
+                </g>
+              </g>
+            </svg>
+            <div style="height:10px;background:linear-gradient(90deg,var(--blue-soft),#EEF2F7,var(--red-soft));border-radius:999px;border:1px solid var(--border);position:relative;margin-top:8px;">
+              <div id="engKnot" style="width:16px;height:16px;border-radius:50%;background:var(--ink);border:2.5px solid #FFF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+            </div>
+          </div>
+
+          <div id="bStatus" style="text-align:center;background:#F6F8FC;padding:9px;border-radius:10px;font-size:0.84rem;font-weight:700;color:var(--muted);">
+            Both teams answer simultaneously — fastest accurate team wins!
+          </div>
+        </div>
+
+        <!-- Red Side -->
+        <div class="b-side red">
+          <div class="b-hdr"><span id="bRedTitle">Team Red</span><span id="bRedScore">0</span></div>
+          <div class="b-body">
+            <div class="b-qtag" id="bRedCat">MECHANICS</div>
+            <div class="b-qtext" id="bRedQ">Loading...</div>
+            <div class="b-opts" id="bRedOpts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ================= NAVIGATION & SHARED UTILITIES ================= */
+    let currentView = 'hub';
+    let audioCtx = null;
+
+    function playTone(freq, dur = 0.12, type = 'triangle') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function showView(v) {
+      currentView = v;
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.v === v);
+      });
+      if (v === 'circuits') updateCircuit();
+      if (v === 'beam') drawBeam();
+      if (v === 'signals') updateSigStats();
+      if (v === 'calculus') drawCalc();
+      if (v === 'aero') updateAero();
+      if (v === 'mre') updateMre();
+      if (v === 'battle' && !bInitialized) resetBattle();
+    }
+
+    /* ================= LAB 1: LIVE CIRCUIT SANDBOX ================= */
+    let circuitMode = 'series';
+    let elecOffset = 0;
+    let cirState = { v: 12, r1: 50, r2: 50, req: 100, i: 0.12, p: 1.44 };
+
+    function setCircuitMode(m) {
+      circuitMode = m;
+      document.getElementById('btnSeries').classList.toggle('active-toggle', m === 'series');
+      document.getElementById('btnParallel').classList.toggle('active-toggle', m === 'parallel');
+      updateCircuit();
+    }
+
+    function updateCircuit() {
+      const v = parseFloat(document.getElementById('slV').value);
+      const r1 = parseFloat(document.getElementById('slR1').value);
+      const r2 = parseFloat(document.getElementById('slR2').value);
+      document.getElementById('lblV').textContent = v + ' V';
+      document.getElementById('lblR1').textContent = r1 + ' Ω';
+      document.getElementById('lblR2').textContent = r2 + ' Ω';
+
+      const req = circuitMode === 'series' ? (r1 + r2) : (r1 * r2) / (r1 + r2);
+      const i = v / req;
+      const p = v * i;
+      cirState = { v, r1, r2, req, i, p };
+
+      document.getElementById('mReq').textContent = req.toFixed(1) + ' Ω';
+      document.getElementById('mCur').textContent = i.toFixed(3) + ' A';
+      document.getElementById('mPow').textContent = p.toFixed(2) + ' W';
+      document.getElementById('mGlow').textContent = p > 12 ? 'Overload!' : p > 4 ? 'Bright' : p > 1 ? 'Medium' : 'Dim';
+
+      const badge = document.getElementById('cirStatusBadge');
+      const insight = document.getElementById('cirInsight');
+      if (p > 12) {
+        badge.textContent = '⚠ Overload (> 12 W)';
+        badge.style.color = 'var(--red)';
+        insight.className = 'callout warn';
+        insight.innerHTML = '<strong>Thermal Overload!</strong> High voltage + low resistance drives huge current (P = V²/R). This is why real circuits need fuses and circuit breakers!';
+      } else {
+        badge.textContent = '✓ Safe Operating Range';
+        badge.style.color = 'var(--green)';
+        insight.className = 'callout';
+        insight.innerHTML = circuitMode === 'series'
+          ? '<strong>Series Intuition:</strong> Current flows through one single loop, so resistances simply add up (R<sub>eq</sub> = R<sub>1</sub> + R<sub>2</sub>). If one bulb breaks, the whole loop stops.'
+          : '<strong>Parallel Intuition:</strong> Adding a parallel branch opens an <em>extra highway</em> for electrons! Total resistance actually drops <em>below</em> the smallest resistor, and total current rises.';
+      }
+      document.getElementById('cirFormula').textContent = circuitMode === 'series'
+        ? 'Series: R_eq = R1 + R2  |  I = V / R_eq  |  P = V × I'
+        : 'Parallel: 1/R_eq = 1/R1 + 1/R2  |  I_total = V/R1 + V/R2';
+    }
+
+    function drawCircuitFrame() {
+      if (currentView === 'circuits') {
+        const c = document.getElementById('circuitCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        const speed = Math.min(4.5, 0.35 + cirState.i * 4.2);
+        elecOffset = (elecOffset + speed) % 28;
+
+        // Wire styling
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const drawWireDots = (x1, y1, x2, y2, stepOffset) => {
+          const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+          ctx.fillStyle = cirState.p > 12 ? '#EF4444' : '#1D5CD6';
+          for (let d = stepOffset; d < len; d += 28) {
+            const px = x1 + (dx * d) / len, py = y1 + (dy * d) / len;
+            ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+          }
+        };
+
+        const drawBulb = (cx, cy, watts, label) => {
+          const glow = Math.min(1, watts / 8);
+          if (glow > 0.05) {
+            const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34 + glow * 16);
+            grad.addColorStop(0, `rgba(250, 204, 21, ${0.85 * glow})`);
+            grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.arc(cx, cy, 34 + glow * 16, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = glow > 0.1 ? `rgba(254, 240, 138, ${0.35 + 0.65 * glow})` : '#F1F5F9';
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#132030'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(label, cx, cy + 36);
+        };
+
+        // Battery on left (x=95, y=165)
+        ctx.beginPath();
+        ctx.moveTo(95, 70); ctx.lineTo(95, 140);
+        ctx.moveTo(95, 190); ctx.lineTo(95, 260);
+        ctx.stroke();
+
+        // Battery plates
+        ctx.lineWidth = 5; ctx.strokeStyle = '#1D5CD6';
+        ctx.beginPath(); ctx.moveTo(72, 145); ctx.lineTo(118, 145); ctx.stroke();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(82, 158); ctx.lineTo(108, 158); ctx.stroke();
+        ctx.lineWidth = 5; ctx.strokeStyle = '#1D5CD6';
+        ctx.beginPath(); ctx.moveTo(72, 171); ctx.lineTo(118, 171); ctx.stroke();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(82, 184); ctx.lineTo(108, 184); ctx.stroke();
+
+        ctx.fillStyle = '#132030'; ctx.font = '700 14px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText(cirState.v + ' V', 64, 170);
+
+        ctx.lineWidth = 4; ctx.strokeStyle = '#334155';
+        if (circuitMode === 'series') {
+          ctx.beginPath();
+          ctx.moveTo(95, 70); ctx.lineTo(540, 70); ctx.lineTo(540, 260); ctx.lineTo(95, 260);
+          ctx.stroke();
+          drawWireDots(95, 70, 540, 70, elecOffset);
+          drawWireDots(540, 70, 540, 260, elecOffset);
+          drawWireDots(540, 260, 95, 260, elecOffset);
+
+          const p1 = cirState.i * cirState.i * cirState.r1;
+          const p2 = cirState.i * cirState.i * cirState.r2;
+          drawBulb(245, 70, p1, `R1=${cirState.r1}Ω`);
+          drawBulb(420, 70, p2, `R2=${cirState.r2}Ω`);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(95, 70); ctx.lineTo(520, 70);
+          ctx.moveTo(95, 260); ctx.lineTo(520, 260);
+          ctx.moveTo(300, 70); ctx.lineTo(300, 260);
+          ctx.moveTo(520, 70); ctx.lineTo(520, 260);
+          ctx.stroke();
+          drawWireDots(95, 70, 520, 70, elecOffset);
+          drawWireDots(300, 70, 300, 260, elecOffset);
+          drawWireDots(520, 70, 520, 260, elecOffset);
+          drawWireDots(520, 260, 95, 260, elecOffset);
+
+          const p1 = (cirState.v * cirState.v) / cirState.r1;
+          const p2 = (cirState.v * cirState.v) / cirState.r2;
+          drawBulb(300, 165, p1, `R1=${cirState.r1}Ω`);
+          drawBulb(520, 165, p2, `R2=${cirState.r2}Ω`);
+        }
+      }
+      requestAnimationFrame(drawCircuitFrame);
+    }
+
+    /* ================= LAB 2: BEAM BENDING & MECHANICS ================= */
+    function drawBeam() {
+      const P = parseFloat(document.getElementById('slP').value);
+      const a = parseFloat(document.getElementById('slA').value);
+      const Mall = parseFloat(document.getElementById('slMall').value);
+      const L = 10;
+      const b = L - a;
+
+      const Ra = (P * b) / L;
+      const Rb = (P * a) / L;
+      const Mmax = (P * a * b) / L;
+      const fos = Mall / Mmax;
+
+      document.getElementById('lblP').textContent = P + ' kN';
+      document.getElementById('lblA').textContent = a.toFixed(1) + ' m';
+      document.getElementById('lblMall').textContent = Mall + ' kN·m';
+
+      document.getElementById('mRa').textContent = Ra.toFixed(1) + ' kN';
+      document.getElementById('mRb').textContent = Rb.toFixed(1) + ' kN';
+      document.getElementById('mMmax').textContent = Mmax.toFixed(1) + ' kN·m';
+      document.getElementById('mFos').textContent = fos.toFixed(2);
+
+      const badge = document.getElementById('beamFosBadge');
+      const ins = document.getElementById('beamInsight');
+      if (fos < 1.0) {
+        badge.textContent = '⚠ Beam Yields! (FoS < 1.0)';
+        badge.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Structural Failure Warning!</strong> The bending moment (' + Mmax.toFixed(0) + ' kN·m) exceeds the beam\'s capacity (' + Mall + ' kN·m). Move the load closer to a support or increase beam capacity!';
+      } else if (fos < 1.5) {
+        badge.textContent = '⚡ Marginal Safety (1.0 ≤ FoS < 1.5)';
+        badge.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Close to the Limit:</strong> The beam holds right now, but engineers typically require a Factor of Safety ≥ 1.5 to handle unexpected dynamic loads.';
+      } else {
+        badge.textContent = '✓ Safe Design (FoS ≥ 1.5)';
+        badge.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Safe Beam!</strong> Notice how moving the load closer to Support A makes <strong>R<sub>A</sub></strong> carry most of the weight while reducing peak bending moment.';
+      }
+
+      const c = document.getElementById('beamCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const x0 = 70, x1 = 570, spanPx = x1 - x0;
+      const beamY = 120;
+      const loadX = x0 + (a / L) * spanPx;
+      const sag = Math.min(34, (Mmax / 250) * 32);
+
+      // Draw deflected beam curve
+      ctx.strokeStyle = fos < 1 ? '#CC3336' : '#132030';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0, beamY);
+      ctx.quadraticCurveTo(loadX, beamY + sag * 2, x1, beamY);
+      ctx.stroke();
+
+      // Supports A and B
+      const drawSupport = (sx, label, force) => {
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(sx, beamY + 6); ctx.lineTo(sx - 15, beamY + 30); ctx.lineTo(sx + 15, beamY + 30); ctx.closePath(); ctx.fill();
+        // Upward reaction arrow
+        const arrLen = 16 + (force / 100) * 34;
+        ctx.strokeStyle = '#16794B'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(sx, beamY + 36 + arrLen); ctx.lineTo(sx, beamY + 36); ctx.stroke();
+        ctx.fillStyle = '#16794B';
+        ctx.beginPath(); ctx.moveTo(sx, beamY + 32); ctx.lineTo(sx - 6, beamY + 42); ctx.lineTo(sx + 6, beamY + 42); ctx.closePath(); ctx.fill();
+        ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`${label}=${force.toFixed(0)}kN`, sx, beamY + 52 + arrLen);
+      };
+      drawSupport(x0, 'Ra', Ra);
+      drawSupport(x1, 'Rb', Rb);
+
+      // Downward Load Arrow P
+      const loadY = beamY + sag * 0.95;
+      const pLen = 28 + (P / 100) * 42;
+      ctx.strokeStyle = '#CC3336'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(loadX, loadY - pLen - 8); ctx.lineTo(loadX, loadY - 10); ctx.stroke();
+      ctx.fillStyle = '#CC3336';
+      ctx.beginPath(); ctx.moveTo(loadX, loadY - 4); ctx.lineTo(loadX - 8, loadY - 17); ctx.lineTo(loadX + 8, loadY - 17); ctx.closePath(); ctx.fill();
+      ctx.font = '700 13px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`P = ${P} kN`, loadX, loadY - pLen - 14);
+
+      // Bending Moment Diagram (bottom half)
+      const bmdBase = 315;
+      const bmdH = Math.min(82, (Mmax / 250) * 82);
+      ctx.fillStyle = fos < 1 ? 'rgba(204, 51, 54, 0.16)' : 'rgba(29, 92, 214, 0.14)';
+      ctx.strokeStyle = fos < 1 ? '#CC3336' : '#1D5CD6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, bmdBase);
+      ctx.lineTo(loadX, bmdBase - bmdH);
+      ctx.lineTo(x1, bmdBase);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('BENDING MOMENT DIAGRAM (kN·m)', x0, 232);
+      ctx.fillStyle = '#1D5CD6'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`M_max = ${Mmax.toFixed(1)}`, loadX, bmdBase - bmdH - 8);
+    }
+
+    /* ================= LAB 3: SIGNALS & FOURIER OSCILLOSCOPE ================= */
+    let sigPlaying = true, sigNoise = false, sigPhase = 0;
+
+    function toggleSigPlay() {
+      sigPlaying = !sigPlaying;
+      const b = document.getElementById('sigPlayBtn');
+      b.textContent = sigPlaying ? 'Pause Wave' : 'Resume Wave';
+      b.classList.toggle('active-toggle', sigPlaying);
+    }
+
+    function toggleSigNoise() {
+      sigNoise = !sigNoise;
+      const b = document.getElementById('sigNoiseBtn');
+      b.textContent = sigNoise ? 'Sensor Noise: ON' : 'Sensor Noise: OFF';
+      b.classList.toggle('active-toggle', sigNoise);
+    }
+
+    function updateSigStats() {
+      const A = parseFloat(document.getElementById('slAmp').value);
+      const f = parseFloat(document.getElementById('slFreq').value);
+      const h = parseInt(document.getElementById('slHarm').value, 10);
+
+      document.getElementById('lblAmp').textContent = A.toFixed(1) + ' V';
+      document.getElementById('lblFreq').textContent = f.toFixed(1) + ' Hz';
+      document.getElementById('lblHarm').textContent = h === 1 ? '1 (Pure Sine)' : `${h} Odd Harmonics`;
+      document.getElementById('sigModeLbl').textContent = h === 1 ? 'Pure Sine Wave' : `Fourier Square Approx (${h} terms)`;
+
+      document.getElementById('mT').textContent = (1 / f).toFixed(2) + ' s';
+      document.getElementById('mW').textContent = (2 * Math.PI * f).toFixed(1) + ' rad/s';
+      document.getElementById('mVpp').textContent = (2 * A).toFixed(2) + ' V';
+      document.getElementById('mRms').textContent = (A / Math.SQRT2).toFixed(2) + ' V';
+    }
+
+    function drawSignalFrame() {
+      if (currentView === 'signals') {
+        const c = document.getElementById('sigCanvas');
+        const ctx = c.getContext('2d');
+        const A = parseFloat(document.getElementById('slAmp').value);
+        const f = parseFloat(document.getElementById('slFreq').value);
+        const h = parseInt(document.getElementById('slHarm').value, 10);
+        if (sigPlaying) sigPhase += 0.04;
+
+        ctx.clearRect(0, 0, c.width, c.height);
+        const midY = c.height / 2;
+
+        // Subtle scope axes
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(c.width, midY); ctx.stroke();
+
+        // Draw noisy raw trace if noise is on
+        if (sigNoise) {
+          ctx.strokeStyle = 'rgba(204, 51, 54, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let x = 0; x <= c.width; x += 2) {
+            const t = (x / c.width) * 2 * Math.PI;
+            let val = 0;
+            for (let k = 0; k < h; k++) {
+              const n = 2 * k + 1;
+              val += (1 / n) * Math.sin(n * (f * t - sigPhase));
+            }
+            const noise = (Math.sin(x * 0.87 + sigPhase * 7) * 0.25 + Math.cos(x * 1.9 - sigPhase * 11) * 0.18);
+            const y = midY - (val * A + noise) * 72;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // Clean / filtered signal trace
+        ctx.strokeStyle = '#0F766E';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x <= c.width; x += 2) {
+          const t = (x / c.width) * 2 * Math.PI;
+          let val = 0;
+          for (let k = 0; k < h; k++) {
+            const n = 2 * k + 1;
+            val += (1 / n) * Math.sin(n * (f * t - sigPhase));
+          }
+          const y = midY - val * A * 72;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      requestAnimationFrame(drawSignalFrame);
+    }
+
+    /* ================= LAB 4: CALCULUS ALIVE ================= */
+    let showRiemann = true;
+
+    function toggleRiemann() {
+      showRiemann = !showRiemann;
+      const b = document.getElementById('btnRiemann');
+      b.textContent = showRiemann ? 'Show Integral Area: ON' : 'Show Integral Area: OFF';
+      b.classList.toggle('active-toggle', showRiemann);
+      drawCalc();
+    }
+
+    function evalFn(x) {
+      const t = document.getElementById('calcFn').value;
+      if (t === 'quad') return 0.25 * x * x;
+      if (t === 'sine') return 2 * Math.sin(x) + 2.5;
+      return 0.12 * x * x * x - 0.9 * x + 2.5;
+    }
+
+    function evalDeriv(x) {
+      const h = 0.0001;
+      return (evalFn(x + h) - evalFn(x - h)) / (2 * h);
+    }
+
+    function drawCalc() {
+      const x0 = parseFloat(document.getElementById('slX0').value);
+      const N = parseInt(document.getElementById('slN').value, 10);
+      document.getElementById('lblX0').textContent = x0.toFixed(1);
+      document.getElementById('lblN').textContent = N + ' slices';
+
+      const y0 = evalFn(x0), slope = evalDeriv(x0);
+      const c = document.getElementById('calcCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const xMin = -3.4, xMax = 3.4, yMin = -0.6, yMax = 5.4;
+      const toPx = (x) => ((x - xMin) / (xMax - xMin)) * c.width;
+      const toPy = (y) => c.height - ((y - yMin) / (yMax - yMin)) * c.height;
+
+      // Axes
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, toPy(0)); ctx.lineTo(c.width, toPy(0));
+      ctx.moveTo(toPx(0), 0); ctx.lineTo(toPx(0), c.height);
+      ctx.stroke();
+
+      // Riemann rectangles from -3 to 3
+      const a = -3, b = 3, dx = (b - a) / N;
+      let area = 0;
+      for (let i = 0; i < N; i++) {
+        const xm = a + (i + 0.5) * dx;
+        const ym = evalFn(xm);
+        area += ym * dx;
+        if (showRiemann) {
+          const rx = toPx(a + i * dx);
+          const rw = toPx(a + (i + 1) * dx) - rx;
+          const ry = toPy(Math.max(0, ym));
+          const rh = Math.abs(toPy(ym) - toPy(0));
+          ctx.fillStyle = 'rgba(22, 121, 75, 0.16)';
+          ctx.strokeStyle = 'rgba(22, 121, 75, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeRect(rx, ry, rw, rh);
+        }
+      }
+
+      // Main function curve
+      ctx.strokeStyle = '#132030'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = xMin; x <= xMax; x += 0.04) {
+        const px = toPx(x), py = toPy(evalFn(x));
+        if (x === xMin) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Tangent line at x0
+      const tanColor = Math.abs(slope) < 0.12 ? '#D97706' : slope > 0 ? '#16794B' : '#CC3336';
+      ctx.strokeStyle = tanColor; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toPx(x0 - 1.1), toPy(y0 - slope * 1.1));
+      ctx.lineTo(toPx(x0 + 1.1), toPy(y0 + slope * 1.1));
+      ctx.stroke();
+
+      // Point dot
+      ctx.fillStyle = tanColor;
+      ctx.beginPath(); ctx.arc(toPx(x0), toPy(y0), 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+
+      document.getElementById('mX0').textContent = x0.toFixed(2);
+      document.getElementById('mFx').textContent = y0.toFixed(2);
+      document.getElementById('mDf').textContent = (slope >= 0 ? '+' : '') + slope.toFixed(2);
+      document.getElementById('mArea').textContent = area.toFixed(2);
+
+      const st = document.getElementById('slopeState');
+      if (Math.abs(slope) < 0.12) { st.textContent = '★ Flat Peak / Valley (dy/dx ≈ 0)'; st.style.color = 'var(--amber)'; }
+      else if (slope > 0) { st.textContent = '↗ Rising (+ slope)'; st.style.color = 'var(--green)'; }
+      else { st.textContent = '↘ Falling (- slope)'; st.style.color = 'var(--red)'; }
+    }
+
+    /* ================= LAB 5: AIRFOIL WIND TUNNEL & STALL ================= */
+    let aeroT = 0, aeroSt = { aoa: 6, v: 50, cl: 0.72, cd: 0.032, lift: 4.41, stalled: false };
+
+    function updateAero() {
+      const aoa = parseFloat(document.getElementById('slAoA').value);
+      const v = parseFloat(document.getElementById('slAeroV').value);
+      document.getElementById('lblAoA').textContent = aoa + '°';
+      document.getElementById('lblAeroV').textContent = v + ' m/s';
+
+      const stalled = aoa > 15;
+      let cl, cd;
+      if (!stalled) {
+        cl = Math.max(-0.3, 0.11 * (aoa + 1.5));
+        cd = 0.015 + 0.035 * cl * cl;
+      } else {
+        const over = aoa - 15;
+        cl = Math.max(0.45, 1.81 - over * 0.22);
+        cd = 0.14 + over * 0.065;
+      }
+      const q = 0.5 * 1.225 * v * v;
+      const S = 4.0;
+      const liftKN = (q * S * cl) / 1000;
+      const ld = cl / cd;
+      aeroSt = { aoa, v, cl, cd, lift: liftKN, stalled };
+
+      document.getElementById('mCl').textContent = cl.toFixed(2);
+      document.getElementById('mCd').textContent = cd.toFixed(3);
+      document.getElementById('mAeroL').textContent = liftKN.toFixed(2) + ' kN';
+      document.getElementById('mAeroLD').textContent = ld.toFixed(1);
+
+      const st = document.getElementById('aeroStatus');
+      const ins = document.getElementById('aeroInsight');
+      if (stalled) {
+        st.textContent = '⚠ AERODYNAMIC STALL! Flow Separated';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Stall Warning!</strong> Above 15° Angle of Attack, air can no longer hug the curved upper surface—turbulent eddies form, Lift drops sharply, and Drag surges. Pilots recover by pitching the nose <em>down</em>!';
+      } else {
+        st.textContent = '✓ Attached Smooth Airflow';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Smooth Lift Generation:</strong> Airflow accelerates over the upper camber, lowering pressure above the wing and deflecting air downward (Newton\'s 3rd Law). Pitch past 15° to trigger Stall!';
+      }
+    }
+
+    function drawAeroFrame() {
+      if (currentView === 'aero') {
+        const c = document.getElementById('aeroCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        aeroT += 0.06 + (aeroSt.v / 90) * 0.14;
+
+        const cx = 310, cy = 170;
+        const rad = (-aeroSt.aoa * Math.PI) / 180;
+
+        // Animated airflow streamlines
+        for (let row = -5; row <= 5; row++) {
+          const baseY = cy + row * 25;
+          ctx.beginPath();
+          const isWake = aeroSt.stalled && row <= 0 && row >= -3;
+          ctx.strokeStyle = isWake ? 'rgba(204, 51, 54, 0.55)' : 'rgba(29, 92, 214, 0.38)';
+          ctx.lineWidth = isWake ? 2.2 : 2;
+          for (let x = 0; x <= c.width; x += 8) {
+            const dx = x - cx;
+            const gauss = Math.exp(-(dx * dx) / 15000);
+            let y = baseY;
+            if (row < 0) y -= gauss * (14 + Math.max(0, aeroSt.aoa) * 1.4);
+            else y += gauss * (8 + Math.max(0, aeroSt.aoa) * 0.5);
+            if (dx > 0) y += (dx / 320) * aeroSt.cl * 18; // downwash
+            if (isWake && dx > -10) {
+              y += Math.sin(x * 0.12 - aeroT * 3 + row) * (10 + (aeroSt.aoa - 15) * 2.2);
+            }
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Moving air particles along streamline
+          const px = ((aeroT * 45 + (row + 6) * 53) % c.width);
+          const dxp = px - cx;
+          const gp = Math.exp(-(dxp * dxp) / 15000);
+          let py = baseY + (row < 0 ? -gp * (14 + Math.max(0, aeroSt.aoa) * 1.4) : gp * 10);
+          if (dxp > 0) py += (dxp / 320) * aeroSt.cl * 18;
+          ctx.fillStyle = isWake ? '#CC3336' : '#1D5CD6';
+          ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Draw NACA-like cambered airfoil rotated by AoA
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-rad);
+        ctx.fillStyle = aeroSt.stalled ? '#FEE2E2' : '#E2E8F0';
+        ctx.strokeStyle = aeroSt.stalled ? '#CC3336' : '#132030';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-85, 0);
+        ctx.bezierCurveTo(-65, -30, 15, -26, 95, 2);
+        ctx.bezierCurveTo(15, 10, -55, 14, -85, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Lift Arrow (Green, upward)
+        const lLen = Math.min(105, Math.max(12, aeroSt.cl * 58));
+        ctx.strokeStyle = '#16794B'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - lLen); ctx.stroke();
+        ctx.fillStyle = '#16794B';
+        ctx.beginPath(); ctx.moveTo(cx, cy - lLen - 8); ctx.lineTo(cx - 7, cy - lLen + 4); ctx.lineTo(cx + 7, cy - lLen + 4); ctx.closePath(); ctx.fill();
+        ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`LIFT (${aeroSt.lift.toFixed(1)} kN)`, cx + 10, cy - lLen + 6);
+
+        // Drag Arrow (Red, rightward)
+        const dLen = Math.min(115, 18 + aeroSt.cd * 220);
+        ctx.strokeStyle = '#CC3336'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dLen, cy); ctx.stroke();
+        ctx.fillStyle = '#CC3336';
+        ctx.beginPath(); ctx.moveTo(cx + dLen + 8, cy); ctx.lineTo(cx + dLen - 4, cy - 6); ctx.lineTo(cx + dLen - 4, cy + 6); ctx.closePath(); ctx.fill();
+        ctx.fillText('DRAG', cx + dLen + 12, cy + 4);
+      }
+      requestAnimationFrame(drawAeroFrame);
+    }
+
+    /* ================= LAB 6: SMART MATERIALS (MRE) VIBRATION LAB ================= */
+    let mreT = 0, mreSt = { B: 0, f: 26, k: 37.4, fn: 26, tr: 4.1, baseTr: 4.1 };
+
+    function calcTrans(f, fn, zeta = 0.12) {
+      const r = f / fn;
+      const num = Math.sqrt(1 + Math.pow(2 * zeta * r, 2));
+      const den = Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+      return num / den;
+    }
+
+    function updateMre() {
+      const B = parseFloat(document.getElementById('slMag').value);
+      const f = parseFloat(document.getElementById('slExFreq').value);
+      document.getElementById('lblMag').textContent = B.toFixed(1) + ' mT';
+      document.getElementById('lblExFreq').textContent = f.toFixed(1) + ' Hz';
+
+      // Modeled on Dr. Praveen Shenoy's MRE coupling data: k rises 37.4 -> ~62 N-m/rad as B increases 0 -> 12.4 mT
+      const k = 37.4 + (B / 12.4) * 24.2;
+      const fn = 26.0 * Math.sqrt(k / 37.4);
+      const tr = calcTrans(f, fn);
+      const baseTr = calcTrans(f, 26.0);
+      const dropPct = baseTr > 0 ? Math.max(0, ((baseTr - tr) / baseTr) * 100) : 0;
+      mreSt = { B, f, k, fn, tr, baseTr };
+
+      document.getElementById('mMreK').textContent = k.toFixed(1) + ' N·m/rad';
+      document.getElementById('mMreFn').textContent = fn.toFixed(1) + ' Hz';
+      document.getElementById('mMreTr').textContent = tr.toFixed(2) + '×';
+      document.getElementById('mMreDrop').textContent = (B > 0 ? '-' : '') + dropPct.toFixed(0) + '%';
+
+      const st = document.getElementById('mreStatus');
+      const ins = document.getElementById('mreInsight');
+      if (tr > 2.4) {
+        st.textContent = '⚠ Resonance Zone! High Vibration';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Resonance Alert:</strong> The motor speed (' + f.toFixed(1) + ' Hz) is right near the natural frequency (' + fn.toFixed(1) + ' Hz). Increase the <strong>Magnetic Field (B)</strong> to stiffen the MRE elastomer and shift resonance away!';
+      } else {
+        st.textContent = '✓ Resonance Detuned & Isolated!';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Smart Stiffness Tuning Worked!</strong> Applying ' + B.toFixed(1) + ' mT shifted natural frequency to <strong>' + fn.toFixed(1) + ' Hz</strong>, cutting vibration amplitude by <strong>' + dropPct.toFixed(0) + '%</strong> compared to passive rubber!';
+      }
+    }
+
+    function drawMreFrame() {
+      if (currentView === 'mre') {
+        const c = document.getElementById('mreCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        mreT += 0.15;
+
+        // Left half: Vibrating Mass on MRE Smart Mount (x: 40..250)
+        const baseY = 265;
+        const ampPx = Math.min(34, mreSt.tr * 7.5);
+        const disp = Math.sin(mreT * (mreSt.f / 14)) * ampPx;
+        const massY = 120 + disp;
+
+        // Base shaker plate
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(65, baseY, 150, 18);
+        ctx.fillStyle = '#132030'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('MOTOR EXCITATION BASE', 140, baseY + 34);
+
+        // MRE Smart Elastomer Block (changes color intensity with Magnetic Field B)
+        const magRatio = mreSt.B / 15;
+        ctx.fillStyle = `rgb(${Math.round(148 - magRatio * 90)}, ${Math.round(163 - magRatio * 60)}, ${Math.round(184 + magRatio * 60)})`;
+        ctx.strokeStyle = '#1D5CD6';
+        ctx.lineWidth = 2 + magRatio * 2.5;
+        const blockTop = massY + 56;
+        ctx.fillRect(102, blockTop, 76, baseY - blockTop);
+        ctx.strokeRect(102, blockTop, 76, baseY - blockTop);
+
+        // Magnetic field lines when B > 0
+        if (mreSt.B > 0.5) {
+          ctx.strokeStyle = `rgba(29, 92, 214, ${0.25 + magRatio * 0.65})`;
+          ctx.lineWidth = 1.8;
+          for (let i = 0; i < 4; i++) {
+            const lx = 114 + i * 17;
+            ctx.beginPath(); ctx.moveTo(lx, blockTop + 6); ctx.lineTo(lx, baseY - 6); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#FFF'; ctx.font = '700 11px JetBrains Mono, monospace';
+        ctx.fillText('MRE', 140, (blockTop + baseY) / 2 + 4);
+
+        // Vibrating Mass / Rotor
+        ctx.fillStyle = mreSt.tr > 2.4 ? '#FEE2E2' : '#E6F5ED';
+        ctx.strokeStyle = mreSt.tr > 2.4 ? '#CC3336' : '#16794B';
+        ctx.lineWidth = 3;
+        ctx.fillRect(80, massY, 120, 56);
+        ctx.strokeRect(80, massY, 120, 56);
+        ctx.fillStyle = '#132030'; ctx.font = '700 12px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('ISOLATED MASS', 140, massY + 32);
+
+        // Right half: Frequency Response (Transmissibility) Plot (x: 295..615, y: 40..280)
+        const gx = 300, gy = 42, gw = 310, gh = 235;
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx, gy, gw, gh);
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('FREQUENCY RESPONSE CURVE (Transmissibility)', gx + gw / 2, gy - 10);
+        ctx.fillText('Frequency: 14 Hz ─────── 38 Hz', gx + gw / 2, gy + gh + 20);
+
+        const fToX = (freq) => gx + ((freq - 14) / 24) * gw;
+        const trToY = (t) => gy + gh - Math.min(gh - 8, (t / 4.8) * (gh - 12));
+
+        // Passive (0 mT) dashed baseline curve
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        for (let fr = 14; fr <= 38; fr += 0.4) {
+          const px = fToX(fr), py = trToY(calcTrans(fr, 26.0));
+          if (fr === 14) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Active MRE curve (shifted by Magnetic Field B)
+        ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let fr = 14; fr <= 38; fr += 0.4) {
+          const px = fToX(fr), py = trToY(calcTrans(fr, mreSt.fn));
+          if (fr === 14) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current Operating Point Dot
+        const curX = fToX(mreSt.f), curY = trToY(mreSt.tr);
+        ctx.fillStyle = mreSt.tr > 2.4 ? '#CC3336' : '#16794B';
+        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      requestAnimationFrame(drawMreFrame);
+    }
+
+    /* ================= CLASSROOM 2-TEAM ENGINEERING QUIZ BATTLE ================= */
+    const Q_BANK = [
+      { cat: 'aero', q: 'What happens to Lift when an airfoil pitches past its critical stall angle (~15°)?', opts: ['Lift drops sharply', 'Lift doubles', 'Drag hits zero', 'Airspeed triples'], ans: 'Lift drops sharply' },
+      { cat: 'aero', q: 'In Lift = ½ρV²SC_L, if airspeed (V) doubles, aerodynamic Lift becomes:', opts: ['4× larger', '2× larger', 'Half as big', 'Unchanged'], ans: '4× larger' },
+      { cat: 'aero', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
+      { cat: 'aero', q: 'Why do engineers shift natural frequency away from motor RPM?', opts: ['Avoid resonance', 'Increase noise', 'Waste less paint', 'Slow the motor'], ans: 'Avoid resonance' },
+      { cat: 'aero', q: 'A Triphibian UAV is designed to operate across which three media?', opts: ['Air, Land & Water', 'Air, Space & Ice', 'Oil, Gas & Steam', 'Sand, Mud & Snow'], ans: 'Air, Land & Water' },
+      { cat: 'circuits', q: 'A 12V battery powers a 4Ω resistor. What is the current?', opts: ['3 A', '48 A', '0.33 A', '8 A'], ans: '3 A' },
+      { cat: 'circuits', q: 'Two 10Ω resistors in PARALLEL have an equivalent resistance of:', opts: ['5 Ω', '20 Ω', '10 Ω', '100 Ω'], ans: '5 Ω' },
+      { cat: 'circuits', q: 'Electrical Power (P) is given by which formula?', opts: ['V × I', 'V / I', 'I / R', 'V + I'], ans: 'V × I' },
+      { cat: 'circuits', q: 'What is the SI unit of electrical resistance?', opts: ['Ohm (Ω)', 'Watt (W)', 'Volt (V)', 'Ampere (A)'], ans: 'Ohm (Ω)' },
+      { cat: 'circuits', q: 'If resistance stays constant and voltage doubles, current will:', opts: ['Double', 'Halve', 'Stay same', 'Quadruple'], ans: 'Double' },
+      { cat: 'mechanics', q: 'Where is bending moment MAXIMUM on a simply supported beam with one point load?', opts: ['At mid-span', 'At support A', 'At support B', 'Nowhere (0)'], ans: 'At mid-span' },
+      { cat: 'mechanics', q: 'What is the SI unit of Stress (Force / Area)?', opts: ['Pascal (N/m²)', 'Newton (N)', 'Joule (J)', 'Watt (W)'], ans: 'Pascal (N/m²)' },
+      { cat: 'mechanics', q: 'A Factor of Safety of 2.0 means the material strength is:', opts: ['Twice the load', 'Half the load', 'Equal to load', 'Zero'], ans: 'Twice the load' },
+      { cat: 'mechanics', q: '100 kN load sits right at the center of a beam. Support A carries:', opts: ['50 kN', '100 kN', '25 kN', '0 kN'], ans: '50 kN' },
+      { cat: 'mechanics', q: 'Torque (Moment of Force) has SI units of:', opts: ['N·m', 'N/m', 'kg/m', 'J/s'], ans: 'N·m' },
+      { cat: 'signals', q: 'If a wave has frequency f = 50 Hz, its time period T is:', opts: ['0.02 s', '50 s', '0.5 s', '2 s'], ans: '0.02 s' },
+      { cat: 'signals', q: 'Adding odd sine harmonics (1st, 3rd, 5th...) creates a:', opts: ['Square wave', 'DC flat line', 'Noise burst', 'Circle'], ans: 'Square wave' },
+      { cat: 'signals', q: 'RMS value of a pure sine wave with peak amplitude A is:', opts: ['A / √2', '2 × A', 'A / 2', 'A × π'], ans: 'A / √2' },
+      { cat: 'signals', q: 'Angular frequency ω (rad/s) equals:', opts: ['2πf', 'f / 2π', '1 / f', 'πf²'], ans: '2πf' },
+      { cat: 'math', q: 'At a smooth local maximum or minimum of f(x), the derivative dy/dx is:', opts: ['0', '1', 'Infinity', 'Negative'], ans: '0' },
+      { cat: 'math', q: 'What is the derivative of f(x) = x³?', opts: ['3x²', 'x²', '3x', 'x⁴/4'], ans: '3x²' },
+      { cat: 'math', q: 'Geometrically, a definite integral ∫ f(x) dx represents:', opts: ['Area under curve', 'Slope at a point', 'Y-intercept', 'Max height'], ans: 'Area under curve' },
+      { cat: 'math', q: 'What is the derivative of sin(x)?', opts: ['cos(x)', '-cos(x)', '-sin(x)', 'tan(x)'], ans: 'cos(x)' }
+    ];
+
+    const B_WIN = 5;
+    let bInitialized = false, bPos = 0, bSc = { blue: 0, red: 0 }, bCur = { blue: null, red: null };
+    let bSec = 0, bTimer = null, bOver = false;
+
+    function syncBattleNames() {
+      document.getElementById('bBlueTitle').textContent = document.getElementById('bBlueName').value || 'Team Blue';
+      document.getElementById('bRedTitle').textContent = document.getElementById('bRedName').value || 'Team Red';
+    }
+
+    function nextBattleQ(side) {
+      const topic = document.getElementById('bTopic').value;
+      const pool = topic === 'all' ? Q_BANK : Q_BANK.filter(x => x.cat === topic);
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      bCur[side] = item;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      document.getElementById('b' + C + 'Cat').textContent = item.cat.toUpperCase();
+      document.getElementById('b' + C + 'Q').textContent = item.q;
+      const opts = [...item.opts].sort(() => Math.random() - 0.5);
+      document.getElementById('b' + C + 'Opts').innerHTML = opts.map(o =>
+        `<button class="b-opt" onclick="battleAnswer('${side}', this, '${o.replace(/'/g, "\\'")}')">${o}</button>`
+      ).join('');
+    }
+
+    function battleAnswer(side, btn, choice) {
+      if (bOver) return;
+      const C = side === 'blue' ? 'Blue' : 'Red';
+      if (choice === bCur[side].ans) {
+        playTone(side === 'blue' ? 587 : 660, 0.14);
+        bSc[side]++;
+        document.getElementById('b' + C + 'Score').textContent = bSc[side];
+        bPos += (side === 'blue' ? -1 : 1);
+        document.getElementById('engRopeGroup').style.transform = `translateX(${bPos * 18}px)`;
+        document.getElementById('engKnot').style.left = (50 + (bPos / B_WIN) * 44) + '%';
+        const nm = document.getElementById('b' + C + 'Title').textContent;
+        document.getElementById('bStatus').textContent = `${nm} pulled the rope!`;
+        if (Math.abs(bPos) >= B_WIN) {
+          bOver = true; clearInterval(bTimer);
+          playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.25), 220);
+          launchConfetti();
+          document.getElementById('winHeading').textContent = `${nm} Wins!`;
+          document.getElementById('winHeading').style.color = side === 'blue' ? 'var(--blue)' : 'var(--red)';
+          document.getElementById('winDetail').textContent = `Final Score: ${bSc.blue} – ${bSc.red}`;
+          document.getElementById('winModal').classList.add('show');
+        } else {
+          nextBattleQ(side);
+        }
+      } else {
+        playTone(185, 0.18, 'sawtooth');
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 320);
+      }
+    }
+
+    function resetBattle() {
+      bInitialized = true; bOver = false; bPos = 0; bSc = { blue: 0, red: 0 }; bSec = 0;
+      clearInterval(bTimer);
+      document.getElementById('winModal').classList.remove('show');
+      document.getElementById('bBlueScore').textContent = '0';
+      document.getElementById('bRedScore').textContent = '0';
+      document.getElementById('bTimer').textContent = '00:00';
+      document.getElementById('engRopeGroup').style.transform = 'translateX(0px)';
+      document.getElementById('engKnot').style.left = '50%';
+      document.getElementById('bStatus').textContent = 'Both teams answer simultaneously — fastest accurate team wins!';
+      syncBattleNames();
+      nextBattleQ('blue'); nextBattleQ('red');
+      bTimer = setInterval(() => {
+        bSec++;
+        document.getElementById('bTimer').textContent =
+          `${String(Math.floor(bSec / 60)).padStart(2, '0')}:${String(bSec % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = ['#1D5CD6', '#CC3336', '#F59E0B', '#16794B', '#0F766E'];
+      const parts = Array.from({ length: 100 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 180,
+        vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 5,
+        s: 6 + Math.random() * 6, col: colors[Math.floor(Math.random() * colors.length)],
+        r: Math.random() * 360, vr: (Math.random() - 0.5) * 10
+      }));
+      let f = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+          ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
+          ctx.restore();
+        });
+        if (++f < 120) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      tick();
+    }
+
+    // Boot animation loops & initial values
+    updateCircuit();
+    updateSigStats();
+    updateAero();
+    updateMre();
+    drawCircuitFrame();
+    drawSignalFrame();
+    drawAeroFrame();
+    drawMreFrame();
+  </script>
+</body>
+</html>

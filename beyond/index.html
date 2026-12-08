@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Outside the College — Dr. Praveen Shenoy K | beyond.kapushenoy.com</title>
+  <meta name="description" content="Essays, curated non-textbook reading shelf, and everyday reflections by Dr. Praveen Shenoy K outside the engineering classroom.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #16202A;
+      --muted: #52606D;
+      --border: #E4E2DC;
+      --accent: #B84A27;
+      --accent-soft: #F7EAE4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.95);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; font-weight: 700; }
+    .brand span { color: var(--accent); }
+    .back-link { font-size: 0.87rem; font-weight: 600; color: var(--muted); }
+    .back-link:hover { color: var(--ink); }
+
+    .hero { padding: 52px 0 34px; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;
+    }
+    .hero p { color: var(--muted); font-size: 1rem; max-width: 660px; }
+
+    .sec-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.65rem;
+      margin: 40px 0 16px;
+    }
+
+    /* Expandable Essays */
+    .essay-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      margin-bottom: 16px;
+    }
+    .essay-tag {
+      font-size: 0.76rem; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+    }
+    .essay-card h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.45rem; line-height: 1.28; margin-bottom: 10px;
+    }
+    .essay-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
+    .essay-more { display: none; padding-top: 8px; border-top: 1px dashed var(--border); margin-top: 12px; }
+    .essay-card.expanded .essay-more { display: block; }
+    .read-btn {
+      border: none; background: transparent; color: var(--accent);
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Reading Shelf */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .f-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .f-btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+
+    .book-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+      padding-bottom: 52px;
+    }
+    .book-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .book-cat {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 5px; background: var(--accent-soft); color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .book-card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.18rem; margin-bottom: 3px; }
+    .book-author { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+    .book-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 0.86rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">kapushenoy.com/<span>beyond</span></div>
+      <a class="back-link" href="../">&larr; Back to kapushenoy.com</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Dr. Praveen Shenoy K &middot; Essays, Books &amp; Curiosity</p>
+      <h1>Life Outside the College</h1>
+      <p>Not everything worth thinking about belongs in a peer-reviewed journal. Here are short essays, favorite non-textbook reads, and reflections on teaching, curiosity, and life along the Mangaluru coast.</p>
+    </section>
+
+    <h2 class="sec-title">Short Essays</h2>
+
+    <article class="essay-card">
+      <div class="essay-tag">Reflection &middot; 2-Min Read</div>
+      <h2>Why "Boring" Fields Quietly Run the Entire World</h2>
+      <p>Social media rewards flashy demos and overnight hype, yet civilization depends on things nobody tweets about: wings that don't flutter, rubber couplings that silence shaft resonance, clean water pumps, and teachers showing up every morning.</p>
+      <div class="essay-more">
+        <p>When students tell me core engineering isn't "trending," I remind them that every viral app still runs on physical power grids, precision cooling fans, satellites, and fiber-optic cables engineered by people who cared deeply about fundamentals.</p>
+        <p>The problem was never that engineering is dull—only that we sometimes hide its wonder behind 80-slide PowerPoint decks. Turn a formula into a live experiment or a classroom game, and suddenly the whole room leans forward.</p>
+      </div>
+      <button class="read-btn" onclick="toggleEssay(this)">Read full essay &rarr;</button>
+    </article>
+
+    <article class="essay-card">
+      <div class="essay-tag">Teaching &middot; 2-Min Read</div>
+      <h2>What Playing Math Tug-of-War Taught Me About College Lectures</h2>
+      <p>Watch a group of six-year-olds crowd around a touchscreen fighting over a math tug-of-war game, and you notice something electric: nobody is afraid of making a mistake, because trying again takes one second.</p>
+      <div class="essay-more">
+        <p>By the time students reach engineering college, many have learned to stay quiet in class for fear of giving the wrong answer. Bringing playful, low-stakes visual labs and team competitions back into engineering lectures melts that fear away almost instantly.</p>
+      </div>
+      <button class="read-btn" onclick="toggleEssay(this)">Read full essay &rarr;</button>
+    </article>
+
+    <h2 class="sec-title">Non-Textbook Reading Shelf</h2>
+    <div class="filter-row">
+      <button class="f-btn active" onclick="filterBooks('all', this)">All Books</button>
+      <button class="f-btn" onclick="filterBooks('design', this)">Engineering &amp; Design</button>
+      <button class="f-btn" onclick="filterBooks('wonder', this)">Science &amp; Wonder</button>
+      <button class="f-btn" onclick="filterBooks('life', this)">Thinking &amp; Leadership</button>
+    </div>
+
+    <div class="book-grid">
+      <div class="book-card" data-bcat="design">
+        <span class="book-cat">Engineering &amp; Design</span>
+        <h3>The Design of Everyday Things</h3>
+        <div class="book-author">Don Norman</div>
+        <p>Once you read this, you will never push a "Pull" door the same way again. Essential reading for any engineer building things humans touch.</p>
+      </div>
+      <div class="book-card" data-bcat="design">
+        <span class="book-cat">Engineering &amp; Design</span>
+        <h3>To Engineer Is Human</h3>
+        <div class="book-author">Henry Petroski</div>
+        <p>A captivating look at how famous structural failures—from bridges to aircraft—taught engineers how to build safer systems.</p>
+      </div>
+      <div class="book-card" data-bcat="wonder">
+        <span class="book-cat">Science &amp; Wonder</span>
+        <h3>Surely You're Joking, Mr. Feynman!</h3>
+        <div class="book-author">Richard P. Feynman</div>
+        <p>Pure antidote to stuffy academia. Proof that deep physics and playful mischief belong together.</p>
+      </div>
+      <div class="book-card" data-bcat="wonder">
+        <span class="book-cat">Science &amp; Wonder</span>
+        <h3>Wings of Fire</h3>
+        <div class="book-author">Dr. A. P. J. Abdul Kalam</div>
+        <p>A timeless inspiration for Indian aerospace and engineering students—humility, grit, and building from first principles.</p>
+      </div>
+      <div class="book-card" data-bcat="life">
+        <span class="book-cat">Thinking &amp; Leadership</span>
+        <h3>Range</h3>
+        <div class="book-author">David Epstein</div>
+        <p>Why connecting ideas across multiple disciplines (like Mechatronics + Aeronautics + Education) beats narrow specialization.</p>
+      </div>
+      <div class="book-card" data-bcat="life">
+        <span class="book-cat">Thinking &amp; Leadership</span>
+        <h3>Make It Stick</h3>
+        <div class="book-author">Brown, Roediger &amp; McDaniel</div>
+        <p>The science of why active recall, testing, and visual problem-solving beat passive rereading every single time.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Written in plain English by Dr. Praveen Shenoy K.
+    </div>
+  </footer>
+
+  <script>
+    function toggleEssay(btn) {
+      const card = btn.closest('.essay-card');
+      card.classList.toggle('expanded');
+      btn.textContent = card.classList.contains('expanded') ? 'Collapse essay ↑' : 'Read full essay →';
+    }
+    function filterBooks(cat, btn) {
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.book-card').forEach(c => {
+        c.style.display = (cat === 'all' || c.dataset.bcat === cat) ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
