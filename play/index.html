@@ -7,37 +7,21 @@
   <meta name="description" content="5 interactive 2-team touchscreen classroom games for Standard 1 students: Tug of War Math, Shape Race, Word Rocket Launch, Clock Bell Battle, and EVS Sorting Dash.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
-      --bg: #F2F6FC;
-      --surface: #FFFFFF;
-      --ink: #14202E;
-      --muted: #52606D;
-      --border: #D9E2EF;
-      --blue: #1D63DC;
-      --blue-dark: #1449A8;
-      --blue-soft: #EAF2FF;
-      --red: #D9383A;
-      --red-dark: #A62224;
-      --red-soft: #FDECEC;
-      --green: #16874A;
-      --green-soft: #E5F6EC;
-      --amber: #D97706;
-      --amber-soft: #FEF4E2;
+      --blue: #1D4ED8;
+      --blue-dark: #1E40AF;
+      --blue-soft: #EFF6FF;
+      --red: #E11D48;
+      --red-dark: #BE123C;
+      --red-soft: #FFF1F2;
+      --green: #059669;
+      --green-soft: #ECFDF5;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
 
     /* Confetti Canvas */
     #confettiCanvas {
@@ -49,85 +33,62 @@
       z-index: 99;
     }
 
-    /* Header */
-    header {
-      background: var(--surface);
-      border-bottom: 2px solid var(--border);
-      padding: 10px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .setup-panel {
+      padding: 12px !important;
+      min-width: 260px !important;
+      gap: 10px !important;
     }
-
-    .nav-wrap {
-      max-width: 1360px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.25rem;
+    .setup-panel label {
+      display: block;
+      font-size: 0.72rem;
       font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+      margin-bottom: 4px;
     }
-    .brand span { color: var(--blue); }
-
-    .team-setup {
+    .setup-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
+    .setup-row .btn, .setup-row select { flex: 1; }
+
     .team-input {
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 6px 8px;
       border-radius: 8px;
-      border: 2px solid var(--border);
-      width: 118px;
+      border: 1.5px solid var(--border);
+      width: 100%;
       text-align: center;
       user-select: text;
     }
-    .team-input.blue { border-color: #93B8F7; background: var(--blue-soft); color: var(--blue-dark); }
-    .team-input.red { border-color: #F4A6A7; background: var(--red-soft); color: var(--red-dark); }
+    .team-input.blue { border-color: #93C5FD; background: var(--blue-soft); color: var(--blue-dark); }
+    .team-input.red { border-color: #FDA4AF; background: var(--red-soft); color: var(--red-dark); }
     .vs-pill {
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
     }
 
-    .nav-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
-
     .btn {
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
       color: var(--ink);
       cursor: pointer;
       transition: transform 0.08s ease;
     }
     .btn:active { transform: scale(0.95); }
-    .btn.primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
-    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+    .btn.primary { background: var(--coral); color: #FFF; border-color: var(--coral); }
+    .btn.primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
 
     /* Views */
     .view { display: none; flex: 1; }
@@ -655,30 +616,47 @@
     </div>
   </div>
 
-  <!-- TOP TEACHER BAR -->
-  <header>
-    <div class="nav-wrap">
-      <div class="brand" onclick="openView('hub')">
-        kapushenoy.com/<span>play</span> &middot; Classroom Games
-      </div>
-
-      <div class="team-setup" title="Select Grade & Edit Team Names">
-        <select id="globalGrade" class="btn" style="background:var(--amber-soft);border-color:#F4D59A;color:var(--amber);" onchange="onGradeChange()" aria-label="Select Standard">
-          <option value="1" selected>Standard 1 (Ages 6–7)</option>
-          <option value="2">Standard 2 (Ages 7–8)</option>
-        </select>
-        <input class="team-input blue" id="globalBlue" value="Team Blue" oninput="syncTeamNames()" aria-label="Blue team name">
-        <span class="vs-pill">VS</span>
-        <input class="team-input red" id="globalRed" value="Team Red" oninput="syncTeamNames()" aria-label="Red team name">
-      </div>
-
-      <div class="nav-actions">
-        <button class="btn" id="voiceBtn" onclick="toggleVoice()">Voice: ON</button>
-        <button class="btn" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
-        <button class="btn" onclick="toggleFullscreen()">&#x26F6; Fullscreen</button>
-        <a class="btn" href="../" style="text-decoration:none;">&larr; Home</a>
-        <button class="btn primary" id="homeBtn" style="display:none;" onclick="openView('hub')">&larr; Games</button>
-      </div>
+  <!-- UNIFIED SITE HEADER + TEACHER SETUP DROPDOWN -->
+  <header class="site-header">
+    <div class="site-nav-inner wide">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="javascript:void(0)" class="active-coral" onclick="openView('hub')">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+        <button class="btn primary" id="homeBtn" style="display:none;padding:5px 11px;" onclick="openView('hub')">&larr; All Games</button>
+        <details class="nav-dropdown">
+          <summary>Setup &#9662;</summary>
+          <div class="nav-dropdown-panel setup-panel">
+            <div>
+              <label for="globalGrade">Grade Level</label>
+              <select id="globalGrade" class="btn" style="width:100%;background:var(--amber-soft);border-color:#FCD34D;color:var(--amber);" onchange="onGradeChange()" aria-label="Select Standard">
+                <option value="1" selected>Standard 1 (Ages 6–7)</option>
+                <option value="2">Standard 2 (Ages 7–8)</option>
+              </select>
+            </div>
+            <div>
+              <label>Team Names</label>
+              <div class="setup-row">
+                <input class="team-input blue" id="globalBlue" value="Team Blue" oninput="syncTeamNames()" aria-label="Blue team name">
+                <span class="vs-pill">VS</span>
+                <input class="team-input red" id="globalRed" value="Team Red" oninput="syncTeamNames()" aria-label="Red team name">
+              </div>
+            </div>
+            <div>
+              <label>Audio &amp; Display</label>
+              <div class="setup-row">
+                <button class="btn" id="voiceBtn" onclick="toggleVoice()">Voice: ON</button>
+                <button class="btn" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
+              </div>
+            </div>
+            <button class="btn" style="width:100%;justify-content:center;" onclick="toggleFullscreen()">&#x26F6; Fullscreen Smartboard</button>
+          </div>
+        </details>
+      </nav>
     </div>
   </header>
 
@@ -1621,5 +1599,17 @@
 
     syncTeamNames();
   </script>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="mailto:praveenshenoyk@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/theme.js"></script>
 </body>
 </html>

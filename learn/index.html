@@ -8,36 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
-      --bg: #F6F7FA;
-      --surface: #FFFFFF;
-      --ink: #132030;
-      --muted: #526173;
-      --border: #DCE2EC;
-      --blue: #1D5CD6;
-      --blue-soft: #EBF2FF;
-      --red: #CC3336;
-      --red-soft: #FDECEC;
-      --green: #16794B;
-      --green-soft: #E6F5ED;
-      --amber: #B96B08;
-      --amber-soft: #FEF4E3;
-      --teal: #0F766E;
-      --teal-soft: #E6F6F4;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --red: #E11D48;
+      --red-soft: #FFF1F2;
+      --green: #059669;
+      --green-soft: #ECFDF5;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.55;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
 
     #confettiCanvas {
       position: fixed;
@@ -48,75 +30,36 @@
       z-index: 99;
     }
 
-    /* Header */
-    header {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1.5px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .nav-wrap {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 10px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .brand span { color: var(--blue); }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .nav-tab {
+    .btn {
       font-family: inherit;
-      font-size: 0.79rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: transform 0.08s ease, border-color 0.14s ease;
     }
-    .nav-tab:hover { background: #EEF2F8; color: var(--ink); }
-    .nav-tab.active { background: var(--ink); color: #FFFFFF; }
-    .nav-tab.vib-tab { border-color: #F6D8A8; color: #9A5506; background: var(--amber-soft); }
-    .nav-tab.vib-tab.active { background: var(--amber); color: #FFFFFF; border-color: var(--amber); }
-    .nav-tab.battle-tab { border-color: #F4B9BA; color: var(--red); background: var(--red-soft); }
-    .nav-tab.battle-tab.active { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: var(--cobalt); color: #FFF; border-color: var(--cobalt); }
+    .btn.primary:hover { background: #1E40AF; border-color: #1E40AF; }
+    .btn.active-toggle { background: var(--blue); color: #FFF; border-color: var(--blue); }
 
     .hub-filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 18px;
     }
     .hub-fbtn {
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
       cursor: pointer;
@@ -125,89 +68,61 @@
     .hub-fbtn:hover { border-color: var(--ink); color: var(--ink); }
     .hub-fbtn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn {
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      transition: transform 0.08s ease, border-color 0.14s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn.primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
-    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
-    .btn.active-toggle { background: var(--blue); color: #FFF; border-color: var(--blue); }
-
-    .back-link {
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-    }
-    .back-link:hover { color: var(--ink); }
-
     /* Views */
     .view { display: none; flex: 1; }
     .view.active { display: block; }
 
     .container {
-      max-width: 1180px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 18px 52px;
+      padding: 28px 24px 52px;
     }
 
     /* Hub Hero */
     .hero {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 36px 32px;
-      margin-bottom: 26px;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
     }
-    .hero-copy { max-width: 680px; }
+    .hero-copy { max-width: 650px; }
     .eyebrow {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--blue);
-      margin-bottom: 8px;
+      color: var(--cobalt);
+      margin-bottom: 7px;
     }
     .hero h1 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.9rem, 4vw, 2.7rem);
-      line-height: 1.15;
+      font-size: clamp(1.85rem, 3.8vw, 2.55rem);
+      line-height: 1.12;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .hero p { color: var(--muted); font-size: 0.98rem; }
+    .hero p { color: var(--muted); font-size: 0.94rem; }
 
     .hub-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
+      gap: 16px;
     }
 
     .lab-card {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cobalt);
+      border-radius: 14px;
+      padding: 20px 22px;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -215,10 +130,13 @@
       justify-content: space-between;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
+    .lab-card[data-hubcat="vib"] { border-top-color: var(--amber); }
+    .lab-card[data-hubcat="aero"] { border-top-color: var(--teal); }
+    .lab-card[data-hubcat="battle"] { border-top-color: var(--coral); }
     .lab-card:hover {
       transform: translateY(-3px);
-      border-color: var(--blue);
-      box-shadow: 0 12px 28px rgba(19, 32, 48, 0.07);
+      border-color: var(--cobalt);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.07);
     }
     .tag {
       display: inline-block;
@@ -546,29 +464,41 @@
     </div>
   </div>
 
-  <header>
-    <div class="nav-wrap">
-      <div class="brand" onclick="showView('hub')">kapushenoy.com/<span>learn</span></div>
-      <nav class="nav-tabs" aria-label="Engineering Labs">
-        <button class="nav-tab active" data-v="hub" onclick="showView('hub')">All Labs</button>
-        <button class="nav-tab" data-v="circuits" onclick="showView('circuits')">1. Circuits</button>
-        <button class="nav-tab" data-v="beam" onclick="showView('beam')">2. Beam</button>
-        <button class="nav-tab" data-v="signals" onclick="showView('signals')">3. Fourier</button>
-        <button class="nav-tab" data-v="calculus" onclick="showView('calculus')">4. Calculus</button>
-        <button class="nav-tab" data-v="aero" onclick="showView('aero')">5. Airfoil</button>
-        <button class="nav-tab vib-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE</button>
-        <button class="nav-tab" data-v="pid" onclick="showView('pid')">7. Drone PID</button>
-        <button class="nav-tab" data-v="nozzle" onclick="showView('nozzle')">8. Mach Nozzle</button>
-        <button class="nav-tab vib-tab" data-v="sdof" onclick="showView('sdof')">9. SDOF Damping</button>
-        <button class="nav-tab vib-tab" data-v="tmd" onclick="showView('tmd')">10. 2-DOF TMD</button>
-        <button class="nav-tab vib-tab" data-v="modal" onclick="showView('modal')">11. Modal Hammer</button>
-        <button class="nav-tab vib-tab" data-v="rotor" onclick="showView('rotor')">12. Rotor &amp; HAVS</button>
-        <button class="nav-tab battle-tab" data-v="battle" onclick="showView('battle')">&#9889; Class Battle</button>
+  <header class="site-header">
+    <div class="site-nav-inner wide">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="javascript:void(0)" class="active-cobalt" onclick="showView('hub')">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+        <details class="nav-dropdown" id="labSwitchMenu">
+          <summary id="labSwitchLabel">Switch Lab &#9662;</summary>
+          <div class="nav-dropdown-panel">
+            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 12 Labs (Hub) <span>Overview</span></button>
+            <div class="nav-dropdown-label">Vibrations &amp; Smart MREs</div>
+            <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Vibrations</span></button>
+            <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>TMD</span></button>
+            <button class="lab-nav-item" data-v="modal" onclick="showView('modal')">11. Impact Hammer Modal Lab <span>FFT/EMA</span></button>
+            <button class="lab-nav-item" data-v="rotor" onclick="showView('rotor')">12. Rotor Unbalance &amp; Fuzzy MRE <span>HAVS</span></button>
+            <button class="lab-nav-item" data-v="mre" onclick="showView('mre')">06. MRE Torsional Isolator <span>Patent</span></button>
+            <div class="nav-dropdown-label">Aeronautics &amp; Control</div>
+            <button class="lab-nav-item" data-v="aero" onclick="showView('aero')">05. Airfoil Wind Tunnel <span>Stall</span></button>
+            <button class="lab-nav-item" data-v="pid" onclick="showView('pid')">07. Quadcopter &amp; 3-DOF PID <span>Control</span></button>
+            <button class="lab-nav-item" data-v="nozzle" onclick="showView('nozzle')">08. De Laval Mach Nozzle <span>Supersonic</span></button>
+            <div class="nav-dropdown-label">Core Engineering</div>
+            <button class="lab-nav-item" data-v="circuits" onclick="showView('circuits')">01. Live Circuit Sandbox <span>Ohm's Law</span></button>
+            <button class="lab-nav-item" data-v="beam" onclick="showView('beam')">02. Beam Bending &amp; BMD <span>Statics</span></button>
+            <button class="lab-nav-item" data-v="signals" onclick="showView('signals')">03. Fourier Oscilloscope <span>Waves</span></button>
+            <button class="lab-nav-item" data-v="calculus" onclick="showView('calculus')">04. Calculus Alive <span>Slope/Area</span></button>
+            <div class="nav-dropdown-label">Classroom Smartboard</div>
+            <button class="lab-nav-item" data-v="battle" onclick="showView('battle')" style="color:var(--coral);">&#9889; 2-Team Quiz Battle <span>Live</span></button>
+          </div>
+        </details>
+        <button class="btn" style="padding:5px 9px;" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
       </nav>
-      <div class="nav-right">
-        <button class="btn" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
-        <a class="back-link" href="../">&larr; Main Site</a>
-      </div>
     </div>
   </header>
 
@@ -1523,9 +1453,20 @@
       currentView = v;
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.v === v);
+      document.querySelectorAll('.lab-nav-item').forEach(btn => {
+        btn.classList.toggle('active-item', btn.dataset.v === v);
       });
+      const dd = document.getElementById('labSwitchMenu');
+      if (dd) dd.open = false;
+      const lbl = document.getElementById('labSwitchLabel');
+      const names = {
+        hub: 'Switch Lab ▾', sdof: '09. SDOF Damping ▾', tmd: '10. 2-DOF TMD ▾',
+        modal: '11. Modal Hammer ▾', rotor: '12. Rotor & MRE ▾', mre: '06. Smart MRE ▾',
+        aero: '05. Airfoil ▾', pid: '07. Drone PID ▾', nozzle: '08. Mach Nozzle ▾',
+        circuits: '01. Circuits ▾', beam: '02. Beam ▾', signals: '03. Fourier ▾',
+        calculus: '04. Calculus ▾', battle: '⚡ Class Battle ▾'
+      };
+      if (lbl) lbl.textContent = names[v] || 'Switch Lab ▾';
       if (v === 'circuits') updateCircuit();
       if (v === 'beam') drawBeam();
       if (v === 'signals') updateSigStats();
@@ -1539,6 +1480,7 @@
       if (v === 'modal') updateModal(false);
       if (v === 'rotor') updateRotor();
       if (v === 'battle' && !bInitialized) resetBattle();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* ================= LAB 1: LIVE CIRCUIT SANDBOX ================= */
@@ -3800,5 +3742,17 @@
     drawModalFrame();
     drawRotorFrame();
   </script>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../research/">Research</a>
+        <a href="../tools/">Tools</a>
+        <a href="mailto:praveenshenoyk@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/theme.js"></script>
 </body>
 </html>

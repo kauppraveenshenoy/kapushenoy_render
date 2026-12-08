@@ -7,19 +7,12 @@
   <meta name="description" content="Publications, Indian patents, CRC Press book chapter, funded projects, and industrial vibration consultancy by Dr. Praveen Shenoy K in Magnetorheological Elastomers (MRE), Vibration Control, Modal Analysis, and Aerospace Systems.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
-      --bg: #F8FAFF;
-      --surface: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --subtle: #64748B;
-      --border: #E2EBF5;
       --accent: #1D4ED8;
       --accent-soft: #EFF6FF;
-      --teal: #0D9488;
-      --teal-soft: #F0FDFA;
       --warm: #D97706;
       --warm-soft: #FFFBEB;
       --green: #059669;
@@ -27,59 +20,7 @@
       --purple: #7C3AED;
       --purple-soft: #F5F3FF;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.62;
-    }
-    a { color: inherit; text-decoration: none; }
     .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
-
-    .top-spectrum {
-      height: 3.5px;
-      background: linear-gradient(90deg, #1D4ED8 0%, #0284C7 25%, #0D9488 50%, #D97706 75%, #7C3AED 100%);
-      position: sticky; top: 0; z-index: 30;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(10px);
-      position: sticky; top: 3.5px; z-index: 20;
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 62px; gap: 16px;
-    }
-    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.22rem; font-weight: 700; }
-    .brand span { color: var(--teal); }
-    .nav-right { display: flex; align-items: center; gap: 12px; }
-    .back-link { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-    .back-link:hover { color: var(--accent); }
-
-    .id-menu { position: relative; }
-    .id-menu summary {
-      list-style: none; cursor: pointer;
-      padding: 6px 12px; border-radius: 999px;
-      border: 1px solid var(--border); background: #FFFFFF;
-      font-size: 0.81rem; font-weight: 600; color: var(--ink);
-    }
-    .id-menu summary::-webkit-details-marker { display: none; }
-    .id-menu summary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .id-dropdown {
-      position: absolute; right: 0; top: calc(100% + 8px); width: 225px;
-      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
-      padding: 7px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
-      display: flex; flex-direction: column; gap: 2px; z-index: 40;
-    }
-    .id-dropdown a {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; font-weight: 600;
-    }
-    .id-dropdown a span { color: var(--subtle); font-size: 0.73rem; font-weight: 500; }
-    .id-dropdown a:hover { background: var(--accent-soft); color: var(--accent); }
 
     .hero {
       padding: 40px 0 28px;
@@ -300,14 +241,19 @@
   </style>
 </head>
 <body>
-  <div class="top-spectrum" aria-hidden="true"></div>
-  <header>
-    <div class="container nav-inner">
-      <div class="brand">kapushenoy.com/<span>research</span></div>
-      <div class="nav-right">
-        <details class="id-menu" id="researchIdMenu">
-          <summary>Researcher IDs &#9662;</summary>
-          <div class="id-dropdown">
+  <header class="site-header">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="./" class="active-teal">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+        <details class="nav-dropdown">
+          <summary>IDs &#9662;</summary>
+          <div class="nav-dropdown-panel">
             <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
             <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID <span>0000-0002-6014-3391</span></a>
             <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN <span>414430</span></a>
@@ -315,8 +261,7 @@
             <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
           </div>
         </details>
-        <a class="back-link" href="../">&larr; Home</a>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -506,15 +451,19 @@
     </div>
   </main>
 
-  <footer>
-    <div class="container">
-      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Live-updated publication record on
-      <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener" style="text-decoration: underline;">Google Scholar</a>,
-      <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener" style="text-decoration: underline;">ORCID</a> &amp;
-      <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener" style="text-decoration: underline;">VIDWAN</a>.
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links">
+        <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN</a>
+        <a href="../">Home</a>
+      </div>
     </div>
   </footer>
 
+  <script src="../assets/theme.js"></script>
   <script>
     const PUBLICATIONS = [
       /* ===== PATENTS (3) ===== */

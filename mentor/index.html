@@ -3,179 +3,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Mentorship, Projects &amp; IIC Hub — mentor.kapushenoy.com</title>
+  <title>Student Mentorship, Projects &amp; IIC Hub — kapushenoy.com/mentor</title>
   <meta name="description" content="Final-year engineering project finder, IIC startup pitch builder, external viva simulator, and first-paper/patent roadmap by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
-    :root {
-      --bg: #FAF9F6;
-      --surface: #FFFFFF;
-      --ink: #16202A;
-      --muted: #52606D;
-      --border: #E4E2DC;
-      --accent: #7A3E65;
-      --accent-soft: #F6ECF2;
-      --green: #16794B;
-      --green-soft: #E6F5ED;
-      --red: #C53030;
-      --red-soft: #FDECEC;
-      --blue: #1D5CD6;
-      --blue-soft: #EBF2FF;
-    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 42px 0 26px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--violet); margin-bottom: 8px; }
+    h1 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.85rem, 3.8vw, 2.6rem); line-height: 1.12; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 660px; font-size: 0.95rem; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(250, 249, 246, 0.95);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 20;
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 16px;
-    }
-    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; font-weight: 700; }
-    .brand span { color: var(--accent); }
-    .back-link { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
-    .back-link:hover { color: var(--ink); }
-
-    .hero { padding: 44px 0 28px; border-bottom: 1px solid var(--border); }
-    .eyebrow {
-      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 8px;
-    }
-    h1 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.9rem, 4vw, 2.65rem);
-      line-height: 1.15; margin-bottom: 10px;
-    }
-    .hero p { color: var(--muted); max-width: 680px; }
-
-    .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin: 24px 0 26px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 22px; }
     .tab-btn {
-      padding: 9px 16px; border-radius: 999px;
-      border: 1.5px solid var(--border); background: var(--surface);
-      font-family: inherit; font-size: 0.86rem; font-weight: 700;
-      color: var(--muted); cursor: pointer;
+      padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: 0.84rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; transition: all 0.14s ease;
     }
-    .tab-btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .tab-btn:hover { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+    .tab-btn.active { background: var(--violet); color: #FFF; border-color: var(--violet); }
 
     .pane { display: none; padding-bottom: 56px; }
     .pane.active { display: block; }
 
-    /* Project Ideas */
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
     .f-chip {
-      padding: 6px 13px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface); font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: 0.79rem; font-weight: 600;
+      color: var(--muted); cursor: pointer;
     }
-    .f-chip.active { background: var(--accent-soft); color: var(--accent); border-color: #DFC0D4; }
+    .f-chip.active { background: var(--violet-soft); color: var(--violet); border-color: #DDD6FE; }
 
-    .proj-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
+    /* Minimalist Collapsible Project Rows */
+    .stack { display: flex; flex-direction: column; gap: 9px; }
     .badge {
-      display: inline-block; font-size: 0.72rem; font-weight: 700;
-      padding: 3px 9px; border-radius: 5px; background: var(--accent-soft); color: var(--accent);
-      margin-bottom: 10px;
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 5px; background: var(--violet-soft); color: var(--violet);
     }
-    .card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.28rem; margin-bottom: 8px; line-height: 1.25; }
-    .card p { font-size: 0.89rem; color: var(--muted); margin-bottom: 12px; }
     .stack-line {
-      font-size: 0.8rem; background: #F6F5F0; padding: 8px 10px; border-radius: 8px; color: var(--ink);
+      font-size: 0.8rem; background: #F8FAFC; border: 1px solid var(--border);
+      padding: 8px 11px; border-radius: 8px; color: var(--ink); margin-top: 10px;
     }
 
     /* IIC Pitch Builder */
-    .pitch-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: start; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin: 12px 0 5px; }
+    .pitch-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--surface); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink); margin: 11px 0 4px; }
     label:first-child { margin-top: 0; }
     input, textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-      border-radius: 9px; font-family: inherit; font-size: 0.9rem; background: #FCFBF9; color: var(--ink);
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+      border-radius: 9px; font-family: inherit; font-size: 0.88rem; background: #FFFFFF; color: var(--ink);
     }
-    textarea { min-height: 68px; resize: vertical; }
-    input:focus, textarea:focus { outline: none; border-color: var(--accent); background: #FFF; }
-
-    .pitch-preview {
-      background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 22px;
-    }
+    textarea { min-height: 64px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--violet); }
     .pitch-out {
-      white-space: pre-wrap; font-size: 0.88rem; color: var(--ink);
-      background: #F7F6F2; border-radius: 10px; padding: 14px; margin: 14px 0;
+      white-space: pre-wrap; font-size: 0.86rem; color: var(--ink);
+      background: #F8FAFC; border-radius: 10px; padding: 14px; margin: 12px 0;
       border: 1px solid var(--border);
     }
     .btn {
       padding: 10px 18px; border-radius: 9px; border: none;
-      background: var(--ink); color: #FFF; font-family: inherit;
-      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      background: var(--violet); color: #FFF; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
-    .btn:hover { background: var(--accent); }
+    .btn:hover { filter: brightness(1.06); }
 
-    /* Viva Simulator */
-    .viva-item {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 14px;
-    }
-    .viva-q {
-      font-family: 'Newsreader', Georgia, serif; font-size: 1.22rem; font-weight: 700;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .viva-ans { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .viva-item.open .viva-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .ans-bad { background: var(--red-soft); border-radius: 10px; padding: 12px; font-size: 0.86rem; }
-    .ans-good { background: var(--green-soft); border-radius: 10px; padding: 12px; font-size: 0.86rem; }
+    /* Viva & Roadmap */
+    .viva-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ans-bad { background: var(--coral-soft); border: 1px solid #FECDD3; border-radius: 10px; padding: 12px; font-size: 0.85rem; }
+    .ans-good { background: var(--emerald-soft); border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px; font-size: 0.85rem; }
 
-    /* Roadmap */
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .step-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px;
+      background: var(--surface); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-top: 3px solid var(--violet);
+      border-radius: 13px; padding: 20px;
     }
-    .step-num {
-      font-family: 'Newsreader', Georgia, serif; font-size: 1.9rem; font-weight: 700;
-      color: var(--accent); line-height: 1; margin-bottom: 8px;
-    }
-
-    footer { border-top: 1px solid var(--border); padding: 26px 0; font-size: 0.86rem; color: var(--muted); }
+    .step-num { font-family: 'Newsreader', Georgia, serif; font-size: 1.8rem; font-weight: 700; color: var(--violet); line-height: 1; margin-bottom: 8px; }
 
     @media (max-width: 760px) {
-      .pitch-split, .viva-item.open .viva-ans { grid-template-columns: 1fr; }
+      .pitch-split, .viva-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav-inner">
-      <div class="brand">kapushenoy.com/<span>mentor</span></div>
-      <a class="back-link" href="../">&larr; Back to kapushenoy.com</a>
+  <header class="site-header">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="./" class="active-violet">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+        <details class="nav-dropdown">
+          <summary>Profiles &#9662;</summary>
+          <div class="nav-dropdown-panel">
+            <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
+            <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
+            <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID <span>0000-0002-6014-3391</span></a>
+            <a href="mailto:praveenshenoyk@gmail.com">Email <span>praveenshenoyk@gmail</span></a>
+          </div>
+        </details>
+      </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
       <p class="eyebrow">Dr. Praveen Shenoy K &middot; IIC Convenor &amp; Founder, Srinivas Lakshya Innovation Centre</p>
-      <h1>Student Survival, Projects &amp; Innovation Hub</h1>
-      <p>Practical engineering project ideas, an interactive <strong>IIC Startup Pitch Builder</strong>, real external examiner viva practice, and a step-by-step guide to publishing your first paper or patent.</p>
+      <h1>Student Survival, Projects &amp; IIC Hub</h1>
+      <p>Final-year project ideas, an interactive 1-minute IIC startup pitch builder, external examiner viva simulator, and a 4-step paper &amp; patent roadmap.</p>
     </section>
 
     <div class="tabs" role="tablist">
@@ -185,68 +129,80 @@
       <button class="tab-btn" onclick="openTab('paper', this)">4. Paper &amp; Patent Roadmap</button>
     </div>
 
-    <!-- PANE 1: PROJECT IDEAS -->
+    <!-- PANE 1: PROJECT IDEAS (Progressive Disclosure Drawers) -->
     <section id="pane-projects" class="pane active">
       <div class="filter-row">
-        <button class="f-chip active" onclick="filterProj('all', this)">All Domains</button>
+        <button class="f-chip active" onclick="filterProj('all', this)">All Domains (6)</button>
         <button class="f-chip" onclick="filterProj('aero', this)">Aeronautical &amp; UAV</button>
-        <button class="f-chip" onclick="filterProj('mecha', this)">Mechatronics &amp; Smart Materials</button>
+        <button class="f-chip" onclick="filterProj('mecha', this)">Mechatronics &amp; Smart MREs</button>
         <button class="f-chip" onclick="filterProj('campus', this)">Campus &amp; Societal Impact</button>
       </div>
-      <div class="proj-grid">
-        <article class="card proj-item" data-dom="aero">
-          <div>
-            <span class="badge">Aeronautical &middot; Hardware + Flight Test</span>
-            <h3>Autonomous Coastal Trash-Spotting Quadcopter</h3>
-            <p>Lightweight UAV flying pre-mapped beach strips using a low-cost camera to log plastic hotspots for clean-up drives.</p>
+      <div class="stack">
+        <details class="drawer proj-item" data-dom="aero">
+          <summary>
+            <div class="drawer-left"><span class="badge">Aeronautical</span><span class="drawer-title">Autonomous Coastal Trash-Spotting Quadcopter</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">Lightweight UAV flying pre-mapped beach strips using a low-cost camera to log plastic hotspots for clean-up drives.</p>
+            <div class="stack-line"><strong>Stack:</strong> Pixhawk / ArduPilot, Raspberry Pi, OpenCV, GPS logging</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> Pixhawk / ArduPilot, Raspberry Pi, OpenCV, GPS logging</div>
-        </article>
+        </details>
 
-        <article class="card proj-item" data-dom="aero">
-          <div>
-            <span class="badge">Aeronautical &middot; Benchtop Rig</span>
-            <h3>Low-Cost Open-Source Wind Tunnel Force Balance</h3>
-            <p>3D-printed NACA airfoil rig using two HX711 load cells to plot live Lift &amp; Drag curves directly in a web browser.</p>
+        <details class="drawer proj-item" data-dom="aero">
+          <summary>
+            <div class="drawer-left"><span class="badge">Aeronautical</span><span class="drawer-title">Low-Cost Open-Source Wind Tunnel Force Balance</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">3D-printed NACA airfoil rig using two HX711 load cells to plot live Lift &amp; Drag curves directly in a web browser.</p>
+            <div class="stack-line"><strong>Stack:</strong> 3D Printing, Arduino/ESP32, Load Cells, Python / Web Plotter</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> 3D Printing, Arduino/ESP32, Load Cells, Python / Web Plotter</div>
-        </article>
+        </details>
 
-        <article class="card proj-item" data-dom="mecha">
-          <div>
-            <span class="badge">Smart Materials &middot; Research Ready</span>
-            <h3>Semi-Active MRE Vibration Damper for Handheld Tools</h3>
-            <p>Build a compact electromagnet-controlled elastomer mount and test vibration drop with an IMU accelerometer.</p>
+        <details class="drawer proj-item" data-dom="mecha">
+          <summary>
+            <div class="drawer-left"><span class="badge">Smart Materials</span><span class="drawer-title">Semi-Active MRE Vibration Damper for Handheld Tools</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">Build a compact electromagnet-controlled elastomer mount and test vibration drop with an IMU accelerometer.</p>
+            <div class="stack-line"><strong>Stack:</strong> Silicone + Carbonyl Iron Powder, MPU6050 IMU, PWM Driver</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> Silicone + Carbonyl Iron Powder, MPU6050 IMU, PWM Driver</div>
-        </article>
+        </details>
 
-        <article class="card proj-item" data-dom="mecha">
-          <div>
-            <span class="badge">Mechatronics &middot; PLC / Automation</span>
-            <h3>Smart Arecanut / Spice Moisture &amp; Sorting Conveyor</h3>
-            <p>Automated mini-conveyor tailored to coastal Karnataka agriculture that detects damp produce and diverts it automatically.</p>
+        <details class="drawer proj-item" data-dom="mecha">
+          <summary>
+            <div class="drawer-left"><span class="badge">Mechatronics</span><span class="drawer-title">Smart Arecanut / Spice Moisture &amp; Sorting Conveyor</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">Automated mini-conveyor tailored to coastal Karnataka agriculture that detects damp produce and diverts it automatically.</p>
+            <div class="stack-line"><strong>Stack:</strong> PLC / ESP32, Moisture + Color Sensors, Servo Diverter</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> PLC / ESP32, Moisture + Color Sensors, Servo Diverter</div>
-        </article>
+        </details>
 
-        <article class="card proj-item" data-dom="campus">
-          <div>
-            <span class="badge">Campus &middot; Energy Saving</span>
-            <h3>Solar Panel Dust Drop &amp; Cleaning ROI Monitor</h3>
-            <p>Compare output of a clean reference cell vs. rooftop panels over 30 days to tell maintenance exactly when washing pays off.</p>
+        <details class="drawer proj-item" data-dom="campus">
+          <summary>
+            <div class="drawer-left"><span class="badge">Campus Energy</span><span class="drawer-title">Solar Panel Dust Drop &amp; Cleaning ROI Monitor</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">Compare output of a clean reference cell vs. rooftop panels over 30 days to tell maintenance exactly when washing pays off.</p>
+            <div class="stack-line"><strong>Stack:</strong> INA219 Current Sensor, ESP32, Google Sheets / Dashboard</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> INA219 Current Sensor, ESP32, Google Sheets / Dashboard</div>
-        </article>
+        </details>
 
-        <article class="card proj-item" data-dom="campus">
-          <div>
-            <span class="badge">Societal &middot; Assistive Tech</span>
-            <h3>Posture &amp; Gait Feedback Wearable for Rehab</h3>
-            <p>Clip-on ankle/knee IMU sensor that gently vibrates when walking symmetry drifts—great for biomedical competitions.</p>
+        <details class="drawer proj-item" data-dom="campus">
+          <summary>
+            <div class="drawer-left"><span class="badge">Assistive Tech</span><span class="drawer-title">Posture &amp; Gait Feedback Wearable for Rehab</span></div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <p style="font-size:0.9rem;color:var(--muted);">Clip-on ankle/knee IMU sensor that gently vibrates when walking symmetry drifts—great for biomedical competitions.</p>
+            <div class="stack-line"><strong>Stack:</strong> Dual IMU, BLE Microcontroller, Mobile Web App</div>
           </div>
-          <div class="stack-line"><strong>Stack:</strong> Dual IMU, BLE Microcontroller, Mobile Web App</div>
-        </article>
+        </details>
       </div>
     </section>
 
@@ -254,27 +210,23 @@
     <section id="pane-iic" class="pane">
       <div class="pitch-split">
         <div class="card">
-          <h3 style="margin-bottom:10px;">Build Your 1-Minute IIC Startup Pitch</h3>
+          <h3 style="font-family:'Newsreader',serif;font-size:1.3rem;margin-bottom:10px;">Build Your 1-Minute IIC Startup Pitch</h3>
           <label for="ipTitle">Idea / Startup Name</label>
           <input id="ipTitle" placeholder="e.g., AeroGuard Smart Roof Inspector" oninput="buildPitch()">
-
           <label for="ipProb">1. What real-world pain point are you solving?</label>
-          <textarea id="ipProb" placeholder="e.g., Small solar plant owners lose 18% power due to undetected hotspots and dust..." oninput="buildPitch()"></textarea>
-
+          <textarea id="ipProb" placeholder="e.g., Small solar plant owners lose 18% power due to undetected hotspots..." oninput="buildPitch()"></textarea>
           <label for="ipUser">2. Who is your first paying customer?</label>
           <input id="ipUser" placeholder="e.g., College campuses and MSME factories in coastal Karnataka" oninput="buildPitch()">
-
-          <label for="ipSol">3. What is your technical innovation (Why is it better)?</label>
-          <textarea id="ipSol" placeholder="e.g., A low-cost thermal drone + automated report generator that inspects 500 panels in 12 minutes..." oninput="buildPitch()"></textarea>
-
-          <label for="ipMvp">4. What can you build as a working prototype in 30 days?</label>
+          <label for="ipSol">3. What is your technical innovation?</label>
+          <textarea id="ipSol" placeholder="e.g., Low-cost thermal drone + automated report generator..." oninput="buildPitch()"></textarea>
+          <label for="ipMvp">4. 30-day working prototype plan?</label>
           <input id="ipMvp" placeholder="e.g., Benchtop thermal camera test on 10 campus solar panels" oninput="buildPitch()">
         </div>
 
-        <div class="pitch-preview">
+        <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <strong style="font-family:'Newsreader',serif;font-size:1.25rem;">Your IIC Pitch Summary</strong>
-            <span id="pitchScore" class="badge" style="margin:0;">Readiness: 0 / 5</span>
+            <span id="pitchScore" class="badge">Readiness: 0 / 5</span>
           </div>
           <div class="pitch-out" id="pitchOut">Fill in the boxes on the left to generate a crisp, evaluator-ready IIC competition pitch...</div>
           <button class="btn" onclick="copyPitch(this)">Copy Pitch for Slides / Application</button>
@@ -282,48 +234,45 @@
       </div>
     </section>
 
-    <!-- PANE 3: EXTERNAL VIVA SIMULATOR -->
+    <!-- PANE 3: EXTERNAL VIVA SIMULATOR (Clean Collapsible Drawers) -->
     <section id="pane-viva" class="pane">
-      <p style="color:var(--muted);margin-bottom:16px;">Click any classic external examiner question below to compare a <strong>Weak Answer</strong> vs. a <strong>Gold-Standard Engineering Answer</strong>:</p>
-
-      <div class="viva-item open" onclick="this.classList.toggle('open')">
-        <div class="viva-q"><span>1. "Why did you choose this method/component instead of a simpler or cheaper one?"</span><span>&#9662;</span></div>
-        <div class="viva-ans">
-          <div class="ans-bad"><strong>Weak Answer:</strong> "Sir, we saw it in a YouTube tutorial / it was available in the lab."</div>
-          <div class="ans-good"><strong>Gold-Standard Answer:</strong> "We compared Option A and Option B on cost, accuracy, and response time. Option B gave us 3× better precision within our ₹4,000 budget."</div>
-        </div>
-      </div>
-
-      <div class="viva-item" onclick="this.classList.toggle('open')">
-        <div class="viva-q"><span>2. "What are the limitations of your prototype—where does it fail?"</span><span>&#9662;</span></div>
-        <div class="viva-ans">
-          <div class="ans-bad"><strong>Weak Answer:</strong> "No limitations sir, our project works 100% accurately in all conditions."</div>
-          <div class="ans-good"><strong>Gold-Standard Answer:</strong> "Right now it works reliably up to 15 m/s wind / indoor lighting. Beyond that, sensor noise increases—our Phase 2 fix is adding a Kalman filter."</div>
-        </div>
-      </div>
-
-      <div class="viva-item" onclick="this.classList.toggle('open')">
-        <div class="viva-q"><span>3. "Can you explain this equation / block diagram on Slide 7?"</span><span>&#9662;</span></div>
-        <div class="viva-ans">
-          <div class="ans-bad"><strong>Weak Answer:</strong> "Actually my teammate made that slide, I only did the wiring."</div>
-          <div class="ans-good"><strong>Gold-Standard Answer:</strong> Know every symbol on every slide—even a 1-sentence physical intuition ("this term represents damping force opposing velocity") earns instant respect.</div>
-        </div>
-      </div>
-
-      <div class="viva-item" onclick="this.classList.toggle('open')">
-        <div class="viva-q"><span>4. "What is your novel contribution compared to existing IEEE papers?"</span><span>&#9662;</span></div>
-        <div class="viva-ans">
-          <div class="ans-bad"><strong>Weak Answer:</strong> "Nobody has done this before in India."</div>
-          <div class="ans-good"><strong>Gold-Standard Answer:</strong> "Papers [1] and [2] achieved this using ₹2 Lakh lab sensors; we replicated 90% of that accuracy using ₹1,800 off-the-shelf hardware validated on 20 real trials."</div>
-        </div>
-      </div>
-
-      <div class="viva-item" onclick="this.classList.toggle('open')">
-        <div class="viva-q"><span>5. "Your hardware isn't powering on right now—what do we evaluate?"</span><span>&#9662;</span></div>
-        <div class="viva-ans">
-          <div class="ans-bad"><strong>Weak Answer:</strong> "It was working in the hostel last night, I swear!"</div>
-          <div class="ans-good"><strong>Gold-Standard Answer:</strong> Always record a crisp <strong>60-second working demo video</strong> + raw test plots the night before and keep it ready on Slide 12!</div>
-        </div>
+      <p style="color:var(--muted);margin-bottom:14px;font-size:0.9rem;">Expand any external examiner question to compare a <strong>Weak Answer</strong> vs. a <strong>Gold-Standard Answer</strong>:</p>
+      <div class="stack">
+        <details class="drawer" open>
+          <summary><div class="drawer-left"><span class="drawer-title">1. "Why did you choose this method/component instead of a simpler or cheaper one?"</span></div><span class="drawer-chev">&#9662;</span></summary>
+          <div class="drawer-body"><div class="viva-grid">
+            <div class="ans-bad"><strong>Weak Answer:</strong> "Sir, we saw it in a YouTube tutorial / it was available in the lab."</div>
+            <div class="ans-good"><strong>Gold-Standard Answer:</strong> "We compared Option A and Option B on cost, accuracy, and response time. Option B gave us 3× better precision within our ₹4,000 budget."</div>
+          </div></div>
+        </details>
+        <details class="drawer">
+          <summary><div class="drawer-left"><span class="drawer-title">2. "What are the limitations of your prototype—where does it fail?"</span></div><span class="drawer-chev">&#9662;</span></summary>
+          <div class="drawer-body"><div class="viva-grid">
+            <div class="ans-bad"><strong>Weak Answer:</strong> "No limitations sir, our project works 100% accurately in all conditions."</div>
+            <div class="ans-good"><strong>Gold-Standard Answer:</strong> "Right now it works reliably up to 15 m/s wind / indoor lighting. Beyond that, sensor noise increases—our Phase 2 fix is adding a Kalman filter."</div>
+          </div></div>
+        </details>
+        <details class="drawer">
+          <summary><div class="drawer-left"><span class="drawer-title">3. "Can you explain this equation / block diagram on Slide 7?"</span></div><span class="drawer-chev">&#9662;</span></summary>
+          <div class="drawer-body"><div class="viva-grid">
+            <div class="ans-bad"><strong>Weak Answer:</strong> "Actually my teammate made that slide, I only did the wiring."</div>
+            <div class="ans-good"><strong>Gold-Standard Answer:</strong> Know every symbol on every slide—even a 1-sentence physical intuition ("this term represents damping force opposing velocity") earns instant respect.</div>
+          </div></div>
+        </details>
+        <details class="drawer">
+          <summary><div class="drawer-left"><span class="drawer-title">4. "What is your novel contribution compared to existing IEEE papers?"</span></div><span class="drawer-chev">&#9662;</span></summary>
+          <div class="drawer-body"><div class="viva-grid">
+            <div class="ans-bad"><strong>Weak Answer:</strong> "Nobody has done this before in India."</div>
+            <div class="ans-good"><strong>Gold-Standard Answer:</strong> "Papers [1] and [2] achieved this using ₹2 Lakh lab sensors; we replicated 90% of that accuracy using ₹1,800 off-the-shelf hardware validated on 20 real trials."</div>
+          </div></div>
+        </details>
+        <details class="drawer">
+          <summary><div class="drawer-left"><span class="drawer-title">5. "Your hardware isn't powering on right now—what do we evaluate?"</span></div><span class="drawer-chev">&#9662;</span></summary>
+          <div class="drawer-body"><div class="viva-grid">
+            <div class="ans-bad"><strong>Weak Answer:</strong> "It was working in the hostel last night, I swear!"</div>
+            <div class="ans-good"><strong>Gold-Standard Answer:</strong> Always record a crisp <strong>60-second working demo video</strong> + raw test plots the night before and keep it ready on Slide 12!</div>
+          </div></div>
+        </details>
       </div>
     </section>
 
@@ -333,33 +282,40 @@
         <div class="step-card">
           <div class="step-num">01</div>
           <h3 style="font-family:'Newsreader',serif;margin-bottom:6px;">Pick a Measurable Gap</h3>
-          <p style="font-size:0.89rem;color:var(--muted);">Read 5 recent IEEE/Scopus papers closely. Don't aim to invent a spaceship—aim to make one real thing <strong>cheaper, lighter, quieter, or faster</strong> and measure it.</p>
+          <p style="font-size:0.87rem;color:var(--muted);">Read 5 recent IEEE/Scopus papers closely. Aim to make one real thing <strong>cheaper, lighter, quieter, or faster</strong> and measure it.</p>
         </div>
         <div class="step-card">
           <div class="step-num">02</div>
           <h3 style="font-family:'Newsreader',serif;margin-bottom:6px;">Run Repeatable Experiments</h3>
-          <p style="font-size:0.89rem;color:var(--muted);">Log raw numbers across at least 3–5 trials. Always compare your new design against a <strong>baseline</strong> (e.g., "without damper vs. with MRE damper").</p>
+          <p style="font-size:0.87rem;color:var(--muted);">Log raw numbers across 3–5 trials and compare against a clear <strong>baseline</strong> (e.g., "passive rubber vs. MRE damper").</p>
         </div>
         <div class="step-card">
           <div class="step-num">03</div>
           <h3 style="font-family:'Newsreader',serif;margin-bottom:6px;">Check Patentability First!</h3>
-          <p style="font-size:0.89rem;color:var(--muted);"><strong>Golden Rule:</strong> Never publish your paper or post full details online <em>before</em> checking patent novelty—once published, you lose patent rights! Talk to your IIC cell first.</p>
+          <p style="font-size:0.87rem;color:var(--muted);"><strong>Golden Rule:</strong> Never publish your paper before checking patent novelty—once published, you lose patent rights! Talk to IIC first.</p>
         </div>
         <div class="step-card">
           <div class="step-num">04</div>
           <h3 style="font-family:'Newsreader',serif;margin-bottom:6px;">Write Clearly &amp; Submit</h3>
-          <p style="font-size:0.89rem;color:var(--muted);">Use clean vector plots, zero plagiarism, and match the IEEE/Springer conference template. Start with a reputable IEEE conference before targeting Q1/Q2 journals.</p>
+          <p style="font-size:0.87rem;color:var(--muted);">Use clean vector plots, zero plagiarism, and match IEEE/Springer templates. Start with a reputable conference before Q1/Q2 journals.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Mentorship &amp; IIC Resources by Dr. Praveen Shenoy K.
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="mailto:praveenshenoyk@gmail.com">Email</a>
+      </div>
     </div>
   </footer>
 
+  <script src="../assets/theme.js"></script>
   <script>
     function openTab(id, btn) {
       document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
@@ -367,15 +323,13 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     }
-
     function filterProj(dom, btn) {
       document.querySelectorAll('.f-chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.querySelectorAll('.proj-item').forEach(el => {
-        el.style.display = (dom === 'all' || el.dataset.dom === dom) ? 'flex' : 'none';
+        el.style.display = (dom === 'all' || el.dataset.dom === dom) ? 'block' : 'none';
       });
     }
-
     function buildPitch() {
       const vals = [
         document.getElementById('ipTitle').value.trim(),
@@ -401,14 +355,12 @@ ${vals[3] || '[How your solution is cheaper, faster, or smarter]'}
 30-DAY PROTOTYPE PLAN:
 ${vals[4] || '[What working demo you will show the IIC panel]'}`;
     }
-
     function copyPitch(btn) {
       navigator.clipboard?.writeText(document.getElementById('pitchOut').textContent);
       const t = btn.textContent;
       btn.textContent = 'Copied to Clipboard!';
       setTimeout(() => btn.textContent = t, 1400);
     }
-
     buildPitch();
   </script>
 </body>

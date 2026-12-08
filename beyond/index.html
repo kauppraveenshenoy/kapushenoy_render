@@ -3,121 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Life Outside the College — Dr. Praveen Shenoy K | beyond.kapushenoy.com</title>
+  <title>Life Outside the College — Dr. Praveen Shenoy K | kapushenoy.com/beyond</title>
   <meta name="description" content="Essays, curated non-textbook reading shelf, and everyday reflections by Dr. Praveen Shenoy K outside the engineering classroom.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
-    :root {
-      --bg: #FAF9F6;
-      --surface: #FFFFFF;
-      --ink: #16202A;
-      --muted: #52606D;
-      --border: #E4E2DC;
-      --accent: #B84A27;
-      --accent-soft: #F7EAE4;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.7;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 44px 0 28px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--emerald); margin-bottom: 8px; }
+    h1 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 0.96rem; max-width: 640px; }
 
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(250, 249, 246, 0.95);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 10;
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 16px;
-    }
-    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; font-weight: 700; }
-    .brand span { color: var(--accent); }
-    .back-link { font-size: 0.87rem; font-weight: 600; color: var(--muted); }
-    .back-link:hover { color: var(--ink); }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 34px 0 16px; }
+    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: 1.55rem; font-weight: 700; }
 
-    .hero { padding: 52px 0 34px; border-bottom: 1px solid var(--border); }
-    .eyebrow {
-      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 10px;
-    }
-    h1 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.9rem, 4vw, 2.75rem);
-      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;
-    }
-    .hero p { color: var(--muted); font-size: 1rem; max-width: 660px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .essay-body p { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; }
+    .essay-body p:last-child { margin-bottom: 0; }
 
-    .sec-title {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.65rem;
-      margin: 40px 0 16px;
-    }
-
-    /* Expandable Essays */
-    .essay-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 26px;
-      margin-bottom: 16px;
-    }
-    .essay-tag {
-      font-size: 0.76rem; font-weight: 700; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
-    }
-    .essay-card h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.45rem; line-height: 1.28; margin-bottom: 10px;
-    }
-    .essay-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
-    .essay-more { display: none; padding-top: 8px; border-top: 1px dashed var(--border); margin-top: 12px; }
-    .essay-card.expanded .essay-more { display: block; }
-    .read-btn {
-      border: none; background: transparent; color: var(--accent);
-      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
-    }
-
-    /* Reading Shelf */
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
     .f-btn {
-      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: 0.8rem; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: all 0.14s ease;
     }
-    .f-btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .f-btn.active, .f-btn:hover { background: var(--ink); color: #FFF; border-color: var(--ink); }
 
-    .book-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
-      padding-bottom: 52px;
-    }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding-bottom: 56px; }
     .book-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
+      background: var(--surface); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-top: 3px solid var(--emerald);
+      border-radius: 13px; padding: 18px 20px;
     }
-    .book-cat {
-      display: inline-block; font-size: 0.72rem; font-weight: 700;
-      padding: 2px 8px; border-radius: 5px; background: var(--accent-soft); color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .book-card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.18rem; margin-bottom: 3px; }
-    .book-author { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
-    .book-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
-
-    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 0.86rem; color: var(--muted); }
+    .book-cat { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; background: var(--emerald-soft); color: var(--emerald); margin-bottom: 8px; }
+    .book-card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.15rem; margin-bottom: 3px; }
+    .book-author { font-size: 0.78rem; color: var(--subtle); font-weight: 600; margin-bottom: 8px; }
+    .book-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav-inner">
-      <div class="brand">kapushenoy.com/<span>beyond</span></div>
-      <a class="back-link" href="../">&larr; Back to kapushenoy.com</a>
+  <header class="site-header">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="./" class="active-emerald">Beyond</a>
+        <details class="nav-dropdown">
+          <summary>Profiles &#9662;</summary>
+          <div class="nav-dropdown-panel">
+            <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
+            <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
+            <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID <span>0000-0002-6014-3391</span></a>
+            <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN <span>414430</span></a>
+            <a href="mailto:praveenshenoyk@gmail.com">Email <span>praveenshenoyk@gmail</span></a>
+          </div>
+        </details>
+      </nav>
     </div>
   </header>
 
@@ -125,35 +72,52 @@
     <section class="hero">
       <p class="eyebrow">Dr. Praveen Shenoy K &middot; Essays, Books &amp; Curiosity</p>
       <h1>Life Outside the College</h1>
-      <p>Not everything worth thinking about belongs in a peer-reviewed journal. Here are short essays, favorite non-textbook reads, and reflections on teaching, curiosity, and life along the Mangaluru coast.</p>
+      <p>Short reflections on teaching, curiosity, and engineering beyond the syllabus—plus a curated non-textbook reading shelf. Click any essay to expand.</p>
     </section>
 
-    <h2 class="sec-title">Short Essays</h2>
+    <div class="sec-head">
+      <h2>Short Essays</h2>
+      <button class="toggle-all-btn" id="btnToggleEssays" onclick="toggleEssays()">Expand All &#9662;</button>
+    </div>
 
-    <article class="essay-card">
-      <div class="essay-tag">Reflection &middot; 2-Min Read</div>
-      <h2>Why "Boring" Fields Quietly Run the Entire World</h2>
-      <p>Social media rewards flashy demos and overnight hype, yet civilization depends on things nobody tweets about: wings that don't flutter, rubber couplings that silence shaft resonance, clean water pumps, and teachers showing up every morning.</p>
-      <div class="essay-more">
-        <p>When students tell me core engineering isn't "trending," I remind them that every viral app still runs on physical power grids, precision cooling fans, satellites, and fiber-optic cables engineered by people who cared deeply about fundamentals.</p>
-        <p>The problem was never that engineering is dull—only that we sometimes hide its wonder behind 80-slide PowerPoint decks. Turn a formula into a live experiment or a classroom game, and suddenly the whole room leans forward.</p>
-      </div>
-      <button class="read-btn" onclick="toggleEssay(this)">Read full essay &rarr;</button>
-    </article>
+    <div class="stack">
+      <details class="drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--emerald);"></span>
+            <span class="drawer-title">Why "Boring" Fields Quietly Run the Entire World</span>
+            <span class="drawer-hint">Reflection &middot; 2-Min Read</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="drawer-body essay-body">
+          <p>Social media rewards flashy demos and overnight hype, yet civilization depends on things nobody tweets about: wings that don't flutter, rubber couplings that silence shaft resonance, clean water pumps, and teachers showing up every morning.</p>
+          <p>When students tell me core engineering isn't "trending," I remind them that every viral app still runs on physical power grids, precision cooling fans, satellites, and fiber-optic cables engineered by people who cared deeply about fundamentals.</p>
+          <p>The problem was never that engineering is dull—only that we sometimes hide its wonder behind 80-slide PowerPoint decks. Turn a formula into a live experiment or a classroom game, and suddenly the whole room leans forward.</p>
+        </div>
+      </details>
 
-    <article class="essay-card">
-      <div class="essay-tag">Teaching &middot; 2-Min Read</div>
-      <h2>What Playing Math Tug-of-War Taught Me About College Lectures</h2>
-      <p>Watch a group of six-year-olds crowd around a touchscreen fighting over a math tug-of-war game, and you notice something electric: nobody is afraid of making a mistake, because trying again takes one second.</p>
-      <div class="essay-more">
-        <p>By the time students reach engineering college, many have learned to stay quiet in class for fear of giving the wrong answer. Bringing playful, low-stakes visual labs and team competitions back into engineering lectures melts that fear away almost instantly.</p>
-      </div>
-      <button class="read-btn" onclick="toggleEssay(this)">Read full essay &rarr;</button>
-    </article>
+      <details class="drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">What Playing Math Tug-of-War Taught Me About College Lectures</span>
+            <span class="drawer-hint">Teaching &middot; 2-Min Read</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="drawer-body essay-body">
+          <p>Watch a group of six-year-olds crowd around a touchscreen fighting over a math tug-of-war game, and you notice something electric: nobody is afraid of making a mistake, because trying again takes one second.</p>
+          <p>By the time students reach engineering college, many have learned to stay quiet in class for fear of giving the wrong answer. Bringing playful, low-stakes visual labs and team competitions back into engineering lectures melts that fear away almost instantly.</p>
+        </div>
+      </details>
+    </div>
 
-    <h2 class="sec-title">Non-Textbook Reading Shelf</h2>
+    <div class="sec-head">
+      <h2>Non-Textbook Reading Shelf</h2>
+    </div>
     <div class="filter-row">
-      <button class="f-btn active" onclick="filterBooks('all', this)">All Books</button>
+      <button class="f-btn active" onclick="filterBooks('all', this)">All Books (6)</button>
       <button class="f-btn" onclick="filterBooks('design', this)">Engineering &amp; Design</button>
       <button class="f-btn" onclick="filterBooks('wonder', this)">Science &amp; Wonder</button>
       <button class="f-btn" onclick="filterBooks('life', this)">Thinking &amp; Leadership</button>
@@ -199,17 +163,25 @@
     </div>
   </main>
 
-  <footer>
-    <div class="container">
-      Part of <a href="../" style="text-decoration: underline;">kapushenoy.com</a> &middot; Written in plain English by Dr. Praveen Shenoy K.
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../learn/">Labs</a>
+        <a href="../research/">Research</a>
+        <a href="mailto:praveenshenoyk@gmail.com">Email</a>
+      </div>
     </div>
   </footer>
 
+  <script src="../assets/theme.js"></script>
   <script>
-    function toggleEssay(btn) {
-      const card = btn.closest('.essay-card');
-      card.classList.toggle('expanded');
-      btn.textContent = card.classList.contains('expanded') ? 'Collapse essay ↑' : 'Read full essay →';
+    function toggleEssays() {
+      const ds = Array.from(document.querySelectorAll('details.drawer'));
+      const open = ds.some(d => !d.open);
+      ds.forEach(d => { d.open = open; });
+      document.getElementById('btnToggleEssays').innerHTML = open ? 'Collapse All &#9652;' : 'Expand All &#9662;';
     }
     function filterBooks(cat, btn) {
       document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));

@@ -8,464 +8,101 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css">
   <style>
-    :root {
-      --bg: #F8FAFF;
-      --surface: rgba(255, 255, 255, 0.90);
-      --surface-solid: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --subtle: #64748B;
-      --border: #E2EBF5;
-
-      /* Clear Domain Colors */
-      --cobalt: #1D4ED8;
-      --cobalt-soft: #EFF6FF;
-      --teal: #0D9488;
-      --teal-soft: #F0FDFA;
-      --coral: #E11D48;
-      --coral-soft: #FFF1F2;
-      --amber: #D97706;
-      --amber-soft: #FFFBEB;
-      --violet: #7C3AED;
-      --violet-soft: #F5F3FF;
-      --emerald: #059669;
-      --emerald-soft: #ECFDF5;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--ink);
-      line-height: 1.62;
-      -webkit-font-smoothing: antialiased;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    /* Top Spectrum Accent Bar */
-    .top-spectrum {
-      height: 3.5px;
-      width: 100%;
-      background: linear-gradient(90deg, #1D4ED8 0%, #0284C7 25%, #0D9488 50%, #D97706 75%, #7C3AED 100%);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    /* Full-Page Science & Engineering Collage Watermark */
-    .science-watermark {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background-image:
-        radial-gradient(circle at 12% 14%, rgba(29, 78, 216, 0.075) 0%, transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(13, 148, 136, 0.075) 0%, transparent 40%),
-        radial-gradient(circle at 82% 80%, rgba(124, 58, 237, 0.06) 0%, transparent 42%),
-        radial-gradient(circle at 16% 84%, rgba(217, 119, 6, 0.06) 0%, transparent 38%),
-        linear-gradient(to right, rgba(29, 78, 216, 0.032) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(29, 78, 216, 0.032) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-    }
-
-    .science-watermark svg {
-      width: 100%;
-      height: 100%;
-      min-width: 1280px;
-      min-height: 900px;
-      display: block;
-    }
-
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-    @keyframes gentleDrift {
-      0%, 100% { transform: translate(0px, 0px); }
-      50% { transform: translate(6px, -5px); }
-    }
-    .wm-float { animation: gentleFloat 12s ease-in-out infinite; }
-    .wm-drift { animation: gentleDrift 15s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) {
-      .wm-float, .wm-drift { animation: none; }
-    }
-
-    header, main, footer { position: relative; z-index: 2; }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Minimal Sticky Header */
-    header {
-      border-bottom: 1px solid rgba(216, 228, 244, 0.85);
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 3.5px;
-      z-index: 30;
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 64px;
-      gap: 14px;
-      padding: 8px 0;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--cobalt), var(--teal));
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-    }
-    .brand-accent { color: var(--cobalt); font-style: normal; }
-
-    nav {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    nav a {
-      padding: 6px 12px;
-      border-radius: 999px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    nav a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
-    nav a.nav-cta { background: var(--cobalt); color: #FFFFFF; }
-    nav a.nav-cta:hover { background: #1E40AF; color: #FFFFFF; }
-
-    /* Header Profiles Dropdown */
-    .profile-menu { position: relative; }
-    .profile-menu summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--ink);
-      font-size: 0.84rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      user-select: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .profile-menu summary::-webkit-details-marker { display: none; }
-    .profile-menu summary:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-    .profile-menu[open] summary { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-
-    .profile-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
-      width: 230px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 50;
-    }
-    .profile-dropdown a {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .profile-dropdown a span { color: var(--subtle); font-weight: 500; font-size: 0.75rem; }
-    .profile-dropdown a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 
     /* Minimalist Airy Hero */
-    .hero {
-      padding: 64px 0 42px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.45fr 0.75fr;
-      gap: 48px;
-      align-items: center;
-    }
+    .hero { padding: 60px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 48px; align-items: center; }
 
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--teal);
-      margin-bottom: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--teal); margin-bottom: 14px;
     }
     .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
 
     h1 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(2.45rem, 4.8vw, 3.55rem);
-      font-weight: 700;
-      line-height: 1.07;
-      letter-spacing: -0.025em;
-      margin-bottom: 12px;
+      font-size: clamp(2.4rem, 4.8vw, 3.5rem);
+      font-weight: 700; line-height: 1.07; letter-spacing: -0.025em; margin-bottom: 12px;
     }
     h1 .name-accent {
       background: linear-gradient(120deg, #1D4ED8 0%, #0284C7 55%, #0D9488 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
 
-    .role-line {
-      font-size: 1rem;
-      font-weight: 600;
-      color: #1E3A8A;
-      margin-bottom: 14px;
-    }
-
-    .hero-tagline {
-      font-size: 1.02rem;
-      color: var(--muted);
-      max-width: 540px;
-      margin-bottom: 26px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 11px;
-    }
+    .role-line { font-size: 1rem; font-weight: 600; color: #1E3A8A; margin-bottom: 14px; }
+    .hero-tagline { font-size: 1.01rem; color: var(--muted); max-width: 540px; margin-bottom: 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
 
     .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
-      color: #FFFFFF;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-size: 0.91rem;
-      font-weight: 700;
+      color: #FFFFFF; padding: 12px 22px; border-radius: 10px;
+      font-size: 0.91rem; font-weight: 700;
       box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(29, 78, 216, 0.30); }
 
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
-      border: 1.5px solid #CBD5E1;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.91rem;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.92); color: var(--ink);
+      border: 1.5px solid #CBD5E1; padding: 12px 20px; border-radius: 10px;
+      font-size: 0.91rem; font-weight: 700;
       transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.16s ease;
     }
     .btn-secondary:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); transform: translateY(-2px); }
 
-    /* Minimal Portrait Frame */
-    .portrait-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
+    /* Minimal Portrait */
+    .portrait-wrap { display: flex; flex-direction: column; align-items: center; }
     .portrait-card {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid #DBEAFE;
-      border-radius: 20px;
-      padding: 11px;
-      width: 100%;
-      max-width: 265px;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid #DBEAFE;
+      border-radius: 20px; padding: 11px; width: 100%; max-width: 265px;
       box-shadow: 0 18px 38px rgba(15, 23, 42, 0.09);
     }
+    .portrait-frame { width: 100%; border-radius: 13px; overflow: hidden; background: #E2E8F0; aspect-ratio: 4 / 4.65; }
+    .portrait-frame img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
+    .portrait-caption { padding: 10px 4px 2px; text-align: center; font-size: 0.79rem; font-weight: 600; color: var(--muted); }
 
-    .portrait-frame {
-      width: 100%;
-      border-radius: 13px;
-      overflow: hidden;
-      background: #E2E8F0;
-      aspect-ratio: 4 / 4.65;
-    }
-
-    .portrait-frame img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      object-position: top center;
-    }
-
-    .portrait-caption {
-      padding: 10px 4px 2px;
-      text-align: center;
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    /* Ultra-Clean Minimalist Stats Bar */
+    /* Stats Bar */
     .stats-bar {
-      margin-top: 44px;
-      background: var(--surface);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      overflow: hidden;
+      margin-top: 42px; background: var(--surface); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden;
     }
-    .stat-item {
-      padding: 16px 20px;
-      border-right: 1px solid var(--border);
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
+    .stat-item { padding: 16px 20px; border-right: 1px solid var(--border); display: flex; align-items: baseline; gap: 10px; }
     .stat-item:last-child { border-right: none; }
-    .stat-num {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      line-height: 1;
-    }
+    .stat-num { font-family: 'Newsreader', Georgia, serif; font-size: 1.65rem; font-weight: 700; line-height: 1; }
     .stat-item.s-blue .stat-num { color: var(--cobalt); }
     .stat-item.s-teal .stat-num { color: var(--teal); }
     .stat-item.s-amber .stat-num { color: var(--amber); }
     .stat-item.s-violet .stat-num { color: var(--violet); }
     .stat-lbl { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 
-    /* Sections */
-    .section { padding: 48px 0; }
-
-    .sec-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .sec-head h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.6rem, 2.8vw, 2rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+    /* Sections & Cards */
+    .section { padding: 46px 0; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.6rem, 2.8vw, 2rem); font-weight: 700; letter-spacing: -0.02em; }
     .sec-head p { color: var(--muted); font-size: 0.93rem; margin-top: 3px; }
 
-    /* Minimalist Color-Coded Space Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
-      gap: 16px;
-    }
-
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 16px; }
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-top: 3.5px solid var(--card-accent, var(--cobalt));
-      border-radius: 14px;
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background: var(--surface); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-top: 3.5px solid var(--card-accent, var(--cobalt));
+      border-radius: 14px; padding: 20px 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--card-accent, var(--cobalt));
-      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .card-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--card-soft);
-      color: var(--card-accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .subdomain-url {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.72rem;
-      color: var(--card-accent);
-      background: var(--card-soft);
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-
-    .card h3 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.28rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--ink);
-    }
-    .card p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .card-link {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--card-accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: gap 0.15s ease;
-    }
+    .card:hover { transform: translateY(-3px); border-color: var(--card-accent); box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--card-soft); color: var(--card-accent); display: inline-flex; align-items: center; justify-content: center; }
+    .subdomain-url { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; color: var(--card-accent); background: var(--card-soft); padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+    .card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.28rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    .card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+    .card-link { font-size: 0.84rem; font-weight: 700; color: var(--card-accent); display: inline-flex; align-items: center; gap: 5px; transition: gap 0.15s ease; }
     .card:hover .card-link { gap: 9px; }
 
     .card.theme-learn    { --card-accent: var(--cobalt);  --card-soft: var(--cobalt-soft); }
@@ -475,191 +112,34 @@
     .card.theme-mentor   { --card-accent: var(--violet);  --card-soft: var(--violet-soft); }
     .card.theme-beyond   { --card-accent: var(--emerald); --card-soft: var(--emerald-soft); }
 
-    /* Progressive Disclosure Accordions (Clean Minimalist Dropdowns) */
-    .toggle-all-btn {
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .toggle-all-btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-
-    .accordion-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    details.drawer {
-      background: var(--surface);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      overflow: hidden;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    details.drawer[open] {
-      border-color: #BFDBFE;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
-    }
-
-    details.drawer summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 17px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      user-select: none;
-    }
-    details.drawer summary::-webkit-details-marker { display: none; }
-    details.drawer summary:hover { background: rgba(239, 246, 255, 0.45); }
-
-    .drawer-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .drawer-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .drawer-title {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .drawer-hint {
-      font-size: 0.8rem;
-      color: var(--subtle);
-      font-weight: 500;
-    }
-    .drawer-chev {
-      font-size: 0.9rem;
-      color: var(--subtle);
-      transition: transform 0.2s ease;
-      flex-shrink: 0;
-    }
-    details.drawer[open] .drawer-chev {
-      transform: rotate(180deg);
-      color: var(--cobalt);
-    }
-
-    .drawer-body {
-      padding: 4px 22px 22px;
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.72);
-    }
-
-    .about-split {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 28px;
-      padding-top: 16px;
-    }
-    .about-split p {
-      font-size: 0.91rem;
-      color: var(--muted);
-      margin-bottom: 11px;
-    }
+    /* CV Drawer Interior Grids */
+    .accordion-stack { display: flex; flex-direction: column; gap: 10px; }
+    .about-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; padding-top: 4px; }
+    .about-split p { font-size: 0.91rem; color: var(--muted); margin-bottom: 11px; }
     .about-split p strong { color: var(--ink); }
 
-    .facts-list {
-      list-style: none;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 4px 16px;
-    }
-    .facts-list li {
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.83rem;
-      gap: 12px;
-    }
+    .facts-list { list-style: none; background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; padding: 4px 16px; }
+    .facts-list li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.83rem; gap: 12px; }
     .facts-list li:last-child { border-bottom: none; }
     .facts-list span { color: var(--muted); flex-shrink: 0; }
     .facts-list strong { color: var(--ink); font-weight: 700; text-align: right; }
 
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      padding-top: 16px;
-    }
-    .d-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--cobalt);
-      border-radius: 10px;
-      padding: 15px 17px;
-    }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; padding-top: 4px; }
+    .d-card { background: #FFFFFF; border: 1px solid var(--border); border-left: 3px solid var(--cobalt); border-radius: 10px; padding: 15px 17px; }
     .d-card.teal { border-left-color: var(--teal); }
     .d-card.amber { border-left-color: var(--amber); }
     .d-card.violet { border-left-color: var(--violet); }
-    .d-date {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.71rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 4px;
-    }
-    .d-card h4 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 3px;
-      line-height: 1.28;
-    }
+    .d-date { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.71rem; font-weight: 600; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; }
+    .d-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; font-weight: 700; margin-bottom: 3px; line-height: 1.28; }
     .d-org { font-size: 0.81rem; font-weight: 700; color: var(--cobalt); margin-bottom: 6px; }
     .d-card p, .d-card li { font-size: 0.84rem; color: var(--muted); line-height: 1.52; }
     .d-card ul { padding-left: 16px; margin-top: 5px; }
     .d-card li { margin-bottom: 3px; }
 
     .skill-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .skill-pill {
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-    }
+    .skill-pill { font-size: 0.76rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--cobalt-soft); color: var(--cobalt); }
     .skill-pill.teal { background: var(--teal-soft); color: var(--teal); }
     .skill-pill.violet { background: var(--violet-soft); color: var(--violet); }
-
-    /* Minimal Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(8px);
-      padding: 26px 0;
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
-    .footer-links a:hover { color: var(--cobalt); }
 
     @media (max-width: 860px) {
       .hero { padding: 38px 0 30px; }
@@ -673,139 +153,23 @@
     @media (max-width: 520px) {
       .stats-bar { grid-template-columns: 1fr; }
       .stat-item { border-right: none; }
-      .profile-dropdown { right: auto; left: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="top-spectrum" aria-hidden="true"></div>
-
-  <!-- Full-Page Multi-Discipline Science & Engineering Collage Watermark -->
-  <div class="science-watermark" aria-hidden="true">
-    <svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- 1. AERONAUTICS: Cambered Airfoil & Streamlines (Top Right) -->
-      <g opacity="0.16" stroke="#1D4ED8" stroke-width="1.6" class="wm-drift">
-        <path d="M980 95 C1060 92, 1135 55, 1235 66 C1310 75, 1365 92, 1435 104"/>
-        <path d="M975 124 C1058 118, 1132 76, 1240 90 C1315 99, 1368 114, 1438 128"/>
-        <path d="M982 184 C1070 184, 1152 198, 1255 186 C1330 177, 1380 170, 1440 174"/>
-        <path d="M986 210 C1076 212, 1164 226, 1265 214 C1336 206, 1386 198, 1440 202"/>
-        <path d="M1072 156 C1092 108, 1190 104, 1326 146 C1210 162, 1110 176, 1072 156 Z" fill="#1D4ED8" fill-opacity="0.13" stroke-width="2.2"/>
-        <line x1="1182" y1="142" x2="1182" y2="54" stroke="#0D9488" stroke-width="2" stroke-dasharray="5 4"/>
-        <polygon points="1182,44 1176,58 1188,58" fill="#0D9488"/>
-        <text x="1192" y="64" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">L = ½ρV²SC_L</text>
-      </g>
-
-      <!-- 2. VIBRATIONS & DYNAMICS: Damped Harmonic Wave + Decay Envelope (Top Left) -->
-      <g opacity="0.16" stroke="#0D9488" stroke-width="1.6">
-        <line x1="56" y1="150" x2="450" y2="150" stroke="#64748B" stroke-width="1" stroke-dasharray="4 4"/>
-        <path d="M60 72 Q170 96, 280 124 T445 144" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <path d="M60 228 Q170 204, 280 176 T445 156" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <path d="M60 76 C76 76, 82 218, 102 218 C122 218, 128 94, 148 94 C168 94, 175 198, 196 198 C217 198, 224 112, 244 112 C264 112, 271 182, 292 182 C312 182, 320 128, 340 128 C360 128, 368 168, 388 168 C408 168, 418 140, 444 146" stroke-width="2.2"/>
-        <text x="68" y="60" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">m·x″ + c·x′ + k·x = 0</text>
-      </g>
-
-      <!-- 3. ATOMIC & QUANTUM SCIENCE: Orbital Rings (Upper Center) -->
-      <g opacity="0.145" stroke="#7C3AED" stroke-width="1.6" transform="translate(690, 122)" class="wm-float">
-        <ellipse rx="78" ry="26" transform="rotate(28)"/>
-        <ellipse rx="78" ry="26" transform="rotate(-28)"/>
-        <ellipse rx="78" ry="26" transform="rotate(90)"/>
-        <circle r="8" fill="#7C3AED" fill-opacity="0.35"/>
-        <circle cx="67" cy="36" r="4.5" fill="#1D4ED8"/>
-        <circle cx="-62" cy="40" r="4.5" fill="#0D9488"/>
-        <circle cx="0" cy="-78" r="4.5" fill="#D97706"/>
-      </g>
-
-      <!-- 4. SMART MATERIALS (MRE) & MAGNETISM (Middle Left) -->
-      <g opacity="0.15" stroke="#1D4ED8" stroke-width="1.6" transform="translate(56, 360)">
-        <rect x="24" y="28" width="122" height="86" rx="8" stroke-dasharray="6 4" fill="#1D4ED8" fill-opacity="0.06"/>
-        <path d="M52 8 L52 134"/><path d="M85 6 L85 136"/><path d="M118 8 L118 134"/>
-        <path d="M24 22 C-14 44, -14 98, 24 120" stroke="#0284C7"/>
-        <path d="M146 22 C184 44, 184 98, 146 120" stroke="#0284C7"/>
-        <circle cx="52" cy="44" r="4" fill="#1D4ED8"/><circle cx="52" cy="64" r="4" fill="#1D4ED8"/><circle cx="52" cy="84" r="4" fill="#1D4ED8"/><circle cx="52" cy="100" r="4" fill="#1D4ED8"/>
-        <circle cx="85" cy="44" r="4" fill="#1D4ED8"/><circle cx="85" cy="64" r="4" fill="#1D4ED8"/><circle cx="85" cy="84" r="4" fill="#1D4ED8"/><circle cx="85" cy="100" r="4" fill="#1D4ED8"/>
-        <circle cx="118" cy="44" r="4" fill="#1D4ED8"/><circle cx="118" cy="64" r="4" fill="#1D4ED8"/><circle cx="118" cy="84" r="4" fill="#1D4ED8"/><circle cx="118" cy="100" r="4" fill="#1D4ED8"/>
-        <text x="14" y="154" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" stroke="none">MRE FIELD B(mT) → k(B)</text>
-      </g>
-
-      <!-- 5. SPACE & CUBESAT ORBITAL SCIENCE (Middle Right) -->
-      <g opacity="0.155" stroke="#0284C7" stroke-width="1.6" transform="translate(1130, 410)" class="wm-float">
-        <ellipse cx="90" cy="80" rx="135" ry="42" transform="rotate(-18 90 80)" stroke-dasharray="7 5"/>
-        <rect x="64" y="42" width="44" height="44" rx="4" fill="#0284C7" fill-opacity="0.12" stroke-width="2"/>
-        <line x1="64" y1="42" x2="78" y2="28"/><line x1="108" y1="42" x2="122" y2="28"/><line x1="108" y1="86" x2="122" y2="72"/>
-        <path d="M78 28 H122 V72"/>
-        <rect x="8" y="50" width="50" height="24" rx="2"/><line x1="25" y1="50" x2="25" y2="74"/><line x1="42" y1="50" x2="42" y2="74"/>
-        <rect x="114" y="50" width="50" height="24" rx="2"/><line x1="131" y1="50" x2="131" y2="74"/><line x1="148" y1="50" x2="148" y2="74"/>
-        <line x1="86" y1="28" x2="86" y2="6"/><circle cx="86" cy="4" r="3" fill="#0284C7"/>
-        <text x="26" y="142" fill="#0284C7" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" stroke="none">CUBESAT TELEMETRY</text>
-      </g>
-
-      <!-- 6. MECHANICAL ENGINEERING: Gear Mesh + Spring-Mass Schematic (Bottom Left) -->
-      <g opacity="0.15" stroke="#D97706" stroke-width="1.6" transform="translate(68, 690)">
-        <circle cx="84" cy="94" r="46" stroke-dasharray="10 6" stroke-width="6"/>
-        <circle cx="84" cy="94" r="32"/>
-        <circle cx="84" cy="94" r="12" fill="#D97706" fill-opacity="0.18"/>
-        <circle cx="152" cy="144" r="28" stroke-dasharray="8 5" stroke-width="5"/>
-        <circle cx="152" cy="144" r="18"/>
-        <circle cx="152" cy="144" r="6" fill="#D97706" fill-opacity="0.22"/>
-        <line x1="230" y1="40" x2="310" y2="40" stroke="#0F172A" stroke-width="2.5"/>
-        <path d="M250 40 L250 54 L240 62 L260 72 L240 82 L260 92 L240 102 L250 110 L250 124" stroke="#1D4ED8"/>
-        <line x1="290" y1="40" x2="290" y2="82" stroke="#0D9488"/>
-        <line x1="280" y1="82" x2="300" y2="82" stroke="#0D9488" stroke-width="2.5"/>
-        <path d="M276 68 V96 H304 V68 M290 96 V124" stroke="#0D9488"/>
-        <rect x="236" y="124" width="68" height="36" rx="5" fill="#1D4ED8" fill-opacity="0.10" stroke="#1D4ED8"/>
-        <text x="256" y="147" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">m, k</text>
-      </g>
-
-      <!-- 7. CHEMISTRY & LIFE SCIENCE: Molecular Hexagon Lattice + DNA Helix (Bottom Center) -->
-      <g opacity="0.14" stroke="#059669" stroke-width="1.6" transform="translate(560, 740)">
-        <polygon points="45,10 80,30 80,70 45,90 10,70 10,30"/>
-        <polygon points="115,10 150,30 150,70 115,90 80,70 80,30"/>
-        <polygon points="80,70 115,90 115,130 80,150 45,130 45,90"/>
-        <circle cx="45" cy="10" r="4" fill="#059669"/><circle cx="80" cy="30" r="4" fill="#059669"/>
-        <circle cx="115" cy="90" r="4" fill="#059669"/><circle cx="150" cy="30" r="4" fill="#059669"/>
-        <circle cx="80" cy="150" r="4" fill="#059669"/>
-        <path d="M210 24 C240 52, 240 92, 210 120 C180 148, 180 168, 210 184" stroke="#0D9488" stroke-width="1.8"/>
-        <path d="M258 24 C228 52, 228 92, 258 120 C288 148, 288 168, 258 184" stroke="#7C3AED" stroke-width="1.8"/>
-        <line x1="216" y1="42" x2="252" y2="42" stroke="#94A3B8"/>
-        <line x1="224" y1="68" x2="244" y2="68" stroke="#94A3B8"/>
-        <line x1="216" y1="102" x2="252" y2="102" stroke="#94A3B8"/>
-        <line x1="196" y1="142" x2="272" y2="142" stroke="#94A3B8"/>
-      </g>
-
-      <!-- 8. MATHEMATICS & FRF RESONANCE SHIFT (Bottom Right) -->
-      <g opacity="0.155" stroke="#7C3AED" stroke-width="1.6" transform="translate(1030, 695)">
-        <line x1="10" y1="170" x2="340" y2="170" stroke="#475569" stroke-width="1.4"/>
-        <line x1="30" y1="20" x2="30" y2="184" stroke="#475569" stroke-width="1.4"/>
-        <path d="M30 160 C80 156, 118 148, 138 42 C158 148, 198 156, 250 162 L330 166" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
-        <path d="M30 160 C95 158, 152 154, 210 74 C242 146, 282 158, 330 165" stroke="#1D4ED8" stroke-width="2.2"/>
-        <rect x="194" y="106" width="14" height="64" fill="#7C3AED" fill-opacity="0.15" stroke="none"/>
-        <rect x="212" y="84" width="14" height="86" fill="#1D4ED8" fill-opacity="0.15" stroke="none"/>
-        <rect x="230" y="122" width="14" height="48" fill="#0D9488" fill-opacity="0.15" stroke="none"/>
-        <text x="150" y="34" fill="#E11D48" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" stroke="none">f_n(0 mT) → f_n(B)</text>
-        <text x="235" y="192" fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">∫ f(x)dx · FFT</text>
-      </g>
-
-      <!-- 9. SUBTLE CENTER COMPASS ARCS -->
-      <g opacity="0.06" stroke="#1D4ED8" stroke-width="1.2">
-        <circle cx="720" cy="480" r="245" stroke-dasharray="3 9"/>
-        <circle cx="720" cy="480" r="320" stroke-dasharray="8 14"/>
-      </g>
-    </svg>
-  </div>
-
-  <header>
-    <div class="container nav-inner">
-      <a href="./" class="brand"><span class="brand-dot" aria-hidden="true"></span><span>kapu<em class="brand-accent">shenoy</em>.com</span></a>
-      <nav aria-label="Main navigation">
-        <a href="./learn/" class="nav-cta">Labs</a>
+  <header class="site-header">
+    <div class="site-nav-inner">
+      <a href="./" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./learn/">Labs</a>
         <a href="./research/">Research</a>
         <a href="./play/">Play</a>
         <a href="./tools/">Tools</a>
         <a href="./mentor/">Mentor</a>
         <a href="./beyond/">Beyond</a>
-        <details class="profile-menu" id="headerProfiles">
+        <details class="nav-dropdown">
           <summary>Profiles &#9662;</summary>
-          <div class="profile-dropdown">
+          <div class="nav-dropdown-panel">
             <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
             <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
             <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID <span>0000-0002-6014-3391</span></a>
@@ -819,7 +183,6 @@
   </header>
 
   <main>
-    <!-- MINIMALIST HERO -->
     <section class="hero">
       <div class="container">
         <div class="hero-grid">
@@ -830,7 +193,6 @@
             <p class="hero-tagline">
               Ph.D. (NITK Surathkal) researching smart vibration control, experimental modal analysis, and open-source aerospace—while building visual labs that make science intuitive.
             </p>
-
             <div class="hero-actions">
               <a href="./learn/" class="btn-primary">Open 12 Visual Labs &rarr;</a>
               <a href="./research/" class="btn-secondary">Papers &amp; Patents</a>
@@ -857,7 +219,6 @@
       </div>
     </section>
 
-    <!-- MINIMALIST 6-SPACE GRID -->
     <section id="spaces" class="section">
       <div class="container">
         <div class="sec-head">
@@ -955,7 +316,6 @@
       </div>
     </section>
 
-    <!-- PROGRESSIVE DISCLOSURE: EXPANDABLE PROFILE & CV DROPDOWNS -->
     <section id="profile" class="section" style="padding-top: 4px; padding-bottom: 64px;">
       <div class="container">
         <div class="sec-head">
@@ -967,7 +327,6 @@
         </div>
 
         <div class="accordion-stack">
-          <!-- 1. About & Quick Facts -->
           <details class="drawer">
             <summary>
               <div class="drawer-left">
@@ -980,21 +339,9 @@
             <div class="drawer-body">
               <div class="about-split">
                 <div>
-                  <p>
-                    I serve as <strong>Associate Professor &amp; Head of the Department of Aeronautical Engineering</strong>
-                    and <strong>Convenor of the Institution's Innovation Council (IIC)</strong> at Srinivas Institute of Technology, Mangaluru.
-                    I earned my Ph.D. from the <strong>Centre for System Design (CSD), NITK Surathkal</strong>, developing semi-active torsional
-                    vibration isolators using Magnetorheological Elastomers and helping establish the Experimental Techniques in Vibration Analysis Lab.
-                  </p>
-                  <p>
-                    My work spans passive &amp; semi-active vibration attenuation, dynamic viscoelastic characterization, experimental modal analysis,
-                    NI LabVIEW remote laboratories, CubeSats, sounding rockets, and open-source biomedical devices.
-                  </p>
-                  <p style="margin-bottom: 0;">
-                    I serve on the <strong>VTU &amp; Srinivas University Boards of Studies and Examiners</strong>, peer-review for
-                    <strong>11 international journals</strong>, and founded the <strong>Srinivas Lakshya Innovation Centre</strong> and
-                    <strong>Srinivas Aero Open Source Community</strong>.
-                  </p>
+                  <p>I serve as <strong>Associate Professor &amp; Head of the Department of Aeronautical Engineering</strong> and <strong>Convenor of the Institution's Innovation Council (IIC)</strong> at Srinivas Institute of Technology, Mangaluru. I earned my Ph.D. from the <strong>Centre for System Design (CSD), NITK Surathkal</strong>, developing semi-active torsional vibration isolators using Magnetorheological Elastomers and helping establish the Experimental Techniques in Vibration Analysis Lab.</p>
+                  <p>My work spans passive &amp; semi-active vibration attenuation, dynamic viscoelastic characterization, experimental modal analysis, NI LabVIEW remote laboratories, CubeSats, sounding rockets, and open-source biomedical devices.</p>
+                  <p style="margin-bottom: 0;">I serve on the <strong>VTU &amp; Srinivas University Boards of Studies and Examiners</strong>, peer-review for <strong>11 international journals</strong>, and founded the <strong>Srinivas Lakshya Innovation Centre</strong> and <strong>Srinivas Aero Open Source Community</strong>.</p>
                 </div>
                 <ul class="facts-list">
                   <li><span>Role</span><strong>Associate Prof. &amp; Head (Aero)</strong></li>
@@ -1009,7 +356,6 @@
             </div>
           </details>
 
-          <!-- 2. Experience & Leadership -->
           <details class="drawer">
             <summary>
               <div class="drawer-left">
@@ -1063,7 +409,6 @@
             </div>
           </details>
 
-          <!-- 3. Education & Honors -->
           <details class="drawer">
             <summary>
               <div class="drawer-left">
@@ -1101,7 +446,6 @@
             </div>
           </details>
 
-          <!-- 4. Instrumentation, Sensors & Software -->
           <details class="drawer">
             <summary>
               <div class="drawer-left">
@@ -1117,47 +461,27 @@
                   <div class="d-date">Sensors</div>
                   <h4>Dynamic Measurement</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill">IEPE Accelerometers</span>
-                    <span class="skill-pill">Force Transducers</span>
-                    <span class="skill-pill">Laser Pickups</span>
-                    <span class="skill-pill">Torque Transducers</span>
-                    <span class="skill-pill">Strain Gauges</span>
-                    <span class="skill-pill">Encoders</span>
-                    <span class="skill-pill">Microphones &amp; SLM</span>
-                    <span class="skill-pill">Pressure Transducers</span>
+                    <span class="skill-pill">IEPE Accelerometers</span><span class="skill-pill">Force Transducers</span><span class="skill-pill">Laser Pickups</span><span class="skill-pill">Torque Transducers</span><span class="skill-pill">Strain Gauges</span><span class="skill-pill">Encoders</span><span class="skill-pill">Microphones &amp; SLM</span><span class="skill-pill">Pressure Transducers</span>
                   </div>
                 </div>
                 <div class="d-card teal">
                   <div class="d-date">Actuators &amp; DAQ</div>
                   <h4>Excitation &amp; Control Hardware</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill teal">Electrodynamic Shakers</span>
-                    <span class="skill-pill teal">CEDRAT Piezo Actuators</span>
-                    <span class="skill-pill teal">NI PXI / PXIe</span>
-                    <span class="skill-pill teal">NI Standalone USB</span>
-                    <span class="skill-pill teal">BLDC / Servo / Stepper</span>
-                    <span class="skill-pill teal">Impact Hammer EMA</span>
+                    <span class="skill-pill teal">Electrodynamic Shakers</span><span class="skill-pill teal">CEDRAT Piezo Actuators</span><span class="skill-pill teal">NI PXI / PXIe</span><span class="skill-pill teal">NI Standalone USB</span><span class="skill-pill teal">BLDC / Servo / Stepper</span><span class="skill-pill teal">Impact Hammer EMA</span>
                   </div>
                 </div>
                 <div class="d-card violet">
                   <div class="d-date">Software &amp; CAE</div>
                   <h4>Programming, Analysis &amp; Design</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill violet">LabVIEW</span>
-                    <span class="skill-pill violet">MATLAB &amp; Simulink</span>
-                    <span class="skill-pill violet">GNU Octave</span>
-                    <span class="skill-pill violet">Python (NumPy / Pandas)</span>
-                    <span class="skill-pill violet">ANSYS (APDL)</span>
-                    <span class="skill-pill violet">HyperMesh</span>
-                    <span class="skill-pill violet">CATIA</span>
-                    <span class="skill-pill violet">Creo</span>
+                    <span class="skill-pill violet">LabVIEW</span><span class="skill-pill violet">MATLAB &amp; Simulink</span><span class="skill-pill violet">GNU Octave</span><span class="skill-pill violet">Python (NumPy / Pandas)</span><span class="skill-pill violet">ANSYS (APDL)</span><span class="skill-pill violet">HyperMesh</span><span class="skill-pill violet">CATIA</span><span class="skill-pill violet">Creo</span>
                   </div>
                 </div>
               </div>
             </div>
           </details>
 
-          <!-- 5. University Governance, Talks & Peer Review -->
           <details class="drawer">
             <summary>
               <div class="drawer-left">
@@ -1200,10 +524,10 @@
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
+  <footer class="site-footer">
+    <div class="site-footer-inner">
       <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
-      <div class="footer-links">
+      <div class="site-footer-links">
         <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
         <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID</a>
@@ -1213,24 +537,14 @@
     </div>
   </footer>
 
+  <script src="assets/theme.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    // Close header Profiles dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-      const menu = document.getElementById('headerProfiles');
-      if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
-    });
-
-    // Expand / Collapse all CV drawers
     function toggleAllDrawers() {
       const drawers = Array.from(document.querySelectorAll('details.drawer'));
       const anyClosed = drawers.some(d => !d.open);
       drawers.forEach(d => { d.open = anyClosed; });
       document.getElementById('toggleAllDrawers').innerHTML = anyClosed ? 'Collapse All &#9652;' : 'Expand All &#9662;';
     }
-
-    // Keep toggle button label in sync when user clicks individual drawers
     document.querySelectorAll('details.drawer').forEach(d => {
       d.addEventListener('toggle', () => {
         const drawers = Array.from(document.querySelectorAll('details.drawer'));
