@@ -10,262 +10,313 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #FAF9F6;
+      --bg: #F8FAFF;
       --surface: #FFFFFF;
-      --ink: #16202A;
-      --muted: #52606D;
-      --border: #E4E2DC;
-      --accent: #1E4E79;
-      --accent-soft: #EBF2F8;
-      --warm: #B84A27;
-      --warm-soft: #F7EAE4;
-      --green: #166534;
-      --green-soft: #E6F5ED;
-      --purple: #6B21A8;
-      --purple-soft: #F3E8FF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: #E2EBF5;
+      --accent: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --warm: #D97706;
+      --warm-soft: #FFFBEB;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --purple: #7C3AED;
+      --purple-soft: #F5F3FF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.62;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+    .top-spectrum {
+      height: 3.5px;
+      background: linear-gradient(90deg, #1D4ED8 0%, #0284C7 25%, #0D9488 50%, #D97706 75%, #7C3AED 100%);
+      position: sticky; top: 0; z-index: 30;
+    }
 
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(250, 249, 246, 0.94);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 10;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 3.5px; z-index: 20;
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 16px;
+      height: 62px; gap: 16px;
     }
-    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.18rem; font-weight: 700; }
-    .brand span { color: var(--accent); }
-    .back-link { font-size: 0.87rem; font-weight: 600; color: var(--muted); }
-    .back-link:hover { color: var(--ink); }
+    .brand { font-family: 'Newsreader', Georgia, serif; font-size: 1.22rem; font-weight: 700; }
+    .brand span { color: var(--teal); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .back-link { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .back-link:hover { color: var(--accent); }
+
+    .id-menu { position: relative; }
+    .id-menu summary {
+      list-style: none; cursor: pointer;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: #FFFFFF;
+      font-size: 0.81rem; font-weight: 600; color: var(--ink);
+    }
+    .id-menu summary::-webkit-details-marker { display: none; }
+    .id-menu summary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .id-dropdown {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 225px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+      display: flex; flex-direction: column; gap: 2px; z-index: 40;
+    }
+    .id-dropdown a {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; font-weight: 600;
+    }
+    .id-dropdown a span { color: var(--subtle); font-size: 0.73rem; font-weight: 500; }
+    .id-dropdown a:hover { background: var(--accent-soft); color: var(--accent); }
 
     .hero {
-      padding: 46px 0 38px;
+      padding: 40px 0 28px;
       border-bottom: 1px solid var(--border);
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 28px;
+      gap: 24px;
       align-items: center;
     }
     .eyebrow {
-      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 10px;
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--teal); margin-bottom: 8px;
     }
     h1 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.9rem, 4vw, 2.7rem);
-      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;
+      font-size: clamp(1.85rem, 3.8vw, 2.6rem);
+      line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px;
     }
-    .hero p { color: var(--muted); max-width: 680px; font-size: 0.97rem; margin-bottom: 18px; }
+    .hero p { color: var(--muted); max-width: 640px; font-size: 0.95rem; }
 
     .author-avatar {
-      width: 112px;
-      height: 136px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 20px rgba(22, 32, 42, 0.08);
+      width: 92px; height: 110px; border-radius: 13px; overflow: hidden;
+      border: 1.5px solid #DBEAFE; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
       flex-shrink: 0;
     }
-    .author-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .index-links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .idx-chip {
-      font-size: 0.8rem; font-weight: 600;
-      padding: 6px 12px; border-radius: 7px;
-      background: var(--surface); border: 1px solid var(--border);
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .idx-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin-top: 26px;
+      gap: 10px;
+      margin-top: 22px;
     }
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 11px;
+      padding: 12px 14px;
     }
     .stat-num {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--accent);
-      line-height: 1.1;
+      font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1.05;
     }
-    .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
 
     .toolbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin: 28px 0 20px;
+      gap: 10px; margin: 24px 0 16px;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-family: inherit;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
     }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
+    .filter-btn.active, .filter-btn:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
+    .tool-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .search-box {
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 0.85rem;
-      color: var(--ink);
-      min-width: 220px;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: 0.82rem;
+      color: var(--ink); min-width: 215px;
     }
     .search-box:focus { outline: none; border-color: var(--accent); }
+    .mini-toggle {
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--muted);
+      padding: 7px 12px; border-radius: 999px; font-family: inherit;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .mini-toggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-    .paper-list { display: flex; flex-direction: column; gap: 16px; padding-bottom: 44px; }
-    .paper-card {
+    /* Minimalist Collapsible Publication Rows */
+    .paper-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 34px; }
+    details.paper-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    details.paper-card[open] {
+      border-color: #BFDBFE;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+    }
+    details.paper-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      user-select: none;
+    }
+    details.paper-card summary::-webkit-details-marker { display: none; }
+    details.paper-card summary:hover { background: #F8FBFF; }
+
+    .pub-head { flex: 1; min-width: 0; }
     .paper-meta {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      font-size: 0.79rem; color: var(--muted); margin-bottom: 9px;
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+      font-size: 0.75rem; color: var(--subtle); margin-bottom: 5px;
     }
     .tag {
       background: var(--accent-soft); color: var(--accent);
-      font-weight: 700; padding: 3px 10px; border-radius: 5px;
+      font-weight: 700; padding: 2px 8px; border-radius: 5px;
     }
     .tag.patent-granted { background: var(--green-soft); color: var(--green); }
     .tag.patent { background: var(--warm-soft); color: var(--warm); }
     .tag.chapter { background: var(--purple-soft); color: var(--purple); }
-    .tag.proc { background: #EEF2F6; color: #334155; }
+    .tag.proc { background: #F1F5F9; color: #334155; }
     .tag.award { background: #FEF3C7; color: #92400E; }
 
-    .paper-card h2 {
+    .paper-title {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.28rem; font-weight: 600; margin-bottom: 12px; line-height: 1.32;
+      font-size: 1.12rem; font-weight: 600; line-height: 1.32; color: var(--ink);
+    }
+    .pub-chev {
+      font-size: 0.85rem; color: var(--subtle); padding-top: 3px;
+      transition: transform 0.18s ease; flex-shrink: 0;
+    }
+    details.paper-card[open] .pub-chev { transform: rotate(180deg); color: var(--accent); }
+
+    .pub-detail {
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--border);
+      background: #FCFDFE;
     }
 
     .mode-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
     }
-    .mode-toggle {
-      display: inline-flex; background: #F1EFEA; border-radius: 8px; padding: 3px;
-    }
+    .mode-toggle { display: inline-flex; background: #EEF2F7; border-radius: 8px; padding: 3px; }
     .mode-btn {
-      border: none; background: transparent; padding: 5px 12px; border-radius: 6px;
-      font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      border: none; background: transparent; padding: 4px 11px; border-radius: 6px;
+      font-family: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer;
     }
     .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-    .action-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .copy-btn, .doi-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      padding: 5px 11px; border-radius: 6px; font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 4px 10px; border-radius: 6px; font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
     .copy-btn:hover, .doi-btn:hover { border-color: var(--ink); color: var(--ink); }
-    .doi-btn { color: var(--accent); border-color: #C7D9EA; background: var(--accent-soft); }
+    .doi-btn { color: var(--accent); border-color: #BFDBFE; background: var(--accent-soft); }
 
-    .paper-body { font-size: 0.92rem; color: var(--muted); }
+    .paper-body { font-size: 0.89rem; color: var(--muted); }
     .paper-body strong { color: var(--ink); }
     .citation-box {
-      display: none;
-      background: #F6F5F0;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 13px;
+      display: none; background: #F4F7FB; border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      color: var(--ink);
-      line-height: 1.55;
-      word-break: break-word;
+      font-size: 0.78rem; color: var(--ink); line-height: 1.5; word-break: break-word;
     }
 
-    /* Projects, Consultancy & Service Sections */
-    .sec-block {
-      border-top: 1px solid var(--border);
-      padding: 42px 0;
+    /* Collapsible Lower Drawers (Projects, Consultancy, Peer Review) */
+    .lower-drawers {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 8px 0 54px;
     }
-    .sec-block h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.75rem;
-      margin-bottom: 6px;
-    }
-    .sec-sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-    .info-card {
+    details.sec-drawer {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 13px;
-      padding: 20px;
+      overflow: hidden;
+    }
+    details.sec-drawer[open] { border-color: #BFDBFE; }
+    details.sec-drawer summary {
+      list-style: none; cursor: pointer; padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      user-select: none;
+    }
+    details.sec-drawer summary::-webkit-details-marker { display: none; }
+    details.sec-drawer summary:hover { background: #F8FBFF; }
+    .sec-drawer-title {
+      font-family: 'Newsreader', Georgia, serif; font-size: 1.25rem; font-weight: 700;
+    }
+    .sec-drawer-meta { font-size: 0.8rem; color: var(--subtle); margin-left: 10px; font-weight: 500; }
+    .sec-drawer-body {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: #FCFDFE;
+    }
+
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px;
+    }
+    .info-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 11px; padding: 16px;
     }
     .info-date {
-      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--warm); margin-bottom: 5px;
+      font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--warm); margin-bottom: 4px;
     }
     .info-card h3 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.15rem; line-height: 1.3; margin-bottom: 6px;
+      font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; line-height: 1.28; margin-bottom: 5px;
     }
-    .info-org { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
-    .info-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.55; }
+    .info-org { font-size: 0.79rem; font-weight: 600; color: var(--teal); margin-bottom: 7px; }
+    .info-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.52; }
 
-    .journal-chips {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
-    }
+    .journal-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .j-chip {
-      font-size: 0.8rem; font-weight: 600; padding: 6px 12px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--ink);
+      font-size: 0.78rem; font-weight: 600; padding: 5px 11px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 7px; color: var(--ink);
     }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0; font-size: 0.86rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: #FFFFFF;
+      padding: 24px 0; font-size: 0.84rem; color: var(--muted);
     }
 
     @media (max-width: 680px) {
       .hero { grid-template-columns: 1fr; }
-      .author-avatar { order: -1; width: 92px; height: 112px; }
+      .author-avatar { order: -1; width: 84px; height: 100px; }
       .search-box { width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div class="top-spectrum" aria-hidden="true"></div>
   <header>
     <div class="container nav-inner">
       <div class="brand">kapushenoy.com/<span>research</span></div>
-      <a class="back-link" href="../">&larr; Back to kapushenoy.com</a>
+      <div class="nav-right">
+        <details class="id-menu" id="researchIdMenu">
+          <summary>Researcher IDs &#9662;</summary>
+          <div class="id-dropdown">
+            <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
+            <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID <span>0000-0002-6014-3391</span></a>
+            <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN <span>414430</span></a>
+            <a href="https://www.webofscience.com/wos/author/record/IZE-4207-2023" target="_blank" rel="noopener">Web of Science <span>IZE-4207</span></a>
+            <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
+          </div>
+        </details>
+        <a class="back-link" href="../">&larr; Home</a>
+      </div>
     </div>
   </header>
 
@@ -275,17 +326,8 @@
         <p class="eyebrow">Dr. Praveen Shenoy K &middot; Publications, Patents &amp; Consultancy</p>
         <h1>Research Without the Jargon</h1>
         <p>
-          Spanning <strong>Magnetorheological Elastomers (MREs)</strong>, <strong>Semi-Active Torsional &amp; Power-Tool Vibration Control</strong>,
-          <strong>Experimental Modal Analysis</strong>, <strong>Remote Triggered LabVIEW Labs</strong>, and <strong>Aerospace / CubeSat Systems</strong>.
-          Every patent and publication includes a plain-English summary plus one-click citation copy.
+          Magnetorheological Elastomers (MREs), Semi-Active Vibration Control, Modal Analysis, LabVIEW Remote Labs, and CubeSat Systems. Click any row below to reveal its plain-English summary, citation, and DOI.
         </p>
-        <div class="index-links">
-          <a class="idx-chip" href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar &#8599;</a>
-          <a class="idx-chip" href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID: 0000-0002-6014-3391 &#8599;</a>
-          <a class="idx-chip" href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN: 414430 &#8599;</a>
-          <a class="idx-chip" href="https://www.webofscience.com/wos/author/record/IZE-4207-2023" target="_blank" rel="noopener">WoS: IZE-4207-2023 &#8599;</a>
-          <a class="idx-chip" href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
-        </div>
       </div>
       <div class="author-avatar">
         <img src="praveen-shenoy.jpg" alt="Dr. Praveen Shenoy K">
@@ -293,151 +335,175 @@
     </section>
 
     <div class="stats-strip" aria-label="Research metrics">
-      <div class="stat-card"><div class="stat-num">10</div><div class="stat-lbl">Published Journal Articles</div></div>
-      <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">IEEE / IoP / AIP Proceedings</div></div>
-      <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Indian Patents (1 Granted &middot; 2 Pub.)</div></div>
-      <div class="stat-card"><div class="stat-num">1</div><div class="stat-lbl">CRC Press Book Chapter (2026)</div></div>
-      <div class="stat-card"><div class="stat-num">18</div><div class="stat-lbl">Funded, R&amp;D &amp; Consultancy Projects</div></div>
+      <div class="stat-card"><div class="stat-num">10</div><div class="stat-lbl">Journal Articles</div></div>
+      <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">Proceedings</div></div>
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Indian Patents</div></div>
+      <div class="stat-card"><div class="stat-num">1</div><div class="stat-lbl">CRC Book Chapter</div></div>
+      <div class="stat-card"><div class="stat-num">18</div><div class="stat-lbl">R&amp;D &amp; Consultancy</div></div>
     </div>
 
     <div class="toolbar">
       <div class="filters" role="group" aria-label="Filter research work">
         <button class="filter-btn active" data-filter="all">All (32)</button>
         <button class="filter-btn" data-filter="patent">Patents (3)</button>
-        <button class="filter-btn" data-filter="chapter">Book Chapter (1)</button>
+        <button class="filter-btn" data-filter="chapter">Chapter (1)</button>
         <button class="filter-btn" data-filter="journal">Journals (10)</button>
         <button class="filter-btn" data-filter="proceeding">Proceedings (14)</button>
         <button class="filter-btn" data-filter="communicated">Communicated (4)</button>
       </div>
-      <input class="search-box" id="pubSearch" type="search" placeholder="Search MRE, CubeSat, IEEE..." oninput="renderPubs()" aria-label="Search publications">
+      <div class="tool-right">
+        <input class="search-box" id="pubSearch" type="search" placeholder="Search MRE, CubeSat, IEEE..." oninput="renderPubs()" aria-label="Search publications">
+        <button class="mini-toggle" id="btnTogglePubs" onclick="toggleAllPubs()">Expand All &#9662;</button>
+      </div>
     </div>
 
     <div class="paper-list" id="paperList"></div>
 
-    <!-- FUNDED & RESEARCH PROJECTS -->
-    <section class="sec-block" id="projects">
-      <h2>Funded &amp; Collaborative Research Projects</h2>
-      <p class="sec-sub">Sponsored biomedical, aerospace, and smart-material vibration projects developed with NITK Surathkal, KSCST, Srinivas University, and Lakshya Space.</p>
-      <div class="info-grid">
-        <div class="info-card">
-          <div class="info-date">Funded &middot; KSCST 49th Series SPP</div>
-          <h3>Semi-Active Vibration Control for Aircraft Landing Gear using MRE Isolators</h3>
-          <div class="info-org">Karnataka State Council for Science &amp; Technology (No. 7.1.01/SPP/580)</div>
-          <p>Funded student-faculty research project developing magnetorheological elastomer semi-active isolation systems to attenuate touchdown and runway vibrations in aircraft landing gear.</p>
+    <!-- COLLAPSIBLE LOWER DRAWERS: PROJECTS, CONSULTANCY & PEER REVIEW -->
+    <div class="lower-drawers">
+      <details class="sec-drawer" id="projects">
+        <summary>
+          <div>
+            <span class="sec-drawer-title">Funded &amp; Collaborative Research Projects</span>
+            <span class="sec-drawer-meta">7 Projects &middot; KSCST, Srinivas Univ., NITK &amp; Lakshya Space</span>
+          </div>
+          <span class="pub-chev">&#9662;</span>
+        </summary>
+        <div class="sec-drawer-body">
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-date">Funded &middot; KSCST 49th Series SPP</div>
+              <h3>Semi-Active Vibration Control for Aircraft Landing Gear using MRE Isolators</h3>
+              <div class="info-org">Karnataka State Council for Science &amp; Technology (No. 7.1.01/SPP/580)</div>
+              <p>Funded research developing MRE semi-active isolation systems to attenuate touchdown and runway vibrations in aircraft landing gear.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Funded &middot; March 2022 – Present &middot; Est. &#8377;4 Lakhs</div>
+              <h3>Low-Cost Open-Source EECP Physiotherapy Unit</h3>
+              <div class="info-org">Srinivas University &middot; Phase-01 Deployed at SIMS Mukka</div>
+              <p>Portable, open-source External Enhanced Counter Pulsation cardiovascular therapy unit synchronized with heartbeat. Phase-01 is deployed at Srinivas Institute of Medical Sciences, Mukka.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Funded &middot; Dec 2025 – Present</div>
+              <h3>Physiotherapy Actuator for Non-Invasive RBC Enhancer</h3>
+              <div class="info-org">Srinivas University</div>
+              <p>Design and prototyping of a specialized actuator mechanism for non-invasive physiotherapy red blood cell enhancement.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Collaboration &middot; Feb 2025 – Present</div>
+              <h3>Sensor Fusion &amp; PID Control of MRE Vibration Isolators</h3>
+              <div class="info-org">SIT Mangaluru in association with CSD, NITK Surathkal</div>
+              <p>Multi-sensor data fusion, additive-doped MRE characterization (Cr, Zn, Al, Cu), and closed-loop PID semi-active landing-gear isolation.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Collaboration &middot; Sep 2023 – Present &middot; Est. &#8377;2–3 Lakhs</div>
+              <h3>Sounding Rockets Using Bio-Propellants</h3>
+              <div class="info-org">Jointly Sponsored by Srinivas University &amp; Lakshya Space</div>
+              <p>Design, analysis, and 3D-printed manufacturing of sounding rockets exploring solid and biodegradable sugar/bio-derived propellants.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Collaboration &middot; 2022 – Present</div>
+              <h3>Open-Source 3D-Printed CubeSat &amp; AI Weather Forecasting</h3>
+              <div class="info-org">Lakshya Space &amp; SIT Mangaluru</div>
+              <p>3D-printed CubeSat with thermal, pressure, humidity, and air-quality sensors lofted via drones/balloons—upgraded to AI atmospheric forecasting.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Collaboration &middot; Oct 2023 – Present</div>
+              <h3>Flight Dynamics &amp; PID Control of Co-Axial Rotor</h3>
+              <div class="info-org">SIT Mangaluru with CSD, NITK Surathkal</div>
+              <p>Feedback sensor integration and optimized PID controller design for stabilizing a gimbaled co-axial rotor aircraft system.</p>
+            </div>
+          </div>
         </div>
-        <div class="info-card">
-          <div class="info-date">Funded &middot; March 2022 – Present &middot; Est. &#8377;4 Lakhs</div>
-          <h3>Low-Cost Open-Source EECP Physiotherapy Unit</h3>
-          <div class="info-org">Sponsored by Srinivas University &middot; Phase-01 Deployed at SIMS Mukka</div>
-          <p>Portable, open-source External Enhanced Counter Pulsation (EECP) non-invasive cardiovascular therapy unit synchronizing leg/buttock cuffs with the heartbeat. Phase-01 is actively deployed at Srinivas Institute of Medical Sciences, Mukka.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Funded &middot; Dec 2025 – Present</div>
-          <h3>Physiotherapy Actuator for Non-Invasive RBC Enhancer</h3>
-          <div class="info-org">Srinivas University</div>
-          <p>Design and prototyping of a specialized actuator mechanism for non-invasive physiotherapy red blood cell enhancement applications.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Collaboration &middot; Feb 2025 – Present</div>
-          <h3>Sensor Fusion &amp; PID Control of MRE Vibration Isolators</h3>
-          <div class="info-org">SIT Mangaluru in association with CSD, NITK Surathkal</div>
-          <p>Ongoing twin research streams combining multi-sensor data fusion, additive-doped MRE characterization (Cr, Zn, Al, Cu), and closed-loop PID semi-active landing-gear isolation.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Collaboration &middot; Sep 2023 – Present &middot; Est. &#8377;2–3 Lakhs</div>
-          <h3>Sounding Rockets Using Bio-Propellants</h3>
-          <div class="info-org">Jointly Sponsored by Srinivas University &amp; Lakshya Space</div>
-          <p>Design, numerical analysis, and 3D-printed manufacturing of sounding rockets exploring eco-friendly solid and biodegradable sugar/bio-derived propellants.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Collaboration &middot; 2022 – Present</div>
-          <h3>Open-Source 3D-Printed CubeSat &amp; AI Weather Forecasting</h3>
-          <div class="info-org">Lakshya Space &amp; SIT Mangaluru</div>
-          <p>3D-printed CubeSat carrying thermal, pressure, humidity, and air-quality sensors lofted via quadcopters and helium balloons—upgraded from linear to AI-based atmospheric forecasting.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Collaboration &middot; Oct 2023 – Present</div>
-          <h3>Flight Dynamics &amp; PID Control of Co-Axial Rotor</h3>
-          <div class="info-org">SIT Mangaluru in collaboration with CSD, NITK Surathkal</div>
-          <p>Feedback sensor integration and optimized PID controller design for stabilizing a gimbaled co-axial rotor aircraft system.</p>
-        </div>
-      </div>
-    </section>
+      </details>
 
-    <!-- INDUSTRIAL CONSULTANCY -->
-    <section class="sec-block" id="consultancy">
-      <h2>Industrial Research &amp; Vibration Consultancy (8 Projects)</h2>
-      <p class="sec-sub">Hands-on field diagnostics, acoustic/vibration troubleshooting, and precision isolation engineering for industry and civic infrastructure.</p>
-      <div class="info-grid">
-        <div class="info-card">
-          <div class="info-date">Jul – Sep 2021</div>
-          <h3>Precision Instrument Passive Vibration Isolation Unit</h3>
-          <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
-          <p>Modal analysis, coupled/linear stiffness &amp; vibration testing, relative part displacement, and yaw/pitch/roll stability analysis for a precision instrument isolator.</p>
+      <details class="sec-drawer" id="consultancy">
+        <summary>
+          <div>
+            <span class="sec-drawer-title">Industrial Research &amp; Vibration Consultancy</span>
+            <span class="sec-drawer-meta">8 Projects &middot; MRPL, MCC, Mukka Proteins, Aditya Auto, FEAST, CSD NITK</span>
+          </div>
+          <span class="pub-chev">&#9662;</span>
+        </summary>
+        <div class="sec-drawer-body">
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-date">Jul – Sep 2021</div>
+              <h3>Precision Instrument Passive Vibration Isolation Unit</h3>
+              <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
+              <p>Modal analysis, coupled/linear stiffness &amp; vibration testing, relative part displacement, and yaw/pitch/roll stability analysis.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Jan 2021</div>
+              <h3>700 HP Water Pump Motor Vibration &amp; Foundation Analysis</h3>
+              <div class="info-org">Mangalore City Corporation</div>
+              <p>Diagnosed severe vibration and foundation cracking from 70 m storage backpressure and recommended vibration isolation remedies.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Feb 2021</div>
+              <h3>Power Window DC Motor Acoustic &amp; Vibration Fault ID</h3>
+              <div class="info-org">Aditya Auto Products &amp; Engineering</div>
+              <p>Identified root causes of excessive acoustic noise and vibrations causing QC rejections in automotive DC motors.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Dec 2020</div>
+              <h3>40 HP Motor Shaft &amp; Pulley Vibration Diagnostics</h3>
+              <div class="info-org">Mukka Proteins</div>
+              <p>Investigated elevated plant vibrations following pulley changes, pinpointing shaft alignment defects and balancing remedies.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">May 2017</div>
+              <h3>Coke Drum Structure Wind-Driven Vibration Measurement</h3>
+              <div class="info-org">Mangalore Refinery and Petrochemicals Ltd. (MRPL)</div>
+              <p>Acquired dynamic amplitude and frequency spectra at elevated pipe joints of a giant crane-bearing coke drum structure.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Jul – Sep 2021</div>
+              <h3>AR/VR Kinematics Technical Solution</h3>
+              <div class="info-org">FEAST Software Private Limited</div>
+              <p>Led technical kinematics inputs for translating core mechanical engineering concepts into interactive AR/VR modules.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Jan 2016 – Dec 2020</div>
+              <h3>Sound Level Measurement (SPL) Audits</h3>
+              <div class="info-org">Multi-Organization Acoustic Consultancy</div>
+              <p>Industrial and residential SPL audits using Sound Level Meters across A, C, Z frequency weightings and Fast/Slow/Impulse time weightings.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-date">Jan 2015 – Aug 2021</div>
+              <h3>Vibration Studies of Beams &amp; Structures</h3>
+              <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
+              <p>Experimental structural dynamics, free/forced beam vibration studies, and modal characterization for CSD laboratory and external testing.</p>
+            </div>
+          </div>
         </div>
-        <div class="info-card">
-          <div class="info-date">Jan 2021</div>
-          <h3>700 HP Water Pump Motor Vibration &amp; Foundation Analysis</h3>
-          <div class="info-org">Mangalore City Corporation</div>
-          <p>Diagnosed severe vibration and foundation cracking caused by backpressure from a 70 m high water storage head, recommending engineered vibration isolation measures.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Feb 2021</div>
-          <h3>Power Window DC Motor Acoustic &amp; Vibration Fault Identification</h3>
-          <div class="info-org">Aditya Auto Products &amp; Engineering</div>
-          <p>Identified root causes of excessive acoustic noise and vibrations leading to QC rejections in automotive power-window DC motors and proposed design remedies.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Dec 2020</div>
-          <h3>40 HP Motor Shaft &amp; Pulley Vibration Diagnostics</h3>
-          <div class="info-org">Mukka Proteins</div>
-          <p>Investigated elevated plant vibrations following pulley modifications, pinpointing shaft alignment/defect sources and prescribing corrective balancing measures.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">May 2017</div>
-          <h3>Coke Drum Structure Wind-Driven Vibration Measurement</h3>
-          <div class="info-org">Mangalore Refinery and Petrochemicals Ltd. (MRPL)</div>
-          <p>Acquired dynamic amplitude and frequency spectra at elevated pipe joints of a giant crane-bearing coke drum structure experiencing wind-induced displacements.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Jul – Sep 2021</div>
-          <h3>AR/VR Kinematics Technical Solution</h3>
-          <div class="info-org">FEAST Software Private Limited</div>
-          <p>Led technical kinematics inputs for translating core mechanical engineering concepts into interactive Augmented &amp; Virtual Reality modules.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Jan 2016 – Dec 2020</div>
-          <h3>Sound Level Measurement (SPL) for Residential &amp; Industrial Sites</h3>
-          <div class="info-org">Multi-Organization Acoustic Consultancy</div>
-          <p>Conducted industrial and residential Sound Pressure Level (SPL) audits using calibrated Sound Level Meters across A, C, and Z frequency weightings and Fast/Slow/Impulse time weightings.</p>
-        </div>
-        <div class="info-card">
-          <div class="info-date">Jan 2015 – Aug 2021</div>
-          <h3>Vibration Studies of Beams &amp; Structures</h3>
-          <div class="info-org">Centre for System Design (CSD), NITK Surathkal</div>
-          <p>Long-running experimental structural dynamics, free/forced beam vibration studies, and modal characterization supporting CSD laboratory, R&amp;D, and external testing projects.</p>
-        </div>
-      </div>
-    </section>
+      </details>
 
-    <!-- PEER REVIEW & RECOGNITION -->
-    <section class="sec-block" id="review">
-      <h2>Peer Review, Awards &amp; Key Invited Talks</h2>
-      <p class="sec-sub">Active peer reviewer (2020 – Present, Web of Science ResearcherID: <strong>IZE-4207-2023</strong>) for 11 international journals:</p>
-      <div class="journal-chips">
-        <span class="j-chip">Smart Materials and Structures (IoP)</span>
-        <span class="j-chip">Scientific Reports (Springer Nature)</span>
-        <span class="j-chip">Physics Scripta (IoP)</span>
-        <span class="j-chip">Measurement Science &amp; Technology (IoP)</span>
-        <span class="j-chip">Smart Structures &amp; Systems (Techno Press)</span>
-        <span class="j-chip">J. Intelligent Material Systems &amp; Structures (SAGE)</span>
-        <span class="j-chip">J. Low Frequency Noise, Vibration &amp; Active Control (SAGE)</span>
-        <span class="j-chip">J. Brazilian Soc. Mechanical Sciences &amp; Eng. (Elsevier)</span>
-        <span class="j-chip">Australian J. Structural Engineering (Taylor &amp; Francis)</span>
-        <span class="j-chip">Engineering Research Express (IoP)</span>
-        <span class="j-chip">Frontiers in Mechanical Engineering</span>
-      </div>
-    </section>
+      <details class="sec-drawer" id="review">
+        <summary>
+          <div>
+            <span class="sec-drawer-title">Peer Review &amp; Editorial Service</span>
+            <span class="sec-drawer-meta">11 International Journals &middot; WoS ResearcherID IZE-4207-2023</span>
+          </div>
+          <span class="pub-chev">&#9662;</span>
+        </summary>
+        <div class="sec-drawer-body">
+          <div class="journal-chips">
+            <span class="j-chip">Smart Materials and Structures (IoP)</span>
+            <span class="j-chip">Scientific Reports (Springer Nature)</span>
+            <span class="j-chip">Physics Scripta (IoP)</span>
+            <span class="j-chip">Measurement Science &amp; Technology (IoP)</span>
+            <span class="j-chip">Smart Structures &amp; Systems (Techno Press)</span>
+            <span class="j-chip">J. Intelligent Material Systems &amp; Structures (SAGE)</span>
+            <span class="j-chip">J. Low Frequency Noise, Vibration &amp; Active Control (SAGE)</span>
+            <span class="j-chip">J. Brazilian Soc. Mechanical Sciences &amp; Eng. (Elsevier)</span>
+            <span class="j-chip">Australian J. Structural Engineering (Taylor &amp; Francis)</span>
+            <span class="j-chip">Engineering Research Express (IoP)</span>
+            <span class="j-chip">Frontiers in Mechanical Engineering</span>
+          </div>
+        </div>
+      </details>
+    </div>
   </main>
 
   <footer>
@@ -794,32 +860,52 @@
       });
 
       if (!items.length) {
-        list.innerHTML = '<div class="paper-card"><p class="paper-body">No matching publications found. Try clearing your search filter.</p></div>';
+        list.innerHTML = '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;font-size:0.9rem;color:var(--muted);">No matching publications found. Try clearing your search filter.</div>';
         return;
       }
 
       list.innerHTML = items.map(p => `
-        <article class="paper-card" data-category="${p.cat}">
-          <div class="paper-meta">
-            <span class="tag ${p.badgeClass}">${p.badge}</span>
-            <span>${p.meta}</span>
-          </div>
-          <h2>${p.title}</h2>
-          <div class="mode-row">
-            <div class="mode-toggle">
-              <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Summary</button>
-              <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
+        <details class="paper-card" data-category="${p.cat}">
+          <summary>
+            <div class="pub-head">
+              <div class="paper-meta">
+                <span class="tag ${p.badgeClass}">${p.badge}</span>
+                <span>${p.meta}</span>
+              </div>
+              <div class="paper-title">${p.title}</div>
             </div>
-            <div class="action-btns">
-              ${p.url ? `<a class="doi-btn" href="${p.url}" target="_blank" rel="noopener">View Paper / DOI &#8599;</a>` : ''}
-              <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
+            <span class="pub-chev">&#9662;</span>
+          </summary>
+          <div class="pub-detail">
+            <div class="mode-row">
+              <div class="mode-toggle">
+                <button class="mode-btn active" onclick="toggleMode(this, 'plain')">Plain-English Summary</button>
+                <button class="mode-btn" onclick="toggleMode(this, 'cite')">Formal Citation</button>
+              </div>
+              <div class="action-btns">
+                ${p.url ? `<a class="doi-btn" href="${p.url}" target="_blank" rel="noopener">View Paper / DOI &#8599;</a>` : ''}
+                <button class="copy-btn" onclick="copyCite(this)">Copy Citation</button>
+              </div>
             </div>
+            <div class="paper-body plain-view"><p>${p.plain}</p></div>
+            <div class="citation-box cite-view">${p.cite}</div>
           </div>
-          <div class="paper-body plain-view"><p>${p.plain}</p></div>
-          <div class="citation-box cite-view">${p.cite}</div>
-        </article>
+        </details>
       `).join('');
+      document.getElementById('btnTogglePubs').innerHTML = 'Expand All &#9662;';
     }
+
+    function toggleAllPubs() {
+      const cards = Array.from(document.querySelectorAll('details.paper-card'));
+      const anyClosed = cards.some(c => !c.open);
+      cards.forEach(c => { c.open = anyClosed; });
+      document.getElementById('btnTogglePubs').innerHTML = anyClosed ? 'Collapse All &#9652;' : 'Expand All &#9662;';
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('researchIdMenu');
+      if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
+    });
 
     function toggleMode(btn, mode) {
       const card = btn.closest('.paper-card');
