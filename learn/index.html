@@ -529,16 +529,18 @@
       <nav class="nav-tabs" aria-label="Engineering Labs">
         <button class="nav-tab active" data-v="hub" onclick="showView('hub')">All Labs</button>
         <button class="nav-tab" data-v="circuits" onclick="showView('circuits')">1. Circuits</button>
-        <button class="nav-tab" data-v="beam" onclick="showView('beam')">2. Beam Mechanics</button>
-        <button class="nav-tab" data-v="signals" onclick="showView('signals')">3. Signals &amp; Fourier</button>
+        <button class="nav-tab" data-v="beam" onclick="showView('beam')">2. Beam</button>
+        <button class="nav-tab" data-v="signals" onclick="showView('signals')">3. Fourier</button>
         <button class="nav-tab" data-v="calculus" onclick="showView('calculus')">4. Calculus</button>
-        <button class="nav-tab" data-v="aero" onclick="showView('aero')">5. Airfoil &amp; Stall</button>
-        <button class="nav-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE Vibration</button>
+        <button class="nav-tab" data-v="aero" onclick="showView('aero')">5. Airfoil</button>
+        <button class="nav-tab" data-v="mre" onclick="showView('mre')">6. Smart MRE</button>
+        <button class="nav-tab" data-v="pid" onclick="showView('pid')">7. Drone PID</button>
+        <button class="nav-tab" data-v="nozzle" onclick="showView('nozzle')">8. Mach Nozzle</button>
         <button class="nav-tab battle-tab" data-v="battle" onclick="showView('battle')">&#9889; Class Battle</button>
       </nav>
       <div class="nav-right">
         <button class="btn" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
-        <a class="back-link" href="../">&larr; Main Site</a>
+        <a class="back-link" href="../>&larr; Main Site</a>
       </div>
     </div>
   </header>
@@ -548,16 +550,16 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow">Core, Aeronautical &amp; Smart Materials Engineering &middot; 6 Interactive Labs</div>
+          <div class="eyebrow">Core, Aeronautical, Drone Control &amp; Smart Materials &middot; 8 Interactive Labs</div>
           <h1>Engineering Made Simple</h1>
           <p>
-            Instead of memorizing equations off static slides, drag sliders, overload circuits, bend beams,
-            stall an airfoil in a live wind tunnel, silence resonance with smart magnetorheological materials,
-            and challenge your class in a live 2-team smartboard battle.
+            Instead of memorizing equations off static slides, drag sliders, stall an airfoil in a wind tunnel,
+            tune a Quadcopter / 3-DOF Helicopter PID controller against wind gusts, launch supersonic Mach diamonds
+            through a De Laval rocket nozzle, silence resonance with smart MREs, and battle live on a smartboard.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('aero')">Try Wind Tunnel Lab &rarr;</button>
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('pid')">Try Drone PID Lab &rarr;</button>
           <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
         </div>
       </div>
@@ -617,11 +619,29 @@
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
+        <button class="lab-card" onclick="showView('pid')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Flight Control &middot; Lab 07</span>
+            <h2>Quadcopter &amp; 3-DOF PID Stability</h2>
+            <p>Inspired by Dr. Praveen Shenoy's 3-DOF Helicopter &amp; UAV control work! Tune K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub> and blast wind gusts to see real-time stabilization.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" onclick="showView('nozzle')">
+          <div>
+            <span class="tag" style="background:var(--red-soft);color:var(--red);">Propulsion &middot; Lab 08</span>
+            <h2>Rocket &amp; Jet Mach Nozzle Lab</h2>
+            <p>Choke a converging-diverging De Laval nozzle at Mach 1.0, trigger internal shocks, and dial in supersonic Mach diamonds at Mach 3+!</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
         <button class="lab-card" style="border-color:#F4B9BA;" onclick="showView('battle')">
           <div>
             <span class="tag" style="background:var(--red-soft);color:var(--red);">Live Smartboard Mode &middot; 2 Teams</span>
             <h2>Engineering Tug-of-War Quiz</h2>
-            <p>Split the lecture hall into two teams! Fast head-to-head questions across Circuits, Mechanics, Aeronautics, MREs, Signals &amp; Math.</p>
+            <p>Split the lecture hall into two teams! Fast head-to-head questions across Aeronautics, PID Control, Propulsion, MREs, Circuits, Mechanics &amp; Math.</p>
           </div>
           <span class="card-go" style="color:var(--red);">Launch Classroom Battle &rarr;</span>
         </button>
@@ -939,6 +959,124 @@
     </div>
   </section>
 
+  <!-- ==================== LAB 7: QUADCOPTER / 3-DOF HELICOPTER PID STABILITY ==================== -->
+  <section id="view-pid" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 07 &middot; Flight Control &amp; Robotics (Dr. Praveen Shenoy's UAV / 3-DOF Research)</div>
+          <h1>Quadcopter &amp; 3-DOF Helicopter PID Stability Lab</h1>
+          <p>Tune Proportional (K<sub>p</sub>), Integral (K<sub>i</sub>), and Derivative (K<sub>d</sub>) gains in real time, then fire a wind gust to watch how LQR-PID keeps a drone level.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="pidGust()">&#128168; Trigger Wind Gust</button>
+          <button class="btn" onclick="pidPreset('optimal')">LQR-PID Optimal</button>
+          <button class="btn" onclick="pidPreset('osc')">Underdamped Ring</button>
+          <button class="btn" onclick="pidResetStep()">Reset Step</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Live Twin-Rotor Rig &amp; Step-Response Oscilloscope</span>
+            <span id="pidStatus" style="color:var(--green);">&#10003; Critically Tuned</span>
+          </div>
+          <canvas id="pidCanvas" class="sim-canvas" width="640" height="330"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Pitch Angle (&theta;)</div><div class="metric-val" id="mPidAng">0.0&deg;</div></div>
+            <div class="metric"><div class="metric-label">Steady Error</div><div class="metric-val" id="mPidErr">0.0&deg;</div></div>
+            <div class="metric"><div class="metric-label">Peak Overshoot</div><div class="metric-val" id="mPidOver">0%</div></div>
+            <div class="metric"><div class="metric-label">Control Regime</div><div class="metric-val" id="mPidReg">Balanced</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>PID Controller Gains &amp; Setpoint</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Target Pitch / Elevation (&theta;<sub>ref</sub>)</span><code id="lblPidRef">+14&deg;</code></div>
+            <input id="slPidRef" type="range" min="-24" max="24" step="2" value="14" oninput="updatePidParams(true)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Proportional Gain (K<sub>p</sub> — Spring Push)</span><code id="lblKp">7.0</code></div>
+            <input id="slKp" type="range" min="0.5" max="18.0" step="0.5" value="7.0" oninput="updatePidParams(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Integral Gain (K<sub>i</sub> — Kills Sag / Wind Bias)</span><code id="lblKi">1.2</code></div>
+            <input id="slKi" type="range" min="0.0" max="6.0" step="0.2" value="1.2" oninput="updatePidParams(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Derivative Gain (K<sub>d</sub> — Shock Absorber Damping)</span><code id="lblKd">3.2</code></div>
+            <input id="slKd" type="range" min="0.0" max="8.0" step="0.2" value="3.2" oninput="updatePidParams(false)">
+          </div>
+
+          <div class="formula-bar">u(t) = K<sub>p</sub>&middot;e(t) + K<sub>i</sub>&middot;&int;e(t)dt + K<sub>d</sub>&middot;(de/dt) &nbsp;|&nbsp; I&middot;&theta;&Prime; = u(t) + &tau;<sub>gust</sub></div>
+
+          <div class="callout" id="pidInsight">
+            <strong>Try this in class:</strong> Drop <strong>K<sub>d</sub></strong> down to <code>0.2</code> to see wild drone oscillation, then raise <strong>K<sub>d</sub></strong> back to <code>3.2</code> and click <strong>Trigger Wind Gust</strong> to see derivative damping instantly kill the wobble!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 8: SUPERSONIC DE LAVAL ROCKET / JET NOZZLE ==================== -->
+  <section id="view-nozzle" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 08 &middot; Aeronautical Propulsion &amp; Compressible Flow</div>
+          <h1>Supersonic De Laval Jet &amp; Rocket Nozzle Lab</h1>
+          <p>Why must a rocket nozzle squeeze down and then flare outward? Choke the throat at Mach 1.0, trigger internal normal shocks, and watch supersonic Mach diamonds form live.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn" onclick="nozPreset('sub')">Subsonic Venturi</button>
+          <button class="btn" onclick="nozPreset('shock')">Internal Shock</button>
+          <button class="btn primary" onclick="nozPreset('design')">Design Supersonic</button>
+          <button class="btn" onclick="nozPreset('under')">High-Alt Vacuum</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>De Laval Nozzle Flow, Mach Diamonds &amp; Axial Profile</span>
+            <span id="nozStatus" style="color:var(--green);">Supersonic Expansion</span>
+          </div>
+          <canvas id="nozCanvas" class="sim-canvas" width="640" height="330"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Throat Mach (M*)</div><div class="metric-val" id="mNozMt">1.00</div></div>
+            <div class="metric"><div class="metric-label">Exit Mach (M<sub>e</sub>)</div><div class="metric-val" id="mNozMe">2.48</div></div>
+            <div class="metric"><div class="metric-label">Exhaust Velocity</div><div class="metric-val" id="mNozVe">1865 m/s</div></div>
+            <div class="metric"><div class="metric-label">Exit Pressure P<sub>e</sub>/P<sub>a</sub></div><div class="metric-val" id="mNozPr">0.86</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Propulsion Chamber &amp; Bell Geometry (&gamma; = 1.4)</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Chamber Pressure Ratio (P<sub>0</sub> / P<sub>a</sub>)</span><code id="lblNozP">16.0</code></div>
+            <input id="slNozP" type="range" min="1.2" max="32.0" step="0.2" value="16.0" oninput="updateNozzle()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Nozzle Expansion Area Ratio (A<sub>e</sub> / A*)</span><code id="lblNozAr">2.60</code></div>
+            <input id="slNozAr" type="range" min="1.10" max="6.00" step="0.10" value="2.60" oninput="updateNozzle()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Chamber Total Temperature (T<sub>0</sub>)</span><code id="lblNozT">2400 K</code></div>
+            <input id="slNozT" type="range" min="600" max="3200" step="100" value="2400" oninput="updateNozzle()">
+          </div>
+
+          <div class="formula-bar">A/A* = (1/M)[ (2/(&gamma;+1))(1 + ((&gamma;-1)/2)M&sup2;) ]<sup>(&gamma;+1)/(2(&gamma;-1))</sup> &nbsp;|&nbsp; Choked at P<sub>0</sub>/P* &ge; 1.893</div>
+
+          <div class="callout" id="nozInsight">
+            <strong>Supersonic Paradox:</strong> Subsonic air speeds up when squeezed (Venturi), but once the throat chokes at <strong>Mach 1.0</strong>, the nozzle MUST flare <em>wider</em> to accelerate exhaust to Mach 2–3+!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== 2-TEAM CLASSROOM ENGINEERING BATTLE ==================== -->
   <section id="view-battle" class="view">
     <div class="battle-wrap">
@@ -1071,6 +1209,8 @@
       if (v === 'calculus') drawCalc();
       if (v === 'aero') updateAero();
       if (v === 'mre') updateMre();
+      if (v === 'pid') updatePidParams(false);
+      if (v === 'nozzle') updateNozzle();
       if (v === 'battle' && !bInitialized) resetBattle();
     }
 
@@ -1758,6 +1898,555 @@
       requestAnimationFrame(drawMreFrame);
     }
 
+    /* ================= LAB 7: QUADCOPTER / 3-DOF HELICOPTER PID LAB ================= */
+    let pidSt = {
+      ref: 14, kp: 7.0, ki: 1.2, kd: 3.2,
+      theta: 0, omega: 0, integ: 0, prevErr: 14,
+      gustTimer: 0, rotorPhase: 0, uLeft: 0.5, uRight: 0.5,
+      stepStart: 0, peakVal: 0, history: Array(170).fill(0), refHist: Array(170).fill(14)
+    };
+
+    function updatePidParams(isRefChange) {
+      const ref = parseFloat(document.getElementById('slPidRef').value);
+      const kp = parseFloat(document.getElementById('slKp').value);
+      const ki = parseFloat(document.getElementById('slKi').value);
+      const kd = parseFloat(document.getElementById('slKd').value);
+      document.getElementById('lblPidRef').textContent = (ref >= 0 ? '+' : '') + ref + '°';
+      document.getElementById('lblKp').textContent = kp.toFixed(1);
+      document.getElementById('lblKi').textContent = ki.toFixed(1);
+      document.getElementById('lblKd').textContent = kd.toFixed(1);
+
+      if (isRefChange && ref !== pidSt.ref) {
+        pidSt.stepStart = pidSt.theta;
+        pidSt.peakVal = pidSt.theta;
+      }
+      pidSt.ref = ref; pidSt.kp = kp; pidSt.ki = ki; pidSt.kd = kd;
+      updatePidReadout();
+    }
+
+    function pidResetStep() {
+      pidSt.theta = 0; pidSt.omega = 0; pidSt.integ = 0;
+      pidSt.prevErr = pidSt.ref; pidSt.stepStart = 0; pidSt.peakVal = 0;
+      pidSt.history = Array(170).fill(0);
+      pidSt.refHist = Array(170).fill(pidSt.ref);
+      playTone(520, 0.08);
+    }
+
+    function pidGust() {
+      pidSt.omega += (pidSt.theta >= 0 ? -38 : 38);
+      pidSt.gustTimer = 28;
+      playTone(220, 0.16, 'sawtooth');
+    }
+
+    function pidPreset(kind) {
+      if (kind === 'optimal') {
+        document.getElementById('slPidRef').value = 14;
+        document.getElementById('slKp').value = 8.0;
+        document.getElementById('slKi').value = 1.6;
+        document.getElementById('slKd').value = 3.8;
+      } else if (kind === 'osc') {
+        document.getElementById('slPidRef').value = 14;
+        document.getElementById('slKp').value = 14.0;
+        document.getElementById('slKi').value = 0.6;
+        document.getElementById('slKd').value = 0.2;
+      }
+      updatePidParams(false);
+      pidResetStep();
+    }
+
+    function updatePidReadout() {
+      const err = pidSt.ref - pidSt.theta;
+      const stepSpan = Math.abs(pidSt.ref - pidSt.stepStart);
+      let overPct = 0;
+      if (stepSpan >= 2) {
+        const dir = Math.sign(pidSt.ref - pidSt.stepStart);
+        const overshoot = dir > 0 ? Math.max(0, pidSt.peakVal - pidSt.ref) : Math.max(0, pidSt.ref - pidSt.peakVal);
+        overPct = Math.min(180, (overshoot / stepSpan) * 100);
+      }
+      document.getElementById('mPidAng').textContent = (pidSt.theta >= 0 ? '+' : '') + pidSt.theta.toFixed(1) + '°';
+      document.getElementById('mPidErr').textContent = Math.abs(err).toFixed(1) + '°';
+      document.getElementById('mPidOver').textContent = overPct.toFixed(0) + '%';
+
+      const zeta = (pidSt.kd + 0.22) / (2 * Math.sqrt(Math.max(0.2, pidSt.kp)));
+      const st = document.getElementById('pidStatus');
+      const reg = document.getElementById('mPidReg');
+      const ins = document.getElementById('pidInsight');
+      if (zeta < 0.25) {
+        st.textContent = '⚠ Underdamped Ringing!';
+        st.style.color = 'var(--red)';
+        reg.textContent = 'Oscillating';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Low Damping (ζ = ' + zeta.toFixed(2) + '):</strong> High K<sub>p</sub> with low K<sub>d</sub> makes the drone overshoot and rock violently. Raise <strong>Derivative Gain (K<sub>d</sub>)</strong> to add electronic shock-absorber damping!';
+      } else if (pidSt.ki < 0.05 && Math.abs(err) > 0.8) {
+        st.textContent = 'Steady-State Sag (Ki = 0)';
+        st.style.color = 'var(--amber)';
+        reg.textContent = 'Offset Error';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Why is it slightly off target?</strong> With <strong>K<sub>i</sub> = 0</strong>, a constant gravity/wind torque leaves steady-state droop. Add a little <strong>Integral Gain (K<sub>i</sub>)</strong> to pull the error right to 0.0°!';
+      } else if (zeta > 1.25) {
+        st.textContent = 'Overdamped / Sluggish';
+        st.style.color = 'var(--amber)';
+        reg.textContent = 'Sluggish';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Heavy Damping (ζ = ' + zeta.toFixed(2) + '):</strong> Zero overshoot, but slow to respond to gusts. Raise <strong>K<sub>p</sub></strong> slightly or trim <strong>K<sub>d</sub></strong> for snappier LQR-PID tracking.';
+      } else {
+        st.textContent = '✓ Critically Tuned (LQR-PID Zone)';
+        st.style.color = 'var(--green)';
+        reg.textContent = 'Balanced';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Sweet Spot (ζ = ' + zeta.toFixed(2) + '):</strong> Fast rise time, crisp damping, and zero steady-state sag—just like a well-tuned <strong>LQR-PID</strong> flight controller. Click <strong>Trigger Wind Gust</strong> to test disturbance rejection!';
+      }
+    }
+
+    function drawPidFrame() {
+      if (currentView === 'pid') {
+        const dt = 0.012;
+        for (let s = 0; s < 3; s++) {
+          const err = pidSt.ref - pidSt.theta;
+          pidSt.integ = Math.max(-45, Math.min(45, pidSt.integ + err * dt));
+          const deriv = -pidSt.omega;
+          const u = pidSt.kp * err + pidSt.ki * pidSt.integ + pidSt.kd * deriv;
+          const biasTorque = -12.0; // subtle asymmetric load so Ki visibly fixes steady-state sag
+          const accel = u + biasTorque - 0.22 * pidSt.omega;
+          pidSt.omega += accel * dt;
+          pidSt.theta += pidSt.omega * dt;
+          if (pidSt.theta > 36) { pidSt.theta = 36; pidSt.omega *= -0.35; }
+          if (pidSt.theta < -36) { pidSt.theta = -36; pidSt.omega *= -0.35; }
+
+          const dir = Math.sign(pidSt.ref - pidSt.stepStart);
+          if (dir > 0 && pidSt.theta > pidSt.peakVal) pidSt.peakVal = pidSt.theta;
+          if (dir < 0 && pidSt.theta < pidSt.peakVal) pidSt.peakVal = pidSt.theta;
+
+          const normU = Math.max(-0.42, Math.min(0.42, u / 180));
+          pidSt.uLeft = 0.52 + normU;
+          pidSt.uRight = 0.52 - normU;
+        }
+        pidSt.history.push(pidSt.theta);
+        pidSt.history.shift();
+        pidSt.refHist.push(pidSt.ref);
+        pidSt.refHist.shift();
+        pidSt.rotorPhase += 0.55;
+        if (pidSt.gustTimer > 0) pidSt.gustTimer--;
+        updatePidReadout();
+
+        const c = document.getElementById('pidCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        // Left Half: Twin-Rotor Quadcopter / 3-DOF Bench Rig (x: 0..275)
+        const cx = 140, cy = 175;
+        // Stand / pivot post
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillRect(cx - 5, cy, 10, 118);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(cx - 48, cy + 114, 96, 12);
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('3-DOF / QUADCOPTER PITCH RIG', cx, 26);
+
+        // Target reference dashed line
+        const refRad = -pidSt.ref * Math.PI / 180;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(refRad);
+        ctx.strokeStyle = 'rgba(22, 121, 75, 0.55)';
+        ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(-102, 0); ctx.lineTo(102, 0); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Drone Arm rotated by current pitch theta
+        const rad = -pidSt.theta * Math.PI / 180;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+
+        // Thrust downwash cones under each rotor
+        const lCone = 18 + pidSt.uLeft * 52;
+        const rCone = 18 + pidSt.uRight * 52;
+        ctx.fillStyle = 'rgba(29, 92, 214, 0.18)';
+        ctx.beginPath(); ctx.moveTo(-88, 6); ctx.lineTo(-104, 6 + lCone); ctx.lineTo(-72, 6 + lCone); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(88, 6); ctx.lineTo(72, 6 + rCone); ctx.lineTo(104, 6 + rCone); ctx.closePath(); ctx.fill();
+
+        // Carbon arm & center hub
+        ctx.strokeStyle = '#132030'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(90, 0); ctx.stroke();
+        ctx.fillStyle = '#1D5CD6';
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+
+        // Motor pods & spinning blades
+        [-88, 88].forEach((mx, idx) => {
+          ctx.fillStyle = idx === 0 ? '#1D5CD6' : '#CC3336';
+          ctx.fillRect(mx - 8, -14, 16, 16);
+          const span = 18 + Math.abs(Math.sin(pidSt.rotorPhase + idx * 1.4)) * 18;
+          ctx.strokeStyle = '#0F766E'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(mx - span, -16); ctx.lineTo(mx + span, -16); ctx.stroke();
+        });
+        ctx.restore();
+
+        // Wind Gust visual arrows when triggered
+        if (pidSt.gustTimer > 0) {
+          ctx.strokeStyle = '#B85D19'; ctx.lineWidth = 2.5;
+          for (let g = 0; g < 3; g++) {
+            const gx = 18 + (28 - pidSt.gustTimer) * 4 + g * 12;
+            const gy = 70 + g * 24;
+            ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 34, gy); ctx.stroke();
+          }
+          ctx.fillStyle = '#B85D19'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText('WIND GUST!', 22, 56);
+        }
+
+        // Right Half: Live Step Response Oscilloscope (x: 295..620, y: 38..290)
+        const gx = 295, gy = 38, gw = 325, gh = 248;
+        ctx.fillStyle = '#FAFBFD';
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        // Zero centerline & grid
+        const yOf = (deg) => gy + gh / 2 - (deg / 38) * (gh / 2 - 12);
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx, yOf(0)); ctx.lineTo(gx + gw, yOf(0)); ctx.stroke();
+        ctx.fillStyle = '#526173'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('LIVE PITCH RESPONSE θ(t) vs TARGET', gx + gw / 2, 24);
+        ctx.fillText('Time → (Green Dashed = Setpoint, Blue = Actual)', gx + gw / 2, gy + gh + 20);
+
+        // Target history (green dashed)
+        ctx.strokeStyle = '#16794B'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        pidSt.refHist.forEach((v, i) => {
+          const px = gx + (i / (pidSt.refHist.length - 1)) * gw;
+          const py = yOf(v);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Actual angle trace (blue solid)
+        ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        pidSt.history.forEach((v, i) => {
+          const px = gx + (i / (pidSt.history.length - 1)) * gw;
+          const py = yOf(v);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+      requestAnimationFrame(drawPidFrame);
+    }
+
+    /* ================= LAB 8: SUPERSONIC DE LAVAL ROCKET / JET NOZZLE ================= */
+    const GAMMA = 1.4, R_AIR = 287.0;
+    let nozT = 0;
+    let nozSt = { pr: 16, ar: 2.6, t0: 2400, mt: 1.0, me: 2.48, ve: 1865, peRatio: 0.86, regime: 'design', shockX: -1 };
+
+    function areaMach(M) {
+      const gp1 = GAMMA + 1, gm1 = GAMMA - 1;
+      const term = (2 / gp1) * (1 + (gm1 / 2) * M * M);
+      return (1 / M) * Math.pow(term, gp1 / (2 * gm1));
+    }
+
+    function solveMach(ar, supersonic) {
+      if (ar <= 1.0005) return 1.0;
+      let lo = supersonic ? 1.0005 : 0.005;
+      let hi = supersonic ? 6.5 : 0.9995;
+      for (let i = 0; i < 42; i++) {
+        const mid = 0.5 * (lo + hi);
+        const val = areaMach(mid);
+        if (supersonic) {
+          if (val > ar) hi = mid; else lo = mid;
+        } else {
+          if (val > ar) lo = mid; else hi = mid;
+        }
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function isenP0P(M) {
+      return Math.pow(1 + ((GAMMA - 1) / 2) * M * M, GAMMA / (GAMMA - 1));
+    }
+
+    function nozPreset(kind) {
+      if (kind === 'sub') {
+        document.getElementById('slNozP').value = 1.4;
+        document.getElementById('slNozAr').value = 2.4;
+        document.getElementById('slNozT').value = 900;
+      } else if (kind === 'shock') {
+        document.getElementById('slNozP').value = 2.6;
+        document.getElementById('slNozAr').value = 2.8;
+        document.getElementById('slNozT').value = 1800;
+      } else if (kind === 'design') {
+        document.getElementById('slNozP').value = 16.6;
+        document.getElementById('slNozAr').value = 2.6;
+        document.getElementById('slNozT').value = 2400;
+      } else if (kind === 'under') {
+        document.getElementById('slNozP').value = 30.0;
+        document.getElementById('slNozAr').value = 2.0;
+        document.getElementById('slNozT').value = 3000;
+      }
+      updateNozzle();
+    }
+
+    function updateNozzle() {
+      const pr = parseFloat(document.getElementById('slNozP').value);
+      const ar = parseFloat(document.getElementById('slNozAr').value);
+      const t0 = parseFloat(document.getElementById('slNozT').value);
+      document.getElementById('lblNozP').textContent = pr.toFixed(1);
+      document.getElementById('lblNozAr').textContent = ar.toFixed(2);
+      document.getElementById('lblNozT').textContent = t0 + ' K';
+
+      const mSubExit = solveMach(ar, false);
+      const mSupExit = solveMach(ar, true);
+      const p0PeSubCrit = isenP0P(mSubExit);
+      const p0PeDesign = isenP0P(mSupExit);
+      const shockP2P1 = 1 + (2 * GAMMA / (GAMMA + 1)) * (mSupExit * mSupExit - 1);
+      const p0PeShockAtExit = p0PeDesign / shockP2P1;
+
+      let mt = 1.0, me = mSupExit, peRatio = pr / p0PeDesign, regime = 'design', shockX = -1;
+
+      if (pr < p0PeSubCrit) {
+        // Unchoked subsonic Venturi
+        const meSub = Math.sqrt((2 / (GAMMA - 1)) * (Math.pow(pr, (GAMMA - 1) / GAMMA) - 1));
+        me = Math.min(0.95, meSub);
+        const aStarRatio = areaMach(Math.max(0.05, me));
+        mt = solveMach(Math.max(1.0, aStarRatio / ar), false);
+        peRatio = 1.0;
+        regime = 'subsonic';
+      } else if (pr < p0PeShockAtExit) {
+        // Choked throat + Normal shock wave inside diverging section!
+        mt = 1.0;
+        const frac = (pr - p0PeSubCrit) / Math.max(0.05, p0PeShockAtExit - p0PeSubCrit);
+        shockX = 0.18 + Math.min(0.76, frac * 0.76);
+        me = 0.42 + frac * 0.36;
+        peRatio = 1.0;
+        regime = 'shock';
+      } else {
+        // Fully supersonic exit!
+        mt = 1.0;
+        me = mSupExit;
+        peRatio = pr / p0PeDesign;
+        if (peRatio < 0.90) regime = 'over';
+        else if (peRatio > 1.12) regime = 'under';
+        else regime = 'design';
+      }
+
+      const te = t0 / (1 + ((GAMMA - 1) / 2) * me * me);
+      const ve = me * Math.sqrt(GAMMA * R_AIR * te);
+      nozSt = { pr, ar, t0, mt, me, ve, peRatio, regime, shockX };
+
+      document.getElementById('mNozMt').textContent = mt >= 0.99 ? '1.00 (Choked)' : mt.toFixed(2);
+      document.getElementById('mNozMe').textContent = 'M ' + me.toFixed(2);
+      document.getElementById('mNozVe').textContent = Math.round(ve) + ' m/s';
+      document.getElementById('mNozPr').textContent = peRatio.toFixed(2);
+
+      const st = document.getElementById('nozStatus');
+      const ins = document.getElementById('nozInsight');
+      if (regime === 'subsonic') {
+        st.textContent = 'Unchoked Subsonic Venturi';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Subsonic Venturi:</strong> Chamber pressure is too low to choke the throat (M* = ' + mt.toFixed(2) + ' < 1). The diverging bell actually <em>slows</em> the air back down!';
+      } else if (regime === 'shock') {
+        st.textContent = '⚠ Internal Normal Shock Inside Nozzle!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Normal Shock Wave!</strong> The throat is choked at Mach 1.0, but back pressure is too high—causing a violent standing shock wave inside the nozzle bell that drops flow back to subsonic!';
+      } else if (regime === 'over') {
+        st.textContent = 'Supersonic Over-Expanded (Shock Diamonds!)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Mach Shock Diamonds!</strong> Exit pressure is below ambient (P<sub>e</sub>/P<sub>a</sub> = ' + peRatio.toFixed(2) + '), so outside air pinches the supersonic exhaust plume into glowing diamond shock cells—just like a sea-level rocket launch!';
+      } else if (regime === 'under') {
+        st.textContent = 'Supersonic Under-Expanded (High-Altitude Plume)';
+        st.style.color = 'var(--teal)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>High-Altitude Expansion!</strong> Exhaust exits at higher pressure than outside air (P<sub>e</sub>/P<sub>a</sub> = ' + peRatio.toFixed(2) + '), so the supersonic plume flares outward dramatically—like a rocket climbing toward space!';
+      } else {
+        st.textContent = '✓ Perfectly Expanded Design Supersonic!';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Maximum Thrust Efficiency!</strong> Exit pressure matches ambient air (P<sub>e</sub> ≈ P<sub>a</sub>) at <strong>Mach ' + me.toFixed(2) + '</strong> (' + Math.round(ve) + ' m/s)—zero shock-wave losses!';
+      }
+    }
+
+    function drawNozzleFrame() {
+      if (currentView === 'nozzle') {
+        const c = document.getElementById('nozCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        nozT += 0.14;
+
+        // Top section: Nozzle Geometry (x: 40..360) + Plume (x: 360..610), centered at cy = 104
+        const cy = 104;
+        const xIn = 40, xTh = 170, xEx = 360;
+        const rIn = 58, rTh = 24;
+        const rEx = Math.min(72, rTh * Math.sqrt(nozSt.ar));
+
+        function wallHalfH(x) {
+          if (x <= xTh) {
+            const u = (x - xIn) / (xTh - xIn);
+            return rIn + (rTh - rIn) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+          } else {
+            const u = (x - xTh) / (xEx - xTh);
+            return rTh + (rEx - rTh) * Math.pow(u, 0.85);
+          }
+        }
+
+        // Fill interior flow gradient (blue subsonic -> yellow throat -> orange/red supersonic)
+        const grad = ctx.createLinearGradient(xIn, 0, xEx, 0);
+        grad.addColorStop(0, '#DBEAFE');
+        if (nozSt.regime === 'subsonic') {
+          grad.addColorStop(0.45, '#93C5FD');
+          grad.addColorStop(1, '#DBEAFE');
+        } else if (nozSt.regime === 'shock') {
+          const sxFrac = (xTh + nozSt.shockX * (xEx - xTh) - xIn) / (xEx - xIn);
+          grad.addColorStop(0.41, '#FDE68A');
+          grad.addColorStop(Math.max(0.45, sxFrac - 0.02), '#FB923C');
+          grad.addColorStop(Math.min(0.98, sxFrac + 0.03), '#93C5FD');
+          grad.addColorStop(1, '#BFDBFE');
+        } else {
+          grad.addColorStop(0.41, '#FDE68A');
+          grad.addColorStop(0.72, '#FB923C');
+          grad.addColorStop(1, '#EF4444');
+        }
+
+        ctx.beginPath();
+        for (let x = xIn; x <= xEx; x += 4) {
+          const y = cy - wallHalfH(x);
+          if (x === xIn) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let x = xEx; x >= xIn; x -= 4) ctx.lineTo(x, cy + wallHalfH(x));
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Exhaust Plume outside nozzle (x: 360..615)
+        const plumeEnd = 615;
+        const flare = nozSt.regime === 'under' ? 1.42 : nozSt.regime === 'over' ? 0.72 : 1.02;
+        const pGrad = ctx.createLinearGradient(xEx, 0, plumeEnd, 0);
+        if (nozSt.regime === 'subsonic' || nozSt.regime === 'shock') {
+          pGrad.addColorStop(0, 'rgba(147, 197, 253, 0.55)');
+          pGrad.addColorStop(1, 'rgba(147, 197, 253, 0.0)');
+        } else {
+          pGrad.addColorStop(0, 'rgba(249, 115, 22, 0.72)');
+          pGrad.addColorStop(0.55, 'rgba(251, 191, 36, 0.42)');
+          pGrad.addColorStop(1, 'rgba(251, 191, 36, 0.0)');
+        }
+        ctx.beginPath();
+        ctx.moveTo(xEx, cy - rEx);
+        ctx.quadraticCurveTo(xEx + 110, cy - rEx * flare, plumeEnd, cy - rEx * flare * 0.85);
+        ctx.lineTo(plumeEnd, cy + rEx * flare * 0.85);
+        ctx.quadraticCurveTo(xEx + 110, cy + rEx * flare, xEx, cy + rEx);
+        ctx.closePath();
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+
+        // Mach Shock Diamonds in supersonic plume (especially prominent when over/under expanded)
+        if (nozSt.regime === 'over' || nozSt.regime === 'under') {
+          const numD = 4;
+          for (let d = 0; d < numD; d++) {
+            const dx = xEx + 24 + d * 56;
+            const dw = 22 - d * 2;
+            const dh = Math.max(10, rEx * 0.55 * (1 - d * 0.14));
+            ctx.fillStyle = `rgba(255, 250, 220, ${0.78 - d * 0.16})`;
+            ctx.strokeStyle = `rgba(234, 88, 12, ${0.65 - d * 0.12})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(dx - dw, cy); ctx.lineTo(dx, cy - dh); ctx.lineTo(dx + dw, cy); ctx.lineTo(dx, cy + dh);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
+
+        // Animated flow particles accelerating through nozzle
+        const speedMult = nozSt.regime === 'subsonic' ? 1.4 : 2.8;
+        for (let row = -2; row <= 2; row++) {
+          for (let k = 0; k < 5; k++) {
+            const u = ((nozT * 0.06 * speedMult + k * 0.2 + (row + 2) * 0.03) % 1);
+            const px = xIn + u * (plumeEnd - xIn - 20);
+            const hh = px <= xEx ? wallHalfH(px) : rEx * (1 + ((px - xEx) / 255) * (flare - 1));
+            const py = cy + (row / 2.6) * hh * 0.85;
+            ctx.fillStyle = px < xTh ? '#1D5CD6' : (nozSt.regime === 'subsonic' ? '#2563EB' : '#FFFFFF');
+            ctx.beginPath(); ctx.arc(px, py, 2.7, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Internal Normal Shock Wave line if present
+        if (nozSt.regime === 'shock' && nozSt.shockX > 0) {
+          const sx = xTh + nozSt.shockX * (xEx - xTh);
+          const sh = wallHalfH(sx);
+          ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(sx, cy - sh + 2); ctx.lineTo(sx, cy + sh - 2); ctx.stroke();
+          ctx.fillStyle = '#DC2626'; ctx.font = '700 11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('NORMAL SHOCK', sx, cy - sh - 8);
+        }
+
+        // Nozzle metallic walls
+        ctx.strokeStyle = '#132030'; ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        for (let x = xIn; x <= xEx; x += 4) {
+          const y = cy - wallHalfH(x);
+          if (x === xIn) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        for (let x = xIn; x <= xEx; x += 4) {
+          const y = cy + wallHalfH(x);
+          if (x === xIn) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Throat Marker Line
+        ctx.strokeStyle = 'rgba(19, 32, 48, 0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xTh, 24); ctx.lineTo(xTh, 184); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#132030'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('CHAMBER', 90, 24);
+        ctx.fillText('THROAT (A*)', xTh, 20);
+        ctx.fillText('DIVERGING BELL', 270, 24);
+        ctx.fillText('EXHAUST PLUME', 490, 24);
+
+        // Bottom Axial Mach Number Profile Plot (x: 40..360 aligned right under nozzle!)
+        const pyTop = 205, pyBot = 308, pyH = pyBot - pyTop;
+        ctx.fillStyle = '#FAFBFD'; ctx.fillRect(xIn, pyTop, xEx - xIn, pyH);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.strokeRect(xIn, pyTop, xEx - xIn, pyH);
+
+        // Mach = 1.0 sonic reference line
+        const yM = (m) => pyBot - Math.min(pyH - 6, (m / 3.6) * (pyH - 10));
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(xIn, yM(1.0)); ctx.lineTo(xEx, yM(1.0)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#B85D19'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText('M = 1.0 (Sonic)', xEx + 8, yM(1.0) + 3);
+        ctx.fillStyle = '#1D5CD6';
+        ctx.fillText('Blue Curve = Local Mach M(x)', xEx + 8, pyTop + 18);
+        ctx.fillStyle = '#526173';
+        ctx.fillText('Exit Mach: ' + nozSt.me.toFixed(2), xEx + 8, pyTop + 36);
+        ctx.fillText('Thrust Vel: ' + Math.round(nozSt.ve) + ' m/s', xEx + 8, pyTop + 54);
+
+        // Plot Mach(x) along nozzle axis
+        ctx.strokeStyle = '#1D5CD6'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let x = xIn; x <= xEx; x += 4) {
+          const localAr = Math.pow(wallHalfH(x) / rTh, 2);
+          let mLoc;
+          if (nozSt.regime === 'subsonic') {
+            const subScale = nozSt.mt / 1.0;
+            mLoc = solveMach(Math.max(1.0, localAr), false) * subScale;
+          } else if (x <= xTh) {
+            mLoc = solveMach(Math.max(1.0, localAr), false);
+          } else if (nozSt.regime === 'shock' && x > xTh + nozSt.shockX * (xEx - xTh)) {
+            mLoc = Math.max(0.35, nozSt.me * (1.15 - 0.15 * ((x - xTh) / (xEx - xTh))));
+          } else {
+            mLoc = solveMach(Math.max(1.0, localAr), true);
+          }
+          const yy = yM(mLoc);
+          if (x === xIn) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      }
+      requestAnimationFrame(drawNozzleFrame);
+    }
+
     /* ================= CLASSROOM 2-TEAM ENGINEERING QUIZ BATTLE ================= */
     const Q_BANK = [
       { cat: 'aero', q: 'What happens to Lift when an airfoil pitches past its critical stall angle (~15°)?', opts: ['Lift drops sharply', 'Lift doubles', 'Drag hits zero', 'Airspeed triples'], ans: 'Lift drops sharply' },
@@ -1765,6 +2454,10 @@
       { cat: 'aero', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
       { cat: 'aero', q: 'Why do engineers shift natural frequency away from motor RPM?', opts: ['Avoid resonance', 'Increase noise', 'Waste less paint', 'Slow the motor'], ans: 'Avoid resonance' },
       { cat: 'aero', q: 'A Triphibian UAV is designed to operate across which three media?', opts: ['Air, Land & Water', 'Air, Space & Ice', 'Oil, Gas & Steam', 'Sand, Mud & Snow'], ans: 'Air, Land & Water' },
+      { cat: 'aero', q: 'In a Drone PID flight controller, which term acts like a shock absorber to damp oscillation?', opts: ['Derivative (Kd)', 'Proportional (Kp)', 'Integral (Ki)', 'Gravity bias'], ans: 'Derivative (Kd)' },
+      { cat: 'aero', q: 'Which PID gain eliminates steady-state pitch/altitude sag caused by constant wind?', opts: ['Integral (Ki)', 'Derivative (Kd)', 'Zero gain', 'Friction'], ans: 'Integral (Ki)' },
+      { cat: 'aero', q: 'When a De Laval rocket nozzle is choked, what is the Mach number right at the throat?', opts: ['Mach 1.0', 'Mach 0.0', 'Mach 3.0', 'Mach 0.5'], ans: 'Mach 1.0' },
+      { cat: 'aero', q: 'To accelerate supersonic exhaust (M > 1) even faster, a rocket nozzle must:', opts: ['Diverge (widen)', 'Converge (narrow)', 'Stay completely flat', 'Close shut'], ans: 'Diverge (widen)' },
       { cat: 'circuits', q: 'A 12V battery powers a 4Ω resistor. What is the current?', opts: ['3 A', '48 A', '0.33 A', '8 A'], ans: '3 A' },
       { cat: 'circuits', q: 'Two 10Ω resistors in PARALLEL have an equivalent resistance of:', opts: ['5 Ω', '20 Ω', '10 Ω', '100 Ω'], ans: '5 Ω' },
       { cat: 'circuits', q: 'Electrical Power (P) is given by which formula?', opts: ['V × I', 'V / I', 'I / R', 'V + I'], ans: 'V × I' },
@@ -1887,10 +2580,14 @@
     updateSigStats();
     updateAero();
     updateMre();
+    updatePidParams(false);
+    updateNozzle();
     drawCircuitFrame();
     drawSignalFrame();
     drawAeroFrame();
     drawMreFrame();
+    drawPidFrame();
+    drawNozzleFrame();
   </script>
 </body>
 </html>
