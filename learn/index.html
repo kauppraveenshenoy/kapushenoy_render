@@ -550,32 +550,55 @@
       gap: 10px;
     }
     .domain-tabs {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
     }
+    .dom-glide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 0;
+      width: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s ease, background-color 0.25s ease, opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+    }
     .dom-tab {
+      position: relative;
+      z-index: 2;
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 700;
       padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.85);
       color: var(--muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.14s ease;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
     .dom-tab:hover { border-color: var(--ink); color: var(--ink); }
     .dom-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
     .dom-tab[data-dom="vib"].active { background: var(--amber); border-color: var(--amber); color: #FFFFFF; }
-    .dom-tab[data-dom="aero"].active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
-    .dom-tab[data-dom="core"].active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .dom-tab[data-dom="aero"].active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .dom-tab[data-dom="elec"].active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+    .dom-tab[data-dom="mech"].active { background: var(--violet); border-color: var(--violet); color: #FFFFFF; }
     .dom-tab[data-dom="battle"] { border-color: #FECDD3; color: var(--coral); background: var(--coral-soft); }
     .dom-tab[data-dom="battle"].active { background: var(--coral); border-color: var(--coral); color: #FFFFFF; }
+    .domain-tabs.glide-on .dom-tab.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #FFFFFF;
+    }
 
     .sublab-bar {
       max-width: 1120px;
@@ -888,7 +911,8 @@
   <!-- ==================== CATEGORIZED DISCIPLINE TAB BAR ==================== -->
   <div class="domain-bar-wrap">
     <div class="domain-bar">
-      <div class="domain-tabs" role="tablist" aria-label="Engineering Disciplines">
+      <div class="domain-tabs" id="domainTabs" role="tablist" aria-label="Engineering Disciplines">
+        <span class="dom-glide" id="domTabGlide" aria-hidden="true"></span>
         <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (96)</button>
         <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (10)</button>
         <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautical (30)</button>
@@ -3663,9 +3687,30 @@
       }
     }
 
+    function syncDomTabGlide() {
+      const wrap = document.getElementById('domainTabs');
+      const glide = document.getElementById('domTabGlide');
+      const active = wrap ? wrap.querySelector('.dom-tab.active') : null;
+      if (!wrap || !glide || !active) return;
+      const colors = {
+        all: '#0F172A', vib: '#D97706', aero: '#1D4ED8',
+        elec: '#0D9488', mech: '#7C3AED', battle: '#E11D48'
+      };
+      wrap.classList.add('glide-on');
+      glide.style.opacity = '1';
+      glide.style.width = active.offsetWidth + 'px';
+      glide.style.height = active.offsetHeight + 'px';
+      glide.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      glide.style.backgroundColor = colors[active.dataset.dom] || '#0F172A';
+    }
+    window.syncDomTabGlide = syncDomTabGlide;
+    window.addEventListener('resize', syncDomTabGlide);
+    requestAnimationFrame(syncDomTabGlide);
+
     function selectDomain(dom) {
       currentDomain = dom;
       document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
+      syncDomTabGlide();
       showView('hub', true);
       const ey = document.getElementById('hubEyebrow');
       const hd = document.getElementById('hubHeading');
@@ -3701,6 +3746,7 @@
         const dom = v === 'hub' ? 'all' : (VIEW_TO_DOMAIN[v] || 'all');
         currentDomain = dom;
         document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
+        syncDomTabGlide();
         if (v === 'hub') {
           const bBanner = document.getElementById('hubBattleBanner');
           if (bBanner) bBanner.style.display = 'flex';

@@ -346,3 +346,82 @@ footer.site-footer {
   nav.site-nav > a { padding: 5px 9px; font-size: 0.81rem; }
   .nav-dropdown-panel { right: 0; min-width: 210px; }
 }
+
+/* =========================================================================
+   Minimalist Motion, Micro-3D Spotlight Tilt & Tactile Polish
+   ========================================================================= */
+.science-watermark svg {
+  will-change: transform;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* React Bits-inspired Radial Cursor Spotlight + Subtle 3D Tilt */
+.card, .portrait-card, .lab-card, .stat-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.card::after, .portrait-card::after, .lab-card::after, .stat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--spot-o, 0);
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(29, 78, 216, 0.085),
+    rgba(13, 148, 136, 0.04) 42%,
+    transparent 72%
+  );
+  transition: opacity 0.28s ease;
+  z-index: 1;
+}
+.card > *, .portrait-card > *, .lab-card > *, .stat-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* KokonutUI-inspired Tactile Shimmer on Primary Buttons */
+.btn-primary, .btn.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-primary::before, .btn.primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-primary:hover::before, .btn.primary:hover::before {
+  left: 145%;
+}
+.btn-primary:active, .btn.primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Soft Scroll-Triggered Entrance Reveal */
+.ks-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ks-reveal.ks-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.45s ease, transform 0.14s ease-out, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .card::after, .portrait-card::after, .lab-card::after, .stat-card::after { display: none !important; }
+  .btn-primary::before, .btn.primary::before { display: none !important; }
+}

@@ -140,4 +140,156 @@
   // 3. Auto-fill footer copyright year
   const yr = document.getElementById('year');
   if (yr) yr.textContent = new Date().getFullYear();
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+  // 4. Anime.js-inspired Blueprint SVG Line-Drawing + Subtle Scroll Parallax
+  if (!reduceMotion) {
+    const svg = wm.querySelector('svg');
+    if (svg) {
+      const solidStrokes = svg.querySelectorAll('path:not([stroke-dasharray]), line:not([stroke-dasharray]), ellipse:not([stroke-dasharray]), polygon:not([stroke-dasharray])');
+      solidStrokes.forEach((el, idx) => {
+        try {
+          if (typeof el.getTotalLength !== 'function') return;
+          const len = el.getTotalLength();
+          if (!len || !isFinite(len) || len < 8) return;
+          el.style.strokeDasharray = `${len}`;
+          el.style.strokeDashoffset = `${len}`;
+          el.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            {
+              duration: 1350,
+              delay: Math.min(idx * 26, 700),
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards'
+            }
+          ).onfinish = () => {
+            el.style.strokeDasharray = '';
+            el.style.strokeDashoffset = '';
+          };
+        } catch (_) {}
+      });
+
+      // Quiet scroll parallax depth on watermark
+      let pTick = false;
+      window.addEventListener('scroll', () => {
+        if (pTick) return;
+        pTick = true;
+        requestAnimationFrame(() => {
+          const shift = Math.min(48, window.scrollY * 0.045);
+          svg.style.transform = `translate3d(0, ${-shift.toFixed(1)}px, 0)`;
+          pTick = false;
+        });
+      }, { passive: true });
+    }
+  }
+
+  // 5. React Bits-style Micro-3D Perspective Tilt + Radial Cursor Spotlight (delegated)
+  if (!reduceMotion && finePointer) {
+    const TILT_SEL = '.card, .portrait-card, .lab-card, .stat-card';
+    let activeCard = null;
+
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target && e.target.closest ? e.target.closest(TILT_SEL) : null;
+      if (activeCard && activeCard !== card) {
+        activeCard.style.transform = '';
+        activeCard.style.setProperty('--spot-o', '0');
+        activeCard = null;
+      }
+      if (!card) return;
+      activeCard = card;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const px = (x / rect.width) - 0.5;
+      const py = (y / rect.height) - 0.5;
+      const maxDeg = card.classList.contains('portrait-card') ? 4.2 : 2.8;
+      const rx = (-py * maxDeg * 2).toFixed(2);
+      const ry = (px * maxDeg * 2).toFixed(2);
+      card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+      card.style.setProperty('--my', `${y.toFixed(1)}px`);
+      card.style.setProperty('--spot-o', '1');
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      if (activeCard) {
+        activeCard.style.transform = '';
+        activeCard.style.setProperty('--spot-o', '0');
+        activeCard = null;
+      }
+    });
+  }
+
+  // 6. Smooth Spring-Eased Stat Number Counters (.stat-num)
+  function animateStatCounters() {
+    const nums = document.querySelectorAll('.stat-num');
+    if (!nums.length) return;
+
+    const runCounter = (el) => {
+      if (el.dataset.counted) return;
+      el.dataset.counted = '1';
+      const raw = (el.textContent || '').trim();
+      const match = raw.match(/^(\d+)(.*)$/);
+      if (!match) return;
+      const target = parseInt(match[1], 10);
+      const suffix = match[2] || '';
+      if (reduceMotion || target <= 1) { el.textContent = target + suffix; return; }
+      const dur = Math.min(1150, 520 + target * 7);
+      const start = performance.now();
+      const step = (now) => {
+        const u = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - u, 3);
+        el.textContent = Math.round(target * eased) + suffix;
+        if (u < 1) requestAnimationFrame(step);
+        else el.textContent = target + suffix;
+      };
+      el.textContent = '0' + suffix;
+      requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            runCounter(en.target);
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      nums.forEach((el) => io.observe(el));
+    } else {
+      nums.forEach(runCounter);
+    }
+  }
+
+  // 7. Clean Staggered Scroll Reveals (.card, .drawer, .sec-drawer)
+  function initScrollReveals() {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    const targets = document.querySelectorAll('.grid > .card, .accordion-stack > .drawer, .lower-drawers > .sec-drawer');
+    if (!targets.length) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('ks-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+    targets.forEach((el, i) => {
+      el.classList.add('ks-reveal');
+      el.style.transitionDelay = `${Math.min((i % 6) * 55, 240)}ms`;
+      io.observe(el);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { animateStatCounters(); initScrollReveals(); });
+  } else {
+    animateStatCounters();
+    initScrollReveals();
+  }
 })();

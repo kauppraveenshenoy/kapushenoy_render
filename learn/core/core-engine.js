@@ -542,6 +542,7 @@ window.CORE_BY_ID = {};
     }
     // Highlight the lab's exact discipline tab (aero / elec / mech)
     document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === lab.cat));
+    if (typeof window.syncDomTabGlide === 'function') window.syncDomTabGlide();
     const lbl = document.getElementById('labSwitchLabel');
     if (lbl) lbl.textContent = `${lab.code}. ${lab.title.slice(0, 18)} ▾`;
 
