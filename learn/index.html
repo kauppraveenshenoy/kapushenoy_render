@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
-  <meta name="description" content="24 interactive engineering visual labs — 10 Vibrations & Smart Materials (MRE) labs, 10 Aeronautics & Control labs, plus Circuits, Beams, Fourier, Calculus & a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
+  <meta name="description" content="80 interactive engineering visual labs — 10 Vibrations & Smart Materials (MRE), 10 Aeronautics & Control, and 60 Core Engineering labs (20 Aeronautical, 20 Electronics, 20 Mechanical) plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -680,6 +680,67 @@
     .theory-card ul { padding-left: 17px; margin-top: 6px; }
     .theory-card li { margin-bottom: 5px; }
 
+    /* Core 60-Lab Catalog Toolbar */
+    .core-catalog-wrap {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .core-catalog-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .core-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .core-subtab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .core-subtab:hover { color: var(--ink); border-color: #CBD5E1; }
+    .core-subtab.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .core-subtab[data-ccat="aero"].active { background: var(--cobalt); border-color: var(--cobalt); }
+    .core-subtab[data-ccat="elec"].active { background: var(--teal); border-color: var(--teal); }
+    .core-subtab[data-ccat="mech"].active { background: var(--amber); border-color: var(--amber); }
+    .core-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .core-search {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      min-width: 220px;
+      outline: none;
+    }
+    .core-search:focus { border-color: var(--cobalt); box-shadow: 0 0 0 3px var(--cobalt-soft); }
+    .core-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
     @media (max-width: 960px) {
       .lab-split { grid-template-columns: 1fr; }
       .battle-grid { grid-template-columns: 1fr 1fr; }
@@ -721,7 +782,7 @@
         <details class="nav-dropdown" id="labSwitchMenu">
           <summary id="labSwitchLabel">Switch Lab &#9662;</summary>
           <div class="nav-dropdown-panel">
-            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 24 Labs (Hub) <span>Overview</span></button>
+            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 80 Labs (Hub) <span>Overview</span></button>
             <div class="nav-dropdown-label">Vibrations &amp; Smart MREs (10)</div>
             <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Suspension</span></button>
             <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>Taipei 101</span></button>
@@ -744,11 +805,11 @@
             <button class="lab-nav-item" data-v="splane" onclick="showView('splane')">22. S-Plane Poles &amp; Step <span>Control</span></button>
             <button class="lab-nav-item" data-v="bode" onclick="showView('bode')">23. Bode Gain &amp; Phase Margin <span>FBW Delay</span></button>
             <button class="lab-nav-item" data-v="lqr" onclick="showView('lqr')">24. Rocket Landing LQR <span>TVC Control</span></button>
-            <div class="nav-dropdown-label">Core Engineering</div>
-            <button class="lab-nav-item" data-v="circuits" onclick="showView('circuits')">01. Live Circuit Sandbox <span>Ohm's Law</span></button>
-            <button class="lab-nav-item" data-v="beam" onclick="showView('beam')">02. Beam Bending &amp; BMD <span>Statics</span></button>
-            <button class="lab-nav-item" data-v="signals" onclick="showView('signals')">03. Fourier Oscilloscope <span>Waves</span></button>
-            <button class="lab-nav-item" data-v="calculus" onclick="showView('calculus')">04. Calculus Alive <span>Slope/Area</span></button>
+            <div class="nav-dropdown-label">Core Engineering Studio (60)</div>
+            <button class="lab-nav-item" data-v="core-aero" onclick="selectDomain('core'); setCoreHubFilter('aero');">Aeronautical Core (20) <span>AE01–20</span></button>
+            <button class="lab-nav-item" data-v="core-elec" onclick="selectDomain('core'); setCoreHubFilter('elec');">Electronics Core (20) <span>EL01–20</span></button>
+            <button class="lab-nav-item" data-v="core-mech" onclick="selectDomain('core'); setCoreHubFilter('mech');">Mechanical Core (20) <span>ME01–20</span></button>
+            <button class="lab-nav-item" data-v="calculus" onclick="showView('calculus')">Bonus: Calculus Alive <span>Math</span></button>
             <div class="nav-dropdown-label">Classroom Smartboard</div>
             <button class="lab-nav-item" data-v="battle" onclick="showView('battle')" style="color:var(--coral);">&#9889; 2-Team Quiz Battle <span>Live</span></button>
           </div>
@@ -762,10 +823,10 @@
   <div class="domain-bar-wrap">
     <div class="domain-bar">
       <div class="domain-tabs" role="tablist" aria-label="Engineering Lab Categories">
-        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (24)</button>
+        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (80)</button>
         <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (10)</button>
         <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (10)</button>
-        <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (4)</button>
+        <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (60)</button>
         <button class="dom-tab" data-dom="battle" onclick="showView('battle')">&#9889; Class Battle</button>
       </div>
     </div>
@@ -777,16 +838,17 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Control, Core Engineering &middot; 24 Interactive Visual Labs</div>
+          <div class="eyebrow" id="hubEyebrow">Vibrations (10) &middot; Aeronautics &amp; Control (10) &middot; Core Engineering (60) &middot; 80 Visual Labs</div>
           <h1 id="hubHeading">Engineering Made Simple</h1>
           <p id="hubSummary">
-            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
+            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (60: 20 Aero, 20 Electronics, 20 Mechanical)</strong>—to launch live animated rigs with hover-interactive graphs, multi-parameter controls, and industrial theory.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Vibrations (10) &rarr;</button>
-          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#BFDBFE;color:var(--blue);" onclick="selectDomain('aero')">Aero &amp; Control (10) &rarr;</button>
-          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Class Battle</button>
+          <button class="btn primary" style="padding:11px 16px;font-size:0.88rem;" onclick="selectDomain('vib')">Vibrations (10) &rarr;</button>
+          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#BFDBFE;color:var(--blue);" onclick="selectDomain('aero')">Aero &amp; Control (10) &rarr;</button>
+          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#A7F3D0;color:var(--teal);" onclick="selectDomain('core')">Core Engineering (60) &rarr;</button>
+          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Battle</button>
         </div>
       </div>
 
@@ -971,42 +1033,6 @@
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
 
-        <button class="lab-card" data-hubcat="core" onclick="showView('circuits')">
-          <div>
-            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Electrical &middot; Lab 01</span>
-            <h2>Live Circuit Sandbox</h2>
-            <p>Watch electrons flow faster as voltage rises, compare Series vs. Parallel bulbs, and see Ohm's Law &amp; Power in real time.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="core" onclick="showView('beam')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Mechanics &middot; Lab 02</span>
-            <h2>Beam Bending &amp; Load Lab</h2>
-            <p>Slide a heavy load across a bridge beam to see support reactions, beam sag, Bending Moment Diagram, and Factor of Safety update live.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="core" onclick="showView('signals')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Signals &middot; Lab 03</span>
-            <h2>Wave &amp; Fourier Oscilloscope</h2>
-            <p>Tune amplitude &amp; frequency, add odd harmonics to watch a sine wave morph into a square wave, and test a live noise filter.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="core" onclick="showView('calculus')">
-          <div>
-            <span class="tag" style="background:var(--green-soft);color:var(--green);">Engineering Math &middot; Lab 04</span>
-            <h2>Calculus Alive: Slope &amp; Area</h2>
-            <p>Slide a tangent line across engineering curves to feel derivatives (dy/dx), and increase Riemann rectangles to watch integrals converge.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
         <button class="lab-card" data-hubcat="battle" style="border-color:#F4B9BA;" onclick="showView('battle')">
           <div>
             <span class="tag" style="background:var(--red-soft);color:var(--red);">Live Smartboard Mode &middot; 2 Teams</span>
@@ -1015,6 +1041,19 @@
           </div>
           <span class="card-go" style="color:var(--red);">Launch Classroom Battle &rarr;</span>
         </button>
+      </div>
+
+      <!-- 60-Lab Core Engineering Studio Catalog (20 Aeronautical + 20 Electronics + 20 Mechanical) -->
+      <div class="core-catalog-wrap" id="coreCatalogWrap">
+        <div class="core-subtabs">
+          <button class="core-subtab active" data-corecat="all" onclick="setCoreHubFilter('all')">All Core (60)</button>
+          <button class="core-subtab" data-corecat="aero" onclick="setCoreHubFilter('aero')">Aeronautical (20)</button>
+          <button class="core-subtab" data-corecat="elec" onclick="setCoreHubFilter('elec')">Electronics (20)</button>
+          <button class="core-subtab" data-corecat="mech" onclick="setCoreHubFilter('mech')">Mechanical (20)</button>
+          <input type="search" id="coreSearchInput" class="core-search" placeholder="Search 60 core labs (e.g., MOSFET, Mohr, Pelton, Rocket, Buck)..." oninput="setCoreHubSearch(this.value)">
+          <span class="core-count" id="coreCatalogCount">Showing 60 of 60 Core Labs</span>
+        </div>
+        <div class="hub-grid" id="coreCatalogGrid"></div>
       </div>
     </div>
   </section>
@@ -3516,6 +3555,66 @@
     </div>
   </section>
 
+  <!-- ==================== CORE ENGINEERING 60-LAB INTERACTIVE STUDIO VIEW ==================== -->
+  <section id="view-corestudio" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow" id="csEyebrow">AE01 &middot; Core Aeronautical Engineering</div>
+          <h1 id="csTitle">Core Engineering Studio Lab</h1>
+          <p id="csSubtitle">Adjust multi-parameter engineering controls, hover over live calibrated curves to inspect exact numerical coordinates, and toggle Auto-Sweep.</p>
+        </div>
+        <div class="toggle-row" id="csPresets" style="margin:0;"></div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Core Lab View Mode">
+              <button class="vs-btn active" id="btnCsApp" onclick="setCoreViewMode('app')">Real-World Application</button>
+              <button class="vs-btn" id="btnCsSch" onclick="setCoreViewMode('sch')">Engineering Schematic</button>
+            </div>
+            <span id="csStatus" style="color:var(--green);">&#10003; Live Simulation Active</span>
+          </div>
+          <canvas id="coreCanvas" class="sim-canvas vib-stage" width="740" height="400" title="Hover over graphs for live coordinate inspection"></canvas>
+          <div class="app-legend-strip" id="csLegend"></div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label" id="csML_0">Metric 1</div><div class="metric-val" id="csMV_0">—</div></div>
+            <div class="metric"><div class="metric-label" id="csML_1">Metric 2</div><div class="metric-val" id="csMV_1">—</div></div>
+            <div class="metric"><div class="metric-label" id="csML_2">Metric 3</div><div class="metric-val" id="csMV_2">—</div></div>
+            <div class="metric"><div class="metric-label" id="csML_3">Metric 4</div><div class="metric-val" id="csMV_3">—</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span id="csControlsTitle">Engineering Parameters</span></div>
+          <div id="csMainControls"></div>
+          <details class="adv-drawer" id="csAdvDrawer">
+            <summary id="csAdvSummary"><span>Advanced Parameters</span> <span>&#9662;</span></summary>
+            <div class="adv-body" id="csAdvControls"></div>
+          </details>
+          <div class="formula-bar">
+            <span id="csFormulaStatic">Governing Physics</span>
+            <span class="formula-live" id="csLiveEq">Live substituted formula values</span>
+          </div>
+          <div class="callout good" id="csInsight">Interactive engineering insight updates live as you tune parameters.</div>
+        </div>
+      </div>
+
+      <details class="theory-drawer" id="csTheoryDrawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" id="csTheoryDot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint" id="csTheoryHint">Industrial Applications &amp; Engineering Standards</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid" id="csTheoryGrid"></div>
+      </details>
+    </div>
+  </section>
+
   <!-- ==================== 2-TEAM CLASSROOM ENGINEERING BATTLE ==================== -->
   <section id="view-battle" class="view">
     <div class="battle-wrap">
@@ -3674,16 +3773,11 @@
         ]
       },
       core: {
-        label: 'Core Engineering',
-        eyebrow: 'Electrical, Structural Mechanics, Signals & Engineering Math · 4 Interactive Labs',
-        heading: 'Core Engineering Fundamentals',
-        summary: 'Build intuition for Series vs. Parallel circuits, beam bending moment diagrams, Fourier harmonic synthesis, and live derivative slopes & Riemann integrals.',
-        items: [
-          { id: 'circuits', name: 'Live Circuits' },
-          { id: 'beam', name: 'Beam Bending & BMD' },
-          { id: 'signals', name: 'Fourier Oscilloscope' },
-          { id: 'calculus', name: 'Calculus Alive' }
-        ]
+        label: 'Core Engineering (60)',
+        eyebrow: 'Aeronautical (20) · Electronics (20) · Mechanical (20) · 60 Multi-Parameter Visual Labs',
+        heading: 'Core Engineering Studio (60 Experiments)',
+        summary: 'Sixty deeply interactive multi-parameter simulators across Aeronautical, Electronics, and Mechanical Engineering—each featuring live phosphor-glow graphs, hover crosshair coordinate readouts, auto-sweep, and industrial design dossiers.',
+        items: []
       }
     };
 
@@ -3692,7 +3786,7 @@
       baseiso: 'vib', beat: 'vib', whirl: 'vib', coulomb: 'vib', torsion: 'vib',
       aero: 'aero', pid: 'aero', nozzle: 'aero', breguet: 'aero', oblique: 'aero',
       longstab: 'aero', coax: 'aero', splane: 'aero', bode: 'aero', lqr: 'aero',
-      circuits: 'core', beam: 'core', signals: 'core', calculus: 'core',
+      circuits: 'core', beam: 'core', signals: 'core', calculus: 'core', corestudio: 'core',
       battle: 'battle'
     };
 
@@ -3702,7 +3796,7 @@
       const bar = document.getElementById('sublabBar');
       if (!bar) return;
       const cfg = DOMAIN_LABS[dom];
-      if (!cfg) {
+      if (!cfg || !cfg.items || !cfg.items.length) {
         bar.classList.remove('show');
         bar.innerHTML = '';
         return;
@@ -3722,13 +3816,15 @@
         const c = card.dataset.hubcat;
         card.style.display = (dom === 'all' || c === dom) ? 'flex' : 'none';
       });
+      const coreWrap = document.getElementById('coreCatalogWrap');
+      if (coreWrap) coreWrap.style.display = (dom === 'all' || dom === 'core') ? 'block' : 'none';
       const ey = document.getElementById('hubEyebrow');
       const hd = document.getElementById('hubHeading');
       const sm = document.getElementById('hubSummary');
       if (dom === 'all') {
-        if (ey) ey.textContent = 'Vibrations, Aeronautics & Control, Core Engineering · 24 Interactive Visual Labs';
+        if (ey) ey.textContent = 'Vibrations (10) · Aeronautics & Control (10) · Core Engineering (60) · 80 Visual Labs';
         if (hd) hd.textContent = 'Engineering Made Simple';
-        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
+        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (60: 20 Aero, 20 Electronics, 20 Mechanical)</strong>—to launch live animated rigs with hover-interactive graphs, multi-parameter controls, and industrial theory.';
       } else if (DOMAIN_LABS[dom]) {
         if (ey) ey.textContent = DOMAIN_LABS[dom].eyebrow;
         if (hd) hd.textContent = DOMAIN_LABS[dom].heading;
@@ -3739,6 +3835,7 @@
 
     function showView(v, keepDomain) {
       currentView = v;
+      window.currentView = v;
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
       document.querySelectorAll('.lab-nav-item').forEach(btn => {
@@ -3753,6 +3850,8 @@
         document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
         if (v === 'hub') {
           document.querySelectorAll('.lab-card[data-hubcat]').forEach(c => { c.style.display = 'flex'; });
+          const coreWrap = document.getElementById('coreCatalogWrap');
+          if (coreWrap) coreWrap.style.display = 'block';
         }
         renderSublabBar(dom, v);
       }
@@ -10089,6 +10188,17 @@
     drawSPlaneFrame();
     drawBodeFrame();
     drawLqrFrame();
+    window.currentView = currentView;
+    window.drawLiveScope = drawLiveScope;
+    window.playTone = playTone;
+    window.showView = showView;
+  </script>
+  <script src="./core/core-engine.js"></script>
+  <script src="./core/core-aero.js"></script>
+  <script src="./core/core-elec.js"></script>
+  <script src="./core/core-mech.js"></script>
+  <script>
+    if (typeof window.renderCoreHubGrid === 'function') window.renderCoreHubGrid();
   </script>
   <footer class="site-footer">
     <div class="site-footer-inner">
