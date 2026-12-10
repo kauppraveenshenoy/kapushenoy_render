@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
-  <meta name="description" content="12 interactive engineering visual labs — including a 5-lab Vibrations & Smart Materials (MRE) suite, Aeronautics, Flight Control, Propulsion, Circuits, Beams, Fourier & Calculus — plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
+  <meta name="description" content="17 interactive engineering visual labs — including a 10-lab Vibrations & Smart Materials (MRE) suite, Aeronautics, Flight Control, Propulsion, Circuits, Beams, Fourier & Calculus — plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -721,13 +721,18 @@
         <details class="nav-dropdown" id="labSwitchMenu">
           <summary id="labSwitchLabel">Switch Lab &#9662;</summary>
           <div class="nav-dropdown-panel">
-            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 12 Labs (Hub) <span>Overview</span></button>
-            <div class="nav-dropdown-label">Vibrations &amp; Smart MREs</div>
-            <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Vibrations</span></button>
-            <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>TMD</span></button>
+            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 17 Labs (Hub) <span>Overview</span></button>
+            <div class="nav-dropdown-label">Vibrations &amp; Smart MREs (10)</div>
+            <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Suspension</span></button>
+            <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>Taipei 101</span></button>
             <button class="lab-nav-item" data-v="modal" onclick="showView('modal')">11. Impact Hammer Modal Lab <span>FFT/EMA</span></button>
             <button class="lab-nav-item" data-v="rotor" onclick="showView('rotor')">12. Rotor Unbalance &amp; Fuzzy MRE <span>HAVS</span></button>
             <button class="lab-nav-item" data-v="mre" onclick="showView('mre')">06. MRE Torsional Isolator <span>Patent</span></button>
+            <button class="lab-nav-item" data-v="baseiso" onclick="showView('baseiso')">13. Base &amp; Seismic Isolation <span>Earthquake</span></button>
+            <button class="lab-nav-item" data-v="beat" onclick="showView('beat')">14. Forced Beating &amp; Resonance <span>Turboprop</span></button>
+            <button class="lab-nav-item" data-v="whirl" onclick="showView('whirl')">15. Jeffcott Rotor Whirling <span>Bode Phase</span></button>
+            <button class="lab-nav-item" data-v="coulomb" onclick="showView('coulomb')">16. Coulomb Dry Friction Lab <span>Stick-Slip</span></button>
+            <button class="lab-nav-item" data-v="torsion" onclick="showView('torsion')">17. 2-Rotor Torsional Shaft <span>Marine/Engine</span></button>
             <div class="nav-dropdown-label">Aeronautics &amp; Control</div>
             <button class="lab-nav-item" data-v="aero" onclick="showView('aero')">05. Airfoil Wind Tunnel <span>Stall</span></button>
             <button class="lab-nav-item" data-v="pid" onclick="showView('pid')">07. Quadcopter &amp; 3-DOF PID <span>Control</span></button>
@@ -750,8 +755,8 @@
   <div class="domain-bar-wrap">
     <div class="domain-bar">
       <div class="domain-tabs" role="tablist" aria-label="Engineering Lab Categories">
-        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (12)</button>
-        <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (5)</button>
+        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (17)</button>
+        <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (10)</button>
         <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (3)</button>
         <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (4)</button>
         <button class="dom-tab" data-dom="battle" onclick="showView('battle')">&#9889; Class Battle</button>
@@ -765,14 +770,14 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Core Engineering &middot; 12 Interactive Visual Labs</div>
+          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Core Engineering &middot; 17 Interactive Visual Labs</div>
           <h1 id="hubHeading">Engineering Made Simple</h1>
           <p id="hubSummary">
-            Select a domain tab above—<strong>Vibrations</strong>, <strong>Aeronautics &amp; Control</strong>, or <strong>Core Engineering</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
+            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (3)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Open Vibrations Suite (5) &rarr;</button>
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Open Vibrations Suite (10) &rarr;</button>
           <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
         </div>
       </div>
@@ -819,6 +824,51 @@
             <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Smart Materials &middot; Lab 06</span>
             <h2>MRE Torsional Vibration Isolator</h2>
             <p>Inspired by Dr. Praveen Shenoy's Granted Patent (563104) &amp; Ph.D. at NITK! Apply a magnetic field to stiffen a shear-mode MRE coupling and detune resonance.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="vib" onclick="showView('baseiso')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Seismic &amp; Base &middot; Lab 13 &middot; New</span>
+            <h2>Base Excitation &amp; Seismic Isolation</h2>
+            <p>Shake a hospital or cleanroom floor on elastomeric bearings! Compare fixed-base resonance against seismic isolation (r &gt; &radic;2) with live ground-vs-building scope.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="vib" onclick="showView('beat')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Forced Response &middot; Lab 14 &middot; New</span>
+            <h2>Forced Beating &amp; Resonance Growth</h2>
+            <p>Excite a twin-engine aircraft wing or compressor near its natural frequency to observe classic slow beating envelopes and dangerous linear resonant build-up.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="vib" onclick="showView('whirl')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Rotordynamics &middot; Lab 15 &middot; New</span>
+            <h2>Jeffcott Rotor Whirling &amp; Bode Phase</h2>
+            <p>Watch a jet-turbine shaft whirl in orbit as RPM crosses critical speed! See the famous 0&deg; &rarr; 90&deg; &rarr; 180&deg; phase flip and super-critical self-centering live on Bode plots.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="vib" onclick="showView('coulomb')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Nonlinear Damping &middot; Lab 16 &middot; New</span>
+            <h2>Coulomb Dry Friction &amp; Stick-Slip</h2>
+            <p>Contrast linear-decay Coulomb dry friction (railway bogie / brakes) against exponential viscous damping, with a live dead-zone stick band and phase-plane spiral!</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="vib" onclick="showView('torsion')">
+          <div>
+            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Torsional Shafts &middot; Lab 17 &middot; New</span>
+            <h2>2-Rotor Torsional Shaft &amp; Node Lab</h2>
+            <p>Couple an engine flywheel and ship propeller on a flexible steel shaft! Locate the stationary torsional node, measure peak shear stress, and check barred engine RPM.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
@@ -1759,7 +1809,7 @@
           <div class="theory-card">
             <div class="theory-kicker">Governing Physics</div>
             <h4>Euler–Bernoulli Continuous Modes &amp; The FRF</h4>
-            <p>Real structures have <em>infinite</em> degrees of freedom governed by <strong>EI (&part;&sup4;w/&part;x&sup4;) + &rho;A (&part;&sup2;w/&part;t&sup2;) = 0</strong>. A short impact hammer tap injects a flat broadband impulse exciting multiple modes simultaneously.</p>
+            <p>Real structures have <em>infinite</em> degrees of freedom governed by <strong>EI (&part;<sup>4</sup>w/&part;x<sup>4</sup>) + &rho;A (&part;&sup2;w/&part;t&sup2;) = 0</strong>. A short impact hammer tap injects a flat broadband impulse exciting multiple modes simultaneously.</p>
             <ul>
               <li><strong>Frequency Response Function H(f) = A(f) / F(f):</strong> Taking the FFT ratio of accelerometer output to hammer force reveals sharp resonant peaks at <em>f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub></em> (ratio <code>1 : 6.27 : 17.55</code> for a uniform cantilever).</li>
               <li><strong>Mode Shapes &amp; Nodal Points:</strong> Each mode has stationary zero-displacement <strong>nodes</strong> (Mode 2 at 0.783L; Mode 3 at 0.504L &amp; 0.868L). Striking or sensing at a node yields zero modal participation (<em>&phi;<sub>k</sub> = 0</em>)!</li>
@@ -1885,7 +1935,7 @@
             <h4>Why Unbalance Force Explodes as &omega;&sup2;</h4>
             <p>An eccentric mass <em>m<sub>e</sub></em> offset by radius <em>e</em> spins with centrifugal force <strong>F<sub>u</sub> = m<sub>e</sub>&middot;e&middot;&omega;&sup2;</strong>. Doubling RPM quadruples the shaking force!</p>
             <ul>
-              <li><strong>Three Speed Regimes:</strong> Below critical speed (<em>r &ll; 1</em>), amplitude is small and in phase. At <strong>Critical Speed (r = 1)</strong>, phase shifts 90&deg; and vibration spikes dangerously. Above critical speed (<em>r &gg; 1</em>), the heavy side turns <em>inward</em> (180&deg; phase lag) and the rotor self-centers at <em>X &rarr; m<sub>e</sub>e / M</em>!</li>
+              <li><strong>Three Speed Regimes:</strong> Below critical speed (<em>r &#8810; 1</em>), amplitude is small and in phase. At <strong>Critical Speed (r = 1)</strong>, phase shifts 90&deg; and vibration spikes dangerously. Above critical speed (<em>r &#8811; 1</em>), the heavy side turns <em>inward</em> (180&deg; phase lag) and the rotor self-centers at <em>X &rarr; m<sub>e</sub>e / M</em>!</li>
               <li><strong>Why Fuzzy MRE Wins Across All RPMs:</strong> High stiffness avoids resonance during run-up, while low stiffness gives superior isolation at high cruise RPM—a model-free fuzzy controller switches smoothly between both without requiring an exact plant model.</li>
             </ul>
           </div>
@@ -1897,6 +1947,600 @@
               <li><strong>ISO Caution (2.8–7.1 mm/s RMS):</strong> Schedule dynamic two-plane rotor balancing, laser shaft alignment, and pulley inspection.</li>
               <li><strong>ISO Danger (&gt; 7.1 mm/s RMS):</strong> Immediate risk of bearing spalling, seal blowout, or foundation cracking—derate speed or isolate immediately!</li>
               <li><strong>Diagnostic Signature:</strong> Pure mass unbalance appears as a sharp dominant peak at exact <strong>1× shaft running speed (RPM/60 Hz)</strong> in the FFT spectrum.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 13: BASE EXCITATION & SEISMIC ISOLATION ==================== -->
+  <section id="view-baseiso" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 13 &middot; Base Excitation &amp; Seismic Isolation &middot; Hospitals, Cleanrooms &amp; Bridges</div>
+          <h1>Base Excitation &amp; Seismic Isolation Lab</h1>
+          <p>Shake a foundation with earthquake or factory floor tremors! See why lowering bearing natural frequency below the ground tremor (r &gt; &radic;2) keeps a hospital or wafer cleanroom calm while the earth moves underneath.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn" onclick="baseIsoPreset('res')" style="border-color:#F4B9BA;color:var(--red);">Fixed-Base Resonance</button>
+          <button class="btn primary" onclick="baseIsoPreset('hosp')">Seismic Isolated Hospital</button>
+          <button class="btn" onclick="baseIsoPreset('clean')">Wafer Cleanroom (r=3.5)</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Base Isolation View Mode">
+              <button class="vs-btn active" id="btnIsoApp" onclick="setBaseIsoView('app')">Seismic Hospital Building</button>
+              <button class="vs-btn" id="btnIsoSch" onclick="setBaseIsoView('sch')">Cleanroom Table Schematic</button>
+            </div>
+            <span id="isoStatus" style="color:var(--green);">&#10003; Isolated Zone (T<sub>d</sub> &lt; 1)</span>
+          </div>
+          <canvas id="baseisoCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>y(t)</b> Earthquake Ground / Factory Floor Motion</span>
+            <span class="app-pill teal"><b>k, c</b> Lead-Rubber Elastomeric Seismic Bearings</span>
+            <span class="app-pill amber"><b>x(t)</b> Isolated Superstructure / Optical Bench</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Freq Ratio (r = f/f<sub>n</sub>)</div><div class="metric-val" id="mIsoR">2.50</div></div>
+            <div class="metric"><div class="metric-label">Transmissibility (T<sub>d</sub>)</div><div class="metric-val" id="mIsoTd">0.24&times;</div></div>
+            <div class="metric"><div class="metric-label">Bearing Drift (|X&minus;Y|)</div><div class="metric-val" id="mIsoDrift">22.4 mm</div></div>
+            <div class="metric"><div class="metric-label">Vibration Cut</div><div class="metric-val" id="mIsoCut">-76%</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Ground Tremor &amp; Bearing Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Ground Shake Frequency (f)</span><code id="lblIsoF">2.5 Hz</code></div>
+            <input id="slIsoF" type="range" min="0.5" max="10.0" step="0.1" value="2.5" oninput="updateBaseIso()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Isolator Natural Freq (f<sub>n</sub>)</span><code id="lblIsoFn">1.0 Hz</code></div>
+            <input id="slIsoFn" type="range" min="0.4" max="5.0" step="0.1" value="1.0" oninput="updateBaseIso()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Bearing Damping Ratio (&zeta;)</span><code id="lblIsoZ">0.15</code></div>
+            <input id="slIsoZ" type="range" min="0.03" max="0.50" step="0.01" value="0.15" oninput="updateBaseIso()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Ground Amplitude (Y)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Ground Peak Amplitude (Y)</span><code id="lblIsoY">20 mm</code></div>
+                <input id="slIsoY" type="range" min="5" max="50" step="5" value="20" oninput="updateBaseIso()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            T<sub>d</sub> = |X/Y| = &radic;(1 + (2&zeta;r)&sup2;) / &radic;((1&minus;r&sup2;)&sup2; + (2&zeta;r)&sup2;)
+            <span class="formula-live" id="isoLiveEq">r = 2.50 | T_d = 0.24× | X_peak = 4.8 mm vs Y = 20 mm</span>
+          </div>
+
+          <div class="callout good" id="isoInsight">
+            <strong>Seismic Base Isolation Working!</strong> Because f/f<sub>n</sub> &gt; &radic;2 (1.414), the soft elastomeric bearings decouple the building from rapid earth tremors—cutting transmitted floor acceleration dramatically!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Earthquake Hospitals (ASCE 7 / IS 1893) &middot; Semiconductor Fabs &middot; Precision Metrology</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Uses Base Isolation</div>
+            <h4>Protecting Mission-Critical Structures When the Ground Shakes</h4>
+            <p>Conventional earthquake design lets steel frames bend plastically to prevent collapse—but leaves hospitals, chip fabs, and server farms inoperable. <strong>Seismic base isolation</strong> inserts flexible laminated lead-rubber bearings beneath the foundation so the earth slides beneath a nearly stationary superstructure.</p>
+            <ul>
+              <li><strong>Hospitals &amp; Emergency Centers:</strong> Major facilities in Japan, California, and New Zealand sit on bearings tuned to <em>f<sub>n</sub> &approx; 0.3–0.5 Hz</em>, slashing peak floor acceleration by 70–85% during 2–5 Hz earthquakes.</li>
+              <li><strong>Semiconductor Lithography &amp; Electron Microscopes:</strong> Passing trucks and HVAC chillers vibrate factory slabs at 10–40 Hz; pneumatic air-spring tables (<em>f<sub>n</sub> &approx; 1.5–2.5 Hz</em>) isolate nanometer-scale wafer stages cleanly.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Crossover Paradox at r = &radic;2 (1.414)</h4>
+            <p>With moving base <em>y(t) = Y sin(&omega;t)</em>, Newton's 2nd law gives <strong>m&middot;x&Prime; + c(x&prime;&minus;y&prime;) + k(x&minus;y) = 0</strong>. Solving for steady-state displacement transmissibility <em>T<sub>d</sub> = |X/Y|</em> reveals a famous design rule:</p>
+            <ul>
+              <li><strong>Amplification Below &radic;2:</strong> For <em>r &lt; 1.414</em>, the isolator actually <em>amplifies</em> ground motion—higher damping &zeta; helps tame the resonant peak at <em>r = 1</em>.</li>
+              <li><strong>Damping Trade-Off Above &radic;2:</strong> For <em>r &gt; 1.414</em>, every curve crosses below 1.0—but <em>excessive</em> viscous damping actually worsens high-frequency isolation because the damper transmits high-velocity forces directly!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Design Rules &amp; Rattle-Space Check</div>
+            <h4>How Structural &amp; Mount Engineers Size Isolators</h4>
+            <ul>
+              <li><strong>Target Frequency Ratio r &ge; 2.5–3.0:</strong> Set mount natural frequency <em>f<sub>n</sub> &le; f<sub>floor</sub> / 3</em> to achieve &gt;85% vibration isolation.</li>
+              <li><strong>Always Design for Bearing Drift (Moat Clearance):</strong> While the building stays calm, the ground moves by <em>Y</em> beneath it—leaving a mandatory perimeter seismic moat wider than peak relative drift <em>|X &minus; Y|</em>!</li>
+              <li><strong>Static Deflection Shortcut:</strong> Natural frequency links directly to static sag <em>&delta;<sub>st</sub> = mg/k</em> via <em>f<sub>n</sub> &approx; 15.8 / &radic;&delta;<sub>st</sub>(mm)</em> Hz—softer mounts always require more static travel.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 14: FORCED VIBRATION BEATING & RESONANCE GROWTH ==================== -->
+  <section id="view-beat" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 14 &middot; Forced Harmonic Response &middot; Twin-Prop Aircraft &amp; Dual Compressors</div>
+          <h1>Forced Vibration Beating &amp; Resonance Growth Lab</h1>
+          <p>Drive a lightly damped aircraft wing or compressor deck close to its natural frequency! Watch rhythmic slow beating pulses emerge from constructive/destructive interference—and see what happens at exact resonance (f = f<sub>n</sub>).</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="beatPreset('beat')">Classic Beating (&Delta;f=0.5Hz)</button>
+          <button class="btn" onclick="beatPreset('res')" style="border-color:#F4B9BA;color:var(--red);">Exact Resonance Ramp</button>
+          <button class="btn" onclick="beatPreset('damp')">Damped Steady-State</button>
+          <button class="btn" onclick="beatRestart()">&#8635; Replay</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Beating View Mode">
+              <button class="vs-btn active" id="btnBeatApp" onclick="setBeatView('app')">Twin-Prop Aircraft Cabin</button>
+              <button class="vs-btn" id="btnBeatSch" onclick="setBeatView('sch')">Forced Shaker Schematic</button>
+            </div>
+            <span id="beatStatus" style="color:var(--amber);">&#9889; Slow Beating Envelope (T<sub>beat</sub> = 2.0 s)</span>
+          </div>
+          <canvas id="beatCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>f</b> Engine / Compressor Excitation Frequency</span>
+            <span class="app-pill teal"><b>f<sub>n</sub></b> Airframe / Deck Natural Frequency</span>
+            <span class="app-pill amber"><b>f<sub>beat</sub></b> |f &minus; f<sub>n</sub>| Slow Cabin Throb Rate</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Beat Freq (|f&minus;f<sub>n</sub>|)</div><div class="metric-val" id="mBeatF">0.50 Hz</div></div>
+            <div class="metric"><div class="metric-label">Beat Period (T<sub>beat</sub>)</div><div class="metric-val" id="mBeatT">2.00 s</div></div>
+            <div class="metric"><div class="metric-label">Peak Amplitude</div><div class="metric-val" id="mBeatPeak">41.2 mm</div></div>
+            <div class="metric"><div class="metric-label">Dynamic Factor</div><div class="metric-val" id="mBeatMag">10.3&times;</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Harmonic Drive &amp; Near-Resonance Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Excitation Frequency (f)</span><code id="lblBeatF">9.50 Hz</code></div>
+            <input id="slBeatF" type="range" min="8.0" max="12.0" step="0.05" value="9.5" oninput="updateBeat(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Structural Damping (&zeta;)</span><code id="lblBeatZ">0.005</code></div>
+            <input id="slBeatZ" type="range" min="0.000" max="0.080" step="0.002" value="0.005" oninput="updateBeat(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Static Force Deflection (X<sub>st</sub> = F<sub>0</sub>/k)</span><code id="lblBeatXst">4.0 mm</code></div>
+            <input id="slBeatXst" type="range" min="1.0" max="8.0" step="0.5" value="4.0" oninput="updateBeat(false)">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Structure Natural Frequency (f<sub>n</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Natural Frequency (f<sub>n</sub>)</span><code id="lblBeatFn">10.00 Hz</code></div>
+                <input id="slBeatFn" type="range" min="8.5" max="11.5" step="0.1" value="10.0" oninput="updateBeat(false)">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            x(t) &approx; [2X<sub>st</sub>/(1&minus;r&sup2;)]&middot;sin(&frac12;(&omega;&minus;&omega;<sub>n</sub>)t)&middot;cos(&frac12;(&omega;+&omega;<sub>n</sub>)t)
+            <span class="formula-live" id="beatLiveEq">Δf = 0.50 Hz → T_beat = 2.00 s | Peak = 41.2 mm</span>
+          </div>
+
+          <div class="callout" id="beatInsight">
+            <strong>Why Aircraft Cabins "Throb":</strong> When engine excitation (9.50 Hz) sits just 0.50 Hz from structural f<sub>n</sub> (10.00 Hz), the waves drift in and out of phase every 2.0 seconds—creating rhythmic swells! Slide <strong>f</strong> directly onto <strong>10.00 Hz</strong> with &zeta; = 0 to watch unbounded linear resonance growth!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Turboprop Synchrophasing &middot; Refinery Dual Compressors &middot; Fatigue Crack Initiation</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Monitors Beating</div>
+            <h4>The Hidden Warning Sign Right Next to Catastrophic Resonance</h4>
+            <p>Whenever a plant engineer hears a slow rhythmic <em>"whoom-whoom-whoom"</em> pulsing on a turbine deck or twin-engine aircraft, they are witnessing <strong>beating</strong>—proof that two closely spaced frequencies are interfering constructively and destructively.</p>
+            <ul>
+              <li><strong>Turboprop Aircraft Synchrophasing (ATR-72, C-130, Q400):</strong> Even a 15 RPM mismatch between left and right propellers creates a 0.25 Hz cabin beat that fatigues crew and cracks trim panels. Active synchrophasers lock both props to identical RPM and optimal relative blade phase!</li>
+              <li><strong>Parallel Pumps, Chillers &amp; Cooling Towers:</strong> Two identical 1480 RPM induction motors with slightly different slip (1478 vs 1484 RPM) generate a 0.1 Hz structural beat across shared steel mezzanines.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>From Slow Beating Envelope to Linear Resonant Blow-Up</h4>
+            <p>Starting from rest under harmonic load <em>F<sub>0</sub> sin(&omega;t)</em>, the total motion superposes the free natural response (<em>&omega;<sub>n</sub></em>) and forced steady response (<em>&omega;</em>). By trig product-to-sum identity, when <em>&zeta; &approx; 0</em> and <em>&omega; &approx; &omega;<sub>n</sub></em>:</p>
+            <ul>
+              <li><strong>Beat Period T<sub>beat</sub> = 1 / |f &minus; f<sub>n</sub>|:</strong> The closer <em>f</em> creeps toward <em>f<sub>n</sub></em>, the <em>slower</em> and <em>taller</em> each beat swell becomes!</li>
+              <li><strong>Exact Resonance Limit (f &rarr; f<sub>n</sub>, &zeta; = 0):</strong> The beat period stretches to infinity and the envelope turns into a straight ramp: <em>x(t) = &minus;(X<sub>st</sub>/2)&middot;&omega;<sub>n</sub>t&middot;cos(&omega;<sub>n</sub>t)</em>—growing linearly every single cycle until yielding or fracture!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Shop-Floor Troubleshooting Rules</div>
+            <h4>How Field Engineers Diagnose &amp; Cure Beating</h4>
+            <ul>
+              <li><strong>High-Resolution FFT Zoom:</strong> Standard coarse FFTs blur two beating peaks into one—always use a fine frequency resolution (<em>&Delta;f &le; 0.05 Hz</em>) to separate the two twin spectral spikes!</li>
+              <li><strong>Quick Diagnostic Test:</strong> Shut down one of two parallel machines briefly—if the slow pulsing disappears immediately, the beat was machine-to-machine interference; if it persists, a single drive is beating against a structural resonance!</li>
+              <li><strong>Permanent Fix:</strong> Add structural damping (<em>&zeta; &ge; 0.04</em> kills transient beating rapidly), shift VFD speed by &plusmn;5%, or apply active synchrophasing.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 15: JEFFCOTT ROTOR WHIRLING & BODE PHASE FLIP ==================== -->
+  <section id="view-whirl" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 15 &middot; Rotordynamics &middot; Jet Engine Turbines, Steam Generators &amp; High-Speed Spindles</div>
+          <h1>Jeffcott Rotor Whirling &amp; Bode Phase Flip Lab</h1>
+          <p>Watch a flexible turbine shaft whirl in a live 2D orbit as RPM ramps past critical speed! Observe the iconic 0&deg; &rarr; 90&deg; &rarr; 180&deg; Bode phase inversion—and discover how jet turbines magically self-center above critical speed.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" id="btnWhirlSweep" onclick="toggleWhirlSweep()">&#9654; Run Ramp Sweep</button>
+          <button class="btn" onclick="whirlPreset('sub')">Sub-Critical (&phi;&approx;5&deg;)</button>
+          <button class="btn" onclick="whirlPreset('crit')" style="border-color:#F4B9BA;color:var(--red);">Critical (&phi;=90&deg;)</button>
+          <button class="btn" onclick="whirlPreset('super')">Super-Critical (Self-Center)</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Whirl View Mode">
+              <button class="vs-btn active" id="btnWhirlApp" onclick="setWhirlView('app')">Live Shaft Orbit (End View)</button>
+              <button class="vs-btn" id="btnWhirlSch" onclick="setWhirlView('sch')">Jeffcott Shaft Bow (Side View)</button>
+            </div>
+            <span id="whirlStatus" style="color:var(--red);">&#9888; Critical Whirl (&phi; = 90&deg;)</span>
+          </div>
+          <canvas id="whirlCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>O &rarr; S</b> Shaft Orbit Deflection Radius (R)</span>
+            <span class="app-pill teal"><b>S &rarr; G</b> Mass Center Eccentricity (e)</span>
+            <span class="app-pill amber"><b>&phi;</b> Bode Phase Lag (0&deg; &rarr; 90&deg; &rarr; 180&deg;)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Speed Ratio (r=N/N<sub>cr</sub>)</div><div class="metric-val" id="mWhirlR">1.00</div></div>
+            <div class="metric"><div class="metric-label">Whirl Orbit (R)</div><div class="metric-val" id="mWhirlAmp">1.67 mm</div></div>
+            <div class="metric"><div class="metric-label">Phase Lag (&phi;)</div><div class="metric-val" id="mWhirlPhi">90.0&deg;</div></div>
+            <div class="metric"><div class="metric-label">CG State</div><div class="metric-val" id="mWhirlCG">90&deg; Lag</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Turbine Speed &amp; Bearing Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Rotor Speed (N)</span><code id="lblWhirlN">2400 RPM (40.0 Hz)</code></div>
+            <input id="slWhirlN" type="range" min="300" max="6000" step="20" value="2400" oninput="updateWhirl()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Bearing Damping (&zeta;)</span><code id="lblWhirlZ">0.12</code></div>
+            <input id="slWhirlZ" type="range" min="0.04" max="0.40" step="0.01" value="0.12" oninput="updateWhirl()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Critical Speed &amp; Eccentricity (N<sub>cr</sub>, e)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>1st Critical Speed (N<sub>cr</sub>)</span><code id="lblWhirlNcr">2400 RPM</code></div>
+                <input id="slWhirlNcr" type="range" min="1500" max="3600" step="100" value="2400" oninput="updateWhirl()">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>CG Eccentricity (e)</span><code id="lblWhirlE">0.40 mm</code></div>
+                <input id="slWhirlE" type="range" min="0.10" max="1.00" step="0.05" value="0.40" oninput="updateWhirl()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            R/e = r&sup2; / &radic;((1&minus;r&sup2;)&sup2; + (2&zeta;r)&sup2;) &nbsp;|&nbsp; &phi; = atan2(2&zeta;r, 1&minus;r&sup2;)
+            <span class="formula-live" id="whirlLiveEq">r = 1.00 | R/e = 4.17× | φ = 90.0° (Quadrature Whirl)</span>
+          </div>
+
+          <div class="callout warn" id="whirlInsight">
+            <strong>Critical Speed Crossing (&phi; = 90&deg;):</strong> Right at N = N<sub>cr</sub>, the heavy CG lags 90&deg; behind the shaft bow, pumping maximum energy into whirl! Click <strong>Super-Critical</strong> or <strong>Run Ramp Sweep</strong> to watch CG flip 180&deg; inward toward bearing center O!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Jet Turbines &middot; Power-Plant Steam Turbines &middot; API 617 Bode &amp; Orbit Diagnostics</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Turbomachinery Lives by Bode Plots</div>
+            <h4>How Jet Engines &amp; 500 MW Turbines Safely Cross Critical Speed</h4>
+            <p>High-speed jet engine spools (10,000–40,000 RPM), centrifugal compressors, and power-station steam turbines almost all operate <strong>super-critically</strong> (above their 1st flexible shaft bending mode). Proximity eddy-current probes at every bearing continuously plot live <strong>Shaft Orbits</strong> and <strong>Bode Amplitude/Phase</strong> curves during every startup and coast-down!</p>
+            <ul>
+              <li><strong>Instant Phase Signature:</strong> A textbook 180&deg; phase flip across a peak confirms a genuine structural critical speed—whereas a constant phase jump indicates a loose bearing or thermal rub!</li>
+              <li><strong>Squeeze-Film Dampers (SFDs):</strong> Aero engines inject pressurized oil films around outer bearing races specifically to supply enough damping (&zeta; &approx; 0.15–0.25) to pass safely through <em>N<sub>cr</sub></em> without blade-tip rub.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Miracle of Super-Critical Self-Centering</h4>
+            <p>In the classic 1919 <strong>Jeffcott Rotor</strong> model (flexible shaft of stiffness <em>k</em> carrying disc mass <em>m</em> with CG offset <em>e</em>), centrifugal force bows the shaft to orbit radius <em>R</em> at lag angle <em>&phi;</em> behind the heavy spot:</p>
+            <ul>
+              <li><strong>Sub-Critical (r &lt; 1):</strong> Heavy side <em>G</em> sits on the <em>outside</em> of the orbit (<em>&phi; &approx; 0&deg;</em>); stiffness dominates.</li>
+              <li><strong>Critical Speed (r = 1):</strong> Elastic force cancels inertia; only damping resists whirl and <em>&phi; = 90&deg;</em> exactly!</li>
+              <li><strong>Super-Critical (r &#8811; 1):</strong> Phase flips to <em>&phi; &rarr; 180&deg;</em>, pulling the heavy CG <em>G</em> inward until <em>R &rarr; e</em>—meaning the disc actually spins quietly around its own center of gravity!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">API 617 &amp; Field Balancing Rules</div>
+            <h4>Engineering Safeguards for Flexible Rotors</h4>
+            <ul>
+              <li><strong>Separation Margin (API 617):</strong> Never set continuous operating RPM within &plusmn;15–20% of any critical speed <em>N<sub>cr</sub></em>—accelerate swiftly across critical zones during startup!</li>
+              <li><strong>Single-Plane Field Balancing:</strong> Using a tachometer Keyphasor probe, the measured Bode phase angle <em>&phi;</em> tells balancing engineers the exact angular clock position where trial correction weights must be placed.</li>
+              <li><strong>Oil-Whirl Instability Check:</strong> If a journal bearing orbit starts precessing at ~0.43&times;–0.48&times; shaft RPM, switch to tilting-pad bearings to prevent destructive self-excited whip.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 16: COULOMB DRY FRICTION VS VISCOUS DAMPING ==================== -->
+  <section id="view-coulomb" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 16 &middot; Nonlinear Friction Damping &middot; Railway Bogies, Brakes &amp; Turbine Blades</div>
+          <h1>Coulomb Dry Friction &amp; Stick-Slip Lab</h1>
+          <p>Release a spring-loaded railway bogie shoe on a dry friction track! Watch amplitude decay along a straight <strong>linear</strong> slope—unlike viscous exponential decay—and freeze permanently inside the static friction <strong>Dead Zone</strong>.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="coulombRelease()">&#9654; Re-Release Block</button>
+          <button class="btn active-toggle" id="btnCoulVisc" onclick="toggleCoulombVisc()">Compare Viscous Curve: ON</button>
+          <button class="btn" onclick="coulombPreset('low')">Low Friction (&mu;=0.05)</button>
+          <button class="btn" onclick="coulombPreset('stick')">Heavy Stick-Slip (&mu;=0.24)</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Coulomb View Mode">
+              <button class="vs-btn active" id="btnCoulApp" onclick="setCoulombView('app')">Railway Friction Damper</button>
+              <button class="vs-btn" id="btnCoulSch" onclick="setCoulombView('sch')">Dry Block m-k-&mu; Schematic</button>
+            </div>
+            <span id="coulStatus" style="color:var(--blue);">Sliding — Linear Amplitude Decay</span>
+          </div>
+          <canvas id="coulombCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>F<sub>f</sub></b> Constant Dry Friction &minus;&mu;mg&middot;sgn(v)</span>
+            <span class="app-pill teal"><b>&Delta;x</b> Constant 4&mu;mg/k Drop Per Cycle</span>
+            <span class="app-pill amber"><b>&plusmn;x<sub>d</sub></b> Dead-Zone Stick Band (&mu;mg/k)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Drop / Cycle (&Delta;x)</div><div class="metric-val" id="mCoulDx">19.6 mm</div></div>
+            <div class="metric"><div class="metric-label">Dead Zone (&plusmn;x<sub>d</sub>)</div><div class="metric-val" id="mCoulXd">&plusmn;4.9 mm</div></div>
+            <div class="metric"><div class="metric-label">Stop Time (t<sub>stop</sub>)</div><div class="metric-val" id="mCoulTstop">1.88 s</div></div>
+            <div class="metric"><div class="metric-label">Final Rest Pos</div><div class="metric-val" id="mCoulRest">-2.2 mm</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Dry Friction &amp; Spring Parameters</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Dry Friction Coeff (&mu;)</span><code id="lblCoulMu">0.10</code></div>
+            <input id="slCoulMu" type="range" min="0.02" max="0.32" step="0.01" value="0.10" oninput="updateCoulomb(true)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Spring Stiffness (k)</span><code id="lblCoulK">400 N/m</code></div>
+            <input id="slCoulK" type="range" min="120" max="800" step="20" value="400" oninput="updateCoulomb(true)">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Mass &amp; Initial Pull (m, x<sub>0</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Sliding Mass (m)</span><code id="lblCoulM">2.0 kg</code></div>
+                <input id="slCoulM" type="range" min="0.5" max="6.0" step="0.5" value="2.0" oninput="updateCoulomb(true)">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Initial Pull (x<sub>0</sub>)</span><code id="lblCoulX0">60 mm</code></div>
+                <input id="slCoulX0" type="range" min="25" max="80" step="5" value="60" oninput="updateCoulomb(true)">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            m&middot;x&Prime; + &mu;mg&middot;sgn(x&prime;) + k&middot;x = 0 &nbsp;|&nbsp; &Delta;x/cycle = 4&mu;mg/k
+            <span class="formula-live" id="coulLiveEq">x_d = 4.9 mm | Δx = 19.6 mm/cycle | Stops in 3.0 cycles (t = 1.88 s)</span>
+          </div>
+
+          <div class="callout" id="coulInsight">
+            <strong>Notice the Straight-Line Envelope!</strong> Unlike hydraulic viscous dampers (dashed amber curve) that decay exponentially forever, Coulomb dry friction sheds a constant <strong>19.6 mm every cycle</strong> and locks permanently inside the shaded <strong>Dead Zone (&plusmn;4.9 mm)</strong>—often off-center from x = 0!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Railway Freight Bogies &middot; Jet Turbine Blade Shrouds &middot; Automotive Brake Squeal</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Dry Friction Damping Matters in Industry</div>
+            <h4>Where Hydraulic Oil Fails—Dry Friction Survives</h4>
+            <p>Inside a 1,100 &deg;C jet turbine or beneath a 100-ton railway freight wagon, hydraulic oil seals would instantly melt or leak. Engineers deliberately harness <strong>Coulomb dry friction</strong> to dissipate fierce vibration energy reliably in harsh environments!</p>
+            <ul>
+              <li><strong>Jet Turbine Under-Platform Dampers:</strong> Small metal wedges pressed centrifugally under spinning turbine blades rub microscopically during blade bending, preventing high-cycle fatigue cracking.</li>
+              <li><strong>Railway Leaf Springs &amp; Washing Machine Struts:</strong> Inter-leaf friction in truck/train suspensions and polymer friction pads inside front-load washers stabilize spin cycles cheaply without hydraulic fluid!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Linear Decay, Unchanged Frequency &amp; Permanent Dead-Zone</h4>
+            <p>Dry friction force <em>F<sub>f</sub> = &minus;&mu;N&middot;sgn(v)</em> has constant magnitude independent of speed, giving three signature behaviors completely different from viscous damping:</p>
+            <ul>
+              <li><strong>Straight-Line Envelope:</strong> Every half-cycle loses exactly <em>2x<sub>d</sub> = 2&mu;mg/k</em> (so <em>4x<sub>d</sub></em> per full cycle), producing a crisp triangular linear envelope and a piecewise circular spiral in the <strong>Phase Portrait (v vs x)</strong>!</li>
+              <li><strong>Frequency Unchanged:</strong> Remarkably, dry friction does <em>not</em> lower oscillation frequency (<em>&omega; = &omega;<sub>n</sub></em> stays exact until motion halts!).</li>
+              <li><strong>Finite Stop Time &amp; Non-Zero Offset:</strong> Once velocity hits zero inside the dead zone <em>|x| &le; x<sub>d</sub></em>, spring restoring force <em>|kx| &le; &mu;mg</em> cannot break friction—so the block stops permanently off-zero!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Engineering Design &amp; Stick-Slip Pitfalls</div>
+            <h4>Mastering Precision Positioning &amp; Friction Dampers</h4>
+            <ul>
+              <li><strong>Precision CNC / Robotics Deadband:</strong> Dry guideway friction creates steady-state positioning error up to <em>&plusmn;x<sub>d</sub> = &mu;N/k</em>—this is why precision CNC stages use air bearings or high-frequency dither!</li>
+              <li><strong>Beware Forced Resonance Blow-Up:</strong> Unlike viscous dampers, if harmonic force <em>F<sub>0</sub> &gt; (4/&pi;)&mu;N</em> at resonance, Coulomb friction alone <em>cannot</em> bound the resonant peak—combine friction with viscous or structural damping!</li>
+              <li><strong>Brake Squeal &amp; Clutch Judder:</strong> When static friction exceeds kinetic friction (<em>&mu;<sub>s</sub> &gt; &mu;<sub>k</sub></em>), self-excited stick-slip chatter occurs—cured by friction-modifier linings or shim dampers.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 17: 2-ROTOR TORSIONAL SHAFT & ENGINE CRANKSHAFT ==================== -->
+  <section id="view-torsion" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 17 &middot; Torsional Vibrations &middot; Marine Propulsion, Engine Crankshafts &amp; Turbosets</div>
+          <h1>2-Rotor Torsional Shaft &amp; Node Lab</h1>
+          <p>Couple an engine flywheel (J<sub>1</sub>) and marine propeller or generator (J<sub>2</sub>) on a flexible steel shaft! Locate the exact stationary torsional Node along the shaft, inspect peak shear stress, and check barred engine RPM zones.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="torsionPreset('marine')">Marine Diesel Shaft</button>
+          <button class="btn" onclick="torsionPreset('auto')">Auto Dual-Mass Flywheel</button>
+          <button class="btn" onclick="torsionPreset('barred')" style="border-color:#F4B9BA;color:var(--red);">Hit Barred RPM!</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Torsion View Mode">
+              <button class="vs-btn active" id="btnTorApp" onclick="setTorsionView('app')">Engine–Propeller Driveline</button>
+              <button class="vs-btn" id="btnTorSch" onclick="setTorsionView('sch')">2-Rotor Torsional Schematic</button>
+            </div>
+            <span id="torStatus" style="color:var(--green);">&#10003; Outside Barred Speed Range</span>
+          </div>
+          <canvas id="torsionCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>J<sub>1</sub></b> Engine Flywheel Inertia</span>
+            <span class="app-pill teal"><b>k<sub>t</sub> = GI<sub>p</sub>/L</b> Twisting Steel Shaft</span>
+            <span class="app-pill amber"><b>Node x<sub>n</sub></b> Stationary Zero-Twist Point</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Torsional f<sub>n</sub></div><div class="metric-val" id="mTorFn">22.4 Hz</div></div>
+            <div class="metric"><div class="metric-label">Critical RPM (1&times;)</div><div class="metric-val" id="mTorRpm">1344 RPM</div></div>
+            <div class="metric"><div class="metric-label">Node Location</div><div class="metric-val" id="mTorNode">0.40 L</div></div>
+            <div class="metric"><div class="metric-label">Peak Shear (&tau;<sub>max</sub>)</div><div class="metric-val" id="mTorTau">48.2 MPa</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Rotor Inertia &amp; Shaft Geometry Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Flywheel Inertia (J<sub>1</sub>)</span><code id="lblTorJ1">3.0 kg&middot;m&sup2;</code></div>
+            <input id="slTorJ1" type="range" min="0.5" max="8.0" step="0.5" value="3.0" oninput="updateTorsion()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Propeller / Load Inertia (J<sub>2</sub>)</span><code id="lblTorJ2">2.0 kg&middot;m&sup2;</code></div>
+            <input id="slTorJ2" type="range" min="0.5" max="8.0" step="0.5" value="2.0" oninput="updateTorsion()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Steel Shaft Diameter (d)</span><code id="lblTorD">44 mm</code></div>
+            <input id="slTorD" type="range" min="24" max="76" step="2" value="44" oninput="updateTorsion()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Shaft Length &amp; Engine Speed (L, N<sub>eng</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Shaft Length (L)</span><code id="lblTorL">1.40 m</code></div>
+                <input id="slTorL" type="range" min="0.6" max="3.0" step="0.1" value="1.4" oninput="updateTorsion()">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Engine Firing Speed (N<sub>eng</sub>)</span><code id="lblTorN">900 RPM</code></div>
+                <input id="slTorN" type="range" min="300" max="3000" step="30" value="900" oninput="updateTorsion()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            f<sub>n</sub> = (1/2&pi;)&radic;[k<sub>t</sub>(1/J<sub>1</sub> + 1/J<sub>2</sub>)] &nbsp;|&nbsp; x<sub>node</sub> = L&middot;J<sub>2</sub>/(J<sub>1</sub>+J<sub>2</sub>)
+            <span class="formula-live" id="torLiveEq">k_t = 21.1 kN·m/rad | θ₂/θ₁ = -1.50 | Node at 0.40 L (near heavier J₁)</span>
+          </div>
+
+          <div class="callout good" id="torInsight">
+            <strong>Notice Where the Node Sits!</strong> Because Flywheel J<sub>1</sub> (3.0) is heavier than Propeller J<sub>2</sub> (2.0), the stationary <strong>Node</strong> shifts closer to J<sub>1</sub> (at 0.40 L) while the lighter rotor twists <strong>1.50&times;</strong> farther in the opposite direction! Increase shaft diameter <strong>d</strong> to watch f<sub>n</sub> skyrocket (f<sub>n</sub> &prop; d&sup2;)!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Marine Barred Speed Ranges &middot; Automotive Dual-Mass Flywheels &middot; Shaft Shear Fatigue</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Torsional Vibration Snaps Steel Shafts Silently</div>
+            <h4>Invisible Twisting Resonance in Ships, Engines &amp; Generators</h4>
+            <p>Unlike lateral vibration (which you feel shaking the floor), <strong>torsional vibration</strong> twists rotating shafts silently back and forth—often giving zero exterior warning until a massive crankshaft or ship propeller shaft shears clean through at 45&deg; torsional fatigue!</p>
+            <ul>
+              <li><strong>Marine Diesel "Barred Speed Ranges":</strong> Every cargo ship bridge tachometer paints a red <strong>Barred RPM Zone</strong>—captains must pass swiftly through it so engine cylinder firing orders never lock onto the propeller shaft's torsional natural frequency!</li>
+              <li><strong>Automotive Dual-Mass Flywheels (DMF):</strong> Modern diesel &amp; turbo-petrol cars split the flywheel into two inertias (<em>J<sub>1</sub>, J<sub>2</sub></em>) joined by arc springs—shifting torsional resonance safely below idle RPM to eliminate gearbox rattle.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Free-Free Twisting Mode, Angular Momentum &amp; d<sup>4</sup> Stiffness</h4>
+            <p>A free-free 2-rotor shaft has one rigid-body spin mode (<em>f = 0</em>) and one elastic twisting mode where the two discs oscillate <strong>180&deg; out of phase</strong> so net angular momentum stays zero (<em>J<sub>1</sub>&theta;<sub>1</sub> + J<sub>2</sub>&theta;<sub>2</sub> = 0</em>):</p>
+            <ul>
+              <li><strong>Node Shift Law:</strong> The zero-twist Node sits at <em>x<sub>node</sub> / L = J<sub>2</sub> / (J<sub>1</sub> + J<sub>2</sub>)</em>—always closer to the <em>heavier</em> inertia!</li>
+              <li><strong>Massive Diameter Leverage:</strong> Polar moment of area scales as <em>I<sub>p</sub> = &pi;d<sup>4</sup>/32</em>, so shaft torsional stiffness <em>k<sub>t</sub> = GI<sub>p</sub>/L &prop; d<sup>4</sup></em> and natural frequency scales as <em>f<sub>n</sub> &prop; d&sup2;</em>—just a 20% thicker shaft boosts <em>f<sub>n</sub></em> by 44%!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Driveline Design &amp; Protection Rules</div>
+            <h4>How Engineers Eliminate Torsional Failures</h4>
+            <ul>
+              <li><strong>Mount Gears &amp; Couplings Near the Node:</strong> Gear trains placed at high-twist anti-nodes suffer brutal gear-tooth hammer; placing auxiliary drives near the stationary Node minimizes dynamic torque ripple.</li>
+              <li><strong>Viscous / Rubber Harmonic Dampers:</strong> Almost every IC engine mounts a tuned elastomeric or silicone-fluid torsional damper on the front nose of the crankshaft (the anti-node farthest from the flywheel!).</li>
+              <li><strong>Shear Stress Limit:</strong> Keep alternating torsional shear stress <em>&tau;<sub>alt</sub> = T<sub>alt</sub>(d/2)/I<sub>p</sub></em> safely below the steel shaft's fatigue endurance limit (~60–90 MPa for notched keyways).</li>
             </ul>
           </div>
         </div>
@@ -2026,16 +2670,21 @@
 
     const DOMAIN_LABS = {
       vib: {
-        label: 'Vibrations Suite',
-        eyebrow: 'Mechanical Vibrations, Modal Analysis & Smart MREs · 5 Interactive Labs',
-        heading: 'Vibrations & Smart Materials Labs',
-        summary: 'Explore free & damped SDOF suspensions, 2-DOF Taipei 101 tuned mass dampers, impact-hammer modal testing, rotating unbalance with Fuzzy MREs, and EV torsional MRE isolators—each with live synchronized scopes and industry theory.',
+        label: 'Vibrations Suite (10)',
+        eyebrow: 'Mechanical Vibrations, Rotordynamics, Modal Analysis & Smart MREs · 10 Interactive Labs',
+        heading: 'Vibrations & Structural Dynamics Suite',
+        summary: 'Ten industry-grounded interactive vibration labs: SDOF suspension, 2-DOF Taipei 101 TMD, Impact Hammer Modal, Rotating Unbalance & Fuzzy MRE, EV MRE Coupling, Seismic Base Isolation, Forced Beating, Jeffcott Rotor Whirling, Coulomb Dry Friction, and 2-Rotor Torsional Shafts.',
         items: [
-          { id: 'sdof', name: 'SDOF Suspension' },
-          { id: 'tmd', name: '2-DOF TMD (Taipei 101)' },
-          { id: 'modal', name: 'Impact Hammer Modal' },
-          { id: 'rotor', name: 'Rotor & Fuzzy MRE' },
-          { id: 'mre', name: 'MRE Torsional (EV)' }
+          { id: 'sdof', name: '09. SDOF Suspension' },
+          { id: 'tmd', name: '10. 2-DOF TMD' },
+          { id: 'modal', name: '11. Impact Modal' },
+          { id: 'rotor', name: '12. Rotor & Fuzzy MRE' },
+          { id: 'mre', name: '06. MRE Torsional' },
+          { id: 'baseiso', name: '13. Seismic Isolation' },
+          { id: 'beat', name: '14. Forced Beating' },
+          { id: 'whirl', name: '15. Jeffcott Whirling' },
+          { id: 'coulomb', name: '16. Coulomb Friction' },
+          { id: 'torsion', name: '17. Torsional Shaft' }
         ]
       },
       aero: {
@@ -2065,6 +2714,7 @@
 
     const VIEW_TO_DOMAIN = {
       sdof: 'vib', tmd: 'vib', modal: 'vib', rotor: 'vib', mre: 'vib',
+      baseiso: 'vib', beat: 'vib', whirl: 'vib', coulomb: 'vib', torsion: 'vib',
       aero: 'aero', pid: 'aero', nozzle: 'aero',
       circuits: 'core', beam: 'core', signals: 'core', calculus: 'core',
       battle: 'battle'
@@ -2100,9 +2750,9 @@
       const hd = document.getElementById('hubHeading');
       const sm = document.getElementById('hubSummary');
       if (dom === 'all') {
-        if (ey) ey.textContent = 'Vibrations, Aeronautics & Core Engineering · 12 Interactive Visual Labs';
+        if (ey) ey.textContent = 'Vibrations, Aeronautics & Core Engineering · 17 Interactive Visual Labs';
         if (hd) hd.textContent = 'Engineering Made Simple';
-        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations</strong>, <strong>Aeronautics &amp; Control</strong>, or <strong>Core Engineering</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
+        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (3)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
       } else if (DOMAIN_LABS[dom]) {
         if (ey) ey.textContent = DOMAIN_LABS[dom].eyebrow;
         if (hd) hd.textContent = DOMAIN_LABS[dom].heading;
@@ -2135,6 +2785,8 @@
       const names = {
         hub: 'Switch Lab ▾', sdof: '09. SDOF Damping ▾', tmd: '10. 2-DOF TMD ▾',
         modal: '11. Modal Hammer ▾', rotor: '12. Rotor & MRE ▾', mre: '06. Smart MRE ▾',
+        baseiso: '13. Seismic Iso ▾', beat: '14. Beating ▾', whirl: '15. Jeffcott Whirl ▾',
+        coulomb: '16. Coulomb Friction ▾', torsion: '17. Torsional Shaft ▾',
         aero: '05. Airfoil ▾', pid: '07. Drone PID ▾', nozzle: '08. Mach Nozzle ▾',
         circuits: '01. Circuits ▾', beam: '02. Beam ▾', signals: '03. Fourier ▾',
         calculus: '04. Calculus ▾', battle: '⚡ Class Battle ▾'
@@ -2152,6 +2804,11 @@
       if (v === 'tmd') updateTmd();
       if (v === 'modal') updateModal(false);
       if (v === 'rotor') updateRotor();
+      if (v === 'baseiso') updateBaseIso();
+      if (v === 'beat') updateBeat(false);
+      if (v === 'whirl') updateWhirl();
+      if (v === 'coulomb') updateCoulomb(false);
+      if (v === 'torsion') updateTorsion();
       if (v === 'battle' && !bInitialized) resetBattle();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -5260,6 +5917,1358 @@
       requestAnimationFrame(drawRotorFrame);
     }
 
+    /* ================= LAB 13: BASE EXCITATION & SEISMIC ISOLATION ================= */
+    let isoView = 'app', isoPhase = 0;
+    let isoSt = { f: 2.5, fn: 1.0, zeta: 0.15, Y: 20, r: 2.5, td: 0.24, phi: 0, driftMm: 22.4, cutPct: 76 };
+    let isoDispFn = 1.0, isoDispZeta = 0.15;
+    const isoGndHist = Array(140).fill(0), isoBldHist = Array(140).fill(0);
+
+    function setBaseIsoView(mode) {
+      isoView = mode;
+      document.getElementById('btnIsoApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnIsoSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function baseIsoPreset(kind) {
+      if (kind === 'res') {
+        document.getElementById('slIsoF').value = 2.4;
+        document.getElementById('slIsoFn').value = 2.4;
+        document.getElementById('slIsoZ').value = 0.08;
+      } else if (kind === 'hosp') {
+        document.getElementById('slIsoF').value = 2.5;
+        document.getElementById('slIsoFn').value = 0.8;
+        document.getElementById('slIsoZ').value = 0.15;
+      } else if (kind === 'clean') {
+        document.getElementById('slIsoF').value = 7.0;
+        document.getElementById('slIsoFn').value = 2.0;
+        document.getElementById('slIsoZ').value = 0.10;
+      }
+      updateBaseIso();
+    }
+
+    function updateBaseIso() {
+      const f = parseFloat(document.getElementById('slIsoF').value);
+      const fn = parseFloat(document.getElementById('slIsoFn').value);
+      const zeta = parseFloat(document.getElementById('slIsoZ').value);
+      const Y = parseFloat(document.getElementById('slIsoY').value);
+
+      const r = f / fn;
+      const td = calcTrans(f, fn, zeta);
+      const phi = Math.atan2(2 * zeta * r, 1) - Math.atan2(2 * zeta * r, 1 - r * r);
+      const driftRatio = (r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+      const driftMm = driftRatio * Y;
+      const cutPct = (1 - td) * 100;
+
+      isoSt = { f, fn, zeta, Y, r, td, phi, driftMm, cutPct };
+      document.getElementById('lblIsoF').textContent = f.toFixed(1) + ' Hz';
+      document.getElementById('lblIsoFn').textContent = fn.toFixed(1) + ' Hz';
+      document.getElementById('lblIsoZ').textContent = zeta.toFixed(2);
+      document.getElementById('lblIsoY').textContent = Y + ' mm';
+
+      document.getElementById('mIsoR').textContent = r.toFixed(2);
+      document.getElementById('mIsoTd').textContent = td.toFixed(2) + '×';
+      document.getElementById('mIsoDrift').textContent = driftMm.toFixed(1) + ' mm';
+      document.getElementById('mIsoCut').textContent = cutPct >= 0 ? ('-' + cutPct.toFixed(0) + '%') : ('+' + Math.abs(cutPct).toFixed(0) + '%');
+      document.getElementById('isoLiveEq').textContent =
+        `r = ${r.toFixed(2)} | T_d = ${td.toFixed(2)}× | X_peak = ${(td * Y).toFixed(1)} mm vs Y = ${Y} mm`;
+
+      const st = document.getElementById('isoStatus');
+      const ins = document.getElementById('isoInsight');
+      if (td > 1.6) {
+        st.textContent = '⚠ Ground Resonance Amplification!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Dangerous Amplification (T<sub>d</sub> = ' + td.toFixed(2) + '×):</strong> Ground tremor (' + f.toFixed(1) + ' Hz) matches structural f<sub>n</sub> (' + fn.toFixed(1) + ' Hz)! Lower <strong>Isolator f<sub>n</sub></strong> so r = f/f<sub>n</sub> exceeds &radic;2 (1.414) to enter seismic isolation!';
+      } else if (r > Math.SQRT2) {
+        st.textContent = '✓ Isolated Zone (r = ' + r.toFixed(2) + ' > √2)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Seismic Base Isolation Active!</strong> Operating at r = <strong>' + r.toFixed(2) + '</strong> slashes transmitted floor motion by <strong>' + cutPct.toFixed(0) + '%</strong> (X = ' + (td * Y).toFixed(1) + ' mm) while bearings absorb <strong>' + driftMm.toFixed(1) + ' mm</strong> of relative seismic drift!';
+      } else {
+        st.textContent = 'Near Crossover (r = ' + r.toFixed(2) + ')';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Below Isolation Threshold (r &lt; &radic;2):</strong> The building moves slightly more than the ground (T<sub>d</sub> = ' + td.toFixed(2) + '×). Soften bearing stiffness (lower f<sub>n</sub>) to cross r = 1.414 into the green isolation band!';
+      }
+    }
+
+    function drawBaseIsoFrame() {
+      if (currentView === 'baseiso') {
+        const c = document.getElementById('baseisoCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        isoDispFn += (isoSt.fn - isoDispFn) * 0.16;
+        isoDispZeta += (isoSt.zeta - isoDispZeta) * 0.16;
+        const dispR = isoSt.f / isoDispFn;
+        const dispTd = calcTrans(isoSt.f, isoDispFn, isoDispZeta);
+        const dispPhi = Math.atan2(2 * isoDispZeta * dispR, 1) - Math.atan2(2 * isoDispZeta * dispR, 1 - dispR * dispR);
+
+        isoPhase += 0.06 + Math.min(0.24, isoSt.f * 0.025);
+        const yMm = isoSt.Y * Math.sin(isoPhase);
+        const xMm = Math.min(isoSt.Y * 4.5, dispTd * isoSt.Y) * Math.sin(isoPhase + dispPhi);
+        isoGndHist.shift(); isoGndHist.push(yMm);
+        isoBldHist.shift(); isoBldHist.push(xMm);
+
+        const gPx = Math.max(-28, Math.min(28, (yMm / 40) * 26));
+        const bPx = Math.max(-34, Math.min(34, (xMm / 40) * 26));
+        const hot = dispTd > 1.6;
+        const stateCol = hot ? '#FB7185' : (dispR > Math.SQRT2 ? '#34D399' : '#FBBF24');
+
+        // Left Stage (x: 16..288)
+        if (isoView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('SEISMIC BASE-ISOLATED HOSPITAL', 152, 24);
+
+          // Shaking Earth Slab at bottom
+          const gndY = 326, bxCenter = 152;
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(36 + gPx, gndY, 232, 30, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FDE68A'; ctx.font = '700 9.5px JetBrains Mono, monospace';
+          ctx.fillText(`EARTHQUAKE GROUND y(t) = ${yMm.toFixed(1)} mm`, bxCenter + gPx, gndY + 19);
+
+          // Seismic Moat Clearance Indicators
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(42, 286); ctx.lineTo(42, 326); ctx.moveTo(262, 286); ctx.lineTo(262, 326); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 3 Lead-Rubber Elastomeric Seismic Isolator Bearings (shearing smoothly between gPx and bPx!)
+          const bldBot = 282;
+          [-64, 0, 64].forEach(off => {
+            const xBot = bxCenter + off + gPx;
+            const xTop = bxCenter + off + bPx;
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+            ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(xTop - 16, bldBot); ctx.lineTo(xTop + 16, bldBot);
+            ctx.lineTo(xBot + 16, gndY); ctx.lineTo(xBot - 16, gndY);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Internal steel shim laminations
+            ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.3;
+            for (let k = 1; k <= 3; k++) {
+              const u = k / 4;
+              const mx = xTop + (xBot - xTop) * u;
+              const my = bldBot + (gndY - bldBot) * u;
+              ctx.beginPath(); ctx.moveTo(mx - 14, my); ctx.lineTo(mx + 14, my); ctx.stroke();
+            }
+          });
+
+          // Isolated Hospital Building Superstructure
+          const bLeft = bxCenter - 84 + bPx, bTop = 76, bW = 168, bH = bldBot - bTop;
+          const bGrad = ctx.createLinearGradient(bLeft, bTop, bLeft, bldBot);
+          bGrad.addColorStop(0, hot ? 'rgba(244,63,94,0.24)' : 'rgba(56,189,248,0.18)');
+          bGrad.addColorStop(1, 'rgba(15,23,42,0.82)');
+          ctx.fillStyle = bGrad; ctx.strokeStyle = stateCol; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.roundRect(bLeft, bTop, bW, bH, 8); ctx.fill(); ctx.stroke();
+
+          // Medical Red Cross emblem on roof parapet
+          const cxB = bxCenter + bPx;
+          ctx.fillStyle = '#EF4444';
+          ctx.fillRect(cxB - 12, bTop + 12, 24, 7);
+          ctx.fillRect(cxB - 3.5, bTop + 3.5, 7, 24);
+
+          // Lit Hospital Windows (4 floors x 4 bays)
+          for (let row = 0; row < 4; row++) {
+            for (let col = 0; col < 4; col++) {
+              ctx.fillStyle = hot ? 'rgba(251,113,133,0.45)' : 'rgba(56,189,248,0.42)';
+              ctx.fillRect(bLeft + 18 + col * 36, bTop + 44 + row * 36, 22, 20);
+            }
+          }
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`BUILDING x(t) = ${xMm.toFixed(1)} mm`, cxB, bldBot - 10);
+          ctx.fillStyle = '#94A3B8'; ctx.font = '600 9px JetBrains Mono, monospace';
+          ctx.fillText(`Rel. Drift |x−y| = ${Math.abs(xMm - yMm).toFixed(1)} mm`, 152, 378);
+        } else {
+          // SCHEMATIC MODE: Vertical Base-Excited Optical Table
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('BASE-EXCITATION SCHEMATIC (m-k-c)', 152, 24);
+          const baseY = 310 - gPx * 0.85, massY = 144 - bPx * 0.85;
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+          ctx.fillRect(58, baseY, 188, 20); ctx.strokeRect(58, baseY, 188, 20);
+          ctx.fillStyle = '#FDE68A'; ctx.font = '700 9.5px JetBrains Mono, monospace';
+          ctx.fillText('VIBRATING FLOOR y(t)', 152, baseY + 14);
+
+          drawMetalSpring(ctx, 118, massY + 58, baseY, 7, 11, '#34D399');
+          drawHydraulicDamper(ctx, 186, massY + 58, baseY, '#38BDF8');
+
+          ctx.fillStyle = hot ? 'rgba(244,63,94,0.22)' : 'rgba(16,185,129,0.20)';
+          ctx.strokeStyle = stateCol; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.roundRect(78, massY, 148, 58, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.fillText('OPTICAL BENCH m', 152, massY + 26);
+          ctx.fillStyle = '#CBD5E1'; ctx.fillText(`x(t) = ${xMm.toFixed(1)} mm`, 152, massY + 44);
+        }
+
+        // Right Stage Top: Transmissibility T_d vs r (0..5)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
+        const ax = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: 5.0, yMin: 0, yMax: 5.0,
+          xTicks: [0, 1, 2, 3, 4, 5],
+          yTicks: [0, 1, 2, 3, 4, 5],
+          xLabel: 'Frequency Ratio r = f / f_n',
+          yLabel: 'Transmissibility T_d',
+          title: 'SEISMIC TRANSMISSIBILITY T_d(r) — Crossover at r = √2',
+          yFmt: v => v.toFixed(0)
+        });
+
+        // Shade Isolation Zone (r > √2, T_d < 1)
+        const xSqrt2 = ax.toX(Math.SQRT2), yOne = ax.toY(1.0);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+        ctx.fillRect(xSqrt2, yOne, gx + gw - xSqrt2, gy + gh - yOne);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xSqrt2, gy); ctx.lineTo(xSqrt2, gy + gh); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx, yOne); ctx.lineTo(gx + gw, yOne); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#34D399'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('ISOLATION (r > √2)', gx + gw - 5, yOne + 12);
+
+        // High-damping reference curve (ζ=0.40 dashed)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let rr = 0.02; rr <= 5.0; rr += 0.05) {
+          const val = Math.min(5.0, calcTrans(rr, 1.0, 0.40));
+          const px = ax.toX(rr), py = ax.toY(val);
+          if (rr === 0.02) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Active morphing T_d(r) curve
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let rr = 0.02; rr <= 5.0; rr += 0.04) {
+          const val = Math.min(5.0, calcTrans(rr, 1.0, isoDispZeta));
+          const px = ax.toX(rr), py = ax.toY(val);
+          if (rr === 0.02) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Operating point beacon
+        const clampedR = Math.min(5.0, dispR);
+        const curX = ax.toX(clampedR), curY = ax.toY(Math.min(5.0, dispTd));
+        ctx.strokeStyle = stateCol; ctx.lineWidth = 3; ctx.globalAlpha = 0.5;
+        ctx.beginPath(); ctx.moveTo(curX, gy + gh); ctx.lineTo(curX, ax.toY(Math.min(5.0, Math.abs(xMm / Math.max(1, isoSt.Y))))); ctx.stroke();
+        ctx.globalAlpha = 1.0;
+        drawLiveBeacon(ctx, curX, curY, stateCol, isoPhase);
+        ctx.fillStyle = stateCol;
+        ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPointBadge(ctx, curX, curY, `(r=${dispR.toFixed(2)}, ${dispTd.toFixed(2)}×)`, stateCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Dual-Channel Ground vs Building Scope
+        const sPeak = Math.max(25, Math.ceil(Math.max(isoSt.Y, dispTd * isoSt.Y) * 1.15 / 10) * 10);
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: sPeak,
+          title: 'LIVE SEISMIC SCOPE — Ground y(t) vs Building x(t)',
+          yLabel: 'Disp (mm)',
+          unit: 'mm',
+          phase: isoPhase * 0.5,
+          channels: [
+            { data: isoGndHist, color: '#FBBF24', label: 'Ground y(t)', dashed: true, width: 1.7 },
+            { data: isoBldHist, color: stateCol, label: 'Bldg x(t)', dashed: false, width: 2.5 }
+          ]
+        });
+      }
+      requestAnimationFrame(drawBaseIsoFrame);
+    }
+
+    /* ================= LAB 14: FORCED VIBRATION BEATING & RESONANCE GROWTH ================= */
+    let beatView = 'app', beatPropAng = 0;
+    let beatSt = { f: 9.5, fn: 10.0, zeta: 0.005, xst: 4.0, t: 0, peakMm: 41.2, yNice: 50 };
+
+    function setBeatView(mode) {
+      beatView = mode;
+      document.getElementById('btnBeatApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnBeatSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function evalBeatX(t, st) {
+      const wn = 2 * Math.PI * st.fn;
+      const w = 2 * Math.PI * st.f;
+      const z = st.zeta;
+      const xst = st.xst;
+      // Exact undamped resonance ramp limit
+      if (Math.abs(w - wn) < 0.002 && z < 0.0005) {
+        return 0.5 * xst * (Math.sin(wn * t) - wn * t * Math.cos(wn * t));
+      }
+      const r = w / wn;
+      const den = Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * z * r, 2));
+      const A = xst / Math.max(1e-6, den);
+      const phi = Math.atan2(2 * z * r, 1 - r * r);
+      const xp = A * Math.sin(w * t - phi);
+      const wd = wn * Math.sqrt(Math.max(0.01, 1 - z * z));
+      const c1 = A * Math.sin(phi);
+      const c2 = (-A * w * Math.cos(phi) + z * wn * c1) / wd;
+      const xh = Math.exp(-z * wn * t) * (c1 * Math.cos(wd * t) + c2 * Math.sin(wd * t));
+      return xp + xh;
+    }
+
+    function beatRestart() {
+      beatSt.t = 0;
+      playTone(460, 0.08);
+    }
+
+    function beatPreset(kind) {
+      if (kind === 'beat') {
+        document.getElementById('slBeatF').value = 9.5;
+        document.getElementById('slBeatFn').value = 10.0;
+        document.getElementById('slBeatZ').value = 0.004;
+        document.getElementById('slBeatXst').value = 4.0;
+      } else if (kind === 'res') {
+        document.getElementById('slBeatF').value = 10.0;
+        document.getElementById('slBeatFn').value = 10.0;
+        document.getElementById('slBeatZ').value = 0.000;
+        document.getElementById('slBeatXst').value = 2.0;
+      } else if (kind === 'damp') {
+        document.getElementById('slBeatF').value = 9.6;
+        document.getElementById('slBeatFn').value = 10.0;
+        document.getElementById('slBeatZ').value = 0.040;
+        document.getElementById('slBeatXst').value = 4.0;
+      }
+      updateBeat(true);
+    }
+
+    function updateBeat(resetClock) {
+      const f = parseFloat(document.getElementById('slBeatF').value);
+      const fn = parseFloat(document.getElementById('slBeatFn').value);
+      const zeta = parseFloat(document.getElementById('slBeatZ').value);
+      const xst = parseFloat(document.getElementById('slBeatXst').value);
+
+      const tmp = { f, fn, zeta, xst, t: resetClock ? 0 : beatSt.t };
+      let peakMm = xst;
+      for (let i = 0; i <= 400; i++) {
+        peakMm = Math.max(peakMm, Math.abs(evalBeatX((i / 400) * 6.0, tmp)));
+      }
+      const yNice = Math.max(20, Math.ceil(peakMm / 20) * 20);
+      beatSt = { ...tmp, peakMm, yNice };
+
+      const df = Math.abs(f - fn);
+      const tBeat = df > 0.01 ? (1 / df) : Infinity;
+
+      document.getElementById('lblBeatF').textContent = f.toFixed(2) + ' Hz';
+      document.getElementById('lblBeatFn').textContent = fn.toFixed(2) + ' Hz';
+      document.getElementById('lblBeatZ').textContent = zeta.toFixed(3);
+      document.getElementById('lblBeatXst').textContent = xst.toFixed(1) + ' mm';
+
+      document.getElementById('mBeatF').textContent = df.toFixed(2) + ' Hz';
+      document.getElementById('mBeatT').textContent = isFinite(tBeat) ? tBeat.toFixed(2) + ' s' : '∞ (Ramp)';
+      document.getElementById('mBeatPeak').textContent = peakMm.toFixed(1) + ' mm';
+      document.getElementById('mBeatMag').textContent = (peakMm / xst).toFixed(1) + '×';
+      document.getElementById('beatLiveEq').textContent =
+        df < 0.01 && zeta < 0.002
+          ? `EXACT RESONANCE: x(t) = -(X_st/2)·ω_n·t·cos(ω_n t) → Linear Unbounded Growth!`
+          : `Δf = ${df.toFixed(2)} Hz → T_beat = ${isFinite(tBeat) ? tBeat.toFixed(2) + ' s' : '∞'} | Peak = ${peakMm.toFixed(1)} mm (${(peakMm / xst).toFixed(1)}×)`;
+
+      const st = document.getElementById('beatStatus');
+      const ins = document.getElementById('beatInsight');
+      if (df < 0.06 && zeta < 0.006) {
+        st.textContent = '⚠ Unbounded Linear Resonance Ramp!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Catastrophic Resonance Growth!</strong> With f = f<sub>n</sub> (' + fn.toFixed(1) + ' Hz) and near-zero damping, energy enters every cycle in phase—amplitude ramps linearly toward structural failure!';
+      } else if (df < 1.2 && zeta < 0.025) {
+        st.textContent = '⚡ Classic Slow Beating (T_beat = ' + tBeat.toFixed(2) + ' s)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Slow Cabin Beating Envelope:</strong> Because f (' + f.toFixed(2) + ' Hz) is only <strong>' + df.toFixed(2) + ' Hz</strong> away from f<sub>n</sub>, constructive and destructive interference swells every <strong>' + tBeat.toFixed(2) + ' s</strong>—just like unsynchronized twin turboprop engines!';
+      } else {
+        st.textContent = '✓ Damped Steady-State Forced Response';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Beating Suppressed!</strong> Damping (&zeta; = ' + zeta.toFixed(3) + ') or frequency separation (&Delta;f = ' + df.toFixed(2) + ' Hz) dies out the transient quickly, leaving a calm steady-state vibration.';
+      }
+    }
+
+    function drawBeatFrame() {
+      if (currentView === 'beat') {
+        const c = document.getElementById('beatCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        const tMax = 6.0;
+        beatSt.t += 0.015;
+        if (beatSt.t > tMax) beatSt.t = 0;
+        beatPropAng += 0.24;
+
+        const curX = evalBeatX(beatSt.t, beatSt);
+        const normAmp = Math.max(-1, Math.min(1, curX / Math.max(10, beatSt.yNice)));
+        const wingBend = normAmp * 34;
+
+        // Left Stage (x: 16..288)
+        if (beatView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('TWIN-PROP AIRCRAFT CABIN BEATING', 152, 24);
+
+          const cx = 152, cy = 176;
+          // Flexing Left & Right Wings driven by live beat response!
+          const hot = Math.abs(normAmp) > 0.62;
+          ctx.strokeStyle = hot ? '#FB7185' : '#38BDF8'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx - 122, cy - wingBend);
+          ctx.quadraticCurveTo(cx - 56, cy - wingBend * 0.28, cx, cy);
+          ctx.quadraticCurveTo(cx + 56, cy - wingBend * 0.28, cx + 122, cy - wingBend);
+          ctx.stroke();
+
+          // Fuselage front cross-section
+          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cx, cy + 4, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Vertical tail fin
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.moveTo(cx - 5, cy - 20); ctx.lineTo(cx, cy - 58); ctx.lineTo(cx + 5, cy - 20); ctx.closePath(); ctx.fill();
+          // Cockpit windshield
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.roundRect(cx - 12, cy - 6, 24, 10, 4); ctx.fill();
+
+          // Left & Right Spinning Propellers (running at f vs fn!)
+          const p1Y = cy - wingBend * 0.45, p2Y = cy - wingBend * 0.45;
+          [[cx - 66, p1Y, beatPropAng * (beatSt.f / 10), '#FBBF24', `f=${beatSt.f.toFixed(1)}`],
+           [cx + 66, p2Y, beatPropAng * (beatSt.fn / 10), '#34D399', `fₙ=${beatSt.fn.toFixed(1)}`]].forEach(([px, py, ang, col, lbl]) => {
+            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = col; ctx.lineWidth = 3;
+            for (let b = 0; b < 3; b++) {
+              const a = ang + (b * Math.PI * 2) / 3;
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * 26, py + Math.sin(a) * 26); ctx.stroke();
+            }
+            ctx.fillStyle = col; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+            ctx.fillText(lbl, px, py + 42);
+          });
+
+          // Live Cabin Throb Intensity Meter at bottom
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(22, 306, 260, 66, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('LIVE CABIN THROB / AMPLITUDE METER', 34, 325);
+          ctx.fillStyle = '#0F172A'; ctx.fillRect(34, 334, 236, 13);
+          ctx.fillStyle = hot ? '#FB7185' : '#38BDF8';
+          ctx.fillRect(34, 334, 236 * Math.abs(normAmp), 13);
+          ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9.5px JetBrains Mono, monospace';
+          ctx.fillText(`Instantaneous: ${curX >= 0 ? '+' : ''}${curX.toFixed(1)} mm (Peak ${beatSt.peakMm.toFixed(1)} mm)`, 34, 362);
+        } else {
+          // SCHEMATIC MODE: Forced Shaker SDOF Rig
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('HARMONIC FORCED SDOF SCHEMATIC', 152, 24);
+          const rx = 152, ceilY = 54, massY = 196 - wingBend;
+          ctx.fillStyle = '#334155'; ctx.fillRect(72, ceilY - 12, 160, 12);
+          drawMetalSpring(ctx, rx - 28, ceilY, massY, 7, 11, '#34D399');
+          drawHydraulicDamper(ctx, rx + 28, ceilY, massY, '#38BDF8');
+          const hot = Math.abs(normAmp) > 0.62;
+          ctx.fillStyle = hot ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.22)';
+          ctx.strokeStyle = hot ? '#FB7185' : '#38BDF8'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.roundRect(rx - 54, massY, 108, 58, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.fillText('MASS m', rx, massY + 25);
+          ctx.fillStyle = '#CBD5E1'; ctx.fillText(`x=${curX.toFixed(1)} mm`, rx, massY + 43);
+          // Driving force arrow F0 sin(wt)
+          const fArrow = Math.sin(2 * Math.PI * beatSt.f * beatSt.t) * 28;
+          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(rx, massY + 58); ctx.lineTo(rx, massY + 86 + fArrow); ctx.stroke();
+          ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace';
+          ctx.fillText('F₀ sin(ωt)', rx, 344);
+        }
+
+        // Right Stage: Dynamic Progressive Beating / Resonance Growth Plot x(t) over 0..6s
+        const gx = 342, gy = 40, gw = 376, gh = 308;
+        const ax = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: tMax, yMin: -beatSt.yNice, yMax: beatSt.yNice,
+          xTicks: [0, 1, 2, 3, 4, 5, 6],
+          yTicks: [-beatSt.yNice, -beatSt.yNice / 2, 0, beatSt.yNice / 2, beatSt.yNice],
+          xLabel: 'Time t (seconds)',
+          yLabel: 'Displacement x(t) (mm)',
+          title: 'LIVE BEATING & RESONANCE ENVELOPE TRACE x(t)',
+          xFmt: v => v.toFixed(0),
+          yFmt: v => (v > 0 ? '+' : '') + Math.round(v)
+        });
+        const blink = 0.45 + 0.55 * Math.sin(beatSt.t * 10);
+        ctx.fillStyle = `rgba(52, 211, 153, ${blink})`;
+        ctx.beginPath(); ctx.arc(gx + gw - 36, gy - 13, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#34D399'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('LIVE', gx + gw, gy - 10);
+
+        // Beat / Resonance Envelope when lightly damped
+        const df = Math.abs(beatSt.f - beatSt.fn);
+        if (beatSt.zeta < 0.015) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.58)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+          [1, -1].forEach(sign => {
+            ctx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const tt = (i / 180) * tMax;
+              let env;
+              if (df < 0.01) {
+                env = 0.5 * beatSt.xst * (2 * Math.PI * beatSt.fn) * tt;
+              } else {
+                const r = beatSt.f / beatSt.fn;
+                env = Math.abs((2 * beatSt.xst) / Math.max(0.01, Math.abs(1 - r * r)) * Math.sin(Math.PI * df * tt));
+              }
+              const px = ax.toX(tt), py = ax.toY(Math.max(-beatSt.yNice, Math.min(beatSt.yNice, sign * env)));
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+        }
+
+        // Faint full-horizon ghost preview
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.20)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 420; i++) {
+          const tt = (i / 420) * tMax;
+          const val = Math.max(-beatSt.yNice, Math.min(beatSt.yNice, evalBeatX(tt, beatSt)));
+          const px = ax.toX(tt), py = ax.toY(val);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Bright progressively drawn live waveform from t = 0 to beatSt.t!
+        const swN = Math.max(2, Math.round((beatSt.t / tMax) * 420));
+        const traceCol = (df < 0.06 && beatSt.zeta < 0.006) ? '#FB7185' : '#38BDF8';
+        ctx.strokeStyle = traceCol; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= swN; i++) {
+          const tt = (i / swN) * beatSt.t;
+          const val = Math.max(-beatSt.yNice, Math.min(beatSt.yNice, evalBeatX(tt, beatSt)));
+          const px = ax.toX(tt), py = ax.toY(val);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Moving phosphor pen tip + coordinate badge
+        const dotX = ax.toX(beatSt.t), dotY = ax.toY(Math.max(-beatSt.yNice, Math.min(beatSt.yNice, curX)));
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.36)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(dotX, gy); ctx.lineTo(dotX, gy + gh); ctx.stroke();
+        drawLiveBeacon(ctx, dotX, dotY, '#FB7185', beatSt.t * 10);
+        ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(dotX, dotY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPointBadge(ctx, dotX, dotY, `t=${beatSt.t.toFixed(2)}s, x=${curX.toFixed(1)}mm`, '#FB7185', gx, gx + gw, gy);
+      }
+      requestAnimationFrame(drawBeatFrame);
+    }
+
+    /* ================= LAB 15: JEFFCOTT ROTOR WHIRLING & BODE PHASE FLIP ================= */
+    let whirlView = 'app', whirlAngle = 0, whirlSweeping = false, whirlSweepRpm = 2400;
+    let whirlSt = { N: 2400, Ncr: 2400, zeta: 0.12, e: 0.40, r: 1.0, mag: 4.17, Rmm: 1.67, phiDeg: 90.0 };
+    let whirlDispZeta = 0.12, whirlDispNcr = 2400;
+
+    function setWhirlView(mode) {
+      whirlView = mode;
+      document.getElementById('btnWhirlApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnWhirlSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function stopWhirlSweep() {
+      whirlSweeping = false;
+      const b = document.getElementById('btnWhirlSweep');
+      if (b) { b.textContent = '▶ Run Ramp Sweep'; b.classList.remove('active-toggle'); }
+    }
+
+    function toggleWhirlSweep() {
+      whirlSweeping = !whirlSweeping;
+      const b = document.getElementById('btnWhirlSweep');
+      if (whirlSweeping) {
+        whirlSweepRpm = whirlSt.N >= 5900 ? 300 : whirlSt.N;
+        document.getElementById('slWhirlN').value = Math.round(whirlSweepRpm / 20) * 20;
+        updateWhirl(true);
+        if (b) { b.textContent = '⏸ Stop Ramp Sweep'; b.classList.add('active-toggle'); }
+        playTone(520, 0.08);
+      } else {
+        stopWhirlSweep();
+      }
+    }
+
+    function whirlPreset(kind) {
+      stopWhirlSweep();
+      const ncr = parseFloat(document.getElementById('slWhirlNcr').value);
+      if (kind === 'sub') document.getElementById('slWhirlN').value = Math.round((ncr * 0.45) / 20) * 20;
+      else if (kind === 'crit') document.getElementById('slWhirlN').value = ncr;
+      else if (kind === 'super') document.getElementById('slWhirlN').value = Math.min(6000, Math.round((ncr * 2.15) / 20) * 20);
+      updateWhirl(true);
+    }
+
+    function evalJeffcott(N, Ncr, zeta) {
+      const r = N / Math.max(100, Ncr);
+      const mag = (r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+      const phiRad = Math.atan2(2 * zeta * r, 1 - r * r);
+      return { r, mag, phiRad, phiDeg: (phiRad * 180) / Math.PI };
+    }
+
+    function updateWhirl(fromSweep) {
+      if (!fromSweep && whirlSweeping) stopWhirlSweep();
+      const N = parseFloat(document.getElementById('slWhirlN').value);
+      const Ncr = parseFloat(document.getElementById('slWhirlNcr').value);
+      const zeta = parseFloat(document.getElementById('slWhirlZ').value);
+      const e = parseFloat(document.getElementById('slWhirlE').value);
+
+      const res = evalJeffcott(N, Ncr, zeta);
+      const Rmm = res.mag * e;
+      whirlSt = { N, Ncr, zeta, e, r: res.r, mag: res.mag, Rmm, phiDeg: res.phiDeg };
+
+      document.getElementById('lblWhirlN').textContent = `${N} RPM (${(N / 60).toFixed(1)} Hz)`;
+      document.getElementById('lblWhirlNcr').textContent = `${Ncr} RPM`;
+      document.getElementById('lblWhirlZ').textContent = zeta.toFixed(2);
+      document.getElementById('lblWhirlE').textContent = e.toFixed(2) + ' mm';
+
+      document.getElementById('mWhirlR').textContent = res.r.toFixed(2);
+      document.getElementById('mWhirlAmp').textContent = Rmm.toFixed(2) + ' mm';
+      document.getElementById('mWhirlPhi').textContent = res.phiDeg.toFixed(1) + '°';
+      const cgState = res.phiDeg < 45 ? 'Heavy Out' : (res.phiDeg > 135 ? 'Self-Centered' : '90° Lag');
+      document.getElementById('mWhirlCG').textContent = cgState;
+      document.getElementById('whirlLiveEq').textContent =
+        `r = ${res.r.toFixed(2)} | R/e = ${res.mag.toFixed(2)}× | φ = ${res.phiDeg.toFixed(1)}° (${cgState})`;
+
+      const st = document.getElementById('whirlStatus');
+      const ins = document.getElementById('whirlInsight');
+      if (Math.abs(res.r - 1.0) < 0.14) {
+        st.textContent = '⚠ Critical Whirl Crossing (φ ≈ ' + res.phiDeg.toFixed(0) + '°)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Critical Speed Whirl!</strong> At N = ' + N + ' RPM, phase passes steeply through <strong>90°</strong> and orbit radius peaks at <strong>' + Rmm.toFixed(2) + ' mm</strong>. Accelerate swiftly past N<sub>cr</sub> to reach super-critical self-centering!';
+      } else if (res.r > 1.35) {
+        st.textContent = '✓ Super-Critical Self-Centering (φ = ' + res.phiDeg.toFixed(0) + '°)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Super-Critical Phase Flip Achieved!</strong> Above critical speed, phase flips toward <strong>180°</strong>—pulling the heavy CG (G) <em>inward</em> toward bearing centerline O so the turbine spins smoothly around its own mass center!';
+      } else {
+        st.textContent = 'Sub-Critical In-Phase Spin (φ = ' + res.phiDeg.toFixed(0) + '°)';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Sub-Critical Operation:</strong> Below N<sub>cr</sub> (' + Ncr + ' RPM), shaft center S and heavy CG G rotate nearly in phase (<strong>' + res.phiDeg.toFixed(1) + '°</strong>) with small orbit radius (' + Rmm.toFixed(2) + ' mm).';
+      }
+    }
+
+    function drawWhirlFrame() {
+      if (currentView === 'whirl') {
+        const c = document.getElementById('whirlCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        if (whirlSweeping) {
+          whirlSweepRpm = Math.min(6000, whirlSweepRpm + 20);
+          document.getElementById('slWhirlN').value = Math.round(whirlSweepRpm / 20) * 20;
+          updateWhirl(true);
+          if (whirlSweepRpm >= 6000) stopWhirlSweep();
+        }
+
+        whirlDispZeta += (whirlSt.zeta - whirlDispZeta) * 0.16;
+        whirlDispNcr += (whirlSt.Ncr - whirlDispNcr) * 0.16;
+        whirlAngle += 0.04 + (whirlSt.N / 6000) * 0.24;
+
+        const cur = evalJeffcott(whirlSt.N, whirlDispNcr, whirlDispZeta);
+        const hot = Math.abs(cur.r - 1) < 0.14;
+        const dCol = hot ? '#FB7185' : (cur.r > 1.35 ? '#34D399' : '#38BDF8');
+
+        // Left Stage (x: 16..288)
+        if (whirlView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('TURBINE SHAFT ORBIT (END VIEW)', 152, 24);
+
+          const ox = 152, oy = 188;
+          // Outer stator casing ring
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(ox, oy, 114, 0, Math.PI * 2); ctx.stroke();
+          // Crosshair bearing center O
+          ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(ox - 110, oy); ctx.lineTo(ox + 110, oy); ctx.moveTo(ox, oy - 110); ctx.lineTo(ox, oy + 110); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Orbit radius scaled cleanly (ePx = 22px, R_px = min(72, mag * 22))
+          const ePx = 24;
+          const rPx = Math.min(70, cur.mag * ePx);
+          const phiS = whirlAngle - cur.phiRad;
+          const sx = ox + Math.cos(phiS) * rPx, sy = oy + Math.sin(phiS) * rPx;
+          const gxPt = sx + Math.cos(whirlAngle) * ePx, gyPt = sy + Math.sin(whirlAngle) * ePx;
+
+          // Dotted orbit path circle
+          ctx.strokeStyle = dCol; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(ox, oy, rPx, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Rotating turbine disc centered at shaft center S
+          ctx.fillStyle = hot ? 'rgba(244,63,94,0.18)' : 'rgba(56,189,248,0.16)';
+          ctx.strokeStyle = dCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Vector O -> S (shaft bow R)
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(sx, sy); ctx.stroke();
+          // Vector S -> G (eccentricity e)
+          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(gxPt, gyPt); ctx.stroke();
+
+          // Dots for O (bearing), S (shaft), G (heavy CG)
+          ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(gxPt, gyPt, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+          ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#E2E8F0'; ctx.fillText('O', ox + 6, oy - 5);
+          ctx.fillStyle = '#FB7185'; ctx.fillText('G (CG)', gxPt + 8, gyPt + 3);
+
+          // Phase readout card at bottom
+          ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(22, 326, 260, 52, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dCol; ctx.font = '700 10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`PHASE LAG φ = ${cur.phiDeg.toFixed(1)}°`, 152, 347);
+          ctx.fillStyle = '#94A3B8'; ctx.font = '600 9.5px JetBrains Mono, monospace';
+          ctx.fillText(cur.phiDeg > 135 ? 'CG Flipped Inward → Self-Centering!' : (hot ? '90° Quadrature → Peak Orbit!' : 'In-Phase → Heavy Side Outward'), 152, 366);
+        } else {
+          // SCHEMATIC SIDE VIEW: Bowed Flexible Jeffcott Shaft between 2 Bearings
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('JEFFCOTT FLEXIBLE SHAFT BOW (SIDE)', 152, 24);
+          const cy = 192, bowY = Math.min(54, cur.mag * 18) * Math.sin(whirlAngle - cur.phiRad);
+          const cgOffY = 18 * Math.sin(whirlAngle);
+          // Bearings left & right
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.8;
+          ctx.fillRect(32, cy - 28, 20, 56); ctx.strokeRect(32, cy - 28, 20, 56);
+          ctx.fillRect(252, cy - 28, 20, 56); ctx.strokeRect(252, cy - 28, 20, 56);
+          // Centerline
+          ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(42, cy); ctx.lineTo(262, cy); ctx.stroke(); ctx.setLineDash([]);
+          // Elastic bowed shaft
+          ctx.strokeStyle = dCol; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(42, cy); ctx.quadraticCurveTo(152, cy + bowY * 1.4, 262, cy); ctx.stroke();
+          // Central rotor disc + heavy CG spot
+          const discY = cy + bowY * 0.7;
+          ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.strokeStyle = dCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.roundRect(140, discY - 46, 24, 92, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FB7185';
+          ctx.beginPath(); ctx.arc(152, discY + cgOffY, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E2E8F0'; ctx.font = '700 10px JetBrains Mono, monospace';
+          ctx.fillText(`R = ${(cur.mag * whirlSt.e).toFixed(2)} mm  |  φ = ${cur.phiDeg.toFixed(0)}°`, 152, 342);
+        }
+
+        // Right Stage Top: Bode Amplitude Plot R/e vs Speed N (300..6000 RPM)
+        const gx = 342, gy = 32, gw = 376, gh = 152;
+        const yAmpMax = 10;
+        const axA = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 300, xMax: 6000, yMin: 0, yMax: yAmpMax,
+          xTicks: [600, 1800, 3000, 4200, 5400],
+          yTicks: [0, 2, 4, 6, 8, 10],
+          xLabel: '',
+          yLabel: 'Orbit R / e',
+          title: 'BODE AMPLITUDE R/e vs RPM — Live Ramp Response',
+          yFmt: v => v + '×'
+        });
+
+        // Self-centering asymptote R/e -> 1.0
+        const yAsym = axA.toY(1.0);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, yAsym); ctx.lineTo(gx + gw, yAsym); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#34D399'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('R/e → 1.0 (Self-Center)', gx + gw - 5, yAsym - 4);
+
+        // Morphing Bode Amplitude curve
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let n = 300; n <= 6000; n += 40) {
+          const val = Math.min(yAmpMax, evalJeffcott(n, whirlDispNcr, whirlDispZeta).mag);
+          const px = axA.toX(n), py = axA.toY(val);
+          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const curAX = axA.toX(whirlSt.N), curAY = axA.toY(Math.min(yAmpMax, cur.mag));
+        drawLiveBeacon(ctx, curAX, curAY, dCol, whirlAngle);
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(curAX, curAY, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, curAX, curAY, `${whirlSt.N}RPM, ${cur.mag.toFixed(2)}×`, dCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Bode Phase Lag Plot φ(N) (0° -> 180°)
+        const gyP = 224, ghP = 140;
+        const axP = drawSciAxes(ctx, {
+          x: gx, y: gyP, w: gw, h: ghP,
+          xMin: 300, xMax: 6000, yMin: 0, yMax: 180,
+          xTicks: [600, 1800, 3000, 4200, 5400],
+          yTicks: [0, 45, 90, 135, 180],
+          xLabel: 'Rotor Speed N (RPM)',
+          yLabel: 'Phase φ (°)',
+          title: 'BODE PHASE FLIP φ(N) — 0° → 90° (Critical) → 180°',
+          yFmt: v => v + '°'
+        });
+
+        // 90° Critical Crossing horizontal & vertical dashed crosshairs
+        const xNcr = axP.toX(whirlDispNcr), y90 = axP.toY(90);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, y90); ctx.lineTo(gx + gw, y90); ctx.moveTo(xNcr, gyP); ctx.lineTo(xNcr, gyP + ghP); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Morphing Bode Phase curve
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let n = 300; n <= 6000; n += 40) {
+          const deg = evalJeffcott(n, whirlDispNcr, whirlDispZeta).phiDeg;
+          const px = axP.toX(n), py = axP.toY(deg);
+          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const curPX = axP.toX(whirlSt.N), curPY = axP.toY(cur.phiDeg);
+        drawLiveBeacon(ctx, curPX, curPY, '#FBBF24', whirlAngle);
+        ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(curPX, curPY, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, curPX, curPY, `φ = ${cur.phiDeg.toFixed(1)}°`, '#FBBF24', gx, gx + gw, gyP);
+      }
+      requestAnimationFrame(drawWhirlFrame);
+    }
+
+    /* ================= LAB 16: COULOMB DRY FRICTION VS VISCOUS DAMPING ================= */
+    let coulView = 'app', coulShowVisc = true;
+    let coulSt = { mu: 0.10, k: 400, m: 2.0, x0: 60, wn: 14.14, xdMm: 4.9, dxCycle: 19.6, tStop: 1.88, restMm: -2.2, t: 0, zetaEq: 0.08 };
+
+    function setCoulombView(mode) {
+      coulView = mode;
+      document.getElementById('btnCoulApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnCoulSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function toggleCoulombVisc() {
+      coulShowVisc = !coulShowVisc;
+      const b = document.getElementById('btnCoulVisc');
+      b.textContent = coulShowVisc ? 'Compare Viscous Curve: ON' : 'Compare Viscous Curve: OFF';
+      b.classList.toggle('active-toggle', coulShowVisc);
+    }
+
+    function coulombRelease() {
+      coulSt.t = 0;
+      playTone(380, 0.08);
+    }
+
+    function coulombPreset(kind) {
+      if (kind === 'low') {
+        document.getElementById('slCoulMu').value = 0.05;
+        document.getElementById('slCoulK').value = 400;
+        document.getElementById('slCoulM').value = 2.0;
+        document.getElementById('slCoulX0').value = 60;
+      } else if (kind === 'stick') {
+        document.getElementById('slCoulMu').value = 0.24;
+        document.getElementById('slCoulK').value = 320;
+        document.getElementById('slCoulM').value = 2.5;
+        document.getElementById('slCoulX0').value = 60;
+      }
+      updateCoulomb(true);
+    }
+
+    // Exact closed-form piecewise-analytical Coulomb oscillator (zero numerical drift!)
+    function evalCoulombState(t, st) {
+      const { wn, x0, xdMm } = st;
+      const halfT = Math.PI / wn;
+      let xTurn = x0;
+      let kIdx = 0;
+      while (Math.abs(xTurn) > xdMm && kIdx < 80) {
+        const tStart = kIdx * halfT;
+        const tEnd = (kIdx + 1) * halfT;
+        const sgn = xTurn >= 0 ? 1 : -1;
+        if (t <= tEnd) {
+          const tau = Math.max(0, t - tStart);
+          const amp = xTurn - sgn * xdMm;
+          const x = sgn * xdMm + amp * Math.cos(wn * tau);
+          const v = -wn * amp * Math.sin(wn * tau);
+          return { x, v, stuck: false, fricSign: -sgn };
+        }
+        xTurn = 2 * sgn * xdMm - xTurn;
+        kIdx++;
+      }
+      return { x: xTurn, v: 0, stuck: true, fricSign: 0 };
+    }
+
+    function updateCoulomb(resetClock) {
+      const mu = parseFloat(document.getElementById('slCoulMu').value);
+      const k = parseFloat(document.getElementById('slCoulK').value);
+      const m = parseFloat(document.getElementById('slCoulM').value);
+      const x0 = parseFloat(document.getElementById('slCoulX0').value);
+
+      const wn = Math.sqrt(k / m);
+      const xdMm = ((mu * m * 9.81) / k) * 1000;
+      const dxCycle = 4 * xdMm;
+
+      // Exact stop half-cycle count & final rest position inside dead-zone [-xd, +xd]
+      let xTurn = x0, halfCount = 0;
+      while (Math.abs(xTurn) > xdMm && halfCount < 80) {
+        const sgn = xTurn >= 0 ? 1 : -1;
+        xTurn = 2 * sgn * xdMm - xTurn;
+        halfCount++;
+      }
+      const tStop = halfCount * (Math.PI / wn);
+      const restMm = xTurn;
+      // Equivalent viscous ratio for visual comparison (~3% remaining at tStop)
+      const zetaEq = tStop > 0.1 ? Math.min(0.45, Math.max(0.02, 2.8 / (wn * tStop))) : 0.25;
+
+      coulSt = { mu, k, m, x0, wn, xdMm, dxCycle, tStop, restMm, t: resetClock ? 0 : coulSt.t, zetaEq };
+
+      document.getElementById('lblCoulMu').textContent = mu.toFixed(2);
+      document.getElementById('lblCoulK').textContent = k + ' N/m';
+      document.getElementById('lblCoulM').textContent = m.toFixed(1) + ' kg';
+      document.getElementById('lblCoulX0').textContent = x0 + ' mm';
+
+      document.getElementById('mCoulDx').textContent = dxCycle.toFixed(1) + ' mm';
+      document.getElementById('mCoulXd').textContent = '±' + xdMm.toFixed(1) + ' mm';
+      document.getElementById('mCoulTstop').textContent = tStop.toFixed(2) + ' s';
+      document.getElementById('mCoulRest').textContent = (restMm >= 0 ? '+' : '') + restMm.toFixed(1) + ' mm';
+      document.getElementById('coulLiveEq').textContent =
+        `x_d = ${xdMm.toFixed(1)} mm | Δx = ${dxCycle.toFixed(1)} mm/cycle | Stops in ${(halfCount / 2).toFixed(1)} cycles (t = ${tStop.toFixed(2)} s)`;
+
+      const st = document.getElementById('coulStatus');
+      const ins = document.getElementById('coulInsight');
+      if (halfCount <= 1) {
+        st.textContent = '⚡ Immediate Static Lock (High Friction!)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Heavy Dry Friction Stick-Slip:</strong> With &mu; = ' + mu.toFixed(2) + ', the Dead Zone (&plusmn;' + xdMm.toFixed(1) + ' mm) is huge—the block locks permanently in just <strong>' + tStop.toFixed(2) + ' s</strong> at <strong>' + restMm.toFixed(1) + ' mm</strong> off-center!';
+      } else {
+        st.textContent = 'Linear Decay → Stops at x = ' + restMm.toFixed(1) + ' mm';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Straight-Line Envelope vs Exponential:</strong> Coulomb friction sheds exactly <strong>' + dxCycle.toFixed(1) + ' mm every cycle</strong> and halts dead at <strong>t = ' + tStop.toFixed(2) + ' s</strong> inside the shaded Dead Zone (&plusmn;' + xdMm.toFixed(1) + ' mm)—watch the circular spiral in the Phase Portrait below!';
+      }
+    }
+
+    function drawCoulombFrame() {
+      if (currentView === 'coulomb') {
+        const c = document.getElementById('coulombCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        const tMax = Math.max(2.6, Math.min(5.0, Math.ceil((coulSt.tStop + 0.8) * 2) / 2));
+        coulSt.t += 0.015;
+        if (coulSt.t > tMax) coulSt.t = 0;
+
+        const cur = evalCoulombState(coulSt.t, coulSt);
+        const yNice = Math.max(60, Math.ceil(coulSt.x0 / 20) * 20);
+        const vMax = Math.max(200, Math.ceil((coulSt.wn * coulSt.x0) / 100) * 100);
+        const xPx = (cur.x / yNice) * 76;
+
+        // Left Stage (x: 16..288): Horizontal Sliding Railway Friction Shoe / Dry Block
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(coulView === 'app' ? 'RAILWAY BOGIE FRICTION DAMPER' : 'COULOMB DRY FRICTION RIG (m-k-μ)', 152, 24);
+
+        const wallX = 28, trackY = 232, eqX = 166;
+        const blkX = eqX + xPx;
+
+        // Shaded Dead-Zone Stick Band on Track [-xd, +xd]
+        const xdPx = (coulSt.xdMm / yNice) * 76;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+        ctx.fillRect(eqX - xdPx, trackY - 76, xdPx * 2, 76);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(eqX - xdPx, trackY - 76); ctx.lineTo(eqX - xdPx, trackY);
+        ctx.moveTo(eqX + xdPx, trackY - 76); ctx.lineTo(eqX + xdPx, trackY);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#FBBF24'; ctx.font = '700 8.5px JetBrains Mono, monospace';
+        ctx.fillText('DEAD ZONE (±x_d)', eqX, trackY - 82);
+
+        // Fixed left anchor wall & rough friction track
+        ctx.fillStyle = '#334155'; ctx.fillRect(18, 128, 14, 124);
+        ctx.fillStyle = '#1E293B'; ctx.fillRect(18, trackY, 266, 22);
+        // Rough friction surface teeth
+        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let rx = 34; rx < 280; rx += 8) {
+          ctx.moveTo(rx, trackY); ctx.lineTo(rx - 4, trackY + 7);
+        }
+        ctx.stroke();
+
+        // Horizontal helical spring connecting wall to sliding block
+        const spY = trackY - 34;
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const sLeft = wallX + 4, sRight = blkX - 38;
+        const span = Math.max(18, sRight - sLeft);
+        ctx.moveTo(sLeft, spY); ctx.lineTo(sLeft + 8, spY);
+        for (let i = 0; i < 6; i++) {
+          ctx.lineTo(sLeft + 8 + ((i + 0.25) / 6) * (span - 16), spY - 11);
+          ctx.lineTo(sLeft + 8 + ((i + 0.75) / 6) * (span - 16), spY + 11);
+        }
+        ctx.lineTo(sRight - 8, spY); ctx.lineTo(sRight, spY);
+        ctx.stroke();
+
+        // Friction heat glow under shoe while sliding!
+        if (!cur.stuck && Math.abs(cur.v) > 8) {
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+          ctx.fillRect(blkX - 34, trackY - 4, 68, 6);
+        }
+
+        // Sliding Mass / Railway Friction Shoe
+        const blkCol = cur.stuck ? '#FBBF24' : '#38BDF8';
+        ctx.fillStyle = cur.stuck ? 'rgba(245, 158, 11, 0.24)' : 'rgba(56, 189, 248, 0.22)';
+        ctx.strokeStyle = blkCol; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.roundRect(blkX - 38, trackY - 64, 76, 62, 8); ctx.fill(); ctx.stroke();
+        if (coulView === 'app') {
+          // Cast-iron brake pad shoe plate underneath
+          ctx.fillStyle = '#FB7185'; ctx.fillRect(blkX - 34, trackY - 10, 68, 8);
+        }
+        ctx.fillStyle = '#F8FAFC'; ctx.font = '700 10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(cur.stuck ? 'STUCK!' : `m=${coulSt.m.toFixed(1)}kg`, blkX, trackY - 37);
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9.5px JetBrains Mono, monospace';
+        ctx.fillText(`x=${cur.x.toFixed(1)}mm`, blkX, trackY - 21);
+
+        // Live Dry Friction Force Arrow F_f opposing velocity
+        if (!cur.stuck && Math.abs(cur.v) > 6) {
+          const fDir = cur.v > 0 ? -1 : 1;
+          const ax0 = blkX, ax1 = blkX + fDir * 44;
+          ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(ax0, trackY + 34); ctx.lineTo(ax1, trackY + 34); ctx.stroke();
+          ctx.fillStyle = '#FB7185';
+          ctx.beginPath(); ctx.moveTo(ax1, trackY + 34); ctx.lineTo(ax1 - fDir * 7, trackY + 29); ctx.lineTo(ax1 - fDir * 7, trackY + 39); ctx.closePath(); ctx.fill();
+          ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`F_f = ${(coulSt.mu * coulSt.m * 9.81).toFixed(1)} N`, blkX, trackY + 52);
+        } else if (cur.stuck) {
+          ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('STATIC FRICTION LOCKED (|kx| ≤ μmg)', 152, trackY + 46);
+        }
+
+        // Status box at bottom of left stage
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(22, 314, 260, 62, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('FRICTION MODE & LINEAR DECAY', 34, 333);
+        ctx.fillStyle = cur.stuck ? '#FBBF24' : '#34D399'; ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.fillText(cur.stuck ? `STATE: STOPPED AT x = ${cur.x.toFixed(1)} mm` : `SLIDING | v = ${cur.v.toFixed(0)} mm/s`, 34, 351);
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.fillText(`Linear slope: -${coulSt.dxCycle.toFixed(1)} mm every cycle`, 34, 367);
+
+        // Right Stage Top: Progressive Time-Domain Decay Trace x(t) with Linear Envelope + Dead Zone
+        const gx = 342, gy = 32, gw = 376, gh = 152;
+        const axT = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: tMax, yMin: -yNice, yMax: yNice,
+          xTicks: [0, tMax * 0.25, tMax * 0.5, tMax * 0.75, tMax],
+          yTicks: [-yNice, 0, yNice],
+          xLabel: 'Time t (s)',
+          yLabel: 'Disp x (mm)',
+          title: 'LINEAR DECAY x(t) vs VISCOUS OVERLAY',
+          xFmt: v => v.toFixed(1),
+          yFmt: v => (v > 0 ? '+' : '') + Math.round(v)
+        });
+
+        // Shaded Dead Zone horizontal band [-xd, +xd]
+        const yDp = axT.toY(coulSt.xdMm), yDm = axT.toY(-coulSt.xdMm);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fillRect(gx, yDp, gw, yDm - yDp);
+
+        // Optional Viscous Exponential comparison overlay (dashed amber)
+        if (coulShowVisc) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const tt = (i / 200) * tMax;
+            const wd = coulSt.wn * Math.sqrt(1 - coulSt.zetaEq * coulSt.zetaEq);
+            const xv = coulSt.x0 * Math.exp(-coulSt.zetaEq * coulSt.wn * tt) * Math.cos(wd * tt);
+            const px = axT.toX(tt), py = axT.toY(Math.max(-yNice, Math.min(yNice, xv)));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Straight-line linear Coulomb envelope
+        const tEnvEnd = Math.min(tMax, coulSt.tStop);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+        [1, -1].forEach(s => {
+          ctx.beginPath();
+          ctx.moveTo(axT.toX(0), axT.toY(s * coulSt.x0));
+          ctx.lineTo(axT.toX(tEnvEnd), axT.toY(s * Math.min(coulSt.x0, coulSt.xdMm)));
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Progressive Coulomb trace swept live up to coulSt.t
+        const swSteps = Math.max(2, Math.round((coulSt.t / tMax) * 240));
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= swSteps; i++) {
+          const tt = (i / swSteps) * coulSt.t;
+          const pt = evalCoulombState(tt, coulSt);
+          const px = axT.toX(tt), py = axT.toY(Math.max(-yNice, Math.min(yNice, pt.x)));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const txDot = axT.toX(coulSt.t), tyDot = axT.toY(Math.max(-yNice, Math.min(yNice, cur.x)));
+        ctx.fillStyle = blkCol; ctx.beginPath(); ctx.arc(txDot, tyDot, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Right Stage Bottom: Live Phase Portrait (Velocity v vs Displacement x) — Piecewise Circular Spiral!
+        const gyP = 224, ghP = 140;
+        const axP = drawSciAxes(ctx, {
+          x: gx, y: gyP, w: gw, h: ghP,
+          xMin: -yNice, xMax: yNice, yMin: -vMax, yMax: vMax,
+          xTicks: [-yNice, -yNice / 2, 0, yNice / 2, yNice],
+          yTicks: [-vMax, 0, vMax],
+          xLabel: 'Displacement x (mm)',
+          yLabel: 'Vel v (mm/s)',
+          title: 'LIVE PHASE PORTRAIT (v vs x) — Piecewise Spiral to Dead Zone',
+          xFmt: v => Math.round(v) + '',
+          yFmt: v => Math.round(v) + ''
+        });
+        // Dead zone vertical strip on Phase Portrait
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fillRect(axP.toX(-coulSt.xdMm), gyP, axP.toX(coulSt.xdMm) - axP.toX(-coulSt.xdMm), ghP);
+
+        // Draw live phase spiral from t = 0 up to coulSt.t
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= swSteps; i++) {
+          const tt = (i / swSteps) * coulSt.t;
+          const pt = evalCoulombState(tt, coulSt);
+          const px = axP.toX(Math.max(-yNice, Math.min(yNice, pt.x)));
+          const py = axP.toY(Math.max(-vMax, Math.min(vMax, pt.v)));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const pxDot = axP.toX(Math.max(-yNice, Math.min(yNice, cur.x)));
+        const pyDot = axP.toY(Math.max(-vMax, Math.min(vMax, cur.v)));
+        drawLiveBeacon(ctx, pxDot, pyDot, blkCol, coulSt.t * 10);
+        ctx.fillStyle = blkCol; ctx.beginPath(); ctx.arc(pxDot, pyDot, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, pxDot, pyDot, cur.stuck ? `STUCK x=${cur.x.toFixed(1)}mm` : `x=${cur.x.toFixed(0)}, v=${cur.v.toFixed(0)}`, blkCol, gx, gx + gw, gyP);
+      }
+      requestAnimationFrame(drawCoulombFrame);
+    }
+
+    /* ================= LAB 17: 2-ROTOR TORSIONAL SHAFT & NODE LAB ================= */
+    let torView = 'app', torPhase = 0;
+    let torSt = { J1: 3.0, J2: 2.0, dMm: 44, L: 1.4, Neng: 900, kt: 21100, fn: 22.4, critRpm: 1344, nodeFrac: 0.40, ratio: -1.50, tauMpa: 48.2, inBarred: false, dynAmp: 1.0 };
+    let torDispNode = 0.40, torDispRatio = -1.50;
+    const torH1 = Array(140).fill(0), torH2 = Array(140).fill(0);
+
+    function setTorsionView(mode) {
+      torView = mode;
+      document.getElementById('btnTorApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnTorSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function torsionPreset(kind) {
+      if (kind === 'marine') {
+        document.getElementById('slTorJ1').value = 3.0;
+        document.getElementById('slTorJ2').value = 2.0;
+        document.getElementById('slTorD').value = 44;
+        document.getElementById('slTorL').value = 1.4;
+        document.getElementById('slTorN').value = 900;
+      } else if (kind === 'auto') {
+        document.getElementById('slTorJ1').value = 1.5;
+        document.getElementById('slTorJ2').value = 1.0;
+        document.getElementById('slTorD').value = 28;
+        document.getElementById('slTorL').value = 0.9;
+        document.getElementById('slTorN').value = 1800;
+      } else if (kind === 'barred') {
+        document.getElementById('slTorJ1').value = 3.0;
+        document.getElementById('slTorJ2').value = 2.0;
+        document.getElementById('slTorD').value = 44;
+        document.getElementById('slTorL').value = 1.4;
+        // Set engine RPM right inside barred 1x torsional critical speed!
+        const G = 80e9, d = 0.044, Ip = (Math.PI * Math.pow(d, 4)) / 32, kt = (G * Ip) / 1.4;
+        const fn = (1 / (2 * Math.PI)) * Math.sqrt(kt * (1 / 3.0 + 1 / 2.0));
+        document.getElementById('slTorN').value = Math.min(3000, Math.max(300, Math.round((fn * 60) / 30) * 30));
+      }
+      updateTorsion();
+    }
+
+    function updateTorsion() {
+      const J1 = parseFloat(document.getElementById('slTorJ1').value);
+      const J2 = parseFloat(document.getElementById('slTorJ2').value);
+      const dMm = parseFloat(document.getElementById('slTorD').value);
+      const L = parseFloat(document.getElementById('slTorL').value);
+      const Neng = parseFloat(document.getElementById('slTorN').value);
+
+      const G = 80e9; // Steel shear modulus 80 GPa
+      const d = dMm / 1000;
+      const Ip = (Math.PI * Math.pow(d, 4)) / 32;
+      const kt = (G * Ip) / L;
+      const fn = (1 / (2 * Math.PI)) * Math.sqrt(kt * (1 / J1 + 1 / J2));
+      const critRpm = fn * 60;
+      const nodeFrac = J2 / (J1 + J2);
+      const ratio = -(J1 / J2); // theta2 / theta1
+
+      const fEng = Neng / 60;
+      const r = fEng / fn;
+      const zeta = 0.08;
+      const dynMag = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+      const inBarred = Math.abs(r - 1.0) < 0.16;
+
+      // Nominal firing torque ripple T0 = 280 N·m amplified by torsional DAF
+      const tPeak = 280 * Math.min(6.5, dynMag);
+      const tauMpa = ((tPeak * (d / 2)) / Ip) / 1e6;
+
+      torSt = { J1, J2, dMm, L, Neng, kt, fn, critRpm, nodeFrac, ratio, tauMpa, inBarred, dynAmp: Math.min(4.0, dynMag) };
+
+      document.getElementById('lblTorJ1').textContent = J1.toFixed(1) + ' kg·m²';
+      document.getElementById('lblTorJ2').textContent = J2.toFixed(1) + ' kg·m²';
+      document.getElementById('lblTorD').textContent = dMm + ' mm';
+      document.getElementById('lblTorL').textContent = L.toFixed(2) + ' m';
+      document.getElementById('lblTorN').textContent = Neng + ' RPM';
+
+      document.getElementById('mTorFn').textContent = fn.toFixed(1) + ' Hz';
+      document.getElementById('mTorRpm').textContent = Math.round(critRpm) + ' RPM';
+      document.getElementById('mTorNode').textContent = nodeFrac.toFixed(2) + ' L';
+      document.getElementById('mTorTau').textContent = tauMpa.toFixed(1) + ' MPa';
+      document.getElementById('torLiveEq').textContent =
+        `k_t = ${(kt / 1000).toFixed(1)} kN·m/rad | θ₂/θ₁ = ${ratio.toFixed(2)} | Node at ${nodeFrac.toFixed(2)} L (near ${J1 >= J2 ? 'heavier J₁' : 'heavier J₂'})`;
+
+      const st = document.getElementById('torStatus');
+      const ins = document.getElementById('torInsight');
+      if (inBarred || tauMpa > 85) {
+        st.textContent = '⚠ BARRED RPM RESONANCE! (High Shaft Shear)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Torsional Critical Speed Hit!</strong> Engine firing speed (' + Neng + ' RPM) overlaps torsional f<sub>n</sub> (' + Math.round(critRpm) + ' RPM)—driving shaft shear stress to <strong>' + tauMpa.toFixed(1) + ' MPa</strong>! Increase <strong>Shaft Diameter (d)</strong> or exit the barred RPM range immediately!';
+      } else {
+        st.textContent = '✓ Safe Torsional Margin (' + tauMpa.toFixed(0) + ' MPa)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Node Located at ' + nodeFrac.toFixed(2) + ' L:</strong> Flywheel J<sub>1</sub> and Load J<sub>2</sub> twist 180&deg; out of phase around the stationary Node (|&theta;<sub>2</sub>/&theta;<sub>1</sub>| = ' + Math.abs(ratio).toFixed(2) + '&times;). Notice how raising shaft diameter <strong>d</strong> shifts f<sub>n</sub> rapidly (f<sub>n</sub> &prop; d&sup2;)!';
+      }
+    }
+
+    function drawTorsionFrame() {
+      if (currentView === 'torsion') {
+        const c = document.getElementById('torsionCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        torDispNode += (torSt.nodeFrac - torDispNode) * 0.16;
+        torDispRatio += (torSt.ratio - torDispRatio) * 0.16;
+        torPhase += 0.08 + Math.min(0.22, (torSt.fn / 40) * 0.14);
+
+        const baseTwist = Math.min(18, 4.0 * torSt.dynAmp);
+        const normScale = 1 / Math.max(1, Math.abs(torDispRatio));
+        const th1Deg = baseTwist * normScale * Math.sin(torPhase);
+        const th2Deg = th1Deg * torDispRatio; // Exact 180° opposite twist!
+        torH1.shift(); torH1.push(th1Deg);
+        torH2.shift(); torH2.push(th2Deg);
+
+        const hot = torSt.inBarred || torSt.tauMpa > 85;
+        const shaftCol = hot ? '#FB7185' : '#38BDF8';
+
+        // Left Stage (x: 16..288): 2-Rotor Twisting Driveline with Live Stationary Node!
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(torView === 'app' ? 'MARINE ENGINE–PROPELLER SHAFT' : '2-ROTOR TORSIONAL SCHEMATIC', 152, 24);
+
+        const yMid = 178, x1 = 68, x2 = 238, shaftLen = x2 - x1;
+        const r1 = 30 + (torSt.J1 / 8.0) * 26;
+        const r2 = 30 + (torSt.J2 / 8.0) * 26;
+        const shaftH = 6 + ((torSt.dMm - 24) / 52) * 14;
+        const nodeX = x1 + torDispNode * shaftLen;
+
+        // Steel Twisting Shaft
+        const sGrad = ctx.createLinearGradient(0, yMid - shaftH / 2, 0, yMid + shaftH / 2);
+        sGrad.addColorStop(0, '#CBD5E1'); sGrad.addColorStop(0.5, shaftCol); sGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = sGrad; ctx.strokeStyle = shaftCol; ctx.lineWidth = 1.6;
+        ctx.fillRect(x1, yMid - shaftH / 2, shaftLen, shaftH);
+        ctx.strokeRect(x1, yMid - shaftH / 2, shaftLen, shaftH);
+
+        // Live twisting stripe painted along shaft surface (twists smoothly across the stationary node!)
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let s = 0; s <= 30; s++) {
+          const u = s / 30;
+          const sx = x1 + u * shaftLen;
+          const localTh = th1Deg + (th2Deg - th1Deg) * u;
+          const sy = yMid + (localTh / 20) * (shaftH * 0.45);
+          if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Stationary Node Marker Ring & Callout
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath(); ctx.arc(nodeX, yMid, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(nodeX, yMid - 64); ctx.lineTo(nodeX, yMid + 64); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`NODE (${torDispNode.toFixed(2)}L)`, nodeX, yMid - 70);
+
+        // Rotor 1 (Engine Flywheel J1) & Rotor 2 (Propeller / Load J2) with live angular spoke twist
+        [[x1, r1, th1Deg, '#38BDF8', `J₁=${torSt.J1.toFixed(1)}`, torView === 'app' ? 'FLYWHEEL' : 'ROTOR 1'],
+         [x2, r2, th2Deg, '#FBBF24', `J₂=${torSt.J2.toFixed(1)}`, torView === 'app' ? 'PROPELLER' : 'ROTOR 2']].forEach(([rx, rr, deg, col, jLbl, nameLbl]) => {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.strokeStyle = col; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(rx, yMid, 16, rr, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Live twisting marker dot moving up/down along rotor rim
+          const rad = (deg * Math.PI) / 180 * 2.2;
+          const my = yMid + Math.sin(rad) * (rr - 6);
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(rx, yMid); ctx.lineTo(rx, my); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(rx, my, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E2E8F0'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(nameLbl, rx, yMid + rr + 16);
+          ctx.fillStyle = col; ctx.fillText(jLbl, rx, yMid + rr + 30);
+        });
+
+        // Shear Stress Safety Meter at bottom of left stage
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(22, 316, 260, 58, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(`SHAFT SHEAR STRESS (${torSt.tauMpa.toFixed(1)} MPa)`, 34, 335);
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(34, 344, 236, 11);
+        ctx.fillStyle = hot ? '#FB7185' : (torSt.tauMpa > 55 ? '#FBBF24' : '#34D399');
+        ctx.fillRect(34, 344, 236 * Math.min(1, torSt.tauMpa / 120), 11);
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.fillText(`d = ${torSt.dMm} mm  |  f_n = ${torSt.fn.toFixed(1)} Hz (${Math.round(torSt.critRpm)} RPM)`, 34, 368);
+
+        // Right Stage Top: Live Dynamic Torsional Mode Shape θ(x) along Shaft Length (0..L)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
+        const maxDegPlot = 20;
+        const axM = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: 1.0, yMin: -maxDegPlot, yMax: maxDegPlot,
+          xTicks: [0, 0.25, 0.5, 0.75, 1.0],
+          yTicks: [-20, -10, 0, 10, 20],
+          xLabel: 'Position Along Shaft (x / L)',
+          yLabel: 'Twist θ(x) (°)',
+          title: 'LIVE TORSIONAL MODE SHAPE θ(x) & STATIONARY NODE',
+          xFmt: v => v.toFixed(2) + 'L',
+          yFmt: v => (v > 0 ? '+' : '') + v + '°'
+        });
+
+        // Static envelope extremes (faint dashed X-shape)
+        const env1 = baseTwist * normScale, env2 = env1 * torDispRatio;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+        [1, -1].forEach(s => {
+          ctx.beginPath();
+          ctx.moveTo(axM.toX(0), axM.toY(Math.max(-maxDegPlot, Math.min(maxDegPlot, s * env1))));
+          ctx.lineTo(axM.toX(1), axM.toY(Math.max(-maxDegPlot, Math.min(maxDegPlot, s * env2))));
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Live oscillating mode-shape line flexing right around the Node!
+        const y1P = axM.toY(Math.max(-maxDegPlot, Math.min(maxDegPlot, th1Deg)));
+        const y2P = axM.toY(Math.max(-maxDegPlot, Math.min(maxDegPlot, th2Deg)));
+        ctx.strokeStyle = shaftCol; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(axM.toX(0), y1P); ctx.lineTo(axM.toX(1), y2P); ctx.stroke();
+
+        // Stationary Node dot on zero line
+        const nPx = axM.toX(torDispNode), nPy = axM.toY(0);
+        drawLiveBeacon(ctx, nPx, nPy, '#FBBF24', torPhase);
+        ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(nPx, nPy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPointBadge(ctx, nPx, nPy, `Node x=${torDispNode.toFixed(2)}L`, '#FBBF24', gx, gx + gw, gy);
+
+        // Endpoint dots for θ1 and θ2
+        ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(axM.toX(0), y1P, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(axM.toX(1), y2P, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Right Stage Bottom: Live Dual-Channel Torsional Twist Oscilloscope (θ1 vs θ2)
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: maxDegPlot,
+          title: 'LIVE TWIST SCOPE — Flywheel θ₁(t) vs Propeller θ₂(t)',
+          yLabel: 'Angle (°)',
+          unit: '°',
+          phase: torPhase * 0.55,
+          channels: [
+            { data: torH1, color: '#38BDF8', label: 'Flywheel θ₁', dashed: false, width: 2.2 },
+            { data: torH2, color: '#FBBF24', label: 'Propeller θ₂', dashed: false, width: 2.2 }
+          ]
+        });
+      }
+      requestAnimationFrame(drawTorsionFrame);
+    }
+
     /* ================= CLASSROOM 2-TEAM ENGINEERING QUIZ BATTLE ================= */
     const Q_BANK = [
       { cat: 'vib', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
@@ -5270,6 +7279,11 @@
       { cat: 'vib', q: 'Centrifugal unbalance force F = m_e·e·ω² scales with rotor speed (ω) as:', opts: ['Square of speed (ω²)', 'Linearly (ω)', 'Inverse (1/ω)', 'Constant'], ans: 'Square of speed (ω²)' },
       { cat: 'vib', q: 'In Experimental Modal Analysis, what instrument delivers a broadband impulse to excite all beam modes?', opts: ['Impact Hammer', 'Voltmeter', 'Barometer', 'Thermocouple'], ans: 'Impact Hammer' },
       { cat: 'vib', q: 'Adding a heavy accelerometer to the tip of a light cantilever beam causes its natural frequency to:', opts: ['Decrease', 'Increase', 'Double', 'Stay infinite'], ans: 'Decrease' },
+      { cat: 'vib', q: 'In base seismic isolation, vibration isolation (T_d < 1) begins when frequency ratio r = f/f_n exceeds:', opts: ['√2 (1.414)', '0.5', '1.0', '0.1'], ans: '√2 (1.414)' },
+      { cat: 'vib', q: 'What is the beat frequency when excitation f = 10.5 Hz drives a 10.0 Hz lightly damped structure?', opts: ['0.5 Hz', '20.5 Hz', '10.0 Hz', '5.0 Hz'], ans: '0.5 Hz' },
+      { cat: 'vib', q: 'In a Jeffcott rotor crossing critical speed (r = 1), the Bode phase lag φ passes through:', opts: ['90°', '0°', '180°', '270°'], ans: '90°' },
+      { cat: 'vib', q: 'Unlike exponential viscous damping, Coulomb dry friction causes free-vibration amplitude to decay:', opts: ['Linearly (straight line)', 'Quadratically', 'Logarithmically', 'Never'], ans: 'Linearly (straight line)' },
+      { cat: 'vib', q: 'In a 2-rotor torsional shaft (J1, J2), the stationary zero-twist Node always lies closer to the:', opts: ['Heavier inertia rotor', 'Lighter inertia rotor', 'Exact midpoint always', 'Outside the shaft'], ans: 'Heavier inertia rotor' },
       { cat: 'aero', q: 'What happens to Lift when an airfoil pitches past its critical stall angle (~15°)?', opts: ['Lift drops sharply', 'Lift doubles', 'Drag hits zero', 'Airspeed triples'], ans: 'Lift drops sharply' },
       { cat: 'aero', q: 'In Lift = ½ρV²SC_L, if airspeed (V) doubles, aerodynamic Lift becomes:', opts: ['4× larger', '2× larger', 'Half as big', 'Unchanged'], ans: '4× larger' },
       { cat: 'aero', q: 'In a co-axial rotor aircraft, counter-rotating blades naturally cancel:', opts: ['Reaction yaw torque', 'Gravity', 'Air density', 'Lift force'], ans: 'Reaction yaw torque' },
@@ -5405,6 +7419,11 @@
     updateTmd();
     updateModal(false);
     updateRotor();
+    updateBaseIso();
+    updateBeat(true);
+    updateWhirl();
+    updateCoulomb(true);
+    updateTorsion();
     drawCircuitFrame();
     drawSignalFrame();
     drawAeroFrame();
@@ -5415,6 +7434,11 @@
     drawTmdFrame();
     drawModalFrame();
     drawRotorFrame();
+    drawBaseIsoFrame();
+    drawBeatFrame();
+    drawWhirlFrame();
+    drawCoulombFrame();
+    drawTorsionFrame();
   </script>
   <footer class="site-footer">
     <div class="site-footer-inner">
