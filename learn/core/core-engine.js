@@ -25,16 +25,120 @@ window.CORE_BY_ID = {};
   let coreLoopStarted = false;
 
   const CAT_STYLE = {
-    aero: { label: 'Aeronautical', accent: '#38BDF8', soft: 'var(--blue-soft)', text: 'var(--blue)', dot: 'var(--cobalt)' },
-    elec: { label: 'Electronics',  accent: '#34D399', soft: 'var(--teal-soft)', text: 'var(--teal)', dot: 'var(--teal)' },
+    vib:  { label: 'Vibrations',   accent: '#F59E0B', soft: 'var(--amber-soft)', text: 'var(--amber)', dot: 'var(--amber)' },
+    aero: { label: 'Aeronautical', accent: '#38BDF8', soft: 'var(--blue-soft)',  text: 'var(--blue)',  dot: 'var(--cobalt)' },
+    elec: { label: 'Electronics',  accent: '#34D399', soft: 'var(--teal-soft)',  text: 'var(--teal)',  dot: 'var(--teal)' },
     mech: { label: 'Mechanical',   accent: '#FBBF24', soft: 'var(--amber-soft)', text: 'var(--amber)', dot: 'var(--amber)' }
   };
 
-  window.registerCoreLabs = function (cat, list) {
+  /* Exact academic semester mapping across all 96 labs */
+  const SEMESTER_MAP = {
+    // Vibrations (10)
+    sdof: 5, beat: 5, coulomb: 5,
+    tmd: 6, baseiso: 6, torsion: 6,
+    modal: 7, whirl: 7,
+    mre: 8, rotor: 8,
+    // Aeronautical Built-in (10) + Core (20) = 30
+    ae01: 3, ae02: 3, ae03: 3, ae04: 3, aero: 3,
+    ae05: 4, ae06: 4, ae07: 4, breguet: 4, ae10: 4,
+    ae08: 5, ae09: 5, nozzle: 5, ae11: 5, ae12: 5,
+    oblique: 6, ae13: 6, ae14: 6, ae15: 6, ae18: 6,
+    longstab: 7, pid: 7, coax: 7, ae20: 7, splane: 7,
+    ae19: 8, bode: 8, lqr: 8, ae16: 8, ae17: 8,
+    // Electronics Basic (16) + Core (20) = 36
+    be01: 1, be02: 1, be03: 1, be04: 1, be05: 1, be06: 1, be07: 1, be08: 1, be09: 1,
+    be10: 2, be11: 2, be12: 2, be13: 2, be14: 2, be15: 2, be16: 2,
+    el01: 3, el02: 3, el03: 3, el04: 3, el05: 3,
+    el06: 4, el07: 4, el08: 4, el09: 4, el10: 4,
+    el11: 5, el12: 5, el13: 5, el14: 5, el15: 5,
+    el16: 6, el17: 6, el18: 6, el19: 6, el20: 6,
+    // Mechanical Core (20)
+    me01: 3, me02: 3, me03: 3, me04: 3,
+    me05: 4, me06: 4, me07: 4, me10: 4,
+    me08: 5, me09: 5, me11: 5, me12: 5,
+    me13: 6, me14: 6, me15: 6, me16: 6,
+    me17: 7, me18: 7, me19: 7, me20: 7
+  };
+
+  const SEMESTER_TITLES = {
+    vib: {
+      5: 'SDOF Free, Forced Beating & Friction Damping',
+      6: 'Isolation, 2-DOF Absorbers & Torsional Shafts',
+      7: 'Experimental Modal Analysis & Rotordynamics',
+      8: 'Smart MRE Isolators & Fuzzy Vibration Control'
+    },
+    aero: {
+      3: 'Flight Atmosphere & Fundamental Aerodynamics',
+      4: 'Wing Theory, High-Lift Flaps & Aircraft Performance',
+      5: 'Flight Envelope, Maneuvers & Compressible Flow',
+      6: 'Supersonic Shocks, Jet Propulsion & Wing Structures',
+      7: 'Flight Stability, Rotorcraft & Control Design',
+      8: 'Aeroelastic Flutter, FBW Margins & Space Flight'
+    },
+    elec: {
+      1: 'Basic Electronics Foundations (DC, Passives, AC & Transformers)',
+      2: 'Basic Semiconductors, Op-Amps, Digital Logic & 555 Timer',
+      3: 'Network Theorems, RC/RL Transients & RLC Resonance',
+      4: 'Active Filters, Diode Regulators & BJT Amplifiers',
+      5: 'Power MOSFETs, Instrumentation & SMPS Converters',
+      6: '3-Phase Power, DSP Sampling & RF Communications'
+    },
+    mech: {
+      3: 'Strength of Materials, Buckling & Fatigue',
+      4: 'Machine Elements, Pressure Vessels & Tribology',
+      5: 'Kinematics of Machines & Power Cycles',
+      6: 'HVAC Refrigeration & Heat Transfer',
+      7: 'Fluid Mechanics & Turbomachinery'
+    },
+    all: {
+      1: 'Basic Electronics Foundations',
+      2: 'Basic Semiconductors, Op-Amps & Digital',
+      3: 'Core Mechanics, Circuits & Aerodynamics',
+      4: 'Wing Theory, Analog Circuits & Machine Design',
+      5: 'Vibrations, Flight Compressible Flow & Power Electronics',
+      6: 'Propulsion, Heat Transfer, Isolation & RF/DSP',
+      7: 'Modal Testing, Flight Control & Turbomachinery',
+      8: 'Smart MREs, Aeroelasticity, FBW & Orbital Mechanics'
+    }
+  };
+
+  /* Metadata for the 20 built-in dedicated HTML labs (10 Vibrations + 10 Aeronautical/Control) */
+  const BUILTIN_LABS = [
+    // Vibrations (10)
+    { id: 'sdof', cat: 'vib', sem: 5, code: 'VB01', pill: 'SDOF Damping', tag: 'Vibrations', title: 'SDOF Free & Damped Vibration', short: 'Pluck a spring-mass-damper to compare Undamped, Underdamped, Critically Damped, and Overdamped motion with live exponential decay & log decrement.' },
+    { id: 'beat', cat: 'vib', sem: 5, code: 'VB02', pill: 'Forced Beating', tag: 'Forced Response', title: 'Forced Beating & Resonance Growth', short: 'Excite a twin-engine aircraft wing or compressor near natural frequency to observe slow beating envelopes and linear resonant build-up.' },
+    { id: 'coulomb', cat: 'vib', sem: 5, code: 'VB03', pill: 'Coulomb Friction', tag: 'Nonlinear Damping', title: 'Coulomb Dry Friction & Stick-Slip Lab', short: 'Release a railway bogie shoe on dry friction! Watch linear amplitude decay (unlike viscous exponential) and permanent static dead-zone locking.' },
+    { id: 'tmd', cat: 'vib', sem: 6, code: 'VB04', pill: '2-DOF TMD', tag: 'Absorbers', title: '2-DOF Tuned Mass Damper (TMD)', short: 'Attach a Taipei-101 tuned secondary absorber to a resonating machine! Watch the single resonance peak split in two and freeze primary motion at anti-resonance.' },
+    { id: 'baseiso', cat: 'vib', sem: 6, code: 'VB05', pill: 'Seismic Isolation', tag: 'Base Excitation', title: 'Base Excitation & Seismic Isolation', short: 'Shake a hospital or cleanroom floor on elastomeric bearings! Compare fixed-base resonance against seismic isolation (r > √2) with live ground-vs-building scope.' },
+    { id: 'torsion', cat: 'vib', sem: 6, code: 'VB06', pill: 'Torsional Shaft', tag: 'Drivetrains', title: '2-Rotor Torsional Shaft Vibration', short: 'Twist a twin-flywheel marine/engine shaft into counter-phase torsional resonance! Locate the stationary zero-twist Node and watch dynamic shear stress.' },
+    { id: 'modal', cat: 'vib', sem: 7, code: 'VB07', pill: 'Impact Modal', tag: 'Modal Analysis', title: 'Impact Hammer & Beam Modal Lab', short: 'Inspired by Dr. Praveen Shenoy’s LabVIEW Cantilever & EMA papers! Strike a beam to inspect Modes 1–3, nodal points, ring-down, and live FRF peaks.' },
+    { id: 'whirl', cat: 'vib', sem: 7, code: 'VB08', pill: 'Jeffcott Whirl', tag: 'Rotordynamics', title: 'Jeffcott Rotor Whirling & Bode Phase Flip', short: 'Watch a flexible turbine shaft whirl in a live 2D orbit past critical speed! Observe the 0° → 90° → 180° Bode phase flip and super-critical self-centering.' },
+    { id: 'mre', cat: 'vib', sem: 8, code: 'VB09', pill: 'MRE Torsional', tag: 'Granted Patent', title: 'MRE Torsional Vibration Isolator', short: 'Inspired by Dr. Praveen Shenoy’s Granted Patent (563104) & Ph.D. at NITK! Apply a magnetic field to stiffen a shear-mode MRE coupling and detune resonance.' },
+    { id: 'rotor', cat: 'vib', sem: 8, code: 'VB10', pill: 'Fuzzy MRE Rotor', tag: 'Machinery & HAVS', title: 'Rotating Unbalance & Fuzzy MRE', short: 'Sweep an unbalanced rotor past critical speed (1500 RPM) and compare Passive Rubber against Smart Fuzzy-Controlled MRE mounts for motor & tool isolation.' },
+    // Aeronautical & Flight Control (10)
+    { id: 'aero', cat: 'aero', sem: 3, code: 'AF01', pill: 'Airfoil Stall', tag: 'Aerodynamics', title: 'Airfoil Wind Tunnel & Stall Lab', short: 'Tilt an airplane wing in a live wind tunnel! Watch lift rise linearly with Angle of Attack, streamlines detach into stall, and pressure distribution shift.' },
+    { id: 'breguet', cat: 'aero', sem: 4, code: 'AF02', pill: 'Drag Polar', tag: 'Performance', title: 'Aircraft Drag Polar, Thrust & Glide Range', short: 'Balance Parasitic vs. Induced Drag! Find minimum-drag cruise speed (Max L/D), best climb thrust margin, and absolute service ceiling.' },
+    { id: 'nozzle', cat: 'aero', sem: 5, code: 'AF03', pill: 'Mach Nozzle', tag: 'Gas Dynamics', title: 'De Laval Supersonic Rocket Nozzle', short: 'Compress gas to Mach 1 at the choked throat, expand into supersonic Mach diamonds, or trigger normal shock waves inside the diverging bell.' },
+    { id: 'oblique', cat: 'aero', sem: 6, code: 'AF04', pill: 'Oblique Shock', tag: 'Supersonics', title: 'Supersonic Oblique Shock & Mach Cone', short: 'Fly a supersonic wedge! Watch the oblique shock tilt on the θ–β–M curve and detach into a glowing bow shock above θ_max.' },
+    { id: 'longstab', cat: 'aero', sem: 7, code: 'AF05', pill: 'Pitch & Phugoid', tag: 'Flight Dynamics', title: 'Aircraft Pitch Stability & Phugoid Lab', short: 'Slide Center of Gravity (CG) relative to the Neutral Point! Watch Static Margin flip from damped recovery to divergent nose-up pitch instability.' },
+    { id: 'pid', cat: 'aero', sem: 7, code: 'AF06', pill: 'Quadcopter PID', tag: 'Flight Control', title: 'Quadcopter & 3-DOF PID Control Lab', short: 'Tune Kp, Ki, and Kd gains to stabilize a quadcopter against wind gusts—eliminating steady-state droop without triggering violent derivative oscillation.' },
+    { id: 'coax', cat: 'aero', sem: 7, code: 'AF07', pill: 'Co-Axial Rotor', tag: 'UAV Patent', title: 'Co-Axial Contra-Rotating Rotor Lab', short: 'Inspired by Dr. Praveen Shenoy’s Co-Axial UAV Patent! Cancel yaw reaction torque with dual counter-spinning rotors and inspect downwash interference.' },
+    { id: 'splane', cat: 'aero', sem: 7, code: 'AF08', pill: 'S-Plane Poles', tag: 'Control Theory', title: 'S-Plane Pole Placement & Step Response', short: 'Drag complex closed-loop poles directly on the s-plane! Watch step response morph from sluggish overdamped to ringing underdamped to RHP blow-up.' },
+    { id: 'bode', cat: 'aero', sem: 8, code: 'AF09', pill: 'Bode Margins', tag: 'FBW Control', title: 'Bode Stability Margins & Time-Delay PIO', short: 'Inject fly-by-wire sensor latency! Watch phase lag erode Phase Margin until Pilot-Induced Oscillation (PIO) destabilizes the closed loop.' },
+    { id: 'lqr', cat: 'aero', sem: 8, code: 'AF10', pill: 'Rocket LQR', tag: 'Optimal Control', title: 'Reusable Rocket Landing LQR Lab', short: 'Balance a vertical-landing rocket booster on a gimbaled nozzle with Optimal LQR! Tune Q vs R weights and blast crosswind gusts in real time.' }
+  ];
+
+  window.SEMESTER_MAP = SEMESTER_MAP;
+  window.BUILTIN_LABS = BUILTIN_LABS;
+
+  window.registerCoreLabs = function (cat, list, prefix) {
+    const pfx = prefix || (cat === 'aero' ? 'AE' : cat === 'elec' ? 'EL' : 'ME');
     list.forEach((lab, idx) => {
       lab.cat = cat;
       lab.num = idx + 1;
-      lab.code = (cat === 'aero' ? 'AE' : cat === 'elec' ? 'EL' : 'ME') + String(idx + 1).padStart(2, '0');
+      lab.code = lab.code || (pfx + String(idx + 1).padStart(2, '0'));
+      lab.sem = lab.sem || SEMESTER_MAP[lab.id] || 3;
+      lab.isCore = true;
       window.CORE_CATALOG.push(lab);
       window.CORE_BY_ID[lab.id] = lab;
     });
@@ -264,46 +368,160 @@ window.CORE_BY_ID = {};
     }
   };
 
-  /* ---------- Render Core Engineering 60-Lab Catalog Grid in Hub ---------- */
-  window.setCoreHubFilter = function (cat) {
-    coreFilter = cat;
-    document.querySelectorAll('.core-subtab').forEach(b => b.classList.toggle('active', b.dataset.ccat === cat));
-    window.renderCoreHubGrid();
+  /* ---------- Unified Semester-Grouped Hub Renderer (All 96 Labs) ---------- */
+  let hubActiveDom = 'all';
+  let hubActiveSem = 'all';
+
+  window.getUnifiedLabs = function (dom) {
+    const all = BUILTIN_LABS.concat(window.CORE_CATALOG);
+    const filtered = (!dom || dom === 'all') ? all : all.filter(l => l.cat === dom);
+    return filtered.slice().sort((a, b) => (a.sem - b.sem) || a.code.localeCompare(b.code));
   };
 
-  window.setCoreHubSearch = function (val) {
+  window.setHubSemFilter = function (sem) {
+    hubActiveSem = sem;
+    window.renderUnifiedHub(hubActiveDom, true);
+  };
+
+  window.setHubSearch = function (val) {
     coreSearch = (val || '').trim().toLowerCase();
-    window.renderCoreHubGrid();
+    window.renderUnifiedHub(hubActiveDom, true);
   };
 
-  window.renderCoreHubGrid = function () {
-    const grid = document.getElementById('coreCatalogGrid');
-    const cnt = document.getElementById('coreCatalogCount');
-    if (!grid) return;
-    const items = window.CORE_CATALOG.filter(lab => {
-      if (coreFilter !== 'all' && lab.cat !== coreFilter) return false;
+  window.renderDisciplineSubbar = function (dom, activeId, activeSem) {
+    const bar = document.getElementById('sublabBar');
+    if (!bar) return;
+    if (!dom || dom === 'all' || dom === 'battle') {
+      bar.classList.remove('show');
+      bar.innerHTML = '';
+      return;
+    }
+    const st = CAT_STYLE[dom];
+    const allInDom = window.getUnifiedLabs(dom);
+    const sems = [...new Set(allInDom.map(l => l.sem))].sort((a, b) => a - b);
+
+    // If inside a specific lab, show Back to Discipline + that Semester's labs for crisp navigation
+    if (activeId && activeId !== 'hub') {
+      const targetSem = activeSem || SEMESTER_MAP[activeId] || sems[0];
+      const semLabs = allInDom.filter(l => l.sem === targetSem);
+      bar.innerHTML =
+        `<button class="sublab-pill" onclick="selectDomain('${dom}')" style="border-color:var(--cobalt);color:var(--cobalt);">&larr; ${st.label} (${allInDom.length})</button>` +
+        `<span class="sublab-label">Sem ${targetSem} (${semLabs.length}):</span>` +
+        semLabs.map(s => {
+          const fn = s.isCore ? `openCoreLab('${s.id}')` : `showView('${s.id}')`;
+          return `<button class="sublab-pill${s.id === activeId ? ' active' : ''}" onclick="${fn}">${s.code} ${s.pill}</button>`;
+        }).join('');
+      bar.classList.add('show');
+      return;
+    }
+
+    // On a discipline hub view, show Semester quick-jump pills right in sublabBar!
+    bar.innerHTML =
+      `<span class="sublab-label">${st.label} Semesters:</span>` +
+      `<button class="sublab-pill${hubActiveSem === 'all' ? ' active' : ''}" onclick="setHubSemFilter('all')">All (${allInDom.length})</button>` +
+      sems.map(sm => {
+        const cnt = allInDom.filter(l => l.sem === sm).length;
+        return `<button class="sublab-pill${String(hubActiveSem) === String(sm) ? ' active' : ''}" onclick="setHubSemFilter(${sm})">Sem ${sm} (${cnt})</button>`;
+      }).join('');
+    bar.classList.add('show');
+  };
+
+  window.renderUnifiedHub = function (dom, keepSem) {
+    if (dom) hubActiveDom = dom;
+    if (!keepSem) hubActiveSem = 'all';
+
+    const sectionsWrap = document.getElementById('unifiedHubSections');
+    const semBar = document.getElementById('hubSemPills');
+    const cntEl = document.getElementById('coreCatalogCount');
+    if (!sectionsWrap) return;
+
+    const domLabs = window.getUnifiedLabs(hubActiveDom);
+    const semsAvail = [...new Set(domLabs.map(l => l.sem))].sort((a, b) => a - b);
+
+    // Build semester filter pills in the toolbar
+    if (semBar) {
+      semBar.innerHTML =
+        `<button class="core-subtab${hubActiveSem === 'all' ? ' active' : ''}" onclick="setHubSemFilter('all')">All Semesters (${domLabs.length})</button>` +
+        semsAvail.map(sm => {
+          const n = domLabs.filter(l => l.sem === sm).length;
+          return `<button class="core-subtab${String(hubActiveSem) === String(sm) ? ' active' : ''}" onclick="setHubSemFilter(${sm})">Sem ${sm} (${n})</button>`;
+        }).join('');
+    }
+
+    // Apply semester + search filters
+    const filtered = domLabs.filter(lab => {
+      if (hubActiveSem !== 'all' && String(lab.sem) !== String(hubActiveSem)) return false;
       if (coreSearch) {
-        const hay = (lab.code + ' ' + lab.title + ' ' + lab.short + ' ' + lab.tag + ' ' + lab.appTag).toLowerCase();
+        const hay = (`sem ${lab.sem} semester ${lab.sem} ${lab.code} ${lab.title} ${lab.short} ${lab.tag || ''} ${lab.appTag || ''} ${CAT_STYLE[lab.cat].label}`).toLowerCase();
         if (!hay.includes(coreSearch)) return false;
       }
       return true;
     });
-    if (cnt) cnt.textContent = `Showing ${items.length} of ${window.CORE_CATALOG.length} Core Labs`;
-    grid.innerHTML = items.map(lab => {
-      const st = CAT_STYLE[lab.cat];
-      return `
-        <button class="lab-card" onclick="openCoreLab('${lab.id}')">
-          <div>
-            <span class="tag" style="background:${st.soft};color:${st.text};">${st.label} &middot; ${lab.code}</span>
-            <h2>${lab.title}</h2>
-            <p>${lab.short}</p>
-          </div>
-          <span class="card-go">Launch ${lab.params.length}-Param Lab &rarr;</span>
-        </button>`;
-    }).join('');
+
+    if (cntEl) {
+      const lbl = hubActiveDom === 'all' ? 'Total Labs' : (CAT_STYLE[hubActiveDom].label + ' Labs');
+      cntEl.textContent = `Showing ${filtered.length} of ${domLabs.length} ${lbl}`;
+    }
+
+    // Group filtered labs by Semester (ascending)
+    const grouped = {};
+    filtered.forEach(lab => {
+      if (!grouped[lab.sem]) grouped[lab.sem] = [];
+      grouped[lab.sem].push(lab);
+    });
+    const semKeys = Object.keys(grouped).map(Number).sort((a, b) => a - b);
+    const titleMap = SEMESTER_TITLES[hubActiveDom] || SEMESTER_TITLES.all;
+
+    if (!semKeys.length) {
+      sectionsWrap.innerHTML = `<div class="sem-empty">No labs matched "<strong>${coreSearch}</strong>". Clear search or choose another semester.</div>`;
+    } else {
+      sectionsWrap.innerHTML = semKeys.map(sm => {
+        const list = grouped[sm];
+        const subtitle = titleMap[sm] || 'Core Engineering Laboratory';
+        const cardsHtml = list.map(lab => {
+          const st = CAT_STYLE[lab.cat];
+          const clickFn = lab.isCore ? `openCoreLab('${lab.id}')` : `showView('${lab.id}')`;
+          const cta = lab.isCore ? `Launch ${lab.params.length}-Param Lab &rarr;` : `Open Interactive Lab &rarr;`;
+          const isNewBasic = lab.code.startsWith('BE');
+          const badge = `${st.label} &middot; Sem ${lab.sem} &middot; ${lab.code}${isNewBasic ? ' &middot; Basic' : ''}`;
+          return `
+            <button class="lab-card" onclick="${clickFn}">
+              <div>
+                <span class="tag" style="background:${st.soft};color:${st.text};">${badge}</span>
+                <h2>${lab.title}</h2>
+                <p>${lab.short}</p>
+              </div>
+              <span class="card-go">${cta}</span>
+            </button>`;
+        }).join('');
+        return `
+          <div class="sem-group">
+            <div class="sem-header">
+              <div class="sem-header-left">
+                <span class="sem-pill">Semester ${sm}</span>
+                <h3>${subtitle}</h3>
+              </div>
+              <span class="sem-count">${list.length} ${list.length === 1 ? 'Lab' : 'Labs'}</span>
+            </div>
+            <div class="hub-grid">${cardsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // Keep sublabBar synced on discipline hub views
+    if (window.currentView === 'hub') {
+      window.renderDisciplineSubbar(hubActiveDom, 'hub');
+    }
   };
 
-  /* ---------- Open Any of the 60 Core Labs in the Unified Studio View ---------- */
+  // Backwards-compatible aliases
+  window.renderCoreHubGrid = function () { window.renderUnifiedHub(hubActiveDom, true); };
+  window.setCoreHubFilter = function (cat) {
+    if (typeof window.selectDomain === 'function') window.selectDomain(cat);
+  };
+  window.setCoreHubSearch = window.setHubSearch;
+
+  /* ---------- Open Any of the 76 Studio Labs in the Unified Studio View ---------- */
   window.openCoreLab = function (id) {
     const lab = window.CORE_BY_ID[id];
     if (!lab) return;
@@ -322,26 +540,17 @@ window.CORE_BY_ID = {};
     if (typeof window.showView === 'function') {
       window.showView('corestudio', true);
     }
-    // Highlight Core Engineering domain tab
-    document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === 'core'));
+    // Highlight the lab's exact discipline tab (aero / elec / mech)
+    document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === lab.cat));
     const lbl = document.getElementById('labSwitchLabel');
     if (lbl) lbl.textContent = `${lab.code}. ${lab.title.slice(0, 18)} ▾`;
 
-    // Populate sub-lab pill bar with quick switches for same branch (20 labs)
-    const bar = document.getElementById('sublabBar');
-    if (bar) {
-      const st = CAT_STYLE[lab.cat];
-      const siblings = window.CORE_CATALOG.filter(x => x.cat === lab.cat);
-      bar.innerHTML =
-        `<button class="sublab-pill" onclick="selectDomain('core')" style="border-color:var(--cobalt);color:var(--cobalt);">&larr; All 60 Core</button>` +
-        `<span class="sublab-label">${st.label} (20):</span>` +
-        siblings.map(s => `<button class="sublab-pill${s.id === lab.id ? ' active' : ''}" onclick="openCoreLab('${s.id}')">${s.code} ${s.pill}</button>`).join('');
-      bar.classList.add('show');
-    }
+    // Populate sub-lab pill bar with quick switches for same discipline & semester
+    window.renderDisciplineSubbar(lab.cat, lab.id, lab.sem);
 
     // Header & Presets
     const st = CAT_STYLE[lab.cat];
-    document.getElementById('csEyebrow').innerHTML = `${lab.code} &middot; Core ${st.label} Engineering &middot; ${lab.appTag}`;
+    document.getElementById('csEyebrow').innerHTML = `${lab.code} &middot; Semester ${lab.sem} &middot; ${st.label} Engineering &middot; ${lab.appTag}`;
     document.getElementById('csTitle').textContent = lab.title;
     document.getElementById('csSubtitle').textContent = lab.subtitle;
 

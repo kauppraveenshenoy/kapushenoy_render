@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
-  <meta name="description" content="80 interactive engineering visual labs — 10 Vibrations & Smart Materials (MRE), 10 Aeronautics & Control, and 60 Core Engineering labs (20 Aeronautical, 20 Electronics, 20 Mechanical) plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
+  <meta name="description" content="96 semester-wise interactive engineering visual labs organized under dedicated tabs: Vibrations (10), Aeronautical (30), Electronics (36 including 16 Basic Electronics labs), and Mechanical (20) plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -740,6 +740,71 @@
       color: var(--muted);
       white-space: nowrap;
     }
+    .sem-group { margin-bottom: 28px; }
+    .sem-group:last-child { margin-bottom: 8px; }
+    .sem-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .sem-header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sem-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .sem-header h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+    .sem-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .sem-empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .battle-banner {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 60%);
+      border: 1.5px solid #F4B9BA;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .battle-banner h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.25rem; color: var(--ink); margin: 2px 0 4px; }
+    .battle-banner p { font-size: 0.86rem; color: var(--muted); margin: 0; max-width: 680px; }
 
     @media (max-width: 960px) {
       .lab-split { grid-template-columns: 1fr; }
@@ -782,34 +847,35 @@
         <details class="nav-dropdown" id="labSwitchMenu">
           <summary id="labSwitchLabel">Switch Lab &#9662;</summary>
           <div class="nav-dropdown-panel">
-            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 80 Labs (Hub) <span>Overview</span></button>
-            <div class="nav-dropdown-label">Vibrations &amp; Smart MREs (10)</div>
-            <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Suspension</span></button>
-            <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>Taipei 101</span></button>
-            <button class="lab-nav-item" data-v="modal" onclick="showView('modal')">11. Impact Hammer Modal Lab <span>FFT/EMA</span></button>
-            <button class="lab-nav-item" data-v="rotor" onclick="showView('rotor')">12. Rotor Unbalance &amp; Fuzzy MRE <span>HAVS</span></button>
-            <button class="lab-nav-item" data-v="mre" onclick="showView('mre')">06. MRE Torsional Isolator <span>Patent</span></button>
-            <button class="lab-nav-item" data-v="baseiso" onclick="showView('baseiso')">13. Base &amp; Seismic Isolation <span>Earthquake</span></button>
-            <button class="lab-nav-item" data-v="beat" onclick="showView('beat')">14. Forced Beating &amp; Resonance <span>Turboprop</span></button>
-            <button class="lab-nav-item" data-v="whirl" onclick="showView('whirl')">15. Jeffcott Rotor Whirling <span>Bode Phase</span></button>
-            <button class="lab-nav-item" data-v="coulomb" onclick="showView('coulomb')">16. Coulomb Dry Friction Lab <span>Stick-Slip</span></button>
-            <button class="lab-nav-item" data-v="torsion" onclick="showView('torsion')">17. 2-Rotor Torsional Shaft <span>Marine/Engine</span></button>
-            <div class="nav-dropdown-label">Aeronautics &amp; Control (10)</div>
-            <button class="lab-nav-item" data-v="aero" onclick="showView('aero')">05. Airfoil Wind Tunnel <span>Stall</span></button>
-            <button class="lab-nav-item" data-v="pid" onclick="showView('pid')">07. Quadcopter &amp; 3-DOF PID <span>Control</span></button>
-            <button class="lab-nav-item" data-v="nozzle" onclick="showView('nozzle')">08. De Laval Mach Nozzle <span>Supersonic</span></button>
-            <button class="lab-nav-item" data-v="breguet" onclick="showView('breguet')">18. Drag Polar &amp; Glide Range <span>Cruise</span></button>
-            <button class="lab-nav-item" data-v="oblique" onclick="showView('oblique')">19. Supersonic Oblique Shock <span>Mach Cone</span></button>
-            <button class="lab-nav-item" data-v="longstab" onclick="showView('longstab')">20. Pitch Stability &amp; Phugoid <span>Flight Dyn</span></button>
-            <button class="lab-nav-item" data-v="coax" onclick="showView('coax')">21. Co-Axial Rotor &amp; Torque <span>UAV Patent</span></button>
-            <button class="lab-nav-item" data-v="splane" onclick="showView('splane')">22. S-Plane Poles &amp; Step <span>Control</span></button>
-            <button class="lab-nav-item" data-v="bode" onclick="showView('bode')">23. Bode Gain &amp; Phase Margin <span>FBW Delay</span></button>
-            <button class="lab-nav-item" data-v="lqr" onclick="showView('lqr')">24. Rocket Landing LQR <span>TVC Control</span></button>
-            <div class="nav-dropdown-label">Core Engineering Studio (60)</div>
-            <button class="lab-nav-item" data-v="core-aero" onclick="selectDomain('core'); setCoreHubFilter('aero');">Aeronautical Core (20) <span>AE01–20</span></button>
-            <button class="lab-nav-item" data-v="core-elec" onclick="selectDomain('core'); setCoreHubFilter('elec');">Electronics Core (20) <span>EL01–20</span></button>
-            <button class="lab-nav-item" data-v="core-mech" onclick="selectDomain('core'); setCoreHubFilter('mech');">Mechanical Core (20) <span>ME01–20</span></button>
-            <button class="lab-nav-item" data-v="calculus" onclick="showView('calculus')">Bonus: Calculus Alive <span>Math</span></button>
+            <button class="lab-nav-item active-item" data-v="hub" onclick="selectDomain('all')">All 96 Labs (Hub) <span>Sem 1–8</span></button>
+            <div class="nav-dropdown-label">Dedicated Discipline Tabs</div>
+            <button class="lab-nav-item" data-v="dom-vib" onclick="selectDomain('vib')">Vibrations &amp; MREs (10) <span>Sem 5–8</span></button>
+            <button class="lab-nav-item" data-v="dom-aero" onclick="selectDomain('aero')">Aeronautical (30) <span>Sem 3–8</span></button>
+            <button class="lab-nav-item" data-v="dom-elec" onclick="selectDomain('elec')">Electronics (36) <span>Sem 1–6</span></button>
+            <button class="lab-nav-item" data-v="dom-elec-basic" onclick="selectDomain('elec'); setHubSemFilter(1);">Basic Electronics (Sem 1–2) <span>16 New</span></button>
+            <button class="lab-nav-item" data-v="dom-mech" onclick="selectDomain('mech')">Mechanical (20) <span>Sem 3–7</span></button>
+            <div class="nav-dropdown-label">Vibrations Quick Jump (10)</div>
+            <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">VB01. SDOF Free &amp; Damped <span>Sem 5</span></button>
+            <button class="lab-nav-item" data-v="beat" onclick="showView('beat')">VB02. Forced Beating <span>Sem 5</span></button>
+            <button class="lab-nav-item" data-v="coulomb" onclick="showView('coulomb')">VB03. Coulomb Friction <span>Sem 5</span></button>
+            <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">VB04. 2-DOF TMD <span>Sem 6</span></button>
+            <button class="lab-nav-item" data-v="baseiso" onclick="showView('baseiso')">VB05. Seismic Isolation <span>Sem 6</span></button>
+            <button class="lab-nav-item" data-v="torsion" onclick="showView('torsion')">VB06. Torsional Shaft <span>Sem 6</span></button>
+            <button class="lab-nav-item" data-v="modal" onclick="showView('modal')">VB07. Impact Modal Lab <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="whirl" onclick="showView('whirl')">VB08. Jeffcott Whirling <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="mre" onclick="showView('mre')">VB09. MRE Isolator (Patent) <span>Sem 8</span></button>
+            <button class="lab-nav-item" data-v="rotor" onclick="showView('rotor')">VB10. Fuzzy MRE Rotor <span>Sem 8</span></button>
+            <div class="nav-dropdown-label">Aeronautical Featured (10 of 30)</div>
+            <button class="lab-nav-item" data-v="aero" onclick="showView('aero')">AF01. Airfoil Wind Tunnel <span>Sem 3</span></button>
+            <button class="lab-nav-item" data-v="breguet" onclick="showView('breguet')">AF02. Drag Polar &amp; Glide <span>Sem 4</span></button>
+            <button class="lab-nav-item" data-v="nozzle" onclick="showView('nozzle')">AF03. De Laval Mach Nozzle <span>Sem 5</span></button>
+            <button class="lab-nav-item" data-v="oblique" onclick="showView('oblique')">AF04. Oblique Shock Wave <span>Sem 6</span></button>
+            <button class="lab-nav-item" data-v="longstab" onclick="showView('longstab')">AF05. Pitch &amp; Phugoid <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="pid" onclick="showView('pid')">AF06. Quadcopter PID <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="coax" onclick="showView('coax')">AF07. Co-Axial Rotor Patent <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="splane" onclick="showView('splane')">AF08. S-Plane Poles <span>Sem 7</span></button>
+            <button class="lab-nav-item" data-v="bode" onclick="showView('bode')">AF09. Bode Margins &amp; PIO <span>Sem 8</span></button>
+            <button class="lab-nav-item" data-v="lqr" onclick="showView('lqr')">AF10. Rocket Landing LQR <span>Sem 8</span></button>
             <div class="nav-dropdown-label">Classroom Smartboard</div>
             <button class="lab-nav-item" data-v="battle" onclick="showView('battle')" style="color:var(--coral);">&#9889; 2-Team Quiz Battle <span>Live</span></button>
           </div>
@@ -819,18 +885,19 @@
     </div>
   </header>
 
-  <!-- ==================== CATEGORIZED DOMAIN TAB BAR ==================== -->
+  <!-- ==================== CATEGORIZED DISCIPLINE TAB BAR ==================== -->
   <div class="domain-bar-wrap">
     <div class="domain-bar">
-      <div class="domain-tabs" role="tablist" aria-label="Engineering Lab Categories">
-        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (80)</button>
+      <div class="domain-tabs" role="tablist" aria-label="Engineering Disciplines">
+        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (96)</button>
         <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (10)</button>
-        <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (10)</button>
-        <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (60)</button>
+        <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautical (30)</button>
+        <button class="dom-tab" data-dom="elec" onclick="selectDomain('elec')">Electronics (36)</button>
+        <button class="dom-tab" data-dom="mech" onclick="selectDomain('mech')">Mechanical (20)</button>
         <button class="dom-tab" data-dom="battle" onclick="showView('battle')">&#9889; Class Battle</button>
       </div>
     </div>
-    <div class="sublab-bar" id="sublabBar" aria-label="Experiments in selected category"></div>
+    <div class="sublab-bar" id="sublabBar" aria-label="Semesters and experiments in selected discipline"></div>
   </div>
 
   <!-- ==================== HUB VIEW ==================== -->
@@ -838,222 +905,39 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow" id="hubEyebrow">Vibrations (10) &middot; Aeronautics &amp; Control (10) &middot; Core Engineering (60) &middot; 80 Visual Labs</div>
+          <div class="eyebrow" id="hubEyebrow">Vibrations (10) &middot; Aeronautical (30) &middot; Electronics (36) &middot; Mechanical (20) &middot; 96 Semester-Wise Visual Labs</div>
           <h1 id="hubHeading">Engineering Made Simple</h1>
           <p id="hubSummary">
-            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (60: 20 Aero, 20 Electronics, 20 Mechanical)</strong>—to launch live animated rigs with hover-interactive graphs, multi-parameter controls, and industrial theory.
+            Explore dedicated discipline tabs—<strong>Vibrations (10)</strong>, <strong>Aeronautical (30)</strong>, <strong>Electronics (36, including 16 foundational Basic Electronics labs)</strong>, and <strong>Mechanical (20)</strong>—cleanly organized <strong>semester-wise</strong> with live animated rigs, hover-interactive graphs, and industrial theory.
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 16px;font-size:0.88rem;" onclick="selectDomain('vib')">Vibrations (10) &rarr;</button>
-          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#BFDBFE;color:var(--blue);" onclick="selectDomain('aero')">Aero &amp; Control (10) &rarr;</button>
-          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#A7F3D0;color:var(--teal);" onclick="selectDomain('core')">Core Engineering (60) &rarr;</button>
-          <button class="btn" style="padding:11px 16px;font-size:0.88rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Battle</button>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;">
+          <button class="btn primary" style="padding:10px 15px;font-size:0.86rem;" onclick="selectDomain('vib')">Vibrations (10) &rarr;</button>
+          <button class="btn" style="padding:10px 15px;font-size:0.86rem;border-color:#BFDBFE;color:var(--blue);" onclick="selectDomain('aero')">Aeronautical (30) &rarr;</button>
+          <button class="btn" style="padding:10px 15px;font-size:0.86rem;border-color:#A7F3D0;color:var(--teal);" onclick="selectDomain('elec')">Electronics (36) &rarr;</button>
+          <button class="btn" style="padding:10px 15px;font-size:0.86rem;border-color:#FDE68A;color:var(--amber);" onclick="selectDomain('mech')">Mechanical (20) &rarr;</button>
+          <button class="btn" style="padding:10px 15px;font-size:0.86rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Battle</button>
         </div>
       </div>
 
-      <div class="hub-grid">
-        <button class="lab-card" data-hubcat="vib" onclick="showView('sdof')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Vibrations &middot; Lab 09 &middot; New</span>
-            <h2>SDOF Free &amp; Damped Vibration</h2>
-            <p>Pluck a spring-mass-damper to compare Undamped, Underdamped, Critically Damped, and Overdamped motion with live exponential decay envelope &amp; log decrement.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('tmd')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Vibrations &middot; Lab 10 &middot; New</span>
-            <h2>2-DOF Tuned Mass Damper (TMD)</h2>
-            <p>Attach a tuned secondary absorber to a resonating machine! Watch the single resonance peak split into two and freeze primary mass motion right at anti-resonance.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('modal')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Modal Analysis &middot; Lab 11 &middot; New</span>
-            <h2>Impact Hammer &amp; Beam Modal Lab</h2>
-            <p>Inspired by Dr. Praveen Shenoy's LabVIEW Cantilever &amp; EMA papers! Strike a beam with an impact hammer to inspect Modes 1–3, nodal points, ring-down, and live FRF peaks.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('rotor')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Machinery &amp; HAVS &middot; Lab 12 &middot; New</span>
-            <h2>Rotating Unbalance &amp; Fuzzy MRE</h2>
-            <p>Sweep an unbalanced rotor past critical speed (1500 RPM) and compare Passive Rubber against Smart Fuzzy-Controlled MRE mounts for motor &amp; power-tool isolation.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('mre')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Smart Materials &middot; Lab 06</span>
-            <h2>MRE Torsional Vibration Isolator</h2>
-            <p>Inspired by Dr. Praveen Shenoy's Granted Patent (563104) &amp; Ph.D. at NITK! Apply a magnetic field to stiffen a shear-mode MRE coupling and detune resonance.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('baseiso')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Seismic &amp; Base &middot; Lab 13 &middot; New</span>
-            <h2>Base Excitation &amp; Seismic Isolation</h2>
-            <p>Shake a hospital or cleanroom floor on elastomeric bearings! Compare fixed-base resonance against seismic isolation (r &gt; &radic;2) with live ground-vs-building scope.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('beat')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Forced Response &middot; Lab 14 &middot; New</span>
-            <h2>Forced Beating &amp; Resonance Growth</h2>
-            <p>Excite a twin-engine aircraft wing or compressor near its natural frequency to observe classic slow beating envelopes and dangerous linear resonant build-up.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('whirl')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Rotordynamics &middot; Lab 15 &middot; New</span>
-            <h2>Jeffcott Rotor Whirling &amp; Bode Phase</h2>
-            <p>Watch a jet-turbine shaft whirl in orbit as RPM crosses critical speed! See the famous 0&deg; &rarr; 90&deg; &rarr; 180&deg; phase flip and super-critical self-centering live on Bode plots.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('coulomb')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Nonlinear Damping &middot; Lab 16 &middot; New</span>
-            <h2>Coulomb Dry Friction &amp; Stick-Slip</h2>
-            <p>Contrast linear-decay Coulomb dry friction (railway bogie / brakes) against exponential viscous damping, with a live dead-zone stick band and phase-plane spiral!</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="vib" onclick="showView('torsion')">
-          <div>
-            <span class="tag" style="background:var(--amber-soft);color:var(--amber);">Torsional Shafts &middot; Lab 17 &middot; New</span>
-            <h2>2-Rotor Torsional Shaft &amp; Node Lab</h2>
-            <p>Couple an engine flywheel and ship propeller on a flexible steel shaft! Locate the stationary torsional node, measure peak shear stress, and check barred engine RPM.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('aero')">
-          <div>
-            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Aeronautical &middot; Lab 05</span>
-            <h2>Airfoil Wind Tunnel &amp; Stall</h2>
-            <p>Pitch a wing in a live airflow tunnel! Watch streamlines curve for lift—and suddenly break into turbulent aerodynamic stall past 15&deg;.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('pid')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Flight Control &middot; Lab 07</span>
-            <h2>Quadcopter &amp; 3-DOF PID Stability</h2>
-            <p>Inspired by Dr. Praveen Shenoy's 3-DOF Hover HIL &amp; Co-Axial Rotor Patent! Tune K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub> and blast wind gusts to watch real-time stabilization.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('nozzle')">
-          <div>
-            <span class="tag" style="background:var(--red-soft);color:var(--red);">Propulsion &middot; Lab 08</span>
-            <h2>Rocket &amp; Jet Mach Nozzle Lab</h2>
-            <p>Choke a converging-diverging De Laval nozzle at Mach 1.0, trigger internal shocks, and dial in supersonic Mach diamonds at Mach 3+!</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('breguet')">
-          <div>
-            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Flight Perf &middot; Lab 18 &middot; New</span>
-            <h2>Drag Polar, Thrust &amp; Glide Range</h2>
-            <p>Balance Induced Drag (1/V&sup2;) vs Parasite Drag (V&sup2;) across altitude &amp; aspect ratio! Locate exact Best Glide Speed (L/D<sub>max</sub>) and cruise power required live.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('oblique')">
-          <div>
-            <span class="tag" style="background:var(--red-soft);color:var(--red);">Supersonics &middot; Lab 19 &middot; New</span>
-            <h2>Oblique Shock &amp; Detached Bow Wave</h2>
-            <p>Fly a supersonic fighter inlet wedge from Mach 1.3 to 5.0! Solve the &theta;&ndash;&beta;&ndash;M shock polar live and trigger curved bow-shock detachment past &theta;<sub>max</sub>.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('longstab')">
-          <div>
-            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Flight Dynamics &middot; Lab 20 &middot; New</span>
-            <h2>Pitch Stability: Short-Period &amp; Phugoid</h2>
-            <p>Slide aircraft CG past the Neutral Point! Contrast fast short-period nose damping vs slow Phugoid waves and watch S-plane poles cross into instability.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('coax')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">UAV Patent &middot; Lab 21 &middot; New</span>
-            <h2>Co-Axial Contra-Rotating Rotor Lab</h2>
-            <p>Inspired by Dr. Praveen Shenoy's Co-Axial Rotor Patent! Spin upper &amp; lower rotors to cancel reaction yaw torque, check rotor interference, and command differential yaw.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('splane')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Control Theory &middot; Lab 22 &middot; New</span>
-            <h2>S-Plane Poles &amp; Step Response Lab</h2>
-            <p>Move closed-loop poles (&minus;&zeta;&omega;<sub>n</sub> &plusmn; j&omega;<sub>d</sub>) directly across the complex S-plane! Watch % overshoot, settling time, and gimbal slewing respond live.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('bode')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Robust Control &middot; Lab 23 &middot; New</span>
-            <h2>Bode Gain/Phase Margin &amp; Delay PIO</h2>
-            <p>Inject digital flight-computer latency (&tau;) into a fly-by-wire servo loop! Watch Phase Margin collapse on live Bode plots and trigger Pilot-Induced Oscillation.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="aero" onclick="showView('lqr')">
-          <div>
-            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Optimal Control &middot; Lab 24 &middot; New</span>
-            <h2>Reusable Rocket Landing LQR Lab</h2>
-            <p>Balance a vertical-landing rocket booster on a gimbaled engine nozzle with Optimal LQR! Tune Q vs R weights and blast crosswind gusts in real time.</p>
-          </div>
-          <span class="card-go">Open Interactive Lab &rarr;</span>
-        </button>
-
-        <button class="lab-card" data-hubcat="battle" style="border-color:#F4B9BA;" onclick="showView('battle')">
-          <div>
-            <span class="tag" style="background:var(--red-soft);color:var(--red);">Live Smartboard Mode &middot; 2 Teams</span>
-            <h2>Engineering Tug-of-War Quiz</h2>
-            <p>Split the lecture hall into two teams! Fast head-to-head questions across Vibrations &amp; MREs, Modal Analysis, Aeronautics, PID Control, Circuits, Mechanics &amp; Math.</p>
-          </div>
-          <span class="card-go" style="color:var(--red);">Launch Classroom Battle &rarr;</span>
-        </button>
-      </div>
-
-      <!-- 60-Lab Core Engineering Studio Catalog (20 Aeronautical + 20 Electronics + 20 Mechanical) -->
-      <div class="core-catalog-wrap" id="coreCatalogWrap">
+      <!-- Unified Semester-Wise Engineering Catalog (All 96 Labs) -->
+      <div class="core-catalog-wrap" id="coreCatalogWrap" style="margin-top:0;">
         <div class="core-subtabs">
-          <button class="core-subtab active" data-corecat="all" onclick="setCoreHubFilter('all')">All Core (60)</button>
-          <button class="core-subtab" data-corecat="aero" onclick="setCoreHubFilter('aero')">Aeronautical (20)</button>
-          <button class="core-subtab" data-corecat="elec" onclick="setCoreHubFilter('elec')">Electronics (20)</button>
-          <button class="core-subtab" data-corecat="mech" onclick="setCoreHubFilter('mech')">Mechanical (20)</button>
-          <input type="search" id="coreSearchInput" class="core-search" placeholder="Search 60 core labs (e.g., MOSFET, Mohr, Pelton, Rocket, Buck)..." oninput="setCoreHubSearch(this.value)">
-          <span class="core-count" id="coreCatalogCount">Showing 60 of 60 Core Labs</span>
+          <div id="hubSemPills" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;"></div>
+          <input type="search" id="coreSearchInput" class="core-search" placeholder="Search labs (e.g., Ohm, 555, LED, MOSFET, Mohr, Stall, TMD)..." oninput="setHubSearch(this.value)">
+          <span class="core-count" id="coreCatalogCount">Showing 96 of 96 Total Labs</span>
         </div>
-        <div class="hub-grid" id="coreCatalogGrid"></div>
+        <div id="unifiedHubSections"></div>
+      </div>
+
+      <!-- Classroom Battle Quick Banner (visible on All Labs overview) -->
+      <div class="battle-banner" id="hubBattleBanner">
+        <div>
+          <span class="tag" style="background:var(--red-soft);color:var(--red);margin-bottom:4px;">Live Smartboard Mode &middot; 2 Teams</span>
+          <h3>Engineering Tug-of-War Classroom Quiz Battle</h3>
+          <p>Split the lecture hall into two teams for fast head-to-head challenges across Vibrations, MREs, Aeronautics, Electronics, and Mechanical Engineering.</p>
+        </div>
+        <button class="btn" style="border-color:#F4B9BA;color:var(--red);padding:11px 18px;font-weight:700;" onclick="showView('battle')">Launch Classroom Battle &rarr;</button>
       </div>
     </div>
   </section>
@@ -3737,47 +3621,28 @@
 
     const DOMAIN_LABS = {
       vib: {
-        label: 'Vibrations Suite (10)',
-        eyebrow: 'Mechanical Vibrations, Rotordynamics, Modal Analysis & Smart MREs · 10 Interactive Labs',
-        heading: 'Vibrations & Structural Dynamics Suite',
-        summary: 'Ten industry-grounded interactive vibration labs: SDOF suspension, 2-DOF Taipei 101 TMD, Impact Hammer Modal, Rotating Unbalance & Fuzzy MRE, EV MRE Coupling, Seismic Base Isolation, Forced Beating, Jeffcott Rotor Whirling, Coulomb Dry Friction, and 2-Rotor Torsional Shafts.',
-        items: [
-          { id: 'sdof', name: '09. SDOF Suspension' },
-          { id: 'tmd', name: '10. 2-DOF TMD' },
-          { id: 'modal', name: '11. Impact Modal' },
-          { id: 'rotor', name: '12. Rotor & Fuzzy MRE' },
-          { id: 'mre', name: '06. MRE Torsional' },
-          { id: 'baseiso', name: '13. Seismic Isolation' },
-          { id: 'beat', name: '14. Forced Beating' },
-          { id: 'whirl', name: '15. Jeffcott Whirling' },
-          { id: 'coulomb', name: '16. Coulomb Friction' },
-          { id: 'torsion', name: '17. Torsional Shaft' }
-        ]
+        label: 'Vibrations (10)',
+        eyebrow: 'Mechanical Vibrations, Modal Analysis, Rotordynamics & Smart MREs · Semesters 5–8 · 10 Labs',
+        heading: 'Vibrations & Smart Structures (Semester-Wise)',
+        summary: 'Ten industry-grounded vibration labs structured across Semesters 5–8: SDOF Damping, Forced Beating, Coulomb Friction, 2-DOF TMD, Seismic Isolation, Torsional Shafts, Impact Hammer Modal Analysis, Jeffcott Rotor Whirling, MRE Torsional Patent, and Fuzzy MRE Rotors.'
       },
       aero: {
-        label: 'Aeronautics & Control (10)',
-        eyebrow: 'Aerodynamics, Supersonics, Flight Dynamics, UAVs & Optimal Control · 10 Interactive Labs',
-        heading: 'Aeronautics & Flight Control Suite',
-        summary: 'Ten industry-grounded aerospace & control labs: Airfoil Stall, Quadcopter PID, Supersonic Mach Nozzle, Drag Polar & Glide Range, Oblique Shocks, Pitch Stability & Phugoid, Co-Axial Rotor Patent, S-Plane Poles, Bode Stability Margins, and Reusable Rocket LQR.',
-        items: [
-          { id: 'aero', name: '05. Airfoil Stall' },
-          { id: 'pid', name: '07. Quadcopter PID' },
-          { id: 'nozzle', name: '08. Mach Nozzle' },
-          { id: 'breguet', name: '18. Drag Polar' },
-          { id: 'oblique', name: '19. Oblique Shock' },
-          { id: 'longstab', name: '20. Pitch & Phugoid' },
-          { id: 'coax', name: '21. Co-Axial Rotor' },
-          { id: 'splane', name: '22. S-Plane Poles' },
-          { id: 'bode', name: '23. Bode Margins' },
-          { id: 'lqr', name: '24. Rocket LQR' }
-        ]
+        label: 'Aeronautical (30)',
+        eyebrow: 'Aerodynamics, Propulsion, Flight Mechanics, Structures, Control & Space · Semesters 3–8 · 30 Labs',
+        heading: 'Aeronautical & Aerospace Engineering (Semester-Wise)',
+        summary: 'Thirty interactive aerospace simulators spanning Semesters 3–8: ISA Atmosphere, Airfoil Stall, Prandtl 3D Wing, Drag Polar, V–n Envelope, De Laval Nozzle, Oblique Shocks, Turbojet/Turbofan, Wing Box Torsion, Pitch Stability, Quadcopter PID, Co-Axial Patent, Wing Flutter, Bode PIO, Rocket LQR & Hohmann Orbits.'
       },
-      core: {
-        label: 'Core Engineering (60)',
-        eyebrow: 'Aeronautical (20) · Electronics (20) · Mechanical (20) · 60 Multi-Parameter Visual Labs',
-        heading: 'Core Engineering Studio (60 Experiments)',
-        summary: 'Sixty deeply interactive multi-parameter simulators across Aeronautical, Electronics, and Mechanical Engineering—each featuring live phosphor-glow graphs, hover crosshair coordinate readouts, auto-sweep, and industrial design dossiers.',
-        items: []
+      elec: {
+        label: 'Electronics (36)',
+        eyebrow: 'Basic Electronics (16 New · Sem 1–2) & Core Electronics (20 · Sem 3–6) · 36 Labs',
+        heading: 'Electronics & Electrical Engineering (Semester-Wise)',
+        summary: 'Thirty-six visual electronics labs from Semester 1 fundamentals (Ohm’s Law, Series/Parallel, KVL/KCL, Color Codes, LEDs, Capacitors, Inductors, AC RMS, Transformers, Clippers, Rectifiers, BJT Switch, Op-Amps, Schmitt Trigger, Logic Gates & 555 Timer) through Semesters 3–6 (RLC, Filters, SMPS, 3-Phase, DSP & RF).'
+      },
+      mech: {
+        label: 'Mechanical (20)',
+        eyebrow: 'Solids, Machine Design, Kinematics, Thermodynamics, Heat Transfer & Fluids · Semesters 3–7 · 20 Labs',
+        heading: 'Mechanical Engineering (Semester-Wise)',
+        summary: 'Twenty multi-parameter mechanical simulators organized across Semesters 3–7: Beam SFD/BMD, Mohr’s Circle & Von Mises, Euler Buckling, Fatigue, Lamé Vessels, Springs, Gears, Journal Bearings, 4-Bar Linkages, Slider-Crank, Otto/Diesel, Rankine, HVAC, Heat Exchangers, Venturi, Moody Pipe, Pumps & Pelton Turbines.'
       }
     };
 
@@ -3786,51 +3651,39 @@
       baseiso: 'vib', beat: 'vib', whirl: 'vib', coulomb: 'vib', torsion: 'vib',
       aero: 'aero', pid: 'aero', nozzle: 'aero', breguet: 'aero', oblique: 'aero',
       longstab: 'aero', coax: 'aero', splane: 'aero', bode: 'aero', lqr: 'aero',
-      circuits: 'core', beam: 'core', signals: 'core', calculus: 'core', corestudio: 'core',
+      circuits: 'elec', beam: 'mech', signals: 'elec', calculus: 'all', corestudio: 'elec',
       battle: 'battle'
     };
 
     let currentDomain = 'all';
 
     function renderSublabBar(dom, activeView) {
-      const bar = document.getElementById('sublabBar');
-      if (!bar) return;
-      const cfg = DOMAIN_LABS[dom];
-      if (!cfg || !cfg.items || !cfg.items.length) {
-        bar.classList.remove('show');
-        bar.innerHTML = '';
-        return;
+      if (typeof window.renderDisciplineSubbar === 'function') {
+        window.renderDisciplineSubbar(dom, activeView);
       }
-      bar.innerHTML = `<span class="sublab-label">${cfg.label}:</span>` +
-        cfg.items.map(it =>
-          `<button class="sublab-pill${activeView === it.id ? ' active' : ''}" onclick="showView('${it.id}')">${it.name}</button>`
-        ).join('');
-      bar.classList.add('show');
     }
 
     function selectDomain(dom) {
       currentDomain = dom;
       document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
       showView('hub', true);
-      document.querySelectorAll('.lab-card[data-hubcat]').forEach(card => {
-        const c = card.dataset.hubcat;
-        card.style.display = (dom === 'all' || c === dom) ? 'flex' : 'none';
-      });
-      const coreWrap = document.getElementById('coreCatalogWrap');
-      if (coreWrap) coreWrap.style.display = (dom === 'all' || dom === 'core') ? 'block' : 'none';
       const ey = document.getElementById('hubEyebrow');
       const hd = document.getElementById('hubHeading');
       const sm = document.getElementById('hubSummary');
       if (dom === 'all') {
-        if (ey) ey.textContent = 'Vibrations (10) · Aeronautics & Control (10) · Core Engineering (60) · 80 Visual Labs';
+        if (ey) ey.textContent = 'Vibrations (10) · Aeronautical (30) · Electronics (36) · Mechanical (20) · 96 Semester-Wise Visual Labs';
         if (hd) hd.textContent = 'Engineering Made Simple';
-        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (60: 20 Aero, 20 Electronics, 20 Mechanical)</strong>—to launch live animated rigs with hover-interactive graphs, multi-parameter controls, and industrial theory.';
+        if (sm) sm.innerHTML = 'Explore dedicated discipline tabs—<strong>Vibrations (10)</strong>, <strong>Aeronautical (30)</strong>, <strong>Electronics (36, including 16 foundational Basic Electronics labs)</strong>, and <strong>Mechanical (20)</strong>—cleanly organized <strong>semester-wise</strong> with live animated rigs, hover-interactive graphs, and industrial theory.';
       } else if (DOMAIN_LABS[dom]) {
         if (ey) ey.textContent = DOMAIN_LABS[dom].eyebrow;
         if (hd) hd.textContent = DOMAIN_LABS[dom].heading;
         if (sm) sm.textContent = DOMAIN_LABS[dom].summary;
       }
-      renderSublabBar(dom, 'hub');
+      const bBanner = document.getElementById('hubBattleBanner');
+      if (bBanner) bBanner.style.display = (dom === 'all') ? 'flex' : 'none';
+      const searchIn = document.getElementById('coreSearchInput');
+      if (searchIn && searchIn.value) { searchIn.value = ''; if (typeof window.setHubSearch === 'function') window.setHubSearch(''); }
+      if (typeof window.renderUnifiedHub === 'function') window.renderUnifiedHub(dom, false);
     }
 
     function showView(v, keepDomain) {
@@ -3849,9 +3702,9 @@
         currentDomain = dom;
         document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
         if (v === 'hub') {
-          document.querySelectorAll('.lab-card[data-hubcat]').forEach(c => { c.style.display = 'flex'; });
-          const coreWrap = document.getElementById('coreCatalogWrap');
-          if (coreWrap) coreWrap.style.display = 'block';
+          const bBanner = document.getElementById('hubBattleBanner');
+          if (bBanner) bBanner.style.display = 'flex';
+          if (typeof window.renderUnifiedHub === 'function') window.renderUnifiedHub('all', false);
         }
         renderSublabBar(dom, v);
       }
@@ -10192,13 +10045,15 @@
     window.drawLiveScope = drawLiveScope;
     window.playTone = playTone;
     window.showView = showView;
+    window.selectDomain = selectDomain;
   </script>
   <script src="./core/core-engine.js"></script>
   <script src="./core/core-aero.js"></script>
+  <script src="./core/core-elec-basic.js"></script>
   <script src="./core/core-elec.js"></script>
   <script src="./core/core-mech.js"></script>
   <script>
-    if (typeof window.renderCoreHubGrid === 'function') window.renderCoreHubGrid();
+    if (typeof window.renderUnifiedHub === 'function') window.renderUnifiedHub('all', false);
   </script>
   <footer class="site-footer">
     <div class="site-footer-inner">
