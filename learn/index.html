@@ -531,6 +531,155 @@
       75% { transform: translateX(6px); }
     }
 
+    /* Domain Navigation Tabs & Contextual Sub-Lab Strip */
+    .domain-bar-wrap {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 25;
+    }
+    .domain-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .domain-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .dom-tab {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .dom-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .dom-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .dom-tab[data-dom="vib"].active { background: var(--amber); border-color: var(--amber); color: #FFFFFF; }
+    .dom-tab[data-dom="aero"].active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+    .dom-tab[data-dom="core"].active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .dom-tab[data-dom="battle"] { border-color: #FECDD3; color: var(--coral); background: var(--coral-soft); }
+    .dom-tab[data-dom="battle"].active { background: var(--coral); border-color: var(--coral); color: #FFFFFF; }
+
+    .sublab-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 11px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .sublab-bar.show { display: flex; }
+    .sublab-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      margin-right: 4px;
+    }
+    .sublab-pill {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sublab-pill:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+    .sublab-pill.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+
+    /* Industry-Relevant Engineering Theory Dossier (Progressive Disclosure) */
+    details.theory-drawer {
+      margin-top: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--amber);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    details.theory-drawer[open] {
+      border-color: #FCD34D;
+      border-left-color: var(--amber);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
+    }
+    details.theory-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      user-select: none;
+    }
+    details.theory-drawer summary::-webkit-details-marker { display: none; }
+    details.theory-drawer summary:hover { background: rgba(255, 251, 235, 0.75); }
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .theory-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cobalt);
+      border-radius: 11px;
+      padding: 16px 18px;
+    }
+    .theory-card.ind { border-top-color: var(--amber); }
+    .theory-card.rule { border-top-color: var(--teal); }
+    .theory-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cobalt);
+      margin-bottom: 5px;
+    }
+    .theory-card.ind .theory-kicker { color: var(--amber); }
+    .theory-card.rule .theory-kicker { color: var(--teal); }
+    .theory-card h4 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.12rem;
+      margin-bottom: 7px;
+      color: var(--ink);
+    }
+    .theory-card p, .theory-card li {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.56;
+    }
+    .theory-card p strong, .theory-card li strong { color: var(--ink); }
+    .theory-card ul { padding-left: 17px; margin-top: 6px; }
+    .theory-card li { margin-bottom: 5px; }
+
     @media (max-width: 960px) {
       .lab-split { grid-template-columns: 1fr; }
       .battle-grid { grid-template-columns: 1fr 1fr; }
@@ -538,6 +687,7 @@
     }
     @media (max-width: 600px) {
       .hero { padding: 24px 20px; }
+      .domain-bar, .sublab-bar { padding-left: 16px; padding-right: 16px; }
       .battle-grid { grid-template-columns: 1fr; }
       .b-opts { grid-template-columns: 1fr; }
     }
@@ -596,30 +746,35 @@
     </div>
   </header>
 
+  <!-- ==================== CATEGORIZED DOMAIN TAB BAR ==================== -->
+  <div class="domain-bar-wrap">
+    <div class="domain-bar">
+      <div class="domain-tabs" role="tablist" aria-label="Engineering Lab Categories">
+        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (12)</button>
+        <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (5)</button>
+        <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (3)</button>
+        <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (4)</button>
+        <button class="dom-tab" data-dom="battle" onclick="showView('battle')">&#9889; Class Battle</button>
+      </div>
+    </div>
+    <div class="sublab-bar" id="sublabBar" aria-label="Experiments in selected category"></div>
+  </div>
+
   <!-- ==================== HUB VIEW ==================== -->
   <section id="view-hub" class="view active">
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow">Vibrations, Smart Materials, Aeronautics &amp; Core Engineering &middot; 12 Interactive Labs</div>
-          <h1>Engineering Made Simple</h1>
-          <p>
-            Drag sliders, strike a cantilever beam with a virtual impact hammer to read FFT mode peaks, freeze resonance
-            using a 2-DOF Tuned Mass Damper or smart MRE isolator, test rotating unbalance with Fuzzy Control, stall an airfoil,
-            tune a 3-DOF drone PID controller, and battle live on a smartboard.
+          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Core Engineering &middot; 12 Interactive Visual Labs</div>
+          <h1 id="hubHeading">Engineering Made Simple</h1>
+          <p id="hubSummary">
+            Select a domain tab above—<strong>Vibrations</strong>, <strong>Aeronautics &amp; Control</strong>, or <strong>Core Engineering</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="showView('modal')">Try Impact Hammer Modal Lab &rarr;</button>
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Open Vibrations Suite (5) &rarr;</button>
           <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
         </div>
-      </div>
-
-      <div class="hub-filters" role="group" aria-label="Filter labs by domain">
-        <button class="hub-fbtn active" onclick="filterHub('all', this)">All Labs (12 + Battle)</button>
-        <button class="hub-fbtn" onclick="filterHub('vib', this)">Vibrations &amp; Smart MREs (5)</button>
-        <button class="hub-fbtn" onclick="filterHub('aero', this)">Aeronautics &amp; Control (3)</button>
-        <button class="hub-fbtn" onclick="filterHub('core', this)">Core Engineering (4)</button>
       </div>
 
       <div class="hub-grid">
@@ -1080,6 +1235,48 @@
           </div>
         </div>
       </div>
+
+      <!-- INDUSTRY THEORY DOSSIER: LAB 06 MRE -->
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">EV Drivetrains &middot; Wind Turbines &middot; Why Passive Rubber Fails Under Varying Speed</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Needs Semi-Active MREs</div>
+            <h4>Solving Variable-Speed Torsional Resonance</h4>
+            <p>In <strong>Electric Vehicles (EVs)</strong>, marine propulsion shafts, and industrial compressors, operating speed sweeps across a wide RPM range—and EVs lack internal-combustion engine noise to mask harsh inverter torque ripples.</p>
+            <ul>
+              <li><strong>The Passive Rubber Trap:</strong> A conventional elastomer coupling has one fixed stiffness <em>k</em> and one fixed natural frequency <em>f<sub>n</sub></em>. Whenever the shaft accelerates through <em>f<sub>n</sub></em>, torsional shear stress spikes 4–10&times;, shearing splines and gear teeth.</li>
+              <li><strong>Smart MRE Advantage:</strong> Embedding micron-sized Carbonyl Iron Particles (CIP) in silicone/rubber creates a coupling whose shear modulus <em>G(B)</em> increases 50–100%+ within milliseconds when a small coil current is applied—letting engineers <em>shift f<sub>n</sub> out of the way in real time</em>.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Torsional SDOF Dynamics &amp; Transmissibility</h4>
+            <p>A shaft coupling with polar inertia <em>J</em>, field-dependent torsional stiffness <em>k(B)</em>, and viscoelastic damping <em>c(B)</em> obeys: <strong>J&theta;&Prime; + c(B)&theta;&prime; + k(B)&theta; = T<sub>0</sub> sin(&omega;t)</strong>.</p>
+            <ul>
+              <li><strong>Frequency Ratio (r = f / f<sub>n</sub>):</strong> At <em>r = 1</em>, inertia cancels stiffness, leaving only damping to limit amplitude (<em>T<sub>r</sub> &approx; 1 / 2&zeta;</em>).</li>
+              <li><strong>The &radic;2 Rule:</strong> True isolation (<em>T<sub>r</sub> &lt; 1</em>) only begins above <em>r = &radic;2 &approx; 1.414</em>. Below 1.414, a passive isolator actually <em>amplifies</em> vibration!</li>
+              <li><strong>Fail-Safe Reliability:</strong> Unlike fully active hydraulic actuators, if coil power fails (<em>B = 0</em>), an MRE still functions safely as a passive elastomer mount.</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Shop-Floor &amp; R&amp;D Design Checklist</div>
+            <h4>Practical Engineering Guidelines</h4>
+            <ul>
+              <li><strong>Shear vs. Squeeze Mode:</strong> Shear-mode MREs (Indian Patent <code>563104</code>) handle continuous rotational twist cleanly without bottoming out under axial load.</li>
+              <li><strong>Control Strategy:</strong> Use high magnetic field (<em>B<sub>max</sub></em>) while accelerating through low-speed resonance, then drop <em>B &rarr; 0</em> at cruise RPM so <em>f<sub>n</sub></em> stays well below <em>f / &radic;2</em> for maximum isolation.</li>
+              <li><strong>Thermal &amp; Hysteresis Check:</strong> Account for strain-dependent Payne effect and coil heating during continuous duty cycles in EV mounts.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1258,7 +1455,7 @@
           </div>
 
           <details class="adv-drawer">
-            <summary>Initial Bump Conditions (x<sub>0</sub>, v<sub>0</sub>) <span>&#9662;</span></summary>
+            <summary><span>Initial Bump Conditions (x<sub>0</sub>, v<sub>0</sub>)</span> <span>&#9662;</span></summary>
             <div class="adv-body">
               <div class="control-group">
                 <div class="control-top"><span>Bump Height / Initial Disp (x<sub>0</sub>)</span><code id="lblSdofX0">40 mm</code></div>
@@ -1281,6 +1478,48 @@
           </div>
         </div>
       </div>
+
+      <!-- INDUSTRY THEORY DOSSIER: LAB 09 SDOF -->
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Automotive Suspensions &middot; Aircraft Landing Gear &middot; Semiconductor Wafer Tables</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Cares</div>
+            <h4>Every Mechanical Shock Starts as an SDOF Trade-Off</h4>
+            <p>Whether an aircraft touches down on a runway, a car hits a pothole at 80 km/h, or a robot arm stops suddenly on an assembly line, engineers face the exact same conflict between <strong>comfort/isolation</strong> and <strong>rapid settling</strong>.</p>
+            <ul>
+              <li><strong>Automotive &amp; Aerospace Landing Gear:</strong> Under-damped oleo-pneumatic struts (<em>&zeta; &lt; 0.15</em>) cause dangerous wheel hop and loss of traction; over-damped struts transmit brutal impact spikes straight into the airframe or spine.</li>
+              <li><strong>Semiconductor Lithography &amp; Metrology:</strong> Optical tables must settle within micrometers in milliseconds after a floor footstep—making <strong>settling time (t<sub>s</sub>)</strong> a multi-million-dollar yield metric.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Force Balance, Damping Regimes &amp; Energy Flow</h4>
+            <p>From Newton's 2nd Law: <strong>m&middot;x&Prime; + c&middot;x&prime; + k&middot;x = 0</strong>. The system constantly trades <strong>Kinetic Energy</strong> (&frac12;mv&sup2;) and <strong>Spring Potential Energy</strong> (&frac12;kx&sup2;), while the damper irreversibly converts motion into heat at rate <em>c&middot;v&sup2;</em>.</p>
+            <ul>
+              <li><strong>Critical Damping (c<sub>c</sub> = 2&radic;(km), &zeta; = 1):</strong> Exact boundary separating oscillation from non-oscillatory return—achieves the <em>fastest possible</em> return without overshoot.</li>
+              <li><strong>Logarithmic Decrement (&delta; = ln(x<sub>1</sub>/x<sub>2</sub>)):</strong> In industrial field testing, engineers pluck a structure, measure two consecutive peaks on an oscilloscope, and extract damping via <em>&zeta; = &delta; / &radic;(4&pi;&sup2; + &delta;&sup2;)</em>.</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Industrial Design Targets</div>
+            <h4>Where Real Products Sit on the &zeta; Scale</h4>
+            <ul>
+              <li><strong>&zeta; = 0.01–0.05:</strong> Bare steel bridges, turbine blades, aircraft wings (inherently very lightly damped—prone to severe resonance!).</li>
+              <li><strong>&zeta; = 0.25–0.40:</strong> Passenger car suspensions (soft ride over bumps, settles in ~1.5 cycles).</li>
+              <li><strong>&zeta; = 0.65–0.75:</strong> Sports cars, precision servo loops, &amp; accelerometer sensors (minimal overshoot + fastest rise time).</li>
+              <li><strong>&zeta; &ge; 1.0:</strong> Heavy pneumatic door closers, artillery recoil mechanisms, and seismic base isolators.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1343,7 +1582,7 @@
           </div>
 
           <details class="adv-drawer">
-            <summary>Primary Structure Parameters (f<sub>1</sub>, &zeta;<sub>1</sub>) <span>&#9662;</span></summary>
+            <summary><span>Primary Structure Parameters (f<sub>1</sub>, &zeta;<sub>1</sub>)</span> <span>&#9662;</span></summary>
             <div class="adv-body">
               <div class="control-group">
                 <div class="control-top"><span>Primary Natural Freq (f<sub>1</sub>)</span><code id="lblTmdF1">20.0 Hz</code></div>
@@ -1366,6 +1605,47 @@
           </div>
         </div>
       </div>
+
+      <!-- INDUSTRY THEORY DOSSIER: LAB 10 TMD -->
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Skyscrapers (Taipei 101) &middot; Power Lines &middot; Wind Turbines &middot; CNC Chatter</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Uses Tuned Mass Dampers</div>
+            <h4>Taming Massive Structures Without Rebuilding Them</h4>
+            <p>When a 500-meter skyscraper, long-span footbridge, or industrial pump piping resonates in service, stiffening the main structure costs millions—attaching a compact <strong>1%–15% secondary mass</strong> can cut sway by 50%–90%!</p>
+            <ul>
+              <li><strong>Taipei 101 &amp; Burj Khalifa / Footbridges:</strong> Taipei 101 suspends a 660-metric-ton golden steel sphere between floors 87–92, cutting typhoon wind sway by ~40%. London's Millennium Bridge installed 37 TMDs to stop crowd-induced wobble.</li>
+              <li><strong>Power Transmission &amp; Automotive:</strong> Those small dumbbell-shaped <em>Stockbridge dampers</em> hanging on high-voltage power lines are TMDs suppressing wind vortex fatigue; engines use crankshaft torsional absorbers and Formula 1 pioneered mass dampers in nosecones!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Anti-Resonance Cancellation &amp; Peak Splitting</h4>
+            <p>Coupling a second mass (<em>m<sub>2</sub>, k<sub>2</sub>, c<sub>2</sub></em>) turns a 1-DOF system into a <strong>2-DOF system</strong> with two new split natural frequencies (<em>f<sub>I</sub> &lt; f<sub>1</sub> &lt; f<sub>II</sub></em>).</p>
+            <ul>
+              <li><strong>180&deg; Force Cancellation:</strong> At the absorber's tuned frequency <em>f<sub>a</sub> = (1/2&pi;)&radic;(k<sub>2</sub>/m<sub>2</sub>)</em>, mass <em>m<sub>2</sub></em> moves 180&deg; out of phase with the forcing load—applying an equal and opposite reaction force <em>&minus;k<sub>2</sub>x<sub>2</sub></em> onto <em>m<sub>1</sub></em> so primary motion drops toward <strong>zero</strong>!</li>
+              <li><strong>Why Damping &zeta;<sub>2</sub> Is Essential:</strong> An undamped Frahm absorber only works at one exact speed (e.g., 50 Hz synchronous generators). If wind or RPM drifts onto <em>f<sub>I</sub></em> or <em>f<sub>II</sub></em>, it resonates worse than before—adding Den Hartog optimal damping dissipates energy across the entire band.</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Industrial Design Checklist</div>
+            <h4>Den Hartog Tuning Rules in Practice</h4>
+            <ul>
+              <li><strong>Mass Ratio (&mu; = m<sub>2</sub>/m<sub>1</sub>):</strong> Larger <em>&mu;</em> widens the safe suppression notch and pushes split peaks farther apart—civil structures use <em>&mu; = 0.01–0.05</em>, machinery mounts use <em>&mu; = 0.05–0.20</em>.</li>
+              <li><strong>Optimal Tuning:</strong> Set <em>&beta;<sub>opt</sub> = 1/(1+&mu;)</em> (slightly <em>below</em> f<sub>1</sub>!) and <em>&zeta;<sub>2,opt</sub> = &radic;(3&mu; / 8(1+&mu;))</em> to equalize both peak heights.</li>
+              <li><strong>Stroke Clearance:</strong> Because <em>m<sub>2</sub></em> absorbs the primary structure's energy, <em>|X<sub>2</sub>|</em> can be 5–10&times; larger than <em>|X<sub>1</sub>|</em>—always verify sway clearance &amp; fatigue life of absorber cables/springs!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1432,7 +1712,7 @@
           </div>
 
           <details class="adv-drawer">
-            <summary>Geometry &amp; Sensor Mass (h, m<sub>tip</sub>) <span>&#9662;</span></summary>
+            <summary><span>Geometry &amp; Sensor Mass (h, m<sub>tip</sub>)</span> <span>&#9662;</span></summary>
             <div class="adv-body">
               <div class="control-group">
                 <div class="control-top"><span>Beam Thickness (h)</span><code id="lblModH">4.0 mm</code></div>
@@ -1455,6 +1735,47 @@
           </div>
         </div>
       </div>
+
+      <!-- INDUSTRY THEORY DOSSIER: LAB 11 MODAL -->
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Aircraft Ground Vibration Testing (GVT) &middot; Structural Health Monitoring &middot; Turbine Blades</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Runs Experimental Modal Analysis</div>
+            <h4>Finding Hidden Cracks &amp; Preventing Catastrophic Wing Flutter</h4>
+            <p>Before any new aircraft flies, aerospace engineers perform <strong>Ground Vibration Testing (GVT)</strong>—tapping wings, tails, and control surfaces with instrumented hammers and shakers to validate FEA models and ensure aerodynamic flutter stays safely above top flight speed.</p>
+            <ul>
+              <li><strong>Structural Health Monitoring (SHM):</strong> A fatigue crack, composite delamination, or loose bolt lowers local bending stiffness <em>EI</em>, causing measurable downward shifts in natural frequencies (<em>f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub></em>) long before visible fracture!</li>
+              <li><strong>Refineries &amp; Turbomachinery:</strong> Pipework, coke-drum structures (e.g., MRPL diagnostics), and compressor blades are bump-tested on-site with IEPE accelerometers + FFT analyzers to confirm structural modes don't overlap pump vane-pass frequencies.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Euler–Bernoulli Continuous Modes &amp; The FRF</h4>
+            <p>Real structures have <em>infinite</em> degrees of freedom governed by <strong>EI (&part;&sup4;w/&part;x&sup4;) + &rho;A (&part;&sup2;w/&part;t&sup2;) = 0</strong>. A short impact hammer tap injects a flat broadband impulse exciting multiple modes simultaneously.</p>
+            <ul>
+              <li><strong>Frequency Response Function H(f) = A(f) / F(f):</strong> Taking the FFT ratio of accelerometer output to hammer force reveals sharp resonant peaks at <em>f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub></em> (ratio <code>1 : 6.27 : 17.55</code> for a uniform cantilever).</li>
+              <li><strong>Mode Shapes &amp; Nodal Points:</strong> Each mode has stationary zero-displacement <strong>nodes</strong> (Mode 2 at 0.783L; Mode 3 at 0.504L &amp; 0.868L). Striking or sensing at a node yields zero modal participation (<em>&phi;<sub>k</sub> = 0</em>)!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Lab &amp; Field Testing Rules</div>
+            <h4>How Professionals Get Clean Modal Data</h4>
+            <ul>
+              <li><strong>Hammer Tip Selection:</strong> Hard steel tips create shorter impulse durations (exciting high frequencies <em>f<sub>3</sub>+</em>); soft rubber tips concentrate energy into low-frequency Mode 1.</li>
+              <li><strong>Avoid Double-Hits &amp; Mass Loading:</strong> Keep IEPE accelerometer mass below 5–10% of the structure's local effective mass, and never mount the sole sensor on a nodal line!</li>
+              <li><strong>Half-Power Bandwidth Method:</strong> Measure the &minus;3 dB width <em>&Delta;f</em> around any sharp FRF peak to extract modal damping directly: <em>&zeta; &approx; &Delta;f / (2 f<sub>n</sub>)</em>.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1468,10 +1789,10 @@
           <p>Spin an eccentric rotary-hammer or industrial pump motor past critical speed. See why unbalance force grows with &omega;&sup2;, check ISO 10816 severity zones, and activate Smart Fuzzy MRE Control!</p>
         </div>
         <div class="toggle-row" style="margin:0;">
-          <button class="btn" onclick="rotorPreset('sub')">Sub-Critical (810 RPM)</button>
+          <button class="btn primary" id="btnRotSweep" onclick="toggleRotorSweep()">&#9654; Run Speed Sweep</button>
+          <button class="btn" onclick="rotorPreset('sub')">Sub-Critical (810)</button>
           <button class="btn" onclick="rotorPreset('crit')" style="border-color:#F4B9BA;color:var(--red);">Critical Speed</button>
-          <button class="btn" onclick="rotorPreset('super')">Super-Critical (3000 RPM)</button>
-          <button class="btn primary" onclick="rotorPreset('fuzzy')">&#9889; Enable Fuzzy MRE</button>
+          <button class="btn" onclick="rotorPreset('fuzzy')">&#9889; Enable Fuzzy MRE</button>
         </div>
       </div>
 
@@ -1507,7 +1828,7 @@
           </div>
           <div class="control-group">
             <div class="control-top"><span>Shaft Speed (N)</span><code id="lblRotN">1500 RPM (25.0 Hz)</code></div>
-            <input id="slRotN" type="range" min="300" max="3600" step="30" value="1500" oninput="updateRotor()">
+            <input id="slRotN" type="range" min="300" max="3600" step="10" value="1500" oninput="updateRotor()">
           </div>
           <div class="control-group">
             <div class="control-top"><span>Eccentric Unbalance (m<sub>e</sub>&middot;e)</span><code id="lblRotMe">25 g&middot;cm</code></div>
@@ -1515,7 +1836,7 @@
           </div>
 
           <details class="adv-drawer">
-            <summary>Machine Mass &amp; Critical Speed (M, f<sub>n0</sub>) <span>&#9662;</span></summary>
+            <summary><span>Machine Mass &amp; Critical Speed (M, f<sub>n0</sub>)</span> <span>&#9662;</span></summary>
             <div class="adv-body">
               <div class="control-group">
                 <div class="control-top"><span>Housing / Machine Mass (M)</span><code id="lblRotM">20 kg</code></div>
@@ -1534,10 +1855,52 @@
           </div>
 
           <div class="callout" id="rotorInsight">
-            <strong>Power-Tool &amp; Industrial Insight:</strong> At critical speed, shaft unbalance spikes ISO velocity right into the red Danger zone (&gt;7.1 mm/s). Click <strong>Smart MRE (Fuzzy)</strong> to stiffen through resonance and soften at high RPM—keeping the operator's handle in the green Safe zone!
+            <strong>Power-Tool &amp; Industrial Insight:</strong> At critical speed, shaft unbalance spikes ISO velocity right into the red Danger zone (&gt;7.1 mm/s). Click <strong>Run Speed Sweep</strong> on Passive Rubber vs. <strong>Smart MRE (Fuzzy)</strong> to watch the fuzzy controller glide smoothly right through resonance!
           </div>
         </div>
       </div>
+
+      <!-- INDUSTRY THEORY DOSSIER: LAB 12 ROTOR & HAVS -->
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--amber);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">ISO 10816 / 20816 Predictive Maintenance &middot; 700 HP Pumps &middot; Power-Tool HAVS Safety</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Industry Monitors Rotating Unbalance</div>
+            <h4>Preventing Bearing Failures, Cracked Foundations &amp; Worker Injury</h4>
+            <p>Mass unbalance is the <strong>#1 root cause of vibration in rotating machinery</strong>—affecting industrial fans, centrifuges, 40–700 HP municipal water pumps, jet turbines, and handheld power tools.</p>
+            <ul>
+              <li><strong>Plant Predictive Maintenance (ISO 10816 / 20816):</strong> Just a few grams of uneven pulley buildup or shaft misalignment at 1500–3000 RPM generates huge centrifugal loads that crack concrete foundations and destroy rolling-element bearings prematurely.</li>
+              <li><strong>Occupational Safety — Hand-Arm Vibration Syndrome (HAVS):</strong> Prolonged exposure to rotary hammer &amp; grinder acceleration above ISO 5349 limits (2.5–5.0 m/s&sup2; A(8)) causes permanent vascular "white-finger" and nerve damage—driving Dr. Shenoy's smart MRE fuzzy-control handle research!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Why Unbalance Force Explodes as &omega;&sup2;</h4>
+            <p>An eccentric mass <em>m<sub>e</sub></em> offset by radius <em>e</em> spins with centrifugal force <strong>F<sub>u</sub> = m<sub>e</sub>&middot;e&middot;&omega;&sup2;</strong>. Doubling RPM quadruples the shaking force!</p>
+            <ul>
+              <li><strong>Three Speed Regimes:</strong> Below critical speed (<em>r &ll; 1</em>), amplitude is small and in phase. At <strong>Critical Speed (r = 1)</strong>, phase shifts 90&deg; and vibration spikes dangerously. Above critical speed (<em>r &gg; 1</em>), the heavy side turns <em>inward</em> (180&deg; phase lag) and the rotor self-centers at <em>X &rarr; m<sub>e</sub>e / M</em>!</li>
+              <li><strong>Why Fuzzy MRE Wins Across All RPMs:</strong> High stiffness avoids resonance during run-up, while low stiffness gives superior isolation at high cruise RPM—a model-free fuzzy controller switches smoothly between both without requiring an exact plant model.</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Field Diagnostics &amp; ISO Benchmarks</div>
+            <h4>Action Thresholds Used by Vibration Analysts</h4>
+            <ul>
+              <li><strong>ISO Good (&lt; 2.8 mm/s RMS):</strong> Healthy newly commissioned industrial pump/motor—normal continuous operation.</li>
+              <li><strong>ISO Caution (2.8–7.1 mm/s RMS):</strong> Schedule dynamic two-plane rotor balancing, laser shaft alignment, and pulley inspection.</li>
+              <li><strong>ISO Danger (&gt; 7.1 mm/s RMS):</strong> Immediate risk of bearing spalling, seal blowout, or foundation cracking—derate speed or isolate immediately!</li>
+              <li><strong>Diagnostic Signature:</strong> Pure mass unbalance appears as a sharp dominant peak at exact <strong>1× shaft running speed (RPM/60 Hz)</strong> in the FFT spectrum.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1661,16 +2024,94 @@
       else document.exitFullscreen?.();
     }
 
-    function filterHub(cat, btn) {
-      document.querySelectorAll('.hub-fbtn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.querySelectorAll('.lab-card[data-hubcat]').forEach(card => {
-        const c = card.dataset.hubcat;
-        card.style.display = (cat === 'all' || c === cat) ? 'flex' : 'none';
-      });
+    const DOMAIN_LABS = {
+      vib: {
+        label: 'Vibrations Suite',
+        eyebrow: 'Mechanical Vibrations, Modal Analysis & Smart MREs · 5 Interactive Labs',
+        heading: 'Vibrations & Smart Materials Labs',
+        summary: 'Explore free & damped SDOF suspensions, 2-DOF Taipei 101 tuned mass dampers, impact-hammer modal testing, rotating unbalance with Fuzzy MREs, and EV torsional MRE isolators—each with live synchronized scopes and industry theory.',
+        items: [
+          { id: 'sdof', name: 'SDOF Suspension' },
+          { id: 'tmd', name: '2-DOF TMD (Taipei 101)' },
+          { id: 'modal', name: 'Impact Hammer Modal' },
+          { id: 'rotor', name: 'Rotor & Fuzzy MRE' },
+          { id: 'mre', name: 'MRE Torsional (EV)' }
+        ]
+      },
+      aero: {
+        label: 'Aeronautics & Control',
+        eyebrow: 'Aerodynamics, Flight Control & Compressible Propulsion · 3 Interactive Labs',
+        heading: 'Aeronautics & Flight Control Labs',
+        summary: 'Pitch airfoils through aerodynamic stall, stabilize a 3-DOF quadcopter/helicopter with PID control against wind gusts, and expand supersonic Mach diamonds inside a De Laval rocket nozzle.',
+        items: [
+          { id: 'aero', name: 'Airfoil Wind Tunnel' },
+          { id: 'pid', name: 'Quadcopter & 3-DOF PID' },
+          { id: 'nozzle', name: 'Supersonic Mach Nozzle' }
+        ]
+      },
+      core: {
+        label: 'Core Engineering',
+        eyebrow: 'Electrical, Structural Mechanics, Signals & Engineering Math · 4 Interactive Labs',
+        heading: 'Core Engineering Fundamentals',
+        summary: 'Build intuition for Series vs. Parallel circuits, beam bending moment diagrams, Fourier harmonic synthesis, and live derivative slopes & Riemann integrals.',
+        items: [
+          { id: 'circuits', name: 'Live Circuits' },
+          { id: 'beam', name: 'Beam Bending & BMD' },
+          { id: 'signals', name: 'Fourier Oscilloscope' },
+          { id: 'calculus', name: 'Calculus Alive' }
+        ]
+      }
+    };
+
+    const VIEW_TO_DOMAIN = {
+      sdof: 'vib', tmd: 'vib', modal: 'vib', rotor: 'vib', mre: 'vib',
+      aero: 'aero', pid: 'aero', nozzle: 'aero',
+      circuits: 'core', beam: 'core', signals: 'core', calculus: 'core',
+      battle: 'battle'
+    };
+
+    let currentDomain = 'all';
+
+    function renderSublabBar(dom, activeView) {
+      const bar = document.getElementById('sublabBar');
+      if (!bar) return;
+      const cfg = DOMAIN_LABS[dom];
+      if (!cfg) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = `<span class="sublab-label">${cfg.label}:</span>` +
+        cfg.items.map(it =>
+          `<button class="sublab-pill${activeView === it.id ? ' active' : ''}" onclick="showView('${it.id}')">${it.name}</button>`
+        ).join('');
+      bar.classList.add('show');
     }
 
-    function showView(v) {
+    function selectDomain(dom) {
+      currentDomain = dom;
+      document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
+      showView('hub', true);
+      document.querySelectorAll('.lab-card[data-hubcat]').forEach(card => {
+        const c = card.dataset.hubcat;
+        card.style.display = (dom === 'all' || c === dom) ? 'flex' : 'none';
+      });
+      const ey = document.getElementById('hubEyebrow');
+      const hd = document.getElementById('hubHeading');
+      const sm = document.getElementById('hubSummary');
+      if (dom === 'all') {
+        if (ey) ey.textContent = 'Vibrations, Aeronautics & Core Engineering · 12 Interactive Visual Labs';
+        if (hd) hd.textContent = 'Engineering Made Simple';
+        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations</strong>, <strong>Aeronautics &amp; Control</strong>, or <strong>Core Engineering</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
+      } else if (DOMAIN_LABS[dom]) {
+        if (ey) ey.textContent = DOMAIN_LABS[dom].eyebrow;
+        if (hd) hd.textContent = DOMAIN_LABS[dom].heading;
+        if (sm) sm.textContent = DOMAIN_LABS[dom].summary;
+      }
+      renderSublabBar(dom, 'hub');
+    }
+
+    function showView(v, keepDomain) {
       currentView = v;
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
@@ -1679,6 +2120,17 @@
       });
       const dd = document.getElementById('labSwitchMenu');
       if (dd) dd.open = false;
+
+      if (!keepDomain) {
+        const dom = v === 'hub' ? 'all' : (VIEW_TO_DOMAIN[v] || 'all');
+        currentDomain = dom;
+        document.querySelectorAll('.dom-tab').forEach(b => b.classList.toggle('active', b.dataset.dom === dom));
+        if (v === 'hub') {
+          document.querySelectorAll('.lab-card[data-hubcat]').forEach(c => { c.style.display = 'flex'; });
+        }
+        renderSublabBar(dom, v);
+      }
+
       const lbl = document.getElementById('labSwitchLabel');
       const names = {
         hub: 'Switch Lab ▾', sdof: '09. SDOF Damping ▾', tmd: '10. 2-DOF TMD ▾',
@@ -2358,6 +2810,112 @@
       ctx.fillText(text, bx + 6, by + 12.5);
     }
 
+    function drawLiveBeacon(ctx, x, y, color, phase) {
+      const pulse = 0.5 + 0.5 * Math.sin(phase);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.22 + pulse * 0.48;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 8 + pulse * 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLiveScope(ctx, cfg) {
+      // cfg: { x, y, w, h, yMax, title, yLabel, unit, phase, channels: [{ data, color, label, dashed, width }] }
+      const { x, y, w, h, yMax, title, yLabel, unit, phase, channels } = cfg;
+      ctx.fillStyle = 'rgba(8, 15, 29, 0.84)';
+      ctx.fillRect(x, y, w, h);
+
+      // Subtle scrolling vertical time divisions so scope feels continuously live
+      const divW = w / 6;
+      const shift = ((phase || 0) * 18) % divW;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+      ctx.lineWidth = 1;
+      for (let gxLine = x + divW - shift; gxLine < x + w; gxLine += divW) {
+        if (gxLine > x + 1) {
+          ctx.beginPath(); ctx.moveTo(gxLine, y); ctx.lineTo(gxLine, y + h); ctx.stroke();
+        }
+      }
+
+      // Horizontal calibrated ticks (-yMax, 0, +yMax)
+      const toY = v => y + h / 2 - (Math.max(-yMax, Math.min(yMax, v)) / yMax) * (h / 2 - 8);
+      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      [-yMax, 0, yMax].forEach(t => {
+        const py = toY(t);
+        ctx.strokeStyle = t === 0 ? 'rgba(148, 163, 184, 0.34)' : 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = t === 0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + w, py); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+        const lbl = t === 0 ? '0' : ((t > 0 ? '+' : '') + (Math.abs(t) >= 10 ? t.toFixed(0) : t.toFixed(1)));
+        ctx.fillText(lbl, x - 6, py + 3.5);
+      });
+
+      // Frame
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(x, y, w, h);
+
+      // Header title + blinking LIVE pill
+      ctx.fillStyle = '#E2E8F0'; ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(title, x, y - 8);
+      const blink = 0.45 + 0.55 * Math.sin((phase || 0) * 1.6);
+      ctx.fillStyle = `rgba(52, 211, 153, ${blink})`;
+      ctx.beginPath(); ctx.arc(x + w - 36, y - 11.5, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#34D399'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+      ctx.fillText('LIVE', x + w, y - 8);
+
+      // Rotated Y label
+      if (yLabel) {
+        ctx.save();
+        ctx.translate(x - 36, y + h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+      }
+
+      // Draw scrolling channel waveforms
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip();
+      channels.forEach(ch => {
+        const arr = ch.data;
+        if (!arr || arr.length < 2) return;
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = ch.width || 2.1;
+        if (ch.dashed) ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
+        ctx.beginPath();
+        for (let i = 0; i < arr.length; i++) {
+          const px = x + (i / (arr.length - 1)) * (w - 4);
+          const py = toY(arr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Glowing right-edge phosphor pen dot
+        const lastVal = arr[arr.length - 1];
+        const lx = x + w - 4, ly = toY(lastVal);
+        ctx.fillStyle = ch.color;
+        ctx.beginPath(); ctx.arc(lx, ly, ch.dashed ? 3.2 : 4.2, 0, Math.PI * 2); ctx.fill();
+        if (!ch.dashed) {
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+      });
+      ctx.restore();
+
+      // Compact inline legend + live numeric instantaneous values at bottom of scope
+      let legX = x + 6;
+      ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+      channels.forEach(ch => {
+        const curV = ch.data.length ? ch.data[ch.data.length - 1] : 0;
+        const txt = `${ch.dashed ? '--' : '──'} ${ch.label}: ${(curV >= 0 ? '+' : '')}${curV.toFixed(Math.abs(yMax) >= 10 ? 1 : 2)}${unit || ''}`;
+        ctx.fillStyle = ch.color;
+        ctx.fillText(txt, legX, y + h + 13);
+        legX += ctx.measureText(txt).width + 14;
+      });
+    }
+
     function drawMetalSpring(ctx, x, y1, y2, coils, width, color) {
       ctx.strokeStyle = color || '#94A3B8';
       ctx.lineWidth = 2.8;
@@ -2400,6 +2958,8 @@
     /* ================= LAB 6: SMART MATERIALS (MRE) VIBRATION LAB ================= */
     let mreT = 0, mreView = 'app';
     let mreSt = { B: 0, f: 26, J: 1.4e-3, zeta: 0.12, k: 37.4, fn0: 26.0, fn: 26.0, tr: 4.1, baseTr: 4.1 };
+    let mreDispFn = 26.0, mreDispZeta = 0.12;
+    const mreInHist = Array(140).fill(0), mreOutHist = Array(140).fill(0);
 
     function setMreView(mode) {
       mreView = mode;
@@ -2492,8 +3052,22 @@
         drawVibBackdrop(ctx, c.width, c.height);
         mreT += 0.14;
 
+        // Smooth animated morphing of active MRE curve when B, J, or zeta changes
+        mreDispFn += (mreSt.fn - mreDispFn) * 0.15;
+        mreDispZeta += (mreSt.zeta - mreDispZeta) * 0.15;
+        const dispTr = calcTrans(mreSt.f, mreDispFn, mreDispZeta);
+
         const magRatio = mreSt.B / 15;
-        const osc = Math.sin(mreT * (mreSt.f / 14));
+        const phaseAngle = mreT * (mreSt.f / 14);
+        const rCur = mreSt.f / mreDispFn;
+        const phiLag = Math.atan2(2 * mreDispZeta * rCur, 1) - Math.atan2(2 * mreDispZeta * rCur, 1 - rCur * rCur);
+        const inOsc = Math.sin(phaseAngle);
+        const outOsc = Math.sin(phaseAngle + phiLag);
+        const osc = outOsc;
+
+        // Push live synchronized samples to scrolling dual-channel oscilloscope
+        mreInHist.shift(); mreInHist.push(inOsc);
+        mreOutHist.shift(); mreOutHist.push(Math.min(4.8, dispTr) * outOsc);
 
         // Left Stage (x: 16..288)
         if (mreView === 'app') {
@@ -2502,8 +3076,8 @@
           ctx.fillText('EV DRIVETRAIN: SHEAR-MODE MRE COUPLING', 152, 24);
 
           const shaftY = 178;
-          const twistDeg = Math.min(26, mreSt.tr * 5.8) * osc;
-          const inAngle = mreT * 0.45 + osc * 0.18;
+          const twistDeg = Math.min(26, dispTr * 5.8) * outOsc;
+          const inAngle = mreT * 0.45 + inOsc * 0.18;
           const outAngle = mreT * 0.45 + (twistDeg * Math.PI) / 180;
 
           // EV Motor Housing (top-left)
@@ -2624,8 +3198,8 @@
           ctx.fillText('ISOLATED MASS', 152, massY + 35);
         }
 
-        // Right Stage: Calibrated Transmissibility Plot T_r vs f (12..42 Hz)
-        const gx = 342, gy = 40, gw = 376, gh = 308;
+        // Right Stage Top: Calibrated Transmissibility Plot T_r vs f (12..42 Hz)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
         const ax = drawSciAxes(ctx, {
           x: gx, y: gy, w: gw, h: gh,
           xMin: 12, xMax: 42, yMin: 0, yMax: 5.0,
@@ -2633,8 +3207,8 @@
           yTicks: [0, 1, 2, 3, 4, 5],
           xLabel: 'Excitation Frequency f (Hz)',
           yLabel: 'Transmissibility T_r',
-          title: 'TRANSMISSIBILITY CURVE T_r(f) — Passive vs Smart MRE',
-          yFmt: v => v.toFixed(1)
+          title: 'TRANSMISSIBILITY T_r(f) — Live Morphing MRE Curve',
+          yFmt: v => v.toFixed(0)
         });
 
         // Shade Isolation Zone (T_r < 1.0) in emerald
@@ -2644,41 +3218,63 @@
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
         ctx.beginPath(); ctx.moveTo(gx, yIso); ctx.lineTo(gx + gw, yIso); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#34D399'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-        ctx.fillText('ISOLATION ZONE (T_r < 1)', gx + gw - 6, yIso + 14);
+        ctx.fillStyle = '#34D399'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('ISOLATION (T_r < 1)', gx + gw - 5, yIso + 12);
 
         // Passive (0 mT) dashed coral baseline
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.62)'; ctx.lineWidth = 1.7; ctx.setLineDash([5, 4]);
         ctx.beginPath();
         for (let fr = 12; fr <= 42; fr += 0.3) {
-          const val = Math.min(5.0, calcTrans(fr, mreSt.fn0, mreSt.zeta));
+          const val = Math.min(5.0, calcTrans(fr, mreSt.fn0, mreDispZeta));
           const px = ax.toX(fr), py = ax.toY(val);
           if (fr === 12) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke(); ctx.setLineDash([]);
 
-        // Active MRE curve (glowing cyan)
-        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+        // Smoothly morphing Active MRE curve (glowing cyan)
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.8;
         ctx.beginPath();
         for (let fr = 12; fr <= 42; fr += 0.3) {
-          const val = Math.min(5.0, calcTrans(fr, mreSt.fn, mreSt.zeta));
+          const val = Math.min(5.0, calcTrans(fr, mreDispFn, mreDispZeta));
           const px = ax.toX(fr), py = ax.toY(val);
           if (fr === 12) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
 
         // Compact Legend
-        ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-        ctx.fillStyle = '#FB7185'; ctx.fillText('--- 0 mT Passive', gx + gw - 8, gy + 16);
-        ctx.fillStyle = '#38BDF8'; ctx.fillText(`─── ${mreSt.B.toFixed(1)} mT Active MRE`, gx + gw - 8, gy + 30);
+        ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillStyle = '#FB7185'; ctx.fillText('--- 0 mT Passive', gx + gw - 6, gy + 14);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText(`─── ${mreSt.B.toFixed(1)} mT MRE`, gx + gw - 6, gy + 26);
 
-        // Operating point dot + coordinate badge
-        const curX = ax.toX(mreSt.f), curY = ax.toY(Math.min(5.0, mreSt.tr));
-        const dotCol = mreSt.tr > 2.2 ? '#FB7185' : '#34D399';
+        // Operating point pulsing beacon + live instantaneous amplitude needle
+        const curX = ax.toX(mreSt.f), curY = ax.toY(Math.min(5.0, dispTr));
+        const dotCol = dispTr > 2.2 ? '#FB7185' : '#34D399';
+        const instAmp = Math.min(5.0, Math.abs(dispTr * outOsc));
+        ctx.strokeStyle = dotCol; ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(curX, gy + gh); ctx.lineTo(curX, ax.toY(instAmp)); ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        drawLiveBeacon(ctx, curX, curY, dotCol, mreT * 0.9);
         ctx.fillStyle = dotCol;
-        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
-        drawPointBadge(ctx, curX, curY, `(${mreSt.f.toFixed(1)}Hz, ${mreSt.tr.toFixed(2)}×)`, dotCol, gx, gx + gw, gy);
+        ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPointBadge(ctx, curX, curY, `(${mreSt.f.toFixed(1)}Hz, ${dispTr.toFixed(2)}×)`, dotCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Dual-Channel Synchronized Oscilloscope (Input vs Output Rotor)
+        const scopeMax = Math.max(2.0, Math.ceil(Math.min(5.0, Math.max(dispTr, 1.5))));
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: scopeMax,
+          title: 'LIVE WAVEFORM SCOPE — Input Ripple vs Output Rotor',
+          yLabel: 'Amp (×)',
+          unit: '×',
+          phase: mreT * 0.55,
+          channels: [
+            { data: mreInHist, color: '#FBBF24', label: 'In y(t)', dashed: true, width: 1.6 },
+            { data: mreOutHist, color: dotCol, label: 'Out θ(t)', dashed: false, width: 2.4 }
+          ]
+        });
       }
       requestAnimationFrame(drawMreFrame);
     }
@@ -3260,6 +3856,12 @@
       }
     }
 
+    function evalSdofV(t, st) {
+      const dt = 0.0005;
+      if (t <= dt) return st.v0;
+      return (evalSdofX(t + dt, st) - evalSdofX(t - dt, st)) / (2 * dt);
+    }
+
     function sdofPluck() {
       sdofSt.t = 0;
       playTone(440, 0.09);
@@ -3356,7 +3958,16 @@
         }
         const yNice = Math.ceil(yPeak / 20) * 20;
         const curXmm = evalSdofX(sdofSt.t, sdofSt);
+        const curVmms = evalSdofV(sdofSt.t, sdofSt);
         const dispPx = Math.max(-46, Math.min(46, (curXmm / yNice) * 44));
+
+        // Live Mechanical Energy Decomposition (Kinetic vs Potential vs Dissipated Heat)
+        const e0 = Math.max(1e-6, 0.5 * sdofSt.k * Math.pow(sdofSt.x0 / 1000, 2) + 0.5 * sdofSt.m * Math.pow(sdofSt.v0 / 1000, 2));
+        const ep = 0.5 * sdofSt.k * Math.pow(curXmm / 1000, 2);
+        const ek = 0.5 * sdofSt.m * Math.pow(curVmms / 1000, 2);
+        const epFrac = Math.min(1, ep / e0);
+        const ekFrac = Math.min(Math.max(0, 1 - epFrac), ek / e0);
+        const edFrac = Math.max(0, 1 - epFrac - ekFrac);
 
         // Left Stage (x: 16..288)
         if (sdofView === 'app') {
@@ -3428,11 +4039,22 @@
           ctx.setLineDash([]);
           ctx.fillStyle = '#FBBF24'; ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
           ctx.fillText('x=0', 22, bodyBaseY + 20);
+
+          // Live instantaneous velocity vector arrow beside chassis
+          const vArrowLen = Math.max(-34, Math.min(34, (curVmms / Math.max(120, yNice * sdofSt.wn * 0.65)) * 34));
+          if (Math.abs(vArrowLen) > 3) {
+            const vx = 274, vy0 = bodyY + 14, vy1 = vy0 - vArrowLen;
+            ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(vx, vy0); ctx.lineTo(vx, vy1); ctx.stroke();
+            const dir = vArrowLen > 0 ? -1 : 1;
+            ctx.fillStyle = '#FBBF24';
+            ctx.beginPath(); ctx.moveTo(vx, vy1); ctx.lineTo(vx - 4, vy1 - dir * 6); ctx.lineTo(vx + 4, vy1 - dir * 6); ctx.closePath(); ctx.fill();
+          }
         } else {
           // SCHEMATIC MODE: Textbook Ceiling m-k-c
           ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('SDOF RIG SCHEMATIC (m-k-c)', 152, 24);
-          const rigX = 152, ceilY = 52, eqY = 212, massY = eqY - dispPx;
+          const rigX = 152, ceilY = 52, eqY = 204, massY = eqY - dispPx;
           ctx.fillStyle = '#334155'; ctx.fillRect(72, ceilY - 12, 160, 12);
           ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
           ctx.beginPath(); ctx.moveTo(42, eqY + 28); ctx.lineTo(262, eqY + 28); ctx.stroke();
@@ -3450,7 +4072,19 @@
           ctx.fillText(`x = ${curXmm.toFixed(1)} mm`, rigX, massY + 43);
         }
 
-        // Right Stage: Calibrated Time-Domain Plot x(t) [mm] vs t [s]
+        // Live Real-Time Mechanical Energy Conversion Bar at bottom of Left Stage
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(18, 368, 266, 26, 6); ctx.fill(); ctx.stroke();
+        const barX = 24, barY = 381, barW = 254, barH = 8;
+        ctx.fillStyle = '#34D399'; ctx.fillRect(barX, barY, barW * epFrac, barH);
+        ctx.fillStyle = '#38BDF8'; ctx.fillRect(barX + barW * epFrac, barY, barW * ekFrac, barH);
+        ctx.fillStyle = '#FB7185'; ctx.fillRect(barX + barW * (epFrac + ekFrac), barY, barW * edFrac, barH);
+        ctx.font = '700 8.2px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#34D399'; ctx.fillText(`Ep ${(epFrac * 100).toFixed(0)}%`, 24, 377);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText(`Ek ${(ekFrac * 100).toFixed(0)}%`, 96, 377);
+        ctx.fillStyle = '#FB7185'; ctx.fillText(`Heat ${(edFrac * 100).toFixed(0)}%`, 170, 377);
+
+        // Right Stage: Dynamic Progressive Time-Domain Plot x(t) [mm] vs t [s]
         const gx = 342, gy = 40, gw = 376, gh = 308;
         const ax = drawSciAxes(ctx, {
           x: gx, y: gy, w: gw, h: gh,
@@ -3459,16 +4093,23 @@
           yTicks: [-yNice, -yNice / 2, 0, yNice / 2, yNice],
           xLabel: 'Time t (seconds)',
           yLabel: 'Displacement x(t) (mm)',
-          title: 'FREE VIBRATION RESPONSE x(t) & EXPONENTIAL ENVELOPE',
+          title: 'LIVE FREE VIBRATION TRACE x(t) & DECAY ENVELOPE',
           xFmt: v => v.toFixed(1),
           yFmt: v => (v > 0 ? '+' : '') + Math.round(v)
         });
+
+        // Blinking LIVE indicator on right plot header
+        const livePulse = 0.45 + 0.55 * Math.sin(sdofSt.t * 8);
+        ctx.fillStyle = `rgba(52, 211, 153, ${livePulse})`;
+        ctx.beginPath(); ctx.arc(gx + gw - 36, gy - 13, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#34D399'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('LIVE', gx + gw, gy - 10);
 
         // Decay Envelope when 0 < zeta < 1
         if (sdofSt.zeta > 0.005 && sdofSt.zeta < 0.99) {
           const B = (sdofSt.v0 + sdofSt.zeta * sdofSt.wn * sdofSt.x0) / Math.max(0.01, sdofSt.wd);
           const envAmp = Math.hypot(sdofSt.x0, B);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.58)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
           [1, -1].forEach(sign => {
             ctx.beginPath();
             for (let i = 0; i <= 150; i++) {
@@ -3482,11 +4123,35 @@
           ctx.setLineDash([]);
         }
 
-        // Exact curve x(t)
-        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.8;
+        // Faint full-horizon ghost preview of x(t)
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'; ctx.lineWidth = 1.6;
         ctx.beginPath();
-        for (let i = 0; i <= 260; i++) {
-          const tt = (i / 260) * tMax;
+        for (let i = 0; i <= 240; i++) {
+          const tt = (i / 240) * tMax;
+          const val = Math.max(-yNice, Math.min(yNice, evalSdofX(tt, sdofSt)));
+          const px = ax.toX(tt), py = ax.toY(val);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Progressively swept glowing live trace from t = 0 up to current sdofSt.t!
+        const sweepSteps = Math.max(2, Math.round((sdofSt.t / tMax) * 260));
+        const yZero = ax.toY(0);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(ax.toX(0), yZero);
+        for (let i = 0; i <= sweepSteps; i++) {
+          const tt = (i / sweepSteps) * sdofSt.t;
+          const val = Math.max(-yNice, Math.min(yNice, evalSdofX(tt, sdofSt)));
+          ctx.lineTo(ax.toX(tt), ax.toY(val));
+        }
+        ctx.lineTo(ax.toX(sdofSt.t), yZero);
+        ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= sweepSteps; i++) {
+          const tt = (i / sweepSteps) * sdofSt.t;
           const val = Math.max(-yNice, Math.min(yNice, evalSdofX(tt, sdofSt)));
           const px = ax.toX(tt), py = ax.toY(val);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
@@ -3495,15 +4160,16 @@
 
         // Legend
         ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-        ctx.fillStyle = '#38BDF8'; ctx.fillText('─── x(t) Response', gx + gw - 8, gy + 16);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText('─── Live Trace x(t)', gx + gw - 8, gy + 16);
         if (sdofSt.zeta > 0.005 && sdofSt.zeta < 0.99) {
           ctx.fillStyle = '#FBBF24'; ctx.fillText('--- ±A·e^(-ζωₙt)', gx + gw - 8, gy + 30);
         }
 
-        // Live moving tracer dot + coordinate badge
+        // Live moving phosphor pen tip + pulsing beacon + live readout badge
         const dotX = ax.toX(sdofSt.t), dotY = ax.toY(Math.max(-yNice, Math.min(yNice, curXmm)));
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)'; ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.40)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(dotX, gy); ctx.lineTo(dotX, gy + gh); ctx.stroke();
+        drawLiveBeacon(ctx, dotX, dotY, '#FB7185', sdofSt.t * 10);
         ctx.fillStyle = '#FB7185';
         ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
@@ -3515,6 +4181,8 @@
     /* ================= LAB 10: 2-DOF TUNED MASS DAMPER (TAIPEI 101 & MACHINE RIG) ================= */
     let tmdActive = true, tmdPhase = 0, tmdView = 'app';
     let tmdSt = { f: 20.0, f1: 20.0, z1: 0.04, mu: 0.15, beta: 1.0, z2: 0.02, amp1: 0.35, ph1: 0, amp2: 6.4, ph2: Math.PI, baseAmp: 12.5, f1Split: 16.6, f2Split: 24.1 };
+    let tmdDisp = { f1: 20.0, z1: 0.04, mu: 0.15, beta: 1.0, z2: 0.02, mix: 1.0 };
+    const tmdH1 = Array(140).fill(0), tmdH2 = Array(140).fill(0);
 
     function setTmdView(mode) {
       tmdView = mode;
@@ -3654,8 +4322,26 @@
         drawVibBackdrop(ctx, c.width, c.height);
         tmdPhase += 0.13 * (tmdSt.f / 20.0);
 
-        const sway1 = Math.max(-28, Math.min(28, tmdSt.amp1 * 2.8 * Math.sin(tmdPhase + tmdSt.ph1)));
-        const sway2 = tmdActive ? Math.max(-34, Math.min(34, tmdSt.amp2 * 3.0 * Math.sin(tmdPhase + tmdSt.ph2))) : 0;
+        // Smooth morphing of TMD parameters & ON/OFF transition
+        tmdDisp.f1 += (tmdSt.f1 - tmdDisp.f1) * 0.16;
+        tmdDisp.z1 += (tmdSt.z1 - tmdDisp.z1) * 0.16;
+        tmdDisp.mu += (tmdSt.mu - tmdDisp.mu) * 0.16;
+        tmdDisp.beta += (tmdSt.beta - tmdDisp.beta) * 0.16;
+        tmdDisp.z2 += (tmdSt.z2 - tmdDisp.z2) * 0.16;
+        tmdDisp.mix += ((tmdActive ? 1 : 0) - tmdDisp.mix) * 0.16;
+
+        const rOff = solve2Dof(tmdSt.f, tmdDisp.f1, tmdDisp.z1, tmdDisp.mu, tmdDisp.beta, tmdDisp.z2, false);
+        const rOn  = solve2Dof(tmdSt.f, tmdDisp.f1, tmdDisp.z1, tmdDisp.mu, tmdDisp.beta, tmdDisp.z2, true);
+        const dispAmp1 = rOff.amp1 * (1 - tmdDisp.mix) + rOn.amp1 * tmdDisp.mix;
+        const dispAmp2 = rOn.amp2 * tmdDisp.mix;
+
+        const sig1 = Math.min(14, dispAmp1) * Math.sin(tmdPhase + (tmdActive ? rOn.ph1 : rOff.ph1));
+        const sig2 = Math.min(14, dispAmp2) * Math.sin(tmdPhase + rOn.ph2);
+        tmdH1.shift(); tmdH1.push(sig1);
+        tmdH2.shift(); tmdH2.push(sig2);
+
+        const sway1 = Math.max(-28, Math.min(28, sig1 * 2.8));
+        const sway2 = tmdActive ? Math.max(-34, Math.min(34, sig2 * 3.0)) : 0;
 
         // Left Stage (x: 16..288)
         if (tmdView === 'app') {
@@ -3777,8 +4463,8 @@
           }
         }
 
-        // Right Stage: Calibrated Magnification Factor Plot |X1/Xst| vs f (10..32 Hz)
-        const gx = 342, gy = 40, gw = 376, gh = 308;
+        // Right Stage Top: Calibrated Magnification Factor Plot |X1/Xst| vs f (10..32 Hz)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
         const yMaxPlot = 15;
         const ax = drawSciAxes(ctx, {
           x: gx, y: gy, w: gw, h: gh,
@@ -3786,51 +4472,73 @@
           xTicks: [10, 14, 18, 22, 26, 30],
           yTicks: [0, 3, 6, 9, 12, 15],
           xLabel: 'Excitation Frequency f (Hz)',
-          yLabel: 'Magnification |X₁ / X_st|',
-          title: '2-DOF FREQUENCY RESPONSE — Split Resonance & Notch',
+          yLabel: 'Mag. |X₁ / X_st|',
+          title: '2-DOF FRF — Live Morphing Split Peaks & Notch',
           yFmt: v => v + '×'
         });
 
         // Vertical marker at primary f1
-        const xf1 = ax.toX(tmdSt.f1);
+        const xf1 = ax.toX(tmdDisp.f1);
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(xf1, gy); ctx.lineTo(xf1, gy + gh); ctx.stroke();
         ctx.setLineDash([]);
 
         // Passive curve (without TMD) in dashed coral
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.62)'; ctx.lineWidth = 1.7; ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        for (let fr = 10; fr <= 32; fr += 0.2) {
-          const r = solve2Dof(fr, tmdSt.f1, tmdSt.z1, tmdSt.mu, tmdSt.beta, tmdSt.z2, false);
+        for (let fr = 10; fr <= 32; fr += 0.25) {
+          const r = solve2Dof(fr, tmdDisp.f1, tmdDisp.z1, tmdDisp.mu, tmdDisp.beta, tmdDisp.z2, false);
           const px = ax.toX(fr), py = ax.toY(Math.min(yMaxPlot, r.amp1));
           if (fr === 10) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke(); ctx.setLineDash([]);
 
-        // Active TMD curve in glowing cyan
-        if (tmdActive) {
-          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.8;
+        // Smoothly morphing Active TMD curve in glowing cyan
+        if (tmdDisp.mix > 0.02) {
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
           ctx.beginPath();
-          for (let fr = 10; fr <= 32; fr += 0.2) {
-            const r = solve2Dof(fr, tmdSt.f1, tmdSt.z1, tmdSt.mu, tmdSt.beta, tmdSt.z2, true);
-            const px = ax.toX(fr), py = ax.toY(Math.min(yMaxPlot, r.amp1));
+          for (let fr = 10; fr <= 32; fr += 0.25) {
+            const pOff = solve2Dof(fr, tmdDisp.f1, tmdDisp.z1, tmdDisp.mu, tmdDisp.beta, tmdDisp.z2, false).amp1;
+            const pOn  = solve2Dof(fr, tmdDisp.f1, tmdDisp.z1, tmdDisp.mu, tmdDisp.beta, tmdDisp.z2, true).amp1;
+            const blended = pOff * (1 - tmdDisp.mix) + pOn * tmdDisp.mix;
+            const px = ax.toX(fr), py = ax.toY(Math.min(yMaxPlot, blended));
             if (fr === 10) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.stroke();
         }
 
         // Legend
-        ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-        ctx.fillStyle = '#FB7185'; ctx.fillText('--- Without TMD', gx + gw - 8, gy + 16);
-        ctx.fillStyle = '#38BDF8'; ctx.fillText('─── With TMD (2-DOF)', gx + gw - 8, gy + 30);
+        ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillStyle = '#FB7185'; ctx.fillText('--- Without TMD', gx + gw - 6, gy + 14);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText('─── With TMD (2-DOF)', gx + gw - 6, gy + 26);
 
-        // Current Operating Point + coordinate badge
-        const curX = ax.toX(tmdSt.f), curY = ax.toY(Math.min(yMaxPlot, tmdSt.amp1));
-        const dCol = tmdSt.amp1 > 4 ? '#FB7185' : '#34D399';
+        // Current Operating Point pulsing beacon + live instantaneous sway bar
+        const curX = ax.toX(tmdSt.f), curY = ax.toY(Math.min(yMaxPlot, dispAmp1));
+        const dCol = dispAmp1 > 4 ? '#FB7185' : '#34D399';
+        ctx.strokeStyle = dCol; ctx.lineWidth = 3; ctx.globalAlpha = 0.52;
+        ctx.beginPath(); ctx.moveTo(curX, gy + gh); ctx.lineTo(curX, ax.toY(Math.min(yMaxPlot, Math.abs(sig1)))); ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        drawLiveBeacon(ctx, curX, curY, dCol, tmdPhase);
         ctx.fillStyle = dCol;
-        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
-        drawPointBadge(ctx, curX, curY, `(${tmdSt.f.toFixed(1)}Hz, ${tmdSt.amp1.toFixed(2)}×)`, dCol, gx, gx + gw, gy);
+        ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        drawPointBadge(ctx, curX, curY, `(${tmdSt.f.toFixed(1)}Hz, ${dispAmp1.toFixed(2)}×)`, dCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Dual-Channel Sway Scope (Tower x1 vs Pendulum m2 x2 — 180° cancellation!)
+        const scopePeak = Math.max(4, Math.ceil(Math.min(15, Math.max(dispAmp1, dispAmp2) * 1.15) / 2) * 2);
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: scopePeak,
+          title: 'LIVE SWAY SCOPE — Tower x₁(t) vs Pendulum m₂ x₂(t)',
+          yLabel: 'Sway (×)',
+          unit: '×',
+          phase: tmdPhase * 0.65,
+          channels: [
+            { data: tmdH2, color: '#FBBF24', label: 'TMD m₂', dashed: false, width: 1.8 },
+            { data: tmdH1, color: dCol, label: 'Tower m₁', dashed: false, width: 2.5 }
+          ]
+        });
       }
       requestAnimationFrame(drawTmdFrame);
     }
@@ -3849,6 +4557,7 @@
 
     let modalView = 'app';
     let modalSt = { mat: 'alu', L: 0.45, hMm: 4.0, hitXi: 0.35, tipG: 0, modeIso: 0, freqs: [18.4, 115.2, 322.5], zeta: 0.015, strikeT: 0.01, hammerAnim: 0 };
+    let modDispFreqs = [18.4, 115.2, 322.5], modDispZeta = 0.015;
 
     function setModalView(mode) {
       modalView = mode;
@@ -3948,6 +4657,14 @@
 
         modalSt.strikeT += 0.016;
         if (modalSt.hammerAnim > 0) modalSt.hammerAnim--;
+        // Silent continuous re-trigger in All Modes so ring-down & FFT bars stay visibly dynamic
+        if (modalSt.modeIso === 0 && modalSt.strikeT > 2.65) {
+          modalSt.strikeT = 0;
+          modalSt.hammerAnim = 22;
+        }
+        // Smooth morphing of natural frequencies & damping when material/geometry changes
+        for (let k = 0; k < 3; k++) modDispFreqs[k] += (modalSt.freqs[k] - modDispFreqs[k]) * 0.16;
+        modDispZeta += (modalSt.zeta - modDispZeta) * 0.16;
 
         const visW = [10.0, 27.5, 49.0];
         // Modal participation factor proportional to |phi_k(hitXi)| when in All Modes!
@@ -4082,7 +4799,7 @@
           ctx.beginPath(); ctx.arc(hitX, cy, (28 - modalSt.hammerAnim) * 2.6, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // Bottom-Left: Calibrated Accelerometer Time Ring-Down a(t) [m/s²] vs Time [s]
+        // Bottom-Left: Live Progressive IEPE Accelerometer Ring-Down a(t) [m/s²] vs Time [s]
         const axT = drawSciAxes(ctx, {
           x: 56, y: 214, w: 294, h: 158,
           xMin: 0, xMax: 2.0, yMin: -40, yMax: 40,
@@ -4090,20 +4807,50 @@
           yTicks: [-40, -20, 0, 20, 40],
           xLabel: 'Time t (s)',
           yLabel: 'Accel a(t) (m/s²)',
-          title: 'IEPE ACCELEROMETER RING-DOWN a(t)',
+          title: 'LIVE IEPE RING-DOWN a(t)',
           xFmt: v => v.toFixed(1)
         });
-        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
+        const modLiveBlink = 0.45 + 0.55 * Math.sin(modalSt.strikeT * 10);
+        ctx.fillStyle = `rgba(52, 211, 153, ${modLiveBlink})`;
+        ctx.beginPath(); ctx.arc(350 - 34, 214 - 13, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#34D399'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('LIVE', 350, 214 - 10);
+
+        // Faint full 2.0s ghost preview
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)'; ctx.lineWidth = 1.4;
         ctx.beginPath();
         for (let i = 0; i <= 180; i++) {
           const tt = (i / 180) * 2.0;
-          const val = Math.max(-39, Math.min(39, deflAt(0.92, tt * 1.4) * 1.08));
+          const val = Math.max(-39, Math.min(39, deflAt(0.92, tt) * 1.08));
           const px = axT.toX(tt), py = axT.toY(val);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
 
-        // Bottom-Right: Calibrated FRF Magnitude Spectrum (dB vs Frequency Hz)
+        // Bright progressive trace swept live from t = 0 up to curSweepT synced 1:1 with wing!
+        const curSweepT = modalSt.modeIso === 0 ? Math.min(2.0, modalSt.strikeT) : (modalSt.strikeT % 2.0);
+        const swN = Math.max(2, Math.round((curSweepT / 2.0) * 180));
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= swN; i++) {
+          const tt = (i / swN) * curSweepT;
+          const val = Math.max(-39, Math.min(39, deflAt(0.92, tt) * 1.08));
+          const px = axT.toX(tt), py = axT.toY(val);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live phosphor cursor dot + vertical scanline
+        const curAccel = Math.max(-39, Math.min(39, deflAt(0.92, curSweepT) * 1.08));
+        const curTX = axT.toX(curSweepT), curTY = axT.toY(curAccel);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(curTX, 214); ctx.lineTo(curTX, 372); ctx.stroke();
+        ctx.fillStyle = '#34D399';
+        ctx.beginPath(); ctx.arc(curTX, curTY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+        drawPointBadge(ctx, curTX, curTY, `${curAccel.toFixed(1)} m/s²`, '#34D399', 56, 350, 214);
+
+        // Bottom-Right: Live Dynamic FFT Spectrum Bars + Morphing FRF Magnitude (dB vs Frequency Hz)
         const fMaxPlot = Math.ceil((modalSt.freqs[2] * 1.2) / 100) * 100;
         const fStep = fMaxPlot / 4;
         const axF = drawSciAxes(ctx, {
@@ -4113,10 +4860,36 @@
           yTicks: [-20, 0, 20, 40],
           xLabel: 'Frequency f (Hz)',
           yLabel: 'FRF |H(f)| (dB)',
-          title: 'FREQUENCY RESPONSE FUNCTION (FRF / FFT)',
+          title: 'LIVE FFT SPECTRUM & FRF |H(f)|',
           xFmt: v => Math.round(v) + ''
         });
+        ctx.fillStyle = `rgba(56, 189, 248, ${modLiveBlink})`;
+        ctx.beginPath(); ctx.arc(720 - 34, 214 - 13, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38BDF8'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('LIVE', 720, 214 - 10);
 
+        // Real-time decaying FFT energy bars surging on each hammer impact!
+        const nBins = 44;
+        const binW = 304 / nBins;
+        for (let bIdx = 0; bIdx < nBins; bIdx++) {
+          const f = ((bIdx + 0.5) / nBins) * fMaxPlot;
+          let instMag = 0.08 + 0.03 * Math.abs(Math.sin(modalSt.strikeT * 11 + bIdx * 1.9));
+          for (let k = 0; k < 3; k++) {
+            const gain = modalSt.modeIso === 0 ? hitPart[k] * [1.0, 0.78, 0.55][k] : (modalSt.modeIso === k + 1 ? 1.0 : 0.04);
+            const r = f / Math.max(1, modDispFreqs[k]);
+            const resp = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * modDispZeta * r, 2));
+            const decay = modalSt.modeIso === 0 ? Math.exp(-dampRate * (0.75 + k * 0.52) * modalSt.strikeT) : 0.92;
+            instMag += gain * decay * Math.min(80, resp);
+          }
+          const dbInst = Math.max(-19.5, Math.min(39, 20 * Math.log10(Math.max(0.1, instMag))));
+          const barTop = axF.toY(dbInst);
+          const barH = 372 - barTop;
+          const bx = 416 + bIdx * binW + 1;
+          ctx.fillStyle = dbInst > 16 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.32)';
+          ctx.fillRect(bx, barTop, Math.max(2, binW - 2.2), barH);
+        }
+
+        // Smoothly morphing FRF Envelope Curve
         ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
         ctx.beginPath();
         for (let i = 0; i <= 220; i++) {
@@ -4124,8 +4897,8 @@
           let mag = 0.08;
           for (let k = 0; k < 3; k++) {
             const gain = modalSt.modeIso === 0 ? hitPart[k] * [1.0, 0.78, 0.55][k] : (modalSt.modeIso === k + 1 ? 1.0 : 0.04);
-            const r = f / Math.max(1, modalSt.freqs[k]);
-            const resp = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * modalSt.zeta * r, 2));
+            const r = f / Math.max(1, modDispFreqs[k]);
+            const resp = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * modDispZeta * r, 2));
             mag += gain * Math.min(80, resp);
           }
           const db = Math.max(-19, Math.min(39, 20 * Math.log10(Math.max(0.1, mag))));
@@ -4134,8 +4907,8 @@
         }
         ctx.stroke();
 
-        // Peak frequency markers right above f1, f2, f3
-        modalSt.freqs.forEach((fVal, k) => {
+        // Peak frequency markers right above f1, f2, f3 (smoothly sliding with modDispFreqs)
+        modDispFreqs.forEach((fVal, k) => {
           const px = axF.toX(fVal);
           if (px > 420 && px < 712) {
             const activePeak = modalSt.modeIso === 0 ? hitPart[k] > 0.14 : modalSt.modeIso === k + 1;
@@ -4149,8 +4922,30 @@
     }
 
     /* ================= LAB 12: ROTATING UNBALANCE & POWER-TOOL HAVS ================= */
-    let rotorMode = 'passive', rotorView = 'app', rotorAngle = 0;
+    let rotorMode = 'passive', rotorView = 'app', rotorAngle = 0, rotorSweeping = false, rotorSweepRpm = 1500;
     let rotorSt = { rpm: 1500, me: 25, M: 20, fn0: 25, fnEff: 25, zetaEff: 0.08, fu: 6.17, xMm: 0.1, vRms: 8.68, aRms: 1.36 };
+    let rotDispCurve = null;
+    const rotPassHist = Array(140).fill(0), rotActHist = Array(140).fill(0);
+
+    function stopRotorSweep() {
+      rotorSweeping = false;
+      const b = document.getElementById('btnRotSweep');
+      if (b) { b.textContent = '▶ Run Speed Sweep'; b.classList.remove('active-toggle'); }
+    }
+
+    function toggleRotorSweep() {
+      rotorSweeping = !rotorSweeping;
+      const b = document.getElementById('btnRotSweep');
+      if (rotorSweeping) {
+        rotorSweepRpm = rotorSt.rpm >= 3540 ? 300 : rotorSt.rpm;
+        document.getElementById('slRotN').value = Math.round(rotorSweepRpm / 10) * 10;
+        updateRotor(true);
+        if (b) { b.textContent = '⏸ Stop Speed Sweep'; b.classList.add('active-toggle'); }
+        playTone(520, 0.08);
+      } else {
+        stopRotorSweep();
+      }
+    }
 
     function setRotorView(mode) {
       rotorView = mode;
@@ -4183,10 +4978,11 @@
       document.getElementById('btnRotPass').classList.toggle('active-toggle', m === 'passive');
       document.getElementById('btnRotDamp').classList.toggle('active-toggle', m === 'damped');
       document.getElementById('btnRotFuzzy').classList.toggle('active-toggle', m === 'fuzzy');
-      updateRotor();
+      updateRotor(true);
     }
 
     function rotorPreset(kind) {
+      stopRotorSweep();
       const fn0 = parseFloat(document.getElementById('slRotFn0').value);
       const critRpm = Math.round(fn0 * 60);
       if (kind === 'sub') { document.getElementById('slRotN').value = Math.max(360, Math.round(critRpm * 0.54)); setRotorMode('passive'); }
@@ -4195,7 +4991,8 @@
       else if (kind === 'fuzzy') { document.getElementById('slRotN').value = critRpm; setRotorMode('fuzzy'); }
     }
 
-    function updateRotor() {
+    function updateRotor(fromSweep) {
+      if (!fromSweep && rotorSweeping) stopRotorSweep();
       const rpm = parseFloat(document.getElementById('slRotN').value);
       const me = parseFloat(document.getElementById('slRotMe').value);
       const M = parseFloat(document.getElementById('slRotM').value);
@@ -4244,7 +5041,21 @@
         const ctx = c.getContext('2d');
         drawVibBackdrop(ctx, c.width, c.height);
 
-        rotorAngle += 0.05 + (rotorSt.rpm / 3600) * 0.32;
+        // Live Auto Speed Sweep 300 -> 3600 RPM
+        if (rotorSweeping) {
+          rotorSweepRpm = Math.min(3600, rotorSweepRpm + 10);
+          document.getElementById('slRotN').value = Math.round(rotorSweepRpm / 10) * 10;
+          updateRotor(true);
+          if (rotorSweepRpm >= 3600) stopRotorSweep();
+        }
+
+        rotorAngle += 0.05 + (rotorSt.rpm / 3600) * 0.34;
+        const passNow = evalRotorAt(rotorSt.rpm, rotorSt.me, rotorSt.M, rotorSt.fn0, 'passive');
+        const passSig = passNow.vRms * Math.SQRT2 * Math.sin(rotorAngle);
+        const actSig = rotorSt.vRms * Math.SQRT2 * Math.sin(rotorAngle);
+        rotPassHist.shift(); rotPassHist.push(passSig);
+        rotActHist.shift(); rotActHist.push(actSig);
+
         const vibAmpPx = Math.min(20, rotorSt.xMm * 210);
         const dy = Math.sin(rotorAngle) * vibAmpPx;
         const dx = Math.cos(rotorAngle) * vibAmpPx * 0.35;
@@ -4292,8 +5103,8 @@
 
           // Operator D-Grip Handle
           ctx.fillStyle = '#334155'; ctx.strokeStyle = mreCol; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.roundRect(76, handleY, 120, 42, 10); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.beginPath(); ctx.roundRect(64, handleY, 144, 42, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 9.2px JetBrains Mono, monospace'; ctx.textAlign = 'center';
           ctx.fillText(rotorMode === 'fuzzy' ? 'MRE FUZZY GRIP (SAFE)' : 'OPERATOR GRIP HANDLE', 136, handleY + 25);
 
           // Hand-Arm Severity Gauge Bar at bottom
@@ -4333,24 +5144,31 @@
           ctx.fillStyle = '#F8FAFC'; ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Right Stage: Calibrated Rotor Speed Sweep with Shaded ISO 10816 Zones
+        // Right Stage Top: Calibrated Rotor Speed Sweep with Shaded ISO 10816 Zones
         // Auto-scale Y cleanly so high unbalance peaks stay legible
         let maxPass = 12;
-        for (let n = 300; n <= 3600; n += 60) {
+        const nPts = 111; // 300..3600 step 30
+        if (!rotDispCurve) {
+          rotDispCurve = Array.from({ length: nPts }, (_, i) => evalRotorAt(300 + i * 30, rotorSt.me, rotorSt.M, rotorSt.fn0, rotorMode).vRms);
+        }
+        for (let i = 0; i < nPts; i++) {
+          const n = 300 + i * 30;
           maxPass = Math.max(maxPass, evalRotorAt(n, rotorSt.me, rotorSt.M, rotorSt.fn0, 'passive').vRms);
+          const targetV = evalRotorAt(n, rotorSt.me, rotorSt.M, rotorSt.fn0, rotorMode).vRms;
+          rotDispCurve[i] += (targetV - rotDispCurve[i]) * 0.18;
         }
         const yMax = Math.min(40, Math.ceil(maxPass / 4) * 4);
         const yStep = yMax / 4;
 
-        const gx = 342, gy = 40, gw = 376, gh = 308;
+        const gx = 342, gy = 32, gw = 376, gh = 166;
         const ax = drawSciAxes(ctx, {
           x: gx, y: gy, w: gw, h: gh,
           xMin: 300, xMax: 3600, yMin: 0, yMax: yMax,
           xTicks: [600, 1200, 1800, 2400, 3000, 3600],
           yTicks: [0, yStep, yStep * 2, yStep * 3, yMax],
           xLabel: 'Rotor Shaft Speed N (RPM)',
-          yLabel: 'RMS Velocity (mm/s)',
-          title: 'ROTOR SPEED SWEEP — ISO 10816 SEVERITY BANDS',
+          yLabel: 'RMS Vel (mm/s)',
+          title: 'ISO 10816 SPEED SWEEP — Live Morphing Response',
           yFmt: v => v.toFixed(0)
         });
 
@@ -4364,42 +5182,80 @@
         ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(gx, yDang); ctx.lineTo(gx + gw, yDang); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#FB7185'; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
-        ctx.fillText('ISO DANGER (7.1 mm/s)', gx + 6, yDang - 4);
+        ctx.fillStyle = '#FB7185'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText('ISO DANGER (7.1)', gx + 5, yDang - 3);
 
         // Passive Rubber dashed baseline
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.62)'; ctx.lineWidth = 1.7; ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        for (let n = 300; n <= 3600; n += 30) {
+        for (let i = 0; i < nPts; i++) {
+          const n = 300 + i * 30;
           const v = Math.min(yMax, evalRotorAt(n, rotorSt.me, rotorSt.M, rotorSt.fn0, 'passive').vRms);
           const px = ax.toX(n), py = ax.toY(v);
-          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke(); ctx.setLineDash([]);
 
-        // Active selected mount curve
+        // Smoothly morphing active mount curve
         const activeCol = rotorMode === 'fuzzy' ? '#34D399' : '#38BDF8';
-        ctx.strokeStyle = activeCol; ctx.lineWidth = 2.8;
+        ctx.strokeStyle = activeCol; ctx.lineWidth = 2.6;
         ctx.beginPath();
-        for (let n = 300; n <= 3600; n += 30) {
-          const v = Math.min(yMax, evalRotorAt(n, rotorSt.me, rotorSt.M, rotorSt.fn0, rotorMode).vRms);
+        for (let i = 0; i < nPts; i++) {
+          const n = 300 + i * 30;
+          const v = Math.min(yMax, rotDispCurve[i]);
           const px = ax.toX(n), py = ax.toY(v);
-          if (n === 300) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
 
-        // Legend
-        ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-        ctx.fillStyle = '#94A3B8'; ctx.fillText('--- Passive Rubber', gx + gw - 8, gy + 16);
-        ctx.fillStyle = activeCol; ctx.fillText(rotorMode === 'fuzzy' ? '─── Fuzzy MRE Control' : '─── Active Mount', gx + gw - 8, gy + 30);
+        // Highlight swept fill trail up to current RPM during active sweep
+        if (rotorSweeping) {
+          ctx.fillStyle = rotorMode === 'fuzzy' ? 'rgba(52, 211, 153, 0.16)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(ax.toX(300), gy + gh);
+          for (let i = 0; i < nPts; i++) {
+            const n = 300 + i * 30;
+            if (n > rotorSt.rpm) break;
+            ctx.lineTo(ax.toX(n), ax.toY(Math.min(yMax, rotDispCurve[i])));
+          }
+          ctx.lineTo(ax.toX(rotorSt.rpm), gy + gh);
+          ctx.closePath(); ctx.fill();
+        }
 
-        // Operating point + coordinate badge
-        const curX = ax.toX(rotorSt.rpm), curY = ax.toY(Math.min(yMax, rotorSt.vRms));
+        // Legend
+        ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillStyle = '#94A3B8'; ctx.fillText('--- Passive Rubber', gx + gw - 6, gy + 14);
+        ctx.fillStyle = activeCol; ctx.fillText(rotorMode === 'fuzzy' ? '─── Fuzzy MRE Control' : '─── Active Mount', gx + gw - 6, gy + 26);
+
+        // Operating point pulsing beacon + live instantaneous velocity pulse bar
+        const curIdx = Math.max(0, Math.min(nPts - 1, Math.round((rotorSt.rpm - 300) / 30)));
+        const dispCurV = rotDispCurve[curIdx];
+        const curX = ax.toX(rotorSt.rpm), curY = ax.toY(Math.min(yMax, dispCurV));
         const dCol = rotorSt.vRms > 7.1 ? '#FB7185' : (rotorSt.vRms > 2.8 ? '#FBBF24' : '#34D399');
+        ctx.strokeStyle = dCol; ctx.lineWidth = 3; ctx.globalAlpha = 0.52;
+        ctx.beginPath(); ctx.moveTo(curX, gy + gh); ctx.lineTo(curX, ax.toY(Math.min(yMax, Math.abs(actSig) / Math.SQRT2))); ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        drawLiveBeacon(ctx, curX, curY, dCol, rotorAngle);
         ctx.fillStyle = dCol;
-        ctx.beginPath(); ctx.arc(curX, curY, 6.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.8; ctx.stroke();
         drawPointBadge(ctx, curX, curY, `${rotorSt.rpm}RPM, ${rotorSt.vRms.toFixed(1)}mm/s`, dCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Dual-Channel Vibration Velocity Oscilloscope synced 1:1 with Rotor Spin!
+        const scopePeak = Math.max(6, Math.min(45, Math.ceil(Math.max(passNow.vRms, rotorSt.vRms) * Math.SQRT2 * 1.15 / 5) * 5));
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: scopePeak,
+          title: 'LIVE VIBRATION VELOCITY SCOPE — Passive vs Active Mount',
+          yLabel: 'Vel (mm/s)',
+          unit: '',
+          phase: rotorAngle * 0.45,
+          channels: [
+            { data: rotPassHist, color: '#94A3B8', label: 'Passive v(t)', dashed: true, width: 1.5 },
+            { data: rotActHist, color: dCol, label: rotorMode === 'fuzzy' ? 'Fuzzy MRE' : 'Active v(t)', dashed: false, width: 2.5 }
+          ]
+        });
       }
       requestAnimationFrame(drawRotorFrame);
     }
