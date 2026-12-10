@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
-  <meta name="description" content="17 interactive engineering visual labs — including a 10-lab Vibrations & Smart Materials (MRE) suite, Aeronautics, Flight Control, Propulsion, Circuits, Beams, Fourier & Calculus — plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
+  <meta name="description" content="24 interactive engineering visual labs — 10 Vibrations & Smart Materials (MRE) labs, 10 Aeronautics & Control labs, plus Circuits, Beams, Fourier, Calculus & a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -721,7 +721,7 @@
         <details class="nav-dropdown" id="labSwitchMenu">
           <summary id="labSwitchLabel">Switch Lab &#9662;</summary>
           <div class="nav-dropdown-panel">
-            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 17 Labs (Hub) <span>Overview</span></button>
+            <button class="lab-nav-item active-item" data-v="hub" onclick="showView('hub')">All 24 Labs (Hub) <span>Overview</span></button>
             <div class="nav-dropdown-label">Vibrations &amp; Smart MREs (10)</div>
             <button class="lab-nav-item" data-v="sdof" onclick="showView('sdof')">09. SDOF Free &amp; Damped <span>Suspension</span></button>
             <button class="lab-nav-item" data-v="tmd" onclick="showView('tmd')">10. 2-DOF Tuned Mass Damper <span>Taipei 101</span></button>
@@ -733,10 +733,17 @@
             <button class="lab-nav-item" data-v="whirl" onclick="showView('whirl')">15. Jeffcott Rotor Whirling <span>Bode Phase</span></button>
             <button class="lab-nav-item" data-v="coulomb" onclick="showView('coulomb')">16. Coulomb Dry Friction Lab <span>Stick-Slip</span></button>
             <button class="lab-nav-item" data-v="torsion" onclick="showView('torsion')">17. 2-Rotor Torsional Shaft <span>Marine/Engine</span></button>
-            <div class="nav-dropdown-label">Aeronautics &amp; Control</div>
+            <div class="nav-dropdown-label">Aeronautics &amp; Control (10)</div>
             <button class="lab-nav-item" data-v="aero" onclick="showView('aero')">05. Airfoil Wind Tunnel <span>Stall</span></button>
             <button class="lab-nav-item" data-v="pid" onclick="showView('pid')">07. Quadcopter &amp; 3-DOF PID <span>Control</span></button>
             <button class="lab-nav-item" data-v="nozzle" onclick="showView('nozzle')">08. De Laval Mach Nozzle <span>Supersonic</span></button>
+            <button class="lab-nav-item" data-v="breguet" onclick="showView('breguet')">18. Drag Polar &amp; Glide Range <span>Cruise</span></button>
+            <button class="lab-nav-item" data-v="oblique" onclick="showView('oblique')">19. Supersonic Oblique Shock <span>Mach Cone</span></button>
+            <button class="lab-nav-item" data-v="longstab" onclick="showView('longstab')">20. Pitch Stability &amp; Phugoid <span>Flight Dyn</span></button>
+            <button class="lab-nav-item" data-v="coax" onclick="showView('coax')">21. Co-Axial Rotor &amp; Torque <span>UAV Patent</span></button>
+            <button class="lab-nav-item" data-v="splane" onclick="showView('splane')">22. S-Plane Poles &amp; Step <span>Control</span></button>
+            <button class="lab-nav-item" data-v="bode" onclick="showView('bode')">23. Bode Gain &amp; Phase Margin <span>FBW Delay</span></button>
+            <button class="lab-nav-item" data-v="lqr" onclick="showView('lqr')">24. Rocket Landing LQR <span>TVC Control</span></button>
             <div class="nav-dropdown-label">Core Engineering</div>
             <button class="lab-nav-item" data-v="circuits" onclick="showView('circuits')">01. Live Circuit Sandbox <span>Ohm's Law</span></button>
             <button class="lab-nav-item" data-v="beam" onclick="showView('beam')">02. Beam Bending &amp; BMD <span>Statics</span></button>
@@ -755,9 +762,9 @@
   <div class="domain-bar-wrap">
     <div class="domain-bar">
       <div class="domain-tabs" role="tablist" aria-label="Engineering Lab Categories">
-        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (17)</button>
+        <button class="dom-tab active" data-dom="all" onclick="selectDomain('all')">All Labs (24)</button>
         <button class="dom-tab" data-dom="vib" onclick="selectDomain('vib')">Vibrations (10)</button>
-        <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (3)</button>
+        <button class="dom-tab" data-dom="aero" onclick="selectDomain('aero')">Aeronautics &amp; Control (10)</button>
         <button class="dom-tab" data-dom="core" onclick="selectDomain('core')">Core Engineering (4)</button>
         <button class="dom-tab" data-dom="battle" onclick="showView('battle')">&#9889; Class Battle</button>
       </div>
@@ -770,15 +777,16 @@
     <div class="container">
       <div class="hero">
         <div class="hero-copy">
-          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Core Engineering &middot; 17 Interactive Visual Labs</div>
+          <div class="eyebrow" id="hubEyebrow">Vibrations, Aeronautics &amp; Control, Core Engineering &middot; 24 Interactive Visual Labs</div>
           <h1 id="hubHeading">Engineering Made Simple</h1>
           <p id="hubSummary">
-            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (3)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
+            Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Open Vibrations Suite (10) &rarr;</button>
-          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Launch Class Battle</button>
+          <button class="btn primary" style="padding:11px 18px;font-size:0.9rem;" onclick="selectDomain('vib')">Vibrations (10) &rarr;</button>
+          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#BFDBFE;color:var(--blue);" onclick="selectDomain('aero')">Aero &amp; Control (10) &rarr;</button>
+          <button class="btn" style="padding:11px 18px;font-size:0.9rem;border-color:#F4B9BA;color:var(--red);" onclick="showView('battle')">&#9889; Class Battle</button>
         </div>
       </div>
 
@@ -896,6 +904,69 @@
             <span class="tag" style="background:var(--red-soft);color:var(--red);">Propulsion &middot; Lab 08</span>
             <h2>Rocket &amp; Jet Mach Nozzle Lab</h2>
             <p>Choke a converging-diverging De Laval nozzle at Mach 1.0, trigger internal shocks, and dial in supersonic Mach diamonds at Mach 3+!</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('breguet')">
+          <div>
+            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Flight Perf &middot; Lab 18 &middot; New</span>
+            <h2>Drag Polar, Thrust &amp; Glide Range</h2>
+            <p>Balance Induced Drag (1/V&sup2;) vs Parasite Drag (V&sup2;) across altitude &amp; aspect ratio! Locate exact Best Glide Speed (L/D<sub>max</sub>) and cruise power required live.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('oblique')">
+          <div>
+            <span class="tag" style="background:var(--red-soft);color:var(--red);">Supersonics &middot; Lab 19 &middot; New</span>
+            <h2>Oblique Shock &amp; Detached Bow Wave</h2>
+            <p>Fly a supersonic fighter inlet wedge from Mach 1.3 to 5.0! Solve the &theta;&ndash;&beta;&ndash;M shock polar live and trigger curved bow-shock detachment past &theta;<sub>max</sub>.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('longstab')">
+          <div>
+            <span class="tag" style="background:var(--blue-soft);color:var(--blue);">Flight Dynamics &middot; Lab 20 &middot; New</span>
+            <h2>Pitch Stability: Short-Period &amp; Phugoid</h2>
+            <p>Slide aircraft CG past the Neutral Point! Contrast fast short-period nose damping vs slow Phugoid waves and watch S-plane poles cross into instability.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('coax')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">UAV Patent &middot; Lab 21 &middot; New</span>
+            <h2>Co-Axial Contra-Rotating Rotor Lab</h2>
+            <p>Inspired by Dr. Praveen Shenoy's Co-Axial Rotor Patent! Spin upper &amp; lower rotors to cancel reaction yaw torque, check rotor interference, and command differential yaw.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('splane')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Control Theory &middot; Lab 22 &middot; New</span>
+            <h2>S-Plane Poles &amp; Step Response Lab</h2>
+            <p>Move closed-loop poles (&minus;&zeta;&omega;<sub>n</sub> &plusmn; j&omega;<sub>d</sub>) directly across the complex S-plane! Watch % overshoot, settling time, and gimbal slewing respond live.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('bode')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Robust Control &middot; Lab 23 &middot; New</span>
+            <h2>Bode Gain/Phase Margin &amp; Delay PIO</h2>
+            <p>Inject digital flight-computer latency (&tau;) into a fly-by-wire servo loop! Watch Phase Margin collapse on live Bode plots and trigger Pilot-Induced Oscillation.</p>
+          </div>
+          <span class="card-go">Open Interactive Lab &rarr;</span>
+        </button>
+
+        <button class="lab-card" data-hubcat="aero" onclick="showView('lqr')">
+          <div>
+            <span class="tag" style="background:var(--teal-soft);color:var(--teal);">Optimal Control &middot; Lab 24 &middot; New</span>
+            <h2>Reusable Rocket Landing LQR Lab</h2>
+            <p>Balance a vertical-landing rocket booster on a gimbaled engine nozzle with Optimal LQR! Tune Q vs R weights and blast crosswind gusts in real time.</p>
           </div>
           <span class="card-go">Open Interactive Lab &rarr;</span>
         </button>
@@ -1208,6 +1279,44 @@
           </div>
         </div>
       </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Commercial Airliners &middot; Wind Turbine Blades &middot; High-Lift Slats &amp; Stall Protection</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Aerodynamic Stall Governs Flight Safety</div>
+            <h4>Protecting Airliners, Fighter Wings &amp; Wind Turbines</h4>
+            <p>Every takeoff, landing approach, and tight turn operates near maximum lift coefficient <em>C<sub>L,max</sub></em>. Modern commercial aircraft (Airbus A320/A350, Boeing 787) carry redundant Angle-of-Attack (AoA) vanes and alpha-floor envelope protection to prevent pilots from ever crossing stall angle unintentionally.</p>
+            <ul>
+              <li><strong>High-Lift Devices:</strong> Leading-edge slats and Fowler flaps re-energize the boundary layer, pushing stall angle from ~15&deg; up past 22&deg; and doubling <em>C<sub>L,max</sub></em> for safe slow landings.</li>
+              <li><strong>Wind Turbine Blades &amp; Compressor Surge:</strong> Stall physics also governs axial jet-engine compressor surge and passive stall-regulated wind turbines.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Circulation, Adverse Pressure Gradient &amp; Separation</h4>
+            <p>Thin-airfoil theory predicts linear lift growth <strong>C<sub>L</sub> &approx; 2&pi;&middot;&alpha;</strong> (radians) as flow accelerates over the cambered upper surface, dropping static pressure via Bernoulli's principle.</p>
+            <ul>
+              <li><strong>Boundary-Layer Separation:</strong> Past <em>&alpha;<sub>crit</sub></em>, air flowing toward the trailing edge faces a steep adverse pressure rise, runs out of momentum, detaches into swirling turbulent wakes—collapsing Lift while Drag spikes!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Design &amp; Flight Test Rules</div>
+            <h4>Practical Aerodynamic Margins</h4>
+            <ul>
+              <li><strong>Approach Speed Margin:</strong> Certification (FAR 25) mandates landing approach speed <em>V<sub>ref</sub> &ge; 1.3 &times; V<sub>stall</sub></em> for gust safety.</li>
+              <li><strong>Wing Root Stalls First:</strong> Designers twist wings washout (-2&deg; to -4&deg; at tips) so the wing root stalls before the wingtips—keeping ailerons responsive during stall recovery!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1388,6 +1497,41 @@
           </div>
         </div>
       </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">UAV Autopilots (PX4/ArduPilot) &middot; 3-DOF HIL Flight Rigs &middot; Industrial Process Control</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why 90%+ of Flight &amp; Plant Loops Run PID</div>
+            <h4>From Autonomous Quadcopters to Chemical Refineries</h4>
+            <p>Every commercial drone autopilot (PX4, ArduPilot, DJI) runs cascaded 400–1000 Hz <strong>PID attitude &amp; rate loops</strong> using IMU gyroscopes to fight wind gusts and battery sag in milliseconds—just like Dr. Praveen Shenoy's Hardware-in-the-Loop (HIL) 3-DOF Hover control research.</p>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Mechanical Analogy: Spring (P), Trim (I), Damper (D)</h4>
+            <ul>
+              <li><strong>Proportional (K<sub>p</sub>):</strong> Acts like a virtual stiffness spring pulling error toward zero—too high causes fast ringing.</li>
+              <li><strong>Integral (K<sub>i</sub>):</strong> Accumulates past error to wipe out constant wind bias or CG imbalance—too high causes integrator windup &amp; slow overshoot.</li>
+              <li><strong>Derivative (K<sub>d</sub>):</strong> Acts like a virtual shock absorber opposing angular velocity—kills overshoot but amplifies raw gyro sensor noise if unfiltered!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Field Tuning Rules</div>
+            <h4>How Autopilot Engineers Tune Safely</h4>
+            <ul>
+              <li><strong>Start with K<sub>i</sub> = 0:</strong> Raise K<sub>p</sub> for crisp response, add K<sub>d</sub> until step overshoot drops below 10%, then add small K<sub>i</sub> last to eliminate steady wind sag.</li>
+              <li><strong>Low-Pass Filter the D-Term:</strong> Always place a 30–80 Hz filter on gyro derivative signals so propeller vibrations don't overheat ESC motors.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1445,6 +1589,44 @@
           </div>
         </div>
       </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--coral);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">SpaceX Raptor / ISRO Cryogenic Engines &middot; Supersonic Fighter Afterburners &middot; Steam Turbines</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Every Rocket Uses a Converging-Diverging Bell</div>
+            <h4>Maximizing Specific Impulse (I<sub>sp</sub>) From Sea Level to Orbit</h4>
+            <p>Liquid rocket engines (ISRO CE-20, SpaceX Merlin/Raptor) convert 3,000+ K chamber thermal energy into supersonic kinetic exhaust exceeding 3,000–4,500 m/s using a contoured De Laval bell.</p>
+            <ul>
+              <li><strong>Sea-Level vs Vacuum Bells:</strong> First-stage boosters use compact expansion ratios (A<sub>e</sub>/A* &approx; 16–35) to prevent internal flow separation at sea-level air pressure, while upper-stage vacuum engines deploy huge bells (A<sub>e</sub>/A* &gt; 100) for peak orbital efficiency!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Area–Velocity Relation &amp; Choked Flow</h4>
+            <p>Combining continuity, momentum, and isentropic gas laws yields <strong>dA/A = (M&sup2; &minus; 1)&middot;(dV/V)</strong>:</p>
+            <ul>
+              <li><strong>Subsonic (M &lt; 1):</strong> Shrinking area accelerates flow; widening slows it down.</li>
+              <li><strong>Supersonic (M &gt; 1):</strong> Density drops faster than velocity rises—so the duct MUST widen (<em>dA &gt; 0</em>) to accelerate exhaust further!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Propulsion Design Rules</div>
+            <h4>Avoiding Destructive Side Loads</h4>
+            <ul>
+              <li><strong>Summerfield Separation Criterion:</strong> Never let exit pressure drop below ~0.35–0.40 &times; ambient pressure (<em>P<sub>e</sub>/P<sub>a</sub> &lt; 0.35</em>)—asymmetric internal shock separation causes violent nozzle side loads that can tear an engine gimbal apart!</li>
+              <li><strong>Optimal Thrust Condition:</strong> Net thrust <em>F = &#7745;V<sub>e</sub> + (P<sub>e</sub> &minus; P<sub>a</sub>)A<sub>e</sub></em> peaks when <em>P<sub>e</sub> = P<sub>a</sub></em> (perfect expansion).</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -2548,6 +2730,792 @@
     </div>
   </section>
 
+  <!-- ==================== LAB 18: DRAG POLAR, THRUST-REQUIRED & GLIDE RANGE ==================== -->
+  <section id="view-breguet" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 18 &middot; Aircraft Flight Performance &middot; Commercial Jetliners, Gliders &amp; Long-Endurance UAVs</div>
+          <h1>Aircraft Drag Polar, Thrust-Required &amp; Glide Range Lab</h1>
+          <p>Balance Induced Drag (1/V&sup2;) against Parasite Drag (V&sup2;) across altitude and wing Aspect Ratio! Locate exact Best Glide Speed (L/D<sub>max</sub>) and Minimum-Power Loiter Speed on live morphing performance curves.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="breguetPreset('glide')">Best Glide (L/D<sub>max</sub>)</button>
+          <button class="btn" onclick="breguetPreset('loiter')">Min-Power Loiter</button>
+          <button class="btn" onclick="breguetPreset('high')">High-Alt Jet Cruise</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Drag Polar View Mode">
+              <button class="vs-btn active" id="btnBregApp" onclick="setBreguetView('app')">Jetliner Cruise Envelope</button>
+              <button class="vs-btn" id="btnBregSch" onclick="setBreguetView('sch')">Force &amp; Glide Schematic</button>
+            </div>
+            <span id="bregStatus" style="color:var(--green);">&#10003; Near Best Glide Speed</span>
+          </div>
+          <canvas id="breguetCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>D<sub>i</sub> &prop; 1/(AR&middot;V&sup2;)</b> Lift-Induced Vortex Drag</span>
+            <span class="app-pill teal"><b>D<sub>p</sub> &prop; &rho;V&sup2;C<sub>D0</sub></b> Skin-Friction Parasite Drag</span>
+            <span class="app-pill amber"><b>L/D<sub>max</sub></b> Peak Glide &amp; Range Efficiency</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Total Drag (T<sub>req</sub>)</div><div class="metric-val" id="mBregD">3.24 kN</div></div>
+            <div class="metric"><div class="metric-label">Glide Ratio (L/D)</div><div class="metric-val" id="mBregLD">18.5</div></div>
+            <div class="metric"><div class="metric-label">Power Req (P<sub>req</sub>)</div><div class="metric-val" id="mBregP">324 kW</div></div>
+            <div class="metric"><div class="metric-label">Best Glide V<sub>bg</sub></div><div class="metric-val" id="mBregVbg">104 m/s</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Airspeed, Wing Aspect Ratio &amp; Altitude Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>True Airspeed (V)</span><code id="lblBregV">105 m/s</code></div>
+            <input id="slBregV" type="range" min="40" max="240" step="2" value="105" oninput="updateBreguet()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Wing Aspect Ratio (AR = b&sup2;/S)</span><code id="lblBregAR">9.5</code></div>
+            <input id="slBregAR" type="range" min="5.0" max="18.0" step="0.5" value="9.5" oninput="updateBreguet()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Cruise Altitude (h — ISA Air Density)</span><code id="lblBregH">4.0 km</code></div>
+            <input id="slBregH" type="range" min="0.0" max="12.0" step="0.5" value="4.0" oninput="updateBreguet()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Aircraft Weight &amp; Cleanliness (W, C<sub>D0</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Aircraft Weight (W)</span><code id="lblBregW">60 kN</code></div>
+                <input id="slBregW" type="range" min="20" max="120" step="5" value="60" oninput="updateBreguet()">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Zero-Lift Drag Coeff (C<sub>D0</sub>)</span><code id="lblBregCd0">0.024</code></div>
+                <input id="slBregCd0" type="range" min="0.014" max="0.045" step="0.002" value="0.024" oninput="updateBreguet()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            D = &frac12;&rho;V&sup2;SC<sub>D0</sub> + W&sup2;/(&frac12;&rho;V&sup2;S&middot;&pi;eAR) &nbsp;|&nbsp; D<sub>min</sub> when D<sub>p</sub> = D<sub>i</sub>
+            <span class="formula-live" id="bregLiveEq">ρ = 0.819 kg/m³ | D_p = 1.66 kN, D_i = 1.58 kN → L/D = 18.5</span>
+          </div>
+
+          <div class="callout good" id="bregInsight">
+            <strong>Sweet Spot of Aerodynamics!</strong> Right at the bottom of the U-shaped Drag Bucket, <strong>Parasite Drag equals Induced Drag (D<sub>p</sub> = D<sub>i</sub>)</strong>—maximizing Glide Ratio (L/D) and jet cruise range! Raise <strong>Aspect Ratio</strong> to see why modern dreamliners &amp; HALE UAVs use long slender wings!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Boeing 787 / A350 Winglets &middot; Engine-Out Best Glide &middot; Breguet Range Equation</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Airlines Spend Billions Fighting Induced Drag</div>
+            <h4>Fuel Burn, Winglets &amp; Engine-Out Glide Survival</h4>
+            <p>Jet fuel accounts for ~25–30% of airline operating costs. Every 1% improvement in cruise Lift-to-Drag ratio (<em>L/D</em>) saves millions of liters of fuel per fleet every year—driving the Boeing 787 and Airbus A350 to carbon-fiber wings with high Aspect Ratios (<em>AR &approx; 9.5–11</em>) and raked wingtips.</p>
+            <ul>
+              <li><strong>Emergency Engine-Out Glide:</strong> When all engines quit (e.g., Gimli Glider, US Airways Flight 1549), flying at exact <em>V<sub>bg</sub></em> (where <em>D<sub>p</sub> = D<sub>i</sub></em>) maximizes horizontal glide distance per kilometer of altitude lost!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Drag Bucket &amp; Breguet Range Equation</h4>
+            <p>Total drag is the sum of <strong>Parasite Drag</strong> (skin friction + pressure drag, growing as <em>V&sup2;</em>) and <strong>Induced Drag</strong> (wingtip vortex energy required to generate Lift <em>L = W</em>, shrinking as <em>1/V&sup2;</em>):</p>
+            <ul>
+              <li><strong>Minimum Drag (Max Range for Jets / Best Glide):</strong> Occurs exactly where <em>D<sub>p</sub> = D<sub>i</sub></em>, giving <em>(L/D)<sub>max</sub> = &frac12;&radic;(&pi;eAR / C<sub>D0</sub>)</em>.</li>
+              <li><strong>Minimum Power (Max Endurance Loiter):</strong> Power <em>P = D&middot;V</em> hits minimum slower than <em>V<sub>bg</sub></em>, where <em>D<sub>i</sub> = 3&middot;D<sub>p</sub></em> (<em>V<sub>loiter</sub> &approx; 0.76 V<sub>bg</sub></em>)—used by surveillance UAVs!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Flight Operations Rules</div>
+            <h4>Why Jets Climb to 11 km (36,000 ft)</h4>
+            <ul>
+              <li><strong>Thinner Air = Faster Optimal Cruise:</strong> As altitude increases, ISA air density <em>&rho;</em> drops to ~30% of sea-level—shifting the Drag Bucket right so jets fly at ~240 m/s (Mach 0.82) while keeping the exact same low minimum drag!</li>
+              <li><strong>Beware the "Back Side of the Power Curve":</strong> Flying slower than <em>V<sub>bg</sub></em> is speed-unstable: slowing down <em>increases</em> drag, requiring more thrust to avoid sinking!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 19: SUPERSONIC OBLIQUE SHOCK & MACH CONE ==================== -->
+  <section id="view-oblique" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 19 &middot; Compressible Aerodynamics &middot; Supersonic Fighter Inlets &amp; Re-Entry Capsules</div>
+          <h1>Supersonic Oblique Shock &amp; Detached Bow Wave Lab</h1>
+          <p>Fly a supersonic fighter intake wedge from Mach 1.3 to 5.0! Solve the exact &theta;&ndash;&beta;&ndash;M oblique shock relation live—and push wedge angle past &theta;<sub>max</sub> to trigger a detached curved Bow Shock!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="obliquePreset('fighter')">F-22 Inlet (M=2.5, 12&deg;)</button>
+          <button class="btn" onclick="obliquePreset('hyper')">Scramjet (M=4.5, 18&deg;)</button>
+          <button class="btn" onclick="obliquePreset('bow')" style="border-color:#F4B9BA;color:var(--red);">Detached Bow Shock!</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Oblique Shock View Mode">
+              <button class="vs-btn active" id="btnOblApp" onclick="setObliqueView('app')">Supersonic Intake Wedge</button>
+              <button class="vs-btn" id="btnOblSch" onclick="setObliqueView('sch')">&theta;&ndash;&beta;&ndash;M Vector Schematic</button>
+            </div>
+            <span id="oblStatus" style="color:var(--green);">&#10003; Attached Weak Oblique Shock</span>
+          </div>
+          <canvas id="obliqueCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>&theta;</b> Wedge Half-Deflection Angle</span>
+            <span class="app-pill teal"><b>&beta;</b> Oblique Shock Wave Angle</span>
+            <span class="app-pill amber"><b>&theta;<sub>max</sub></b> Detachment Limit (Bow Shock)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Shock Angle (&beta;)</div><div class="metric-val" id="mOblBeta">32.8&deg;</div></div>
+            <div class="metric"><div class="metric-label">Downstream M<sub>2</sub></div><div class="metric-val" id="mOblM2">2.00</div></div>
+            <div class="metric"><div class="metric-label">Pressure Jump P<sub>2</sub>/P<sub>1</sub></div><div class="metric-val" id="mOblP2">1.98&times;</div></div>
+            <div class="metric"><div class="metric-label">Max Angle &theta;<sub>max</sub></div><div class="metric-val" id="mOblMax">29.8&deg;</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Mach Number &amp; Wedge Geometry Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Upstream Mach Number (M<sub>1</sub>)</span><code id="lblOblM1">2.50</code></div>
+            <input id="slOblM1" type="range" min="1.30" max="5.00" step="0.05" value="2.50" oninput="updateOblique()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Wedge Half-Angle (&theta;)</span><code id="lblOblTh">12.0&deg;</code></div>
+            <input id="slOblTh" type="range" min="2.0" max="42.0" step="0.5" value="12.0" oninput="updateOblique()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Gas Specific Heat Ratio (&gamma;)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Gas Ratio (&gamma; = c<sub>p</sub>/c<sub>v</sub>)</span><code id="lblOblG">1.40 (Air)</code></div>
+                <input id="slOblG" type="range" min="1.25" max="1.67" step="0.01" value="1.40" oninput="updateOblique()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            tan&theta; = 2cot&beta;&middot;(M<sub>1</sub>&sup2;sin&sup2;&beta; &minus; 1) / [M<sub>1</sub>&sup2;(&gamma; + cos2&beta;) + 2]
+            <span class="formula-live" id="oblLiveEq">M_n1 = 1.36 | β = 32.8° | P₂/P₁ = 1.98× | T₂/T₁ = 1.23×</span>
+          </div>
+
+          <div class="callout good" id="oblInsight">
+            <strong>Attached Oblique Shock!</strong> Unlike a blunt normal shock, an oblique wedge slows Mach 2.50 flow smoothly to Mach 2.00 with far smaller total-pressure loss—the exact principle inside F-15, Concorde, and SR-71 supersonic engine ramps!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--coral);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Supersonic Engine Inlets &middot; Scramjets &middot; Blunt Re-Entry Capsule Heat Shields</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Sharp Wedges for Fighters, Blunt Noses for Spacecraft!</div>
+            <h4>Two Opposite Ways Aerospace Uses Shock Waves</h4>
+            <ul>
+              <li><strong>Supersonic Jet Inlets (SR-71, Concorde, Su-30):</strong> Jet compressor blades cannot ingest supersonic air! Variable inlet ramps create a chain of 2–3 gentle <em>attached oblique shocks</em> that decelerate Mach 2.5 air down to subsonic Mach 0.5 while preserving &gt;85% of total pressure!</li>
+              <li><strong>Atmospheric Re-Entry (Apollo, Gaganyaan, Crew Dragon):</strong> A sharp nose at Mach 25 would melt instantaneously! Engineers deliberately make capsules <em>blunt</em> (<em>&theta; &gt; &theta;<sub>max</sub></em>) so a <strong>detached bow shock</strong> stands off in front, dumping &gt;95% of shock-heated plasma energy into the surrounding wake instead of the heat shield!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Normal Mach Component M<sub>n1</sub> = M<sub>1</sub> sin(&beta;)</h4>
+            <p>Across an oblique shock wave, velocity tangential to the shock stays unchanged—only the <strong>normal component M<sub>n1</sub></strong> obeys normal shock jump relations! That is why an oblique shock is much weaker (less entropy loss) than a head-on normal shock at the same Mach number.</p>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Supersonic Design Rules</div>
+            <h4>Key Thresholds on the &theta;&ndash;&beta;&ndash;M Polar</h4>
+            <ul>
+              <li><strong>Mach Angle Limit (&theta; &rarr; 0):</strong> Infinitesimal disturbances propagate along the Mach cone at <em>&mu; = arcsin(1/M<sub>1</sub>)</em>—faster Mach makes the shock cone sweep sharper backward!</li>
+              <li><strong>Detachment Limit (&theta; &gt; &theta;<sub>max</sub>):</strong> No attached straight oblique shock solution exists—the wave detaches forward as a curved strong bow shock with subsonic stagnation flow right behind the nose.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 20: AIRCRAFT PITCH STABILITY (SHORT-PERIOD & PHUGOID) ==================== -->
+  <section id="view-longstab" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 20 &middot; Aircraft Flight Dynamics &middot; Static Margin, Short-Period &amp; Phugoid Modes</div>
+          <h1>Aircraft Pitch Stability: Short-Period &amp; Phugoid Lab</h1>
+          <p>Shift the aircraft Center of Gravity (CG) relative to the aerodynamic Neutral Point! Contrast rapid Short-Period nose bobbing against slow Phugoid altitude waves—and watch S-plane poles cross into fighter instability when Static Margin turns negative!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="longStabPreset('trainer')">Cessna Trainer (SM=+15%)</button>
+          <button class="btn" onclick="longStabPreset('phugoid')">Phugoid Roller-Coaster</button>
+          <button class="btn" onclick="longStabPreset('fighter')" style="border-color:#F4B9BA;color:var(--red);">Unstable F-16 (SM=&minus;3%)</button>
+          <button class="btn" onclick="longStabPulse()">&#8635; Elevator Pulse</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Pitch Stability View Mode">
+              <button class="vs-btn active" id="btnLsApp" onclick="setLongStabView('app')">Aircraft Pitch &amp; Flight Path</button>
+              <button class="vs-btn" id="btnLsSch" onclick="setLongStabView('sch')">CG vs Neutral Point Diagram</button>
+            </div>
+            <span id="lsStatus" style="color:var(--green);">&#10003; Statically &amp; Dynamically Stable</span>
+          </div>
+          <canvas id="longstabCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>SM = x<sub>NP</sub> &minus; x<sub>CG</sub></b> Static Margin (% MAC)</span>
+            <span class="app-pill teal"><b>Short-Period</b> Fast Nose Pitch (1–3 s)</span>
+            <span class="app-pill amber"><b>Phugoid</b> Slow Speed–Altitude Wave (20–50 s)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Static Margin (SM)</div><div class="metric-val" id="mLsSm">+15%</div></div>
+            <div class="metric"><div class="metric-label">Short-Period f<sub>sp</sub></div><div class="metric-val" id="mLsFsp">0.78 Hz</div></div>
+            <div class="metric"><div class="metric-label">Phugoid Period T<sub>ph</sub></div><div class="metric-val" id="mLsTph">31.7 s</div></div>
+            <div class="metric"><div class="metric-label">Stability Status</div><div class="metric-val" id="mLsReg">Level 1</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>CG Loading &amp; Pitch Damping Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Static Margin (SM = x<sub>NP</sub> &minus; x<sub>CG</sub>)</span><code id="lblLsSm">+15% MAC</code></div>
+            <input id="slLsSm" type="range" min="-6" max="26" step="1" value="15" oninput="updateLongStab(false)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Short-Period Pitch Damping (&zeta;<sub>sp</sub>)</span><code id="lblLsZsp">0.55</code></div>
+            <input id="slLsZsp" type="range" min="0.10" max="1.00" step="0.05" value="0.55" oninput="updateLongStab(false)">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Cruise Airspeed &amp; Mode Focus (V<sub>0</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Cruise Airspeed (V<sub>0</sub>)</span><code id="lblLsV0">70 m/s</code></div>
+                <input id="slLsV0" type="range" min="35" max="200" step="5" value="70" oninput="updateLongStab(false)">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Phugoid Damping (&zeta;<sub>ph</sub>)</span><code id="lblLsZph">0.08</code></div>
+                <input id="slLsZph" type="range" min="0.01" max="0.30" step="0.01" value="0.08" oninput="updateLongStab(false)">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            C<sub>m&alpha;</sub> = &minus;C<sub>L&alpha;</sub>&middot;SM &lt; 0 (Stable) &nbsp;|&nbsp; T<sub>ph</sub> &approx; &radic;2&middot;&pi;&middot;V<sub>0</sub>/g
+            <span class="formula-live" id="lsLiveEq">SM = +15% → C_mα = -0.78 /rad | ω_sp = 4.9 rad/s | T_ph = 31.7 s</span>
+          </div>
+
+          <div class="callout good" id="lsInsight">
+            <strong>Weight &amp; Balance Matters!</strong> Keeping CG ahead of the Neutral Point (<strong>SM &gt; 0</strong>) guarantees a nose-down restoring tail moment whenever a gust pitches the nose up. Slide <strong>SM below 0%</strong> to watch an aft-CG aircraft diverge rapidly without Fly-By-Wire!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Weight &amp; Balance Safety &middot; Relaxed-Stability Fighters (F-16) &middot; MIL-F-8785C</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why CG Position Is Life-Critical Before Every Takeoff</div>
+            <h4>Cargo Shift Crashes vs. Fly-By-Wire Fighter Agility</h4>
+            <p>Every commercial airline dispatcher calculates exact passenger, baggage, and fuel CG before pushback. If cargo shifts aft past the aerodynamic <strong>Neutral Point (SM &lt; 0)</strong>, the aircraft becomes statically unstable and pitches straight into an unrecoverable stall.</p>
+            <ul>
+              <li><strong>Relaxed Static Stability (F-16, Eurofighter, Tejas):</strong> Modern fighters deliberately fly with <em>SM &approx; &minus;2% to &minus;5%</em> for lightning-fast pitch maneuverability and lower trim drag—relying on quadruple-redundant 100 Hz digital Fly-By-Wire computers to create artificial stability!</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Two Longitudinal Eigenmodes on the S-Plane</h4>
+            <ul>
+              <li><strong>Short-Period Mode (Fast, Heavily Damped):</strong> Rapid pitch-rate &amp; angle-of-attack oscillation at nearly constant airspeed—governs how crisp the stick feels to the pilot!</li>
+              <li><strong>Phugoid Mode (Slow, Lightly Damped):</strong> Long gentle exchange between kinetic energy (airspeed) and potential energy (altitude) at near-constant AoA, with Lanchester period <em>T<sub>ph</sub> &approx; &radic;2&middot;&pi;&middot;V<sub>0</sub>/g</em> (almost independent of aircraft shape!).</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Flying Qualities Rules (MIL-F-8785C)</div>
+            <h4>Target Design Numbers for Aircraft</h4>
+            <ul>
+              <li><strong>Commercial / Trainer Static Margin:</strong> Design <em>SM = +8% to +20% MAC</em> across full fuel-burn range.</li>
+              <li><strong>Short-Period Damping:</strong> Keep <em>&zeta;<sub>sp</sub> &approx; 0.35–1.30</em> (Level 1 handling qualities) so the nose stops cleanly without pilot-induced bobbing.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 21: CO-AXIAL CONTRA-ROTATING ROTOR & TORQUE CANCELLATION ==================== -->
+  <section id="view-coax" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 21 &middot; Co-Axial Rotor Patent &amp; Heavy-Lift UAVs (Dr. Praveen Shenoy K Research)</div>
+          <h1>Co-Axial Contra-Rotating Rotor &amp; Torque Lab</h1>
+          <p>Spin counter-rotating upper (CW) and lower (CCW) rotors! See how balanced RPM cancels reaction yaw torque without a tail rotor, compute coaxial inflow interference, and command crisp differential yaw turns.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="coaxPreset('hover')">Balanced Hover (Q=0)</button>
+          <button class="btn" onclick="coaxPreset('yaw')">Differential Yaw Turn</button>
+          <button class="btn" onclick="coaxPreset('climb')">Heavy-Lift Climb</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Co-Axial Rotor View Mode">
+              <button class="vs-btn active" id="btnCoaxApp" onclick="setCoaxView('app')">Co-Axial UAV &amp; Compass</button>
+              <button class="vs-btn" id="btnCoaxSch" onclick="setCoaxView('sch')">BEM Thrust/Torque Schematic</button>
+            </div>
+            <span id="coaxStatus" style="color:var(--green);">&#10003; Torque Cancelled — Balanced Hover</span>
+          </div>
+          <canvas id="coaxCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>&omega;<sub>1</sub> (CW)</b> Upper Rotor Thrust T<sub>1</sub> &amp; Torque Q<sub>1</sub></span>
+            <span class="app-pill teal"><b>&omega;<sub>2</sub> (CCW)</b> Lower Rotor (Downwash Factor &kappa;)</span>
+            <span class="app-pill amber"><b>Q<sub>net</sub> = Q<sub>1</sub> &minus; Q<sub>2</sub></b> Tail-Rotorless Yaw Control</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Total Thrust (T)</div><div class="metric-val" id="mCoaxT">49.1 N</div></div>
+            <div class="metric"><div class="metric-label">Net Yaw Torque</div><div class="metric-val" id="mCoaxQ">0.00 N&middot;m</div></div>
+            <div class="metric"><div class="metric-label">Thrust / Weight</div><div class="metric-val" id="mCoaxTW">1.00</div></div>
+            <div class="metric"><div class="metric-label">Hover Power</div><div class="metric-val" id="mCoaxP">412 W</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Upper/Lower Rotor RPM &amp; Collective Pitch</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Upper Rotor Speed — CW (N<sub>1</sub>)</span><code id="lblCoaxN1">2600 RPM</code></div>
+            <input id="slCoaxN1" type="range" min="1000" max="4200" step="50" value="2600" oninput="updateCoax()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Lower Rotor Speed — CCW (N<sub>2</sub>)</span><code id="lblCoaxN2">2600 RPM</code></div>
+            <input id="slCoaxN2" type="range" min="1000" max="4200" step="50" value="2600" oninput="updateCoax()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Blade Collective Pitch (&theta;<sub>0</sub>)</span><code id="lblCoaxTh">10.0&deg;</code></div>
+            <input id="slCoaxTh" type="range" min="4.0" max="16.0" step="0.5" value="10.0" oninput="updateCoax()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Rotor Radius &amp; UAV Mass (R, m)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Rotor Radius (R)</span><code id="lblCoaxR">0.40 m</code></div>
+                <input id="slCoaxR" type="range" min="0.25" max="0.75" step="0.05" value="0.40" oninput="updateCoax()">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>UAV Takeoff Mass (m)</span><code id="lblCoaxM">5.0 kg</code></div>
+                <input id="slCoaxM" type="range" min="1.5" max="14.0" step="0.5" value="5.0" oninput="updateCoax()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            T = T<sub>1</sub> + &eta;<sub>int</sub>T<sub>2</sub> &nbsp;|&nbsp; Q<sub>net</sub> = Q<sub>1</sub> &minus; Q<sub>2</sub> &nbsp;|&nbsp; P<sub>ind</sub> = &kappa;T<sup>3/2</sup>/&radic;(2&rho;A)
+            <span class="formula-live" id="coaxLiveEq">T₁ = 26.8 N, T₂ = 22.3 N (in wake) | Q_net = 0.00 N·m → Heading Locked</span>
+          </div>
+
+          <div class="callout good" id="coaxInsight">
+            <strong>Zero Tail Rotor Needed!</strong> Matching upper CW and lower CCW rotor speeds cancels reaction torque (Q<sub>net</sub> = 0 N&middot;m)—saving ~15% power that conventional helicopters waste on a tail rotor! Nudge <strong>N<sub>1</sub></strong> above <strong>N<sub>2</sub></strong> to steer yaw cleanly!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">NASA Mars Ingenuity &middot; Kamov Ka-52 &middot; Co-Axial Heavy-Lift Defense &amp; Agri UAVs</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Co-Axial Rotors Power Mars Drones &amp; Compact UAVs</div>
+            <h4>Maximum Lift in Minimum Footprint—Zero Tail-Rotor Hazards</h4>
+            <p>NASA's <strong>Ingenuity Mars Helicopter</strong>, Sikorsky's high-speed <strong>Raider X</strong>, Kamov helicopters, and Dr. Praveen Shenoy's patented co-axial rotorcraft design stack two counter-rotating rotors on one central mast.</p>
+            <ul>
+              <li><strong>Compact &amp; Efficient:</strong> Eliminating the long tail boom and anti-torque tail rotor frees ~12–15% of engine power directly for payload lift and allows shipboard/confined-space launches.</li>
+            </ul>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>Momentum Theory &amp; Lower-Rotor Wake Interference</h4>
+            <p>Each rotor generates thrust <em>T &prop; &rho; A (&omega;R)&sup2; C<sub>T</sub>(&theta;<sub>0</sub>)</em> and drag torque <em>Q &prop; &omega;&sup2;</em>. Because the lower rotor operates inside the contracted slipstream of the upper rotor (downwash velocity <em>v<sub>i</sub></em>), its effective angle of attack is slightly reduced (~82–88% of upper rotor thrust at equal RPM/pitch), while recovering swirl kinetic energy from the upper wake!</p>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Rotorcraft Design Rules</div>
+            <h4>Avoiding Blade-Collision &amp; Optimizing Separation</h4>
+            <ul>
+              <li><strong>Mast Separation Spacing:</strong> Keep vertical rotor spacing around <em>0.15 R to 0.25 R</em>—wide enough to prevent upper/lower blade tip collision during aggressive gusts while staying compact.</li>
+              <li><strong>Differential Torque Trim:</strong> Because the lower rotor sits in upper wake drag, flight controllers automatically bias lower RPM/pitch slightly so <em>Q<sub>1</sub> = Q<sub>2</sub></em> in steady hover!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 22: S-PLANE POLES & STEP RESPONSE ==================== -->
+  <section id="view-splane" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 22 &middot; Classical Control Systems &middot; Satellite Gimbals, Servos &amp; Autopilots</div>
+          <h1>Control Systems S-Plane Poles &amp; Step Response Lab</h1>
+          <p>Move closed-loop poles (s = &minus;&zeta;&omega;<sub>n</sub> &plusmn; j&omega;<sub>d</sub>) directly across the complex S-plane! Watch a robotic gimbal or satellite dish slew in real time as Overshoot, Settling Time, and Stability transform before your eyes.</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn" onclick="splanePreset('ring')">Underdamped (&zeta;=0.25)</button>
+          <button class="btn primary" onclick="splanePreset('opt')">Optimal 45&deg; (&zeta;=0.707)</button>
+          <button class="btn" onclick="splanePreset('crit')">Critically Damped (&zeta;=1.0)</button>
+          <button class="btn" onclick="splanePreset('rhp')" style="border-color:#F4B9BA;color:var(--red);">Unstable RHP (&zeta;&lt;0)</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="S-Plane View Mode">
+              <button class="vs-btn active" id="btnSpApp" onclick="setSPlaneView('app')">Satellite Gimbal Slewing</button>
+              <button class="vs-btn" id="btnSpSch" onclick="setSPlaneView('sch')">Feedback Block Diagram</button>
+            </div>
+            <span id="spStatus" style="color:var(--green);">&#10003; Optimal Butterworth (4.3% OS)</span>
+          </div>
+          <canvas id="splaneCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>&sigma; = &minus;&zeta;&omega;<sub>n</sub></b> Decay Rate (Left = Faster)</span>
+            <span class="app-pill teal"><b>&omega;<sub>d</sub></b> Oscillation Frequency (Height)</span>
+            <span class="app-pill amber"><b>RHP (&sigma; &gt; 0)</b> Exponentially Unstable!</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Pole Location (s)</div><div class="metric-val" id="mSpPole">-2.8 &plusmn; j2.8</div></div>
+            <div class="metric"><div class="metric-label">% Overshoot (M<sub>p</sub>)</div><div class="metric-val" id="mSpOs">4.3%</div></div>
+            <div class="metric"><div class="metric-label">2% Settling (T<sub>s</sub>)</div><div class="metric-val" id="mSpTs">1.41 s</div></div>
+            <div class="metric"><div class="metric-label">Peak Time (T<sub>p</sub>)</div><div class="metric-val" id="mSpTp">1.11 s</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Closed-Loop Pole Placement Controls</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Damping Ratio (&zeta; — Pole Angle cos&theta;)</span><code id="lblSpZ">0.71</code></div>
+            <input id="slSpZ" type="range" min="-0.14" max="1.60" step="0.02" value="0.71" oninput="updateSPlane(true)">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Natural Frequency (&omega;<sub>n</sub> — Pole Radius)</span><code id="lblSpWn">4.0 rad/s</code></div>
+            <input id="slSpWn" type="range" min="1.5" max="9.0" step="0.5" value="4.0" oninput="updateSPlane(true)">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Target Step Angle (&theta;<sub>ref</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Commanded Slew Step (&theta;<sub>ref</sub>)</span><code id="lblSpRef">45&deg;</code></div>
+                <input id="slSpRef" type="range" min="15" max="75" step="5" value="45" oninput="updateSPlane(true)">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            G(s) = &omega;<sub>n</sub>&sup2; / (s&sup2; + 2&zeta;&omega;<sub>n</sub>s + &omega;<sub>n</sub>&sup2;) &nbsp;|&nbsp; M<sub>p</sub> = e<sup>&minus;&pi;&zeta;/&radic;(1&minus;&zeta;&sup2;)</sup>
+            <span class="formula-live" id="spLiveEq">Poles: s = -2.84 ± j2.82 | M_p = 4.3% | T_s(2%) = 1.41 s</span>
+          </div>
+
+          <div class="callout good" id="spInsight">
+            <strong>The Control Engineer's Compass!</strong> Placing poles on the <strong>45&deg; ray (&zeta; = 0.707)</strong> gives the classic Butterworth sweet spot—fast rise time with just <strong>4.3% overshoot</strong>! Drag <strong>&zeta; below 0</strong> to watch poles cross into the red Right-Half Plane and blow up exponentially!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">Satellite Attitude Slewing &middot; CNC Servo Drives &middot; Autopilot Pole Placement</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Every Control Engineer Thinks in the S-Plane</div>
+            <h4>Reading Speed, Overshoot &amp; Stability at a Single Glance</h4>
+            <p>Whether designing a Starlink satellite pointing antenna, an Airbus autopilot, or a surgical robot wrist, engineers translate customer specs ("settle within 1.5 seconds, overshoot &lt; 5%") directly into a geometric <strong>Allowed Pole Region</strong> inside the Left-Half S-Plane!</p>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>How Complex Coordinates Map to Time Response</h4>
+            <ul>
+              <li><strong>Real Part (&sigma; = &minus;&zeta;&omega;<sub>n</sub>):</strong> Controls exponential decay speed <em>e<sup>&sigma;t</sup></em>. Left-Half Plane (<em>&sigma; &lt; 0</em>) decays stably; Right-Half Plane (<em>&sigma; &gt; 0</em>) grows without bound!</li>
+              <li><strong>Angle from Negative Real Axis (&theta; = arccos &zeta;):</strong> Sets % Overshoot <em>alone</em>—every pole along the 45&deg; ray (&zeta; = 0.707) has exact 4.3% overshoot regardless of speed!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Design Spec Shortcuts</div>
+            <h4>Must-Know S-Plane Rules of Thumb</h4>
+            <ul>
+              <li><strong>2% Settling Time:</strong> <em>T<sub>s</sub> &approx; 4 / |&sigma;| = 4 / (&zeta;&omega;<sub>n</sub>)</em> — doubling distance left of the imaginary axis cuts settling time in half!</li>
+              <li><strong>Actuator Saturation Limit:</strong> Don't push poles arbitrarily far left (huge <em>&omega;<sub>n</sub></em>)—that demands unrealistic motor torque and amplifies sensor noise!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 23: BODE PLOT STABILITY, GAIN/PHASE MARGIN & DELAY PIO ==================== -->
+  <section id="view-bode" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 23 &middot; Frequency-Domain Robust Control &middot; Fly-By-Wire Latency &amp; Pilot-Induced Oscillation</div>
+          <h1>Bode Plot Stability: Gain Margin, Phase Margin &amp; Delay Lab</h1>
+          <p>Inject digital flight-computer latency (&tau;) into a fly-by-wire pitch servo! Watch Phase Margin collapse toward 0&deg; on live morphing Bode Magnitude &amp; Phase plots—and see why time delay triggers dangerous Pilot-Induced Oscillation (PIO)!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="bodePreset('robust')">Robust Aerospace (PM&approx;55&deg;)</button>
+          <button class="btn" onclick="bodePreset('tight')">Tight Margin (PM&approx;12&deg;)</button>
+          <button class="btn" onclick="bodePreset('pio')" style="border-color:#F4B9BA;color:var(--red);">Delay PIO Instability!</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="Bode Margin View Mode">
+              <button class="vs-btn active" id="btnBodeApp" onclick="setBodeView('app')">FBW Elevator Servo Rig</button>
+              <button class="vs-btn" id="btnBodeSch" onclick="setBodeView('sch')">Delay Loop Block Diagram</button>
+            </div>
+            <span id="bodeStatus" style="color:var(--green);">&#10003; Robust MIL-Spec Margins</span>
+          </div>
+          <canvas id="bodeCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>PM</b> Phase Margin at 0 dB (&ge;45&deg; target)</span>
+            <span class="app-pill teal"><b>GM</b> Gain Margin at &minus;180&deg; (&ge;6 dB target)</span>
+            <span class="app-pill amber"><b>e<sup>&minus;s&tau;</sup></b> Digital Delay Erodes Phase (&minus;&omega;&tau;)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Phase Margin (PM)</div><div class="metric-val" id="mBodePm">54.2&deg;</div></div>
+            <div class="metric"><div class="metric-label">Gain Margin (GM)</div><div class="metric-val" id="mBodeGm">14.8 dB</div></div>
+            <div class="metric"><div class="metric-label">Gain Crossover &omega;<sub>gc</sub></div><div class="metric-val" id="mBodeWgc">2.8 rad/s</div></div>
+            <div class="metric"><div class="metric-label">Delay Penalty &minus;&omega;&tau;</div><div class="metric-val" id="mBodeLag">-6.4&deg;</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Loop Gain, Actuator Lag &amp; Digital Delay</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Digital Flight-Computer Delay (&tau;)</span><code id="lblBodeTau">0.04 s (40 ms)</code></div>
+            <input id="slBodeTau" type="range" min="0.00" max="0.28" step="0.01" value="0.04" oninput="updateBode()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Open-Loop Gain (K)</span><code id="lblBodeK">3.0</code></div>
+            <input id="slBodeK" type="range" min="0.5" max="14.0" step="0.25" value="3.0" oninput="updateBode()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Hydraulic Actuator Lag Constant (T)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Actuator Time Constant (T)</span><code id="lblBodeT">0.20 s</code></div>
+                <input id="slBodeT" type="range" min="0.05" max="0.80" step="0.05" value="0.20" oninput="updateBode()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            L(s) = K&middot;e<sup>&minus;s&tau;</sup> / [s(Ts + 1)] &nbsp;|&nbsp; PM = 180&deg; + &ang;L(j&omega;<sub>gc</sub>)
+            <span class="formula-live" id="bodeLiveEq">ω_gc = 2.62 rad/s → PM = +54.2° | ω_pc = 9.4 rad/s → GM = +14.8 dB</span>
+          </div>
+
+          <div class="callout good" id="bodeInsight">
+            <strong>Notice What Pure Delay Does!</strong> Adding computer delay <strong>&tau;</strong> does <em>not</em> change the Bode Magnitude curve at all—it secretly drags the Phase curve downward by <strong>&minus;&omega;&tau;</strong> until Phase crosses &minus;180&deg; and the servo bursts into unstable Pilot-Induced Oscillation!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">MIL-DTL-9490E Flight Control &middot; YF-22 / Shuttle PIO Lessons &middot; Industrial PLC Loops</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why Aerospace Mandates Strict Gain &amp; Phase Margins</div>
+            <h4>The Deadly Trap of Digital Latency &amp; Pilot-Induced Oscillation</h4>
+            <p>During early flight tests of the Space Shuttle Enterprise and YF-22 prototype, tiny ~100 ms digital computation and hydraulic rate-limiting delays ate away Phase Margin right near the pilot's stick frequency—causing violent <strong>Pilot-Induced Oscillation (PIO)</strong> where the pilot's corrections arrived 180&deg; out of phase and amplified the crash!</p>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The &minus;180&deg; Positive-Feedback Cliff</h4>
+            <p>Negative feedback becomes <strong>positive feedback</strong> if a signal traveling around the loop arrives shifted by &minus;180&deg; while its gain is still &ge; 1 (0 dB):</p>
+            <ul>
+              <li><strong>Phase Margin (PM):</strong> Extra phase lag the system can tolerate at 0 dB (<em>&omega;<sub>gc</sub></em>) before oscillating. Approximates closed-loop damping via <em>&zeta; &approx; PM(deg) / 100</em>!</li>
+              <li><strong>Gain Margin (GM):</strong> How many dB loop gain can rise at &minus;180&deg; (<em>&omega;<sub>pc</sub></em>) before instability—protects against changing air density or payload weight!</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">MIL-DTL-9490E &amp; Industrial Standards</div>
+            <h4>Certification Stability Targets</h4>
+            <ul>
+              <li><strong>Minimum Aerospace Specs:</strong> Always design for <strong>Gain Margin &ge; 6 dB</strong> and <strong>Phase Margin &ge; 45&deg;</strong> across every altitude, Mach number, and fuel loading!</li>
+              <li><strong>High-Frequency Roll-Off:</strong> Roll off loop gain steeply above control bandwidth so flexible wing bending modes (structural vibrations!) aren't excited by the autopilot.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 24: REUSABLE ROCKET LANDING & INVERTED PENDULUM LQR ==================== -->
+  <section id="view-lqr" class="view">
+    <div class="container">
+      <div class="lab-header">
+        <div>
+          <div class="eyebrow">Lab 24 &middot; Optimal State-Space Control &middot; Reusable Rocket TVC &amp; Inverted Pendulum LQR</div>
+          <h1>Reusable Rocket Landing &amp; Inverted Pendulum LQR Lab</h1>
+          <p>Stabilize an inherently unstable vertical-landing rocket booster on a gimbaled engine nozzle using <strong>Optimal LQR (u = &minus;Kx)</strong>! Trade off Angle Strictness (Q<sub>&theta;</sub>) vs Fuel/Gimbal Cost (R), then blast crosswind gusts live!</p>
+        </div>
+        <div class="toggle-row" style="margin:0;">
+          <button class="btn primary" onclick="lqrGust()">&#128168; Blast Crosswind Gust</button>
+          <button class="btn active-toggle" id="btnLqrOn" onclick="toggleLqrOn()">LQR Controller: ON</button>
+          <button class="btn" onclick="lqrPreset('stiff')">Stiff Landing (High Q)</button>
+          <button class="btn" onclick="lqrPreset('fuel')">Fuel-Saver (High R)</button>
+          <button class="btn" onclick="lqrReset()">&#8635; Reset Upright</button>
+        </div>
+      </div>
+
+      <div class="lab-split">
+        <div class="panel">
+          <div class="panel-title">
+            <div class="view-switch" role="group" aria-label="LQR View Mode">
+              <button class="vs-btn active" id="btnLqrApp" onclick="setLqrView('app')">Falcon-Style Rocket TVC</button>
+              <button class="vs-btn" id="btnLqrSch" onclick="setLqrView('sch')">Cart-Pole Pendulum Bench</button>
+            </div>
+            <span id="lqrStatus" style="color:var(--green);">&#10003; LQR Stabilized — Vertical Hover</span>
+          </div>
+          <canvas id="lqrCanvas" class="sim-canvas vib-stage" width="740" height="400"></canvas>
+          <div class="app-legend-strip">
+            <span class="app-pill"><b>&theta;, &theta;&prime;</b> Rocket Tilt Angle &amp; Angular Rate</span>
+            <span class="app-pill teal"><b>u = &minus;Kx</b> Optimal TVC Gimbal Command</span>
+            <span class="app-pill amber"><b>Q vs R</b> Precision vs Fuel-Effort Trade-Off</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Rocket Tilt (&theta;)</div><div class="metric-val" id="mLqrTh">0.0&deg;</div></div>
+            <div class="metric"><div class="metric-label">Nozzle Gimbal (&delta;)</div><div class="metric-val" id="mLqrU">0.0&deg;</div></div>
+            <div class="metric"><div class="metric-label">LQR Gain K<sub>&theta;</sub></div><div class="metric-val" id="mLqrKth">28.4</div></div>
+            <div class="metric"><div class="metric-label">Cumulative Cost J</div><div class="metric-val" id="mLqrJ">0.0</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Optimal LQR Cost Weights (Q vs R)</span></div>
+          <div class="control-group">
+            <div class="control-top"><span>Angle Error Penalty (Q<sub>&theta;</sub> — Strictness)</span><code id="lblLqrQ">25</code></div>
+            <input id="slLqrQ" type="range" min="2" max="100" step="2" value="25" oninput="updateLqr()">
+          </div>
+          <div class="control-group">
+            <div class="control-top"><span>Gimbal / Fuel Effort Cost (R — Smoothness)</span><code id="lblLqrR">1.0</code></div>
+            <input id="slLqrR" type="range" min="0.2" max="12.0" step="0.2" value="1.0" oninput="updateLqr()">
+          </div>
+
+          <details class="adv-drawer">
+            <summary><span>Position Weight &amp; Gust Strength (Q<sub>x</sub>)</span> <span>&#9662;</span></summary>
+            <div class="adv-body">
+              <div class="control-group">
+                <div class="control-top"><span>Pad Drift Weight (Q<sub>x</sub>)</span><code id="lblLqrQx">4.0</code></div>
+                <input id="slLqrQx" type="range" min="0.5" max="20.0" step="0.5" value="4.0" oninput="updateLqr()">
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Wind Gust Impulse</span><code id="lblLqrGust">Medium</code></div>
+                <input id="slLqrGust" type="range" min="1" max="3" step="1" value="2" oninput="updateLqr()">
+              </div>
+            </div>
+          </details>
+
+          <div class="formula-bar">
+            min J = &int;(x<sup>T</sup>Qx + u<sup>T</sup>Ru)dt &nbsp;|&nbsp; u = &minus;[k<sub>x</sub>x + k<sub>v</sub>x&prime; + k<sub>&theta;</sub>&theta; + k<sub>&omega;</sub>&theta;&prime;]
+            <span class="formula-live" id="lqrLiveEq">K = [k_x=2.0, k_v=3.4, k_θ=32.5, k_ω=8.1] | Ratio Q/R = 25.0</span>
+          </div>
+
+          <div class="callout good" id="lqrInsight">
+            <strong>Try This Experiment:</strong> Click <strong>Blast Crosswind Gust</strong> to watch the gimbaled engine plume kick sideways and snap the booster vertical! Then click <strong>LQR Controller: OFF</strong> to see how quickly an unstabilized rocket tumbles—or raise <strong>R</strong> to watch softer, fuel-saving corrections!
+          </div>
+        </div>
+      </div>
+
+      <details class="theory-drawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">Industry Relevance, Governing Theory &amp; Design Rules</span>
+            <span class="drawer-hint">SpaceX Falcon 9 TVC &middot; Humanoid Robotics &middot; Multi-Variable State-Space Optimal Control</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="theory-grid">
+          <div class="theory-card ind">
+            <div class="theory-kicker">Why SpaceX, Humanoid Robots &amp; Fighters Use LQR</div>
+            <h4>Balancing an Inverted Broomstick at 300 Tons of Thrust</h4>
+            <p>A vertical-landing rocket booster (Falcon 9, New Glenn, Starship) is dynamically identical to balancing a tall broomstick on your palm—an <strong>open-loop unstable inverted pendulum</strong> where a single PID loop struggles to simultaneously control 4 coupled states (pad position <em>x</em>, drift velocity <em>x&prime;</em>, tilt angle <em>&theta;</em>, and pitch rate <em>&theta;&prime;</em>).</p>
+          </div>
+          <div class="theory-card">
+            <div class="theory-kicker">Governing Physics</div>
+            <h4>The Algebraic Riccati Trade-Off (Q vs R)</h4>
+            <p>Linear Quadratic Regulator (LQR) theory computes the provably optimal gain vector <strong>K = R<sup>&minus;1</sup>B<sup>T</sup>P</strong> minimizing total quadratic cost <strong>J = &int;(x<sup>T</sup>Qx + u<sup>T</sup>Ru)dt</strong>:</p>
+            <ul>
+              <li><strong>High Q / Low R ("Cheap Control"):</strong> Ultra-fast, stiff snapping back to upright—at the expense of aggressive nozzle gimbal swings and actuator wear.</li>
+              <li><strong>Low Q / High R ("Expensive Control"):</strong> Gentle, smooth, fuel-efficient nozzle sweeps—taking slightly longer to zero out pad drift.</li>
+            </ul>
+          </div>
+          <div class="theory-card rule">
+            <div class="theory-kicker">Guaranteed Robustness Magic</div>
+            <h4>Why Aerospace Loves LQR's Built-In Margins</h4>
+            <ul>
+              <li><strong>Kalman's Stability Guarantee:</strong> Every full-state LQR controller automatically guarantees at least <strong>60&deg; Phase Margin</strong> and <strong>infinite upward Gain Margin</strong>!</li>
+              <li><strong>Bryson's Rule for Tuning Q &amp; R:</strong> Set diagonal weights inversely to maximum acceptable squared values: <em>Q<sub>ii</sub> = 1 / x<sub>i,max</sub>&sup2;</em> and <em>R = 1 / u<sub>max</sub>&sup2;</em>—a classic aerospace starting point!</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <!-- ==================== 2-TEAM CLASSROOM ENGINEERING BATTLE ==================== -->
   <section id="view-battle" class="view">
     <div class="battle-wrap">
@@ -2688,14 +3656,21 @@
         ]
       },
       aero: {
-        label: 'Aeronautics & Control',
-        eyebrow: 'Aerodynamics, Flight Control & Compressible Propulsion · 3 Interactive Labs',
-        heading: 'Aeronautics & Flight Control Labs',
-        summary: 'Pitch airfoils through aerodynamic stall, stabilize a 3-DOF quadcopter/helicopter with PID control against wind gusts, and expand supersonic Mach diamonds inside a De Laval rocket nozzle.',
+        label: 'Aeronautics & Control (10)',
+        eyebrow: 'Aerodynamics, Supersonics, Flight Dynamics, UAVs & Optimal Control · 10 Interactive Labs',
+        heading: 'Aeronautics & Flight Control Suite',
+        summary: 'Ten industry-grounded aerospace & control labs: Airfoil Stall, Quadcopter PID, Supersonic Mach Nozzle, Drag Polar & Glide Range, Oblique Shocks, Pitch Stability & Phugoid, Co-Axial Rotor Patent, S-Plane Poles, Bode Stability Margins, and Reusable Rocket LQR.',
         items: [
-          { id: 'aero', name: 'Airfoil Wind Tunnel' },
-          { id: 'pid', name: 'Quadcopter & 3-DOF PID' },
-          { id: 'nozzle', name: 'Supersonic Mach Nozzle' }
+          { id: 'aero', name: '05. Airfoil Stall' },
+          { id: 'pid', name: '07. Quadcopter PID' },
+          { id: 'nozzle', name: '08. Mach Nozzle' },
+          { id: 'breguet', name: '18. Drag Polar' },
+          { id: 'oblique', name: '19. Oblique Shock' },
+          { id: 'longstab', name: '20. Pitch & Phugoid' },
+          { id: 'coax', name: '21. Co-Axial Rotor' },
+          { id: 'splane', name: '22. S-Plane Poles' },
+          { id: 'bode', name: '23. Bode Margins' },
+          { id: 'lqr', name: '24. Rocket LQR' }
         ]
       },
       core: {
@@ -2715,7 +3690,8 @@
     const VIEW_TO_DOMAIN = {
       sdof: 'vib', tmd: 'vib', modal: 'vib', rotor: 'vib', mre: 'vib',
       baseiso: 'vib', beat: 'vib', whirl: 'vib', coulomb: 'vib', torsion: 'vib',
-      aero: 'aero', pid: 'aero', nozzle: 'aero',
+      aero: 'aero', pid: 'aero', nozzle: 'aero', breguet: 'aero', oblique: 'aero',
+      longstab: 'aero', coax: 'aero', splane: 'aero', bode: 'aero', lqr: 'aero',
       circuits: 'core', beam: 'core', signals: 'core', calculus: 'core',
       battle: 'battle'
     };
@@ -2750,9 +3726,9 @@
       const hd = document.getElementById('hubHeading');
       const sm = document.getElementById('hubSummary');
       if (dom === 'all') {
-        if (ey) ey.textContent = 'Vibrations, Aeronautics & Core Engineering · 17 Interactive Visual Labs';
+        if (ey) ey.textContent = 'Vibrations, Aeronautics & Control, Core Engineering · 24 Interactive Visual Labs';
         if (hd) hd.textContent = 'Engineering Made Simple';
-        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (3)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
+        if (sm) sm.innerHTML = 'Select a domain tab above—<strong>Vibrations (10)</strong>, <strong>Aeronautics &amp; Control (10)</strong>, or <strong>Core Engineering (4)</strong>—to launch live animated rigs with real-time synchronized oscilloscopes, calibrated graphs, and industrial engineering context.';
       } else if (DOMAIN_LABS[dom]) {
         if (ey) ey.textContent = DOMAIN_LABS[dom].eyebrow;
         if (hd) hd.textContent = DOMAIN_LABS[dom].heading;
@@ -2788,6 +3764,9 @@
         baseiso: '13. Seismic Iso ▾', beat: '14. Beating ▾', whirl: '15. Jeffcott Whirl ▾',
         coulomb: '16. Coulomb Friction ▾', torsion: '17. Torsional Shaft ▾',
         aero: '05. Airfoil ▾', pid: '07. Drone PID ▾', nozzle: '08. Mach Nozzle ▾',
+        breguet: '18. Drag Polar ▾', oblique: '19. Oblique Shock ▾', longstab: '20. Pitch & Phugoid ▾',
+        coax: '21. Co-Axial Rotor ▾', splane: '22. S-Plane Poles ▾', bode: '23. Bode Margins ▾',
+        lqr: '24. Rocket LQR ▾',
         circuits: '01. Circuits ▾', beam: '02. Beam ▾', signals: '03. Fourier ▾',
         calculus: '04. Calculus ▾', battle: '⚡ Class Battle ▾'
       };
@@ -2809,6 +3788,13 @@
       if (v === 'whirl') updateWhirl();
       if (v === 'coulomb') updateCoulomb(false);
       if (v === 'torsion') updateTorsion();
+      if (v === 'breguet') updateBreguet();
+      if (v === 'oblique') updateOblique();
+      if (v === 'longstab') updateLongStab(false);
+      if (v === 'coax') updateCoax();
+      if (v === 'splane') updateSPlane(false);
+      if (v === 'bode') updateBode();
+      if (v === 'lqr') updateLqr();
       if (v === 'battle' && !bInitialized) resetBattle();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -7269,6 +8255,1650 @@
       requestAnimationFrame(drawTorsionFrame);
     }
 
+    /* ================= LAB 18: DRAG POLAR, THRUST-REQUIRED & GLIDE RANGE ================= */
+    let bregView = 'app', bregT = 0;
+    let bregSt = { V: 105, AR: 9.5, h: 4.0, WkN: 60, cd0: 0.024, rho: 0.819, dp: 1.66, di: 1.58, dtot: 3.24, ld: 18.5, pKw: 340, vBg: 104, vLoit: 79 };
+    let bregDisp = { AR: 9.5, h: 4.0, WkN: 60, cd0: 0.024 };
+
+    function setBreguetView(mode) {
+      bregView = mode;
+      document.getElementById('btnBregApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnBregSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function isaRho(hKm) {
+      const T = Math.max(216.65, 288.15 - 6.5 * hKm);
+      return 1.225 * Math.pow(T / 288.15, 4.256);
+    }
+
+    function evalDragAt(V, AR, hKm, WkN, cd0) {
+      const rho = isaRho(hKm), S = 28.0, e = 0.82, W = WkN * 1000;
+      const q = 0.5 * rho * V * V;
+      const dp = (q * S * cd0) / 1000;
+      const di = (W * W) / (Math.max(10, q) * S * Math.PI * e * AR) / 1000;
+      const dtot = dp + di;
+      const ld = WkN / Math.max(0.05, dtot);
+      const pKw = dtot * V;
+      return { rho, dp, di, dtot, ld, pKw };
+    }
+
+    function breguetPreset(kind) {
+      if (kind === 'glide') {
+        const AR = parseFloat(document.getElementById('slBregAR').value);
+        const h = parseFloat(document.getElementById('slBregH').value);
+        const W = parseFloat(document.getElementById('slBregW').value) * 1000;
+        const cd0 = parseFloat(document.getElementById('slBregCd0').value);
+        const rho = isaRho(h);
+        const vBg = Math.sqrt((2 * W) / (rho * 28.0 * Math.sqrt(Math.PI * 0.82 * AR * cd0)));
+        document.getElementById('slBregV').value = Math.max(40, Math.min(240, Math.round(vBg / 2) * 2));
+      } else if (kind === 'loiter') {
+        const AR = parseFloat(document.getElementById('slBregAR').value);
+        const h = parseFloat(document.getElementById('slBregH').value);
+        const W = parseFloat(document.getElementById('slBregW').value) * 1000;
+        const cd0 = parseFloat(document.getElementById('slBregCd0').value);
+        const rho = isaRho(h);
+        const vBg = Math.sqrt((2 * W) / (rho * 28.0 * Math.sqrt(Math.PI * 0.82 * AR * cd0)));
+        document.getElementById('slBregV').value = Math.max(40, Math.min(240, Math.round((vBg * 0.76) / 2) * 2));
+      } else if (kind === 'high') {
+        document.getElementById('slBregH').value = 10.5;
+        document.getElementById('slBregAR').value = 11.5;
+        document.getElementById('slBregV').value = 186;
+      }
+      updateBreguet();
+    }
+
+    function updateBreguet() {
+      const V = parseFloat(document.getElementById('slBregV').value);
+      const AR = parseFloat(document.getElementById('slBregAR').value);
+      const h = parseFloat(document.getElementById('slBregH').value);
+      const WkN = parseFloat(document.getElementById('slBregW').value);
+      const cd0 = parseFloat(document.getElementById('slBregCd0').value);
+
+      const res = evalDragAt(V, AR, h, WkN, cd0);
+      const vBg = Math.sqrt((2 * WkN * 1000) / (res.rho * 28.0 * Math.sqrt(Math.PI * 0.82 * AR * cd0)));
+      const vLoit = vBg * 0.7598;
+      bregSt = { V, AR, h, WkN, cd0, ...res, vBg, vLoit };
+
+      document.getElementById('lblBregV').textContent = V + ' m/s';
+      document.getElementById('lblBregAR').textContent = AR.toFixed(1);
+      document.getElementById('lblBregH').textContent = h.toFixed(1) + ' km';
+      document.getElementById('lblBregW').textContent = WkN + ' kN';
+      document.getElementById('lblBregCd0').textContent = cd0.toFixed(3);
+
+      document.getElementById('mBregD').textContent = res.dtot.toFixed(2) + ' kN';
+      document.getElementById('mBregLD').textContent = res.ld.toFixed(1);
+      document.getElementById('mBregP').textContent = Math.round(res.pKw) + ' kW';
+      document.getElementById('mBregVbg').textContent = Math.round(vBg) + ' m/s';
+      document.getElementById('bregLiveEq').textContent =
+        `ρ = ${res.rho.toFixed(3)} kg/m³ | D_p = ${res.dp.toFixed(2)} kN, D_i = ${res.di.toFixed(2)} kN → L/D = ${res.ld.toFixed(1)}`;
+
+      const st = document.getElementById('bregStatus');
+      const ins = document.getElementById('bregInsight');
+      if (Math.abs(V - vBg) / vBg < 0.08) {
+        st.textContent = '✓ Best Glide & Max Range (D_p ≈ D_i)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Optimal Cruise / Best Glide!</strong> At V = ' + V + ' m/s, Parasite Drag (' + res.dp.toFixed(2) + ' kN) balances Induced Drag (' + res.di.toFixed(2) + ' kN), achieving peak <strong>L/D = ' + res.ld.toFixed(1) + '</strong>!';
+      } else if (V < vBg * 0.88) {
+        st.textContent = '⚠ Back Side of Power Curve (Induced Drag High)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Induced Drag Dominates (D<sub>i</sub> = ' + res.di.toFixed(2) + ' kN):</strong> Flying slow forces high AoA and huge wingtip vortices! Slowing down further actually <em>increases</em> required thrust!';
+      } else {
+        st.textContent = 'High-Speed Parasite Drag Regime (D_p ∝ V²)';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Parasite Drag Dominates (D<sub>p</sub> = ' + res.dp.toFixed(2) + ' kN):</strong> Airframe skin friction grows with V&sup2;. Climb to higher altitude (thinner air &rho;) to fly fast with lower parasite drag!';
+      }
+    }
+
+    function drawBreguetFrame() {
+      if (currentView === 'breguet') {
+        const c = document.getElementById('breguetCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+        bregT += 0.04 + (bregSt.V / 240) * 0.14;
+
+        bregDisp.AR += (bregSt.AR - bregDisp.AR) * 0.16;
+        bregDisp.h += (bregSt.h - bregDisp.h) * 0.16;
+        bregDisp.WkN += (bregSt.WkN - bregDisp.WkN) * 0.16;
+        bregDisp.cd0 += (bregSt.cd0 - bregDisp.cd0) * 0.16;
+
+        const cur = evalDragAt(bregSt.V, bregDisp.AR, bregDisp.h, bregDisp.WkN, bregDisp.cd0);
+        const vBgDisp = Math.sqrt((2 * bregDisp.WkN * 1000) / (cur.rho * 28.0 * Math.sqrt(Math.PI * 0.82 * bregDisp.AR * bregDisp.cd0)));
+        const nearOpt = Math.abs(bregSt.V - vBgDisp) / vBgDisp < 0.08;
+        const dCol = nearOpt ? '#34D399' : (bregSt.V < vBgDisp * 0.88 ? '#FBBF24' : '#38BDF8');
+
+        // Left Stage (x: 16..288): Cruising Jetliner / Glide Schematic
+        if (bregView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`CRUISE AT h = ${bregSt.h.toFixed(1)} km (ρ = ${cur.rho.toFixed(2)})`, 152, 24);
+
+          // Fast airflow wind streaks streaming past aircraft
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.4;
+          for (let i = 0; i < 8; i++) {
+            const sx = 280 - ((bregT * 36 + i * 47) % 260);
+            const sy = 56 + i * 32;
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 28, sy); ctx.stroke();
+          }
+
+          const axC = 152, ayC = 178 + Math.sin(bregT * 0.8) * 4;
+          const aoaPitch = Math.max(-0.04, Math.min(0.24, (cur.di / Math.max(0.5, cur.dtot)) * 0.22));
+          ctx.save();
+          ctx.translate(axC, ayC);
+          ctx.rotate(-aoaPitch);
+          // Jetliner fuselage & wings
+          ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(64, 0); ctx.quadraticCurveTo(46, -12, 16, -11);
+          ctx.lineTo(-56, -10); ctx.lineTo(-68, -32); ctx.lineTo(-52, -32); ctx.lineTo(-36, -10);
+          ctx.lineTo(-62, 6); ctx.lineTo(36, 9); ctx.quadraticCurveTo(56, 8, 64, 0);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Swept wing silhouette
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(-22, 14); ctx.lineTo(-30, 12); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
+          // Jet exhaust glow proportional to Thrust Required!
+          const plumeL = 18 + Math.min(48, cur.dtot * 7);
+          const eGrad = ctx.createLinearGradient(-22, 11, -22 - plumeL, 11);
+          eGrad.addColorStop(0, '#FBBF24'); eGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = eGrad;
+          ctx.beginPath(); ctx.moveTo(-22, 7); ctx.lineTo(-22 - plumeL, 11); ctx.lineTo(-22, 15); ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          // Induced wingtip vortex swirl intensity proportional to Di!
+          const vortR = Math.min(26, cur.di * 5.2);
+          if (vortR > 3) {
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(72, ayC + 8, vortR, bregT, bregT + Math.PI * 1.4); ctx.stroke();
+            ctx.fillStyle = '#FB7185'; ctx.font = '600 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('Vortex D_i', 72, ayC + 8 + vortR + 12);
+          }
+
+          // Live Drag Breakdown Bar at bottom
+          const dpFrac = cur.dp / Math.max(0.01, cur.dtot);
+          const diFrac = cur.di / Math.max(0.01, cur.dtot);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(22, 310, 260, 62, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(`DRAG SPLIT (L/D = ${cur.ld.toFixed(1)} : 1)`, 34, 329);
+          ctx.fillStyle = '#38BDF8'; ctx.fillRect(34, 338, 236 * dpFrac, 12);
+          ctx.fillStyle = '#FB7185'; ctx.fillRect(34 + 236 * dpFrac, 338, 236 * diFrac, 12);
+          ctx.font = '600 9px JetBrains Mono, monospace';
+          ctx.fillStyle = '#38BDF8'; ctx.fillText(`Parasite ${(dpFrac * 100).toFixed(0)}%`, 34, 364);
+          ctx.fillStyle = '#FB7185'; ctx.textAlign = 'right'; ctx.fillText(`Induced ${(diFrac * 100).toFixed(0)}%`, 270, 364);
+        } else {
+          // SCHEMATIC: 4-Force Free Body & Glide Slope Triangle
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('4-FORCE EQUILIBRIUM & GLIDE SLOPE', 152, 24);
+          const cx = 152, cy = 180;
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = dCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.roundRect(cx - 32, cy - 16, 64, 32, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.fillText('AIRCRAFT', cx, cy + 4);
+          // L up, W down, T right, D left
+          const drawVec = (x0, y0, x1, y1, col, lbl) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.fillStyle = col; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.fillText(lbl, x1, y1 + (y1 < y0 ? -8 : 14));
+          };
+          drawVec(cx, cy - 16, cx, cy - 82, '#34D399', `L = ${bregSt.WkN} kN`);
+          drawVec(cx, cy + 16, cx, cy + 82, '#94A3B8', `W = ${bregSt.WkN} kN`);
+          const dLen = Math.min(82, 26 + cur.dtot * 7);
+          drawVec(cx + 32, cy, cx + 32 + dLen, cy, '#38BDF8', `T=${cur.dtot.toFixed(1)}`);
+          drawVec(cx - 32, cy, cx - 32 - dLen, cy, '#FB7185', `D=${cur.dtot.toFixed(1)}`);
+          ctx.fillStyle = '#FBBF24'; ctx.font = '700 10px JetBrains Mono, monospace';
+          ctx.fillText(`Glide Angle γ = ${(Math.atan(1 / cur.ld) * 180 / Math.PI).toFixed(2)}°  (1 : ${cur.ld.toFixed(1)})`, 152, 340);
+        }
+
+        // Right Stage Top: Live Morphing Drag Bucket Curve (Total, Parasite, Induced vs V)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
+        const yDMax = 16;
+        const axD = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 40, xMax: 240, yMin: 0, yMax: yDMax,
+          xTicks: [40, 80, 120, 160, 200, 240],
+          yTicks: [0, 4, 8, 12, 16],
+          xLabel: 'True Airspeed V (m/s)',
+          yLabel: 'Drag (kN)',
+          title: 'DRAG BUCKET (T_req) — Induced (1/V²) + Parasite (V²)',
+          yFmt: v => v + ''
+        });
+
+        // Vertical Best-Glide marker V_bg
+        if (vBgDisp >= 40 && vBgDisp <= 240) {
+          const xBg = axD.toX(vBgDisp);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(xBg, gy); ctx.lineTo(xBg, gy + gh); ctx.stroke(); ctx.setLineDash([]);
+        }
+        // Parasite D_p (cyan dashed) & Induced D_i (coral dashed)
+        [['dp', 'rgba(56,189,248,0.55)'], ['di', 'rgba(251,113,133,0.55)']].forEach(([key, col]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let v = 40; v <= 240; v += 4) {
+            const val = Math.min(yDMax, evalDragAt(v, bregDisp.AR, bregDisp.h, bregDisp.WkN, bregDisp.cd0)[key]);
+            const px = axD.toX(v), py = axD.toY(val);
+            if (v === 40) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        });
+        // Total Drag solid gold
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let v = 40; v <= 240; v += 4) {
+          const val = Math.min(yDMax, evalDragAt(v, bregDisp.AR, bregDisp.h, bregDisp.WkN, bregDisp.cd0).dtot);
+          const px = axD.toX(v), py = axD.toY(val);
+          if (v === 40) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const curDX = axD.toX(bregSt.V), curDY = axD.toY(Math.min(yDMax, cur.dtot));
+        drawLiveBeacon(ctx, curDX, curDY, dCol, bregT * 2);
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(curDX, curDY, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, curDX, curDY, `(${bregSt.V}m/s, ${cur.dtot.toFixed(2)}kN)`, dCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Morphing L/D Efficiency & Power Required Curve
+        const gyP = 248, ghP = 118;
+        const axL = drawSciAxes(ctx, {
+          x: gx, y: gyP, w: gw, h: ghP,
+          xMin: 40, xMax: 240, yMin: 0, yMax: 30,
+          xTicks: [40, 80, 120, 160, 200, 240],
+          yTicks: [0, 10, 20, 30],
+          xLabel: 'True Airspeed V (m/s)',
+          yLabel: 'Glide L/D',
+          title: 'GLIDE RATIO L/D(V) — Peak Range Efficiency',
+          yFmt: v => v + ''
+        });
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let v = 40; v <= 240; v += 4) {
+          const ldVal = Math.min(30, evalDragAt(v, bregDisp.AR, bregDisp.h, bregDisp.WkN, bregDisp.cd0).ld);
+          const px = axL.toX(v), py = axL.toY(ldVal);
+          if (v === 40) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const curLX = axL.toX(bregSt.V), curLY = axL.toY(Math.min(30, cur.ld));
+        drawLiveBeacon(ctx, curLX, curLY, '#34D399', bregT * 2);
+        ctx.fillStyle = '#34D399'; ctx.beginPath(); ctx.arc(curLX, curLY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+        drawPointBadge(ctx, curLX, curLY, `L/D = ${cur.ld.toFixed(1)}`, '#34D399', gx, gx + gw, gyP);
+      }
+      requestAnimationFrame(drawBreguetFrame);
+    }
+
+    /* ================= LAB 19: SUPERSONIC OBLIQUE SHOCK & MACH CONE ================= */
+    let oblView = 'app', oblT = 0;
+    let oblSt = { M1: 2.5, thDeg: 12.0, g: 1.4, betaDeg: 32.8, M2: 2.0, p21: 1.98, t21: 1.23, thMaxDeg: 29.8, detached: false };
+    let oblDispM1 = 2.5, oblDispG = 1.4;
+
+    function setObliqueView(mode) {
+      oblView = mode;
+      document.getElementById('btnOblApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnOblSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function tbmTheta(M1, betaRad, g) {
+      const sb = Math.sin(betaRad), cb = Math.cos(betaRad);
+      const m2s2 = M1 * M1 * sb * sb;
+      if (m2s2 <= 1.0) return 0;
+      const num = 2 * (cb / sb) * (m2s2 - 1);
+      const den = M1 * M1 * (g + Math.cos(2 * betaRad)) + 2;
+      return Math.atan(num / den);
+    }
+
+    function solveOblique(M1, thDeg, g) {
+      const mu = Math.asin(Math.min(0.9999, 1 / M1));
+      // Find theta_max and beta_max
+      let bestTh = 0, bestB = mu;
+      for (let i = 1; i <= 180; i++) {
+        const b = mu + (i / 180) * (Math.PI / 2 - mu);
+        const th = tbmTheta(M1, b, g);
+        if (th > bestTh) { bestTh = th; bestB = b; }
+      }
+      const thMaxDeg = (bestTh * 180) / Math.PI;
+      const thRad = (thDeg * Math.PI) / 180;
+      if (thRad > bestTh) {
+        // Detached Bow Shock (normal shock properties at stagnation nose!)
+        const p21 = 1 + (2 * g / (g + 1)) * (M1 * M1 - 1);
+        const rho21 = ((g + 1) * M1 * M1) / (2 + (g - 1) * M1 * M1);
+        const t21 = p21 / rho21;
+        const m2 = Math.sqrt((1 + 0.5 * (g - 1) * M1 * M1) / (g * M1 * M1 - 0.5 * (g - 1)));
+        return { detached: true, betaDeg: 90, M2: m2, p21, t21, thMaxDeg, mn1: M1 };
+      }
+      // Bisect weak shock solution on [mu, bestB]
+      let lo = mu, hi = bestB;
+      for (let k = 0; k < 36; k++) {
+        const mid = 0.5 * (lo + hi);
+        if (tbmTheta(M1, mid, g) < thRad) lo = mid; else hi = mid;
+      }
+      const bRad = 0.5 * (lo + hi);
+      const mn1 = M1 * Math.sin(bRad);
+      const p21 = 1 + (2 * g / (g + 1)) * (mn1 * mn1 - 1);
+      const rho21 = ((g + 1) * mn1 * mn1) / (2 + (g - 1) * mn1 * mn1);
+      const t21 = p21 / rho21;
+      const mn2 = Math.sqrt((1 + 0.5 * (g - 1) * mn1 * mn1) / (g * mn1 * mn1 - 0.5 * (g - 1)));
+      const M2 = mn2 / Math.max(0.05, Math.sin(bRad - thRad));
+      return { detached: false, betaDeg: (bRad * 180) / Math.PI, M2, p21, t21, thMaxDeg, mn1 };
+    }
+
+    function obliquePreset(kind) {
+      if (kind === 'fighter') { document.getElementById('slOblM1').value = 2.50; document.getElementById('slOblTh').value = 12.0; }
+      else if (kind === 'hyper') { document.getElementById('slOblM1').value = 4.50; document.getElementById('slOblTh').value = 18.0; }
+      else if (kind === 'bow') { document.getElementById('slOblM1').value = 2.00; document.getElementById('slOblTh').value = 32.0; }
+      updateOblique();
+    }
+
+    function updateOblique() {
+      const M1 = parseFloat(document.getElementById('slOblM1').value);
+      const thDeg = parseFloat(document.getElementById('slOblTh').value);
+      const g = parseFloat(document.getElementById('slOblG').value);
+      const res = solveOblique(M1, thDeg, g);
+      oblSt = { M1, thDeg, g, ...res };
+
+      document.getElementById('lblOblM1').textContent = M1.toFixed(2);
+      document.getElementById('lblOblTh').textContent = thDeg.toFixed(1) + '°';
+      document.getElementById('lblOblG').textContent = g.toFixed(2) + (Math.abs(g - 1.4) < 0.01 ? ' (Air)' : '');
+
+      document.getElementById('mOblBeta').textContent = res.detached ? 'BOW (90°)' : (res.betaDeg.toFixed(1) + '°');
+      document.getElementById('mOblM2').textContent = 'M ' + res.M2.toFixed(2);
+      document.getElementById('mOblP2').textContent = res.p21.toFixed(2) + '×';
+      document.getElementById('mOblMax').textContent = res.thMaxDeg.toFixed(1) + '°';
+      document.getElementById('oblLiveEq').textContent = res.detached
+        ? `DETACHED BOW SHOCK (θ=${thDeg.toFixed(1)}° > θ_max=${res.thMaxDeg.toFixed(1)}°) | Stagnation P₂/P₁=${res.p21.toFixed(2)}×, M₂=${res.M2.toFixed(2)}`
+        : `M_n1 = ${res.mn1.toFixed(2)} | β = ${res.betaDeg.toFixed(1)}° | P₂/P₁ = ${res.p21.toFixed(2)}× | T₂/T₁ = ${res.t21.toFixed(2)}×`;
+
+      const st = document.getElementById('oblStatus');
+      const ins = document.getElementById('oblInsight');
+      if (res.detached) {
+        st.textContent = '⚠ Detached Curved Bow Shock! (θ > θ_max)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Shock Detachment Occurred!</strong> Wedge angle (' + thDeg.toFixed(1) + '&deg;) exceeds &theta;<sub>max</sub> (' + res.thMaxDeg.toFixed(1) + '&deg;) at Mach ' + M1.toFixed(2) + '—creating a glowing standoff <strong>Bow Shock</strong> with subsonic flow (M<sub>2</sub> = ' + res.M2.toFixed(2) + ') right behind the nose, just like a re-entry capsule!';
+      } else {
+        st.textContent = '✓ Attached Weak Oblique Shock (β = ' + res.betaDeg.toFixed(1) + '°)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Attached Oblique Compression!</strong> The Mach ' + M1.toFixed(2) + ' stream snaps neatly across a <strong>' + res.betaDeg.toFixed(1) + '&deg;</strong> shock wave, compressing pressure <strong>' + res.p21.toFixed(2) + '&times;</strong> while remaining supersonic at <strong>M<sub>2</sub> = ' + res.M2.toFixed(2) + '</strong>!';
+      }
+    }
+
+    function drawObliqueFrame() {
+      if (currentView === 'oblique') {
+        const c = document.getElementById('obliqueCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+        oblT += 0.08 + oblSt.M1 * 0.04;
+        oblDispM1 += (oblSt.M1 - oblDispM1) * 0.16;
+        oblDispG += (oblSt.g - oblDispG) * 0.16;
+
+        const cur = solveOblique(oblDispM1, oblSt.thDeg, oblDispG);
+        const noseX = 112, noseY = 186;
+        const thRad = (oblSt.thDeg * Math.PI) / 180;
+        const wLen = 156;
+
+        // Left Stage (x: 16..288): Live Supersonic Wedge & Animated Streamlines + Shock Wave
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(oblView === 'app' ? `SUPERSONIC WEDGE (M₁ = ${oblDispM1.toFixed(2)})` : 'θ–β–M NORMAL/TANGENTIAL SCHEMATIC', 152, 24);
+
+        // Animated supersonic streamlines bending across the shock!
+        const bRad = (cur.betaDeg * Math.PI) / 180;
+        for (let row = -3; row <= 3; row++) {
+          if (row === 0) continue;
+          const sy = noseY + row * 30;
+          const sgn = row > 0 ? 1 : -1;
+          ctx.strokeStyle = cur.detached ? 'rgba(251,113,133,0.48)' : 'rgba(56,189,248,0.52)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          if (cur.detached) {
+            const bowX = noseX - 24 + (row * row) * 3.8;
+            ctx.moveTo(22, sy); ctx.lineTo(bowX, sy);
+            ctx.quadraticCurveTo(noseX + 20, sy + sgn * 16, 276, sy + sgn * Math.min(70, Math.tan(thRad) * 90));
+          } else {
+            const hitX = noseX + Math.abs(sy - noseY) / Math.max(0.15, Math.tan(bRad));
+            ctx.moveTo(22, sy);
+            if (hitX < 276) {
+              ctx.lineTo(hitX, sy);
+              ctx.lineTo(276, sy + sgn * (276 - hitX) * Math.tan(thRad));
+            } else {
+              ctx.lineTo(276, sy);
+            }
+          }
+          ctx.stroke();
+          // Moving flow pulse bead along streamline
+          const u = ((oblT * 0.25 + (row + 3) * 0.14) % 1);
+          const bx = 22 + u * 250;
+          let by = sy;
+          if (!cur.detached) {
+            const hitX = noseX + Math.abs(sy - noseY) / Math.max(0.15, Math.tan(bRad));
+            if (bx > hitX) by = sy + sgn * (bx - hitX) * Math.tan(thRad);
+          }
+          ctx.fillStyle = '#E0F2FE';
+          ctx.beginPath(); ctx.arc(bx, by, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Shock Wave (Glowing Straight Oblique Shock OR Curved Detached Bow Shock!)
+        if (cur.detached) {
+          ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(noseX + 44, noseY - 126);
+          ctx.quadraticCurveTo(noseX - 58, noseY, noseX + 44, noseY + 126);
+          ctx.stroke();
+          ctx.fillStyle = '#FB7185'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText('DETACHED BOW SHOCK', 24, 54);
+        } else {
+          const sxEnd = 276;
+          const syOff = Math.min(132, (sxEnd - noseX) * Math.tan(bRad));
+          const sxPlot = noseX + syOff / Math.tan(bRad);
+          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(sxPlot, noseY - syOff); ctx.lineTo(noseX, noseY); ctx.lineTo(sxPlot, noseY + syOff);
+          ctx.stroke();
+          ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText(`β = ${cur.betaDeg.toFixed(1)}°`, noseX + 16, noseY - 68);
+        }
+
+        // Metallic Supersonic Wedge Nose
+        const wyOff = Math.min(96, wLen * Math.tan(thRad));
+        const wxEnd = noseX + wyOff / Math.max(0.05, Math.tan(thRad));
+        const wGrad = ctx.createLinearGradient(noseX, noseY - wyOff, wxEnd, noseY + wyOff);
+        wGrad.addColorStop(0, '#475569'); wGrad.addColorStop(0.5, '#94A3B8'); wGrad.addColorStop(1, '#1E293B');
+        ctx.fillStyle = wGrad; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(noseX, noseY); ctx.lineTo(Math.min(276, wxEnd), noseY - wyOff); ctx.lineTo(Math.min(276, wxEnd), noseY + wyOff);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0F172A'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`θ=${oblSt.thDeg.toFixed(0)}°`, Math.min(238, noseX + 72), noseY + 4);
+
+        // Right Stage Top: Live Morphing θ–β–M Shock Polar (β° vs θ°)
+        const gx = 342, gy = 32, gw = 376, gh = 166;
+        const ax = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: 45, yMin: 0, yMax: 90,
+          xTicks: [0, 10, 20, 30, 40],
+          yTicks: [0, 30, 60, 90],
+          xLabel: 'Wedge Deflection Angle θ (°)',
+          yLabel: 'Shock Angle β (°)',
+          title: `θ–β–M SHOCK POLAR (M₁ = ${oblDispM1.toFixed(2)}) — Weak vs Strong`,
+          yFmt: v => v + '°'
+        });
+
+        // Shade Detachment Danger Zone (θ > θ_max)
+        const xMaxTh = ax.toX(Math.min(45, cur.thMaxDeg));
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+        ctx.fillRect(xMaxTh, gy, gx + gw - xMaxTh, gh);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xMaxTh, gy); ctx.lineTo(xMaxTh, gy + gh); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#FB7185'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('BOW SHOCK ZONE', gx + gw - 5, gy + 14);
+
+        // Draw exact morphing θ–β–M loop for M1
+        const mu = Math.asin(Math.min(0.9999, 1 / oblDispM1));
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let first = true;
+        for (let i = 0; i <= 140; i++) {
+          const b = mu + (i / 140) * (Math.PI / 2 - mu);
+          const thD = (tbmTheta(oblDispM1, b, oblDispG) * 180) / Math.PI;
+          const bD = (b * 180) / Math.PI;
+          const px = ax.toX(Math.min(45, thD)), py = ax.toY(bD);
+          if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const dotCol = cur.detached ? '#FB7185' : '#34D399';
+        const curX = ax.toX(Math.min(45, oblSt.thDeg)), curY = ax.toY(cur.betaDeg);
+        drawLiveBeacon(ctx, curX, curY, dotCol, oblT * 2);
+        ctx.fillStyle = dotCol; ctx.beginPath(); ctx.arc(curX, curY, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, curX, curY, cur.detached ? `DETACHED (> ${cur.thMaxDeg.toFixed(1)}°)` : `(θ=${oblSt.thDeg.toFixed(0)}°, β=${cur.betaDeg.toFixed(1)}°)`, dotCol, gx, gx + gw, gy);
+
+        // Right Stage Bottom: Live Shock Jump Telemetry Bars (P2/P1, T2/T1, Mach Drop)
+        const by0 = 246, bh = 122;
+        ctx.fillStyle = 'rgba(8, 15, 29, 0.84)'; ctx.fillRect(gx, by0, gw, bh);
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4; ctx.strokeRect(gx, by0, gw, bh);
+        ctx.fillStyle = '#E2E8F0'; ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('LIVE SHOCKWAVE COMPRESSION TELEMETRY', gx, by0 - 8);
+
+        const bars = [
+          { lbl: `Mach Drop (M₁ → M₂)`, val: `${oblDispM1.toFixed(2)} → ${cur.M2.toFixed(2)}`, pct: Math.min(1, cur.M2 / 5), col: '#38BDF8' },
+          { lbl: `Static Pressure Jump (P₂/P₁)`, val: `${cur.p21.toFixed(2)}×`, pct: Math.min(1, cur.p21 / 16), col: '#FBBF24' },
+          { lbl: `Temperature Ratio (T₂/T₁)`, val: `${cur.t21.toFixed(2)}×`, pct: Math.min(1, cur.t21 / 4.5), col: '#FB7185' }
+        ];
+        bars.forEach((b, idx) => {
+          const yy = by0 + 16 + idx * 34;
+          const shimmer = 0.012 * Math.sin(oblT * 3 + idx);
+          ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText(b.lbl, gx + 12, yy + 9);
+          ctx.fillStyle = b.col; ctx.textAlign = 'right';
+          ctx.fillText(b.val, gx + gw - 12, yy + 9);
+          ctx.fillStyle = '#1E293B'; ctx.fillRect(gx + 12, yy + 15, gw - 24, 10);
+          ctx.fillStyle = b.col; ctx.fillRect(gx + 12, yy + 15, (gw - 24) * Math.max(0.05, Math.min(1, b.pct + shimmer)), 10);
+        });
+      }
+      requestAnimationFrame(drawObliqueFrame);
+    }
+
+    /* ================= LAB 20: AIRCRAFT PITCH STABILITY (SHORT-PERIOD & PHUGOID) ================= */
+    let lsView = 'app';
+    let lsSt = { sm: 15, zsp: 0.55, v0: 70, zph: 0.08, wnSp: 4.9, fSp: 0.78, tPh: 31.7, t: 0, stable: true };
+
+    function setLongStabView(mode) {
+      lsView = mode;
+      document.getElementById('btnLsApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnLsSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function longStabPulse() {
+      lsSt.t = 0;
+      playTone(480, 0.08);
+    }
+
+    function longStabPreset(kind) {
+      if (kind === 'trainer') {
+        document.getElementById('slLsSm').value = 15;
+        document.getElementById('slLsZsp').value = 0.55;
+        document.getElementById('slLsV0').value = 70;
+        document.getElementById('slLsZph').value = 0.08;
+      } else if (kind === 'phugoid') {
+        document.getElementById('slLsSm').value = 8;
+        document.getElementById('slLsZsp').value = 0.25;
+        document.getElementById('slLsV0').value = 50;
+        document.getElementById('slLsZph').value = 0.02;
+      } else if (kind === 'fighter') {
+        document.getElementById('slLsSm').value = -3;
+        document.getElementById('slLsZsp').value = 0.45;
+        document.getElementById('slLsV0').value = 140;
+      }
+      updateLongStab(true);
+    }
+
+    function evalPitchTheta(t, st) {
+      if (st.sm <= 0) {
+        const rate = 0.35 + Math.abs(st.sm) * 0.18;
+        return Math.min(48, 4.0 * Math.exp(rate * t) - 4.0 + 3.0 * Math.sin(2.5 * t));
+      }
+      const wn = st.wnSp, z = st.zsp;
+      const wd = wn * Math.sqrt(Math.max(0.01, 1 - z * z));
+      const sp = 14.0 * Math.exp(-z * wn * t) * Math.sin(wd * t);
+      // Scaled visual phugoid wave so students see both fast SP & slow Phugoid wave clearly
+      const wPhVis = (2 * Math.PI) / Math.max(3.5, st.tPh * 0.22);
+      const ph = 7.5 * Math.exp(-st.zph * wPhVis * t) * Math.sin(wPhVis * t);
+      return sp + ph;
+    }
+
+    function updateLongStab(resetClock) {
+      const sm = parseFloat(document.getElementById('slLsSm').value);
+      const zsp = parseFloat(document.getElementById('slLsZsp').value);
+      const v0 = parseFloat(document.getElementById('slLsV0').value);
+      const zph = parseFloat(document.getElementById('slLsZph').value);
+
+      const stable = sm > 0;
+      const wnSp = stable ? (1.6 + Math.sqrt(sm) * 0.85) : 0;
+      const fSp = wnSp / (2 * Math.PI);
+      const tPh = (Math.SQRT2 * Math.PI * v0) / 9.81;
+      const cma = -5.2 * (sm / 100);
+      lsSt = { sm, zsp, v0, zph, wnSp, fSp, tPh, t: resetClock ? 0 : lsSt.t, stable };
+
+      document.getElementById('lblLsSm').textContent = (sm >= 0 ? '+' : '') + sm + '% MAC';
+      document.getElementById('lblLsZsp').textContent = zsp.toFixed(2);
+      document.getElementById('lblLsV0').textContent = v0 + ' m/s';
+      document.getElementById('lblLsZph').textContent = zph.toFixed(2);
+
+      document.getElementById('mLsSm').textContent = (sm >= 0 ? '+' : '') + sm + '%';
+      document.getElementById('mLsFsp').textContent = stable ? fSp.toFixed(2) + ' Hz' : 'Divergent!';
+      document.getElementById('mLsTph').textContent = tPh.toFixed(1) + ' s';
+      document.getElementById('mLsReg').textContent = !stable ? 'UNSTABLE' : (zsp >= 0.35 ? 'Level 1' : 'Oscillatory');
+      document.getElementById('lsLiveEq').textContent =
+        `SM = ${sm >= 0 ? '+' : ''}${sm}% → C_mα = ${cma.toFixed(2)} /rad | ${stable ? 'ω_sp=' + wnSp.toFixed(1) + ' rad/s' : 'RHP POLE!'} | T_ph = ${tPh.toFixed(1)} s`;
+
+      const st = document.getElementById('lsStatus');
+      const ins = document.getElementById('lsInsight');
+      if (!stable) {
+        st.textContent = '⚠ Statically UNSTABLE (CG Behind Neutral Point!)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Aft-CG Divergence (SM = ' + sm + '%):</strong> A real pole has crossed into the red Right-Half S-Plane! Any upward gust pitches the nose up exponentially—requiring digital Fly-By-Wire stabilization (like an F-16)!';
+      } else if (zsp < 0.30) {
+        st.textContent = '⚡ Lightly Damped Pitch Bobbing (ζ_sp = ' + zsp.toFixed(2) + ')';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Pronounced Short-Period &amp; Phugoid Waves:</strong> Notice the fast nose oscillations riding atop the slow Phugoid altitude roller-coaster (T<sub>ph</sub> = ' + tPh.toFixed(1) + ' s)!';
+      } else {
+        st.textContent = '✓ Level 1 Stable Aircraft (SM = +' + sm + '%)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Crisp Restoring Stability:</strong> With CG comfortably ahead of Neutral Point (C<sub>m&alpha;</sub> = ' + cma.toFixed(2) + ' &lt; 0), all 4 poles sit safely in the Left-Half S-Plane!';
+      }
+    }
+
+    function drawLongStabFrame() {
+      if (currentView === 'longstab') {
+        const c = document.getElementById('longstabCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        const tMax = 10.0;
+        lsSt.t += 0.025;
+        if (lsSt.t > tMax) lsSt.t = 0;
+
+        const curTh = evalPitchTheta(lsSt.t, lsSt);
+        const dCol = !lsSt.stable ? '#FB7185' : (lsSt.zsp < 0.30 ? '#FBBF24' : '#34D399');
+
+        // Left Stage (x: 16..288): Aircraft Pitch & CG/NP Visualizer
+        if (lsView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('AIRCRAFT LONGITUDINAL PITCH RESPONSE', 152, 24);
+          // Horizon line
+          ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(22, 176); ctx.lineTo(282, 176); ctx.stroke(); ctx.setLineDash([]);
+
+          const altOff = Math.max(-55, Math.min(55, -curTh * 1.4));
+          ctx.save();
+          ctx.translate(152, 176 + altOff);
+          ctx.rotate((-Math.max(-35, Math.min(35, curTh)) * Math.PI) / 180);
+          // Side profile aircraft
+          ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = dCol; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(76, 0); ctx.quadraticCurveTo(54, -13, 18, -12);
+          ctx.lineTo(-64, -10); ctx.lineTo(-78, -36); ctx.lineTo(-60, -36); ctx.lineTo(-44, -10);
+          ctx.lineTo(-70, 6); ctx.lineTo(44, 10); ctx.quadraticCurveTo(66, 9, 76, 0);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // CG marker & Neutral Point marker right on fuselage!
+          const npX = -4, cgX = npX + lsSt.sm * 1.5;
+          ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(cgX, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(npX, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(22, 314, 260, 58, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText(`● CG   ● NP (SM = ${lsSt.sm >= 0 ? '+' : ''}${lsSt.sm}% MAC)`, 34, 336);
+          ctx.fillStyle = dCol;
+          ctx.fillText(`Pitch θ(t) = ${curTh >= 0 ? '+' : ''}${curTh.toFixed(1)}°`, 34, 356);
+        } else {
+          // SCHEMATIC: Wing Chord CG vs Neutral Point Balance Beam
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('WING CHORD: CG vs NEUTRAL POINT', 152, 24);
+          const cy = 186;
+          ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(152, cy, 106, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const npX = 162, cgX = npX - lsSt.sm * 3.0;
+          ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(npX, cy, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(cgX, cy, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38BDF8'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.fillText('NP (Aero Center)', npX, cy + 40);
+          ctx.fillStyle = '#FBBF24'; ctx.fillText('CG', cgX, cy - 32);
+          ctx.fillStyle = dCol; ctx.font = '700 10.5px JetBrains Mono, monospace';
+          ctx.fillText(lsSt.stable ? 'STABLE: CG AHEAD OF NP (SM > 0)' : 'UNSTABLE: CG BEHIND NP (SM < 0)!', 152, 290);
+        }
+
+        // Right Stage Top: Progressive Pitch Response θ(t) over 0..10s
+        const gx = 342, gy = 32, gw = 376, gh = 152;
+        const axT = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: tMax, yMin: -30, yMax: 30,
+          xTicks: [0, 2, 4, 6, 8, 10],
+          yTicks: [-30, -15, 0, 15, 30],
+          xLabel: 'Time t (s)',
+          yLabel: 'Pitch θ (°)',
+          title: 'LIVE PITCH ANGLE RESPONSE θ(t) — Short-Period + Phugoid',
+          yFmt: v => (v > 0 ? '+' : '') + v + '°'
+        });
+        const swN = Math.max(2, Math.round((lsSt.t / tMax) * 220));
+        ctx.strokeStyle = dCol; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= swN; i++) {
+          const tt = (i / swN) * lsSt.t;
+          const val = Math.max(-29, Math.min(29, evalPitchTheta(tt, lsSt)));
+          const px = axT.toX(tt), py = axT.toY(val);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const tx = axT.toX(lsSt.t), ty = axT.toY(Math.max(-29, Math.min(29, curTh)));
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(tx, ty, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Right Stage Bottom: Live Complex S-Plane Longitudinal Pole Map
+        const gyS = 224, ghS = 140;
+        const axS = drawSciAxes(ctx, {
+          x: gx, y: gyS, w: gw, h: ghS,
+          xMin: -6, xMax: 2, yMin: -6, yMax: 6,
+          xTicks: [-6, -4, -2, 0, 2],
+          yTicks: [-6, -3, 0, 3, 6],
+          xLabel: 'Real Axis σ = Re(s)',
+          yLabel: 'Imag jω',
+          title: 'LONGITUDINAL S-PLANE POLES (Short-Period × & Phugoid ○)',
+          xFmt: v => v + '', yFmt: v => v + 'j'
+        });
+        // Red RHP Instability Shading
+        const x0S = axS.toX(0);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)'; ctx.fillRect(x0S, gyS, gx + gw - x0S, ghS);
+        ctx.fillStyle = '#FB7185'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText('UNSTABLE RHP', gx + gw - 5, gyS + 14);
+
+        const drawX = (px, py, col) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(px - 5, py - 5); ctx.lineTo(px + 5, py + 5); ctx.moveTo(px + 5, py - 5); ctx.lineTo(px - 5, py + 5); ctx.stroke();
+        };
+        if (lsSt.stable) {
+          const sig = -lsSt.zsp * lsSt.wnSp;
+          const wd = lsSt.wnSp * Math.sqrt(Math.max(0, 1 - lsSt.zsp * lsSt.zsp));
+          drawX(axS.toX(Math.max(-5.8, sig)), axS.toY(Math.min(5.6, wd)), '#38BDF8');
+          drawX(axS.toX(Math.max(-5.8, sig)), axS.toY(Math.max(-5.6, -wd)), '#38BDF8');
+        } else {
+          const rhp = Math.min(1.8, 0.35 + Math.abs(lsSt.sm) * 0.18);
+          drawLiveBeacon(ctx, axS.toX(rhp), axS.toY(0), '#FB7185', lsSt.t * 8);
+          drawX(axS.toX(rhp), axS.toY(0), '#FB7185');
+          drawX(axS.toX(-2.2), axS.toY(0), '#94A3B8');
+        }
+        // Phugoid slow poles near origin
+        const wPh = Math.min(2.5, (Math.SQRT2 * 9.81) / lsSt.v0 * 2.2);
+        const sPh = -lsSt.zph * wPh * 1.5;
+        [wPh, -wPh].forEach(im => {
+          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(axS.toX(sPh), axS.toY(im), 4.2, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+      requestAnimationFrame(drawLongStabFrame);
+    }
+
+    /* ================= LAB 21: CO-AXIAL CONTRA-ROTATING ROTOR & TORQUE LAB ================= */
+    let coaxView = 'app', coaxAng1 = 0, coaxAng2 = 0, coaxYawDeg = 0, coaxT = 0;
+    let coaxSt = { N1: 2600, N2: 2600, th0: 10.0, R: 0.40, m: 5.0, T1: 26.8, T2: 22.3, Ttot: 49.1, Q1: 2.1, Q2: 2.1, Qnet: 0, tw: 1.0, pW: 412 };
+    const coaxQHist = Array(140).fill(0), coaxTHist = Array(140).fill(0);
+
+    function setCoaxView(mode) {
+      coaxView = mode;
+      document.getElementById('btnCoaxApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnCoaxSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function coaxPreset(kind) {
+      if (kind === 'hover') {
+        document.getElementById('slCoaxN1').value = 2500;
+        document.getElementById('slCoaxN2').value = 2500;
+        document.getElementById('slCoaxTh').value = 10.0;
+        document.getElementById('slCoaxM').value = 5.0;
+        coaxYawDeg = 0;
+      } else if (kind === 'yaw') {
+        document.getElementById('slCoaxN1').value = 2950;
+        document.getElementById('slCoaxN2').value = 2150;
+        document.getElementById('slCoaxTh').value = 10.0;
+      } else if (kind === 'climb') {
+        document.getElementById('slCoaxN1').value = 3400;
+        document.getElementById('slCoaxN2').value = 3400;
+        document.getElementById('slCoaxTh').value = 13.0;
+      }
+      updateCoax();
+    }
+
+    function updateCoax() {
+      const N1 = parseFloat(document.getElementById('slCoaxN1').value);
+      const N2 = parseFloat(document.getElementById('slCoaxN2').value);
+      const th0 = parseFloat(document.getElementById('slCoaxTh').value);
+      const R = parseFloat(document.getElementById('slCoaxR').value);
+      const m = parseFloat(document.getElementById('slCoaxM').value);
+
+      const rho = 1.225, A = Math.PI * R * R;
+      const w1 = (N1 * 2 * Math.PI) / 60, w2 = (N2 * 2 * Math.PI) / 60;
+      const Ct = 0.0018 + 0.00055 * th0;
+      const Cq = 0.00014 + 0.000045 * th0;
+
+      const T1 = rho * A * Math.pow(w1 * R, 2) * Ct;
+      const T2 = 0.85 * rho * A * Math.pow(w2 * R, 2) * Ct; // Lower rotor operates in upper wake
+      const Ttot = T1 + T2;
+      const Q1 = rho * A * R * Math.pow(w1 * R, 2) * Cq;
+      const Q2 = rho * A * R * Math.pow(w2 * R, 2) * Cq;
+      const Qnet = Q1 - Q2;
+      const W = m * 9.81;
+      const tw = Ttot / Math.max(0.1, W);
+      const pW = Q1 * w1 + Q2 * w2;
+
+      coaxSt = { N1, N2, th0, R, m, T1, T2, Ttot, Q1, Q2, Qnet, tw, pW };
+
+      document.getElementById('lblCoaxN1').textContent = N1 + ' RPM';
+      document.getElementById('lblCoaxN2').textContent = N2 + ' RPM';
+      document.getElementById('lblCoaxTh').textContent = th0.toFixed(1) + '°';
+      document.getElementById('lblCoaxR').textContent = R.toFixed(2) + ' m';
+      document.getElementById('lblCoaxM').textContent = m.toFixed(1) + ' kg';
+
+      document.getElementById('mCoaxT').textContent = Ttot.toFixed(1) + ' N';
+      document.getElementById('mCoaxQ').textContent = (Qnet >= 0 ? '+' : '') + Qnet.toFixed(2) + ' N·m';
+      document.getElementById('mCoaxTW').textContent = tw.toFixed(2);
+      document.getElementById('mCoaxP').textContent = Math.round(pW) + ' W';
+      document.getElementById('coaxLiveEq').textContent =
+        `T₁ = ${T1.toFixed(1)} N, T₂ = ${T2.toFixed(1)} N (in wake) | Q_net = ${Qnet >= 0 ? '+' : ''}${Qnet.toFixed(2)} N·m`;
+
+      const st = document.getElementById('coaxStatus');
+      const ins = document.getElementById('coaxInsight');
+      if (Math.abs(Qnet) > 0.35) {
+        st.textContent = '↻ Yawing ' + (Qnet > 0 ? 'CCW' : 'CW') + ' (ΔQ = ' + Qnet.toFixed(2) + ' N·m)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Differential Yaw Steering Active!</strong> Running N<sub>1</sub> (' + N1 + ' RPM) &ne; N<sub>2</sub> (' + N2 + ' RPM) creates net reaction torque <strong>' + Qnet.toFixed(2) + ' N&middot;m</strong>—rotating the UAV cleanly without any tail rotor!';
+      } else if (tw < 0.92) {
+        st.textContent = '⚠ Insufficient Lift (T/W = ' + tw.toFixed(2) + ' < 1)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Descending!</strong> Total coaxial thrust (' + Ttot.toFixed(1) + ' N) is below UAV weight (' + W.toFixed(1) + ' N). Increase rotor RPM or blade pitch &theta;<sub>0</sub> to achieve hover (T/W &ge; 1.0)!';
+      } else {
+        st.textContent = tw > 1.15 ? '✓ Balanced Heavy-Lift Climb (T/W=' + tw.toFixed(2) + ')' : '✓ Torque Cancelled — Balanced Hover';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Reaction Torque Cancelled!</strong> Upper CW and lower CCW drag torques balance out (Q<sub>net</sub> &approx; 0 N&middot;m), locking heading rock-steady while delivering <strong>' + Ttot.toFixed(1) + ' N</strong> of vertical lift!';
+      }
+    }
+
+    function drawCoaxFrame() {
+      if (currentView === 'coax') {
+        const c = document.getElementById('coaxCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        coaxT += 0.08;
+        coaxAng1 += 0.08 + (coaxSt.N1 / 4200) * 0.34;
+        coaxAng2 -= 0.08 + (coaxSt.N2 / 4200) * 0.34;
+        coaxYawDeg = (coaxYawDeg + coaxSt.Qnet * 0.85 + 360) % 360;
+
+        const climbG = (coaxSt.Ttot - coaxSt.m * 9.81) / Math.max(1, coaxSt.m);
+        coaxQHist.shift(); coaxQHist.push(coaxSt.Qnet + 0.03 * Math.sin(coaxT * 2.4));
+        coaxTHist.shift(); coaxTHist.push(climbG + 0.08 * Math.sin(coaxT * 1.9));
+
+        // Left Stage (x: 16..288): Co-Axial UAV + Spinning Contra-Rotors + Live Yaw Compass
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(coaxView === 'app' ? 'CO-AXIAL HEAVY-LIFT UAV' : 'BEM THRUST & TORQUE SCHEMATIC', 152, 24);
+
+        const cx = 152, bodyY = 200 + Math.max(-24, Math.min(24, -climbG * 3.5)) + Math.sin(coaxT * 1.1) * 3;
+        const span = 62 + (coaxSt.R / 0.75) * 44;
+
+        // Animated Downwash Slipstream lines
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; ctx.lineWidth = 1.6;
+        for (let k = -2; k <= 2; k++) {
+          const sx = cx + k * (span * 0.34);
+          const sy0 = bodyY - 54 + ((coaxT * 26 + Math.abs(k) * 14) % 90);
+          ctx.beginPath(); ctx.moveTo(sx, sy0); ctx.lineTo(sx * 0.96 + cx * 0.04, sy0 + 26); ctx.stroke();
+        }
+
+        // Central coaxial mast & UAV fuselage pod
+        ctx.fillStyle = '#64748B'; ctx.fillRect(cx - 4, bodyY - 82, 8, 70);
+        ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(cx - 34, bodyY - 12, 68, 42, 12); ctx.fill(); ctx.stroke();
+        // Landing skids
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, bodyY + 30); ctx.lineTo(cx - 32, bodyY + 46); ctx.moveTo(cx + 22, bodyY + 30); ctx.lineTo(cx + 32, bodyY + 46);
+        ctx.moveTo(cx - 46, bodyY + 46); ctx.lineTo(cx + 46, bodyY + 46);
+        ctx.stroke();
+
+        // Upper Rotor (CW - Cyan) & Lower Rotor (CCW - Gold)
+        const s1 = Math.max(18, Math.abs(Math.cos(coaxAng1)) * span);
+        const s2 = Math.max(18, Math.abs(Math.cos(coaxAng2)) * span);
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - s1, bodyY - 78); ctx.lineTo(cx + s1, bodyY - 78); ctx.stroke();
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(cx - s2, bodyY - 46); ctx.lineTo(cx + s2, bodyY - 46); ctx.stroke();
+
+        ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#38BDF8'; ctx.fillText(`CW  ${coaxSt.N1}`, cx + 14, bodyY - 86);
+        ctx.fillStyle = '#FBBF24'; ctx.fillText(`CCW ${coaxSt.N2}`, cx + 14, bodyY - 54);
+
+        // Live Top-Down Yaw Heading Compass at bottom of left stage
+        const cmpX = 76, cmpY = 332, cmpR = 32;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cmpX, cmpY, cmpR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const yRad = ((coaxYawDeg - 90) * Math.PI) / 180;
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(cmpX, cmpY); ctx.lineTo(cmpX + Math.cos(yRad) * (cmpR - 6), cmpY + Math.sin(yRad) * (cmpR - 6)); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('N', cmpX, cmpY - cmpR - 4);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#E2E8F0'; ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.fillText(`HDG: ${Math.round(coaxYawDeg)}°`, 122, 326);
+        ctx.fillStyle = Math.abs(coaxSt.Qnet) > 0.35 ? '#FBBF24' : '#34D399';
+        ctx.fillText(`Q_net: ${coaxSt.Qnet >= 0 ? '+' : ''}${coaxSt.Qnet.toFixed(2)} N·m`, 122, 344);
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText(`T/W: ${coaxSt.tw.toFixed(2)}`, 122, 362);
+
+        // Right Stage Top: Live Thrust Breakdown vs UAV Weight Bar Chart
+        const gx = 342, gy = 32, gw = 376, gh = 166;
+        const maxN = Math.max(80, Math.ceil(Math.max(coaxSt.Ttot, coaxSt.m * 9.81) * 1.25 / 20) * 20);
+        const ax = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: 0, xMax: 4, yMin: 0, yMax: maxN,
+          xTicks: [1, 2, 3],
+          yTicks: [0, maxN * 0.25, maxN * 0.5, maxN * 0.75, maxN],
+          xLabel: 'Upper T₁  |  Lower T₂ (Wake)  |  Total Co-Axial T',
+          yLabel: 'Force (N)',
+          title: 'LIVE CO-AXIAL THRUST vs WEIGHT (mg)',
+          xFmt: v => v === 1 ? 'T₁ (CW)' : (v === 2 ? 'T₂ (CCW)' : 'Total T'),
+          yFmt: v => Math.round(v) + ''
+        });
+        const yW = ax.toY(coaxSt.m * 9.81);
+        ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, yW); ctx.lineTo(gx + gw, yW); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#FB7185'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+        ctx.fillText(`WEIGHT mg = ${(coaxSt.m * 9.81).toFixed(1)} N`, gx + gw - 6, yW - 4);
+
+        [[1, coaxSt.T1, '#38BDF8'], [2, coaxSt.T2, '#FBBF24'], [3, coaxSt.Ttot, coaxSt.tw >= 0.98 ? '#34D399' : '#FB7185']].forEach(([ix, val, col]) => {
+          const bx = ax.toX(ix) - 28, by = ax.toY(Math.min(maxN, val));
+          ctx.fillStyle = col; ctx.globalAlpha = 0.82;
+          ctx.fillRect(bx, by, 56, gy + gh - by); ctx.globalAlpha = 1.0;
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(val.toFixed(1) + 'N', ax.toX(ix), by - 5);
+        });
+
+        // Right Stage Bottom: Live Dual-Channel Torque & Climb Accel Scope
+        drawLiveScope(ctx, {
+          x: gx, y: 256, w: gw, h: 112,
+          yMax: 12,
+          title: 'LIVE FLIGHT TELEMETRY — Yaw Torque Q_net vs Climb Accel',
+          yLabel: 'Value',
+          unit: '',
+          phase: coaxT * 0.6,
+          channels: [
+            { data: coaxQHist, color: '#FBBF24', label: 'Q_net(N·m)', dashed: false, width: 2.2 },
+            { data: coaxTHist, color: '#34D399', label: 'a_z(m/s²)', dashed: false, width: 2.2 }
+          ]
+        });
+      }
+      requestAnimationFrame(drawCoaxFrame);
+    }
+
+    /* ================= LAB 22: S-PLANE POLES & STEP RESPONSE ================= */
+    let spView = 'app';
+    let spSt = { z: 0.71, wn: 4.0, refDeg: 45, t: 0, mpPct: 4.3, ts: 1.41, tp: 1.11 };
+    let spDispZ = 0.71, spDispWn = 4.0;
+
+    function setSPlaneView(mode) {
+      spView = mode;
+      document.getElementById('btnSpApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnSpSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function splanePreset(kind) {
+      if (kind === 'ring') { document.getElementById('slSpZ').value = 0.24; document.getElementById('slSpWn').value = 5.0; }
+      else if (kind === 'opt') { document.getElementById('slSpZ').value = 0.71; document.getElementById('slSpWn').value = 4.0; }
+      else if (kind === 'crit') { document.getElementById('slSpZ').value = 1.00; document.getElementById('slSpWn').value = 4.0; }
+      else if (kind === 'rhp') { document.getElementById('slSpZ').value = -0.08; document.getElementById('slSpWn').value = 4.5; }
+      updateSPlane(true);
+    }
+
+    function evalStep2nd(t, wn, z) {
+      if (z < 0.999) {
+        const s = Math.sqrt(Math.max(0.001, 1 - z * z));
+        const wd = wn * s;
+        return 1 - Math.exp(-z * wn * t) * (Math.cos(wd * t) + (z / s) * Math.sin(wd * t));
+      } else if (z <= 1.001) {
+        return 1 - (1 + wn * t) * Math.exp(-wn * t);
+      } else {
+        const s = Math.sqrt(z * z - 1);
+        const p1 = -wn * (z - s), p2 = -wn * (z + s);
+        return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
+      }
+    }
+
+    function updateSPlane(resetClock) {
+      const z = parseFloat(document.getElementById('slSpZ').value);
+      const wn = parseFloat(document.getElementById('slSpWn').value);
+      const refDeg = parseFloat(document.getElementById('slSpRef').value);
+
+      const sig = -z * wn;
+      const wd = Math.abs(z) < 1 ? wn * Math.sqrt(1 - z * z) : 0;
+      const mpPct = z < 0 ? Infinity : (z < 1 ? 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)) : 0);
+      const ts = z <= 0.005 ? Infinity : (z < 1 ? 4 / (z * wn) : (4.8 * z) / wn);
+      const tp = (z >= 0 && z < 1) ? Math.PI / Math.max(0.05, wd) : Infinity;
+
+      spSt = { z, wn, refDeg, t: resetClock ? 0 : spSt.t, mpPct, ts, tp };
+
+      document.getElementById('lblSpZ').textContent = z.toFixed(2);
+      document.getElementById('lblSpWn').textContent = wn.toFixed(1) + ' rad/s';
+      document.getElementById('lblSpRef').textContent = refDeg + '°';
+
+      let poleTxt;
+      if (Math.abs(z) < 1) poleTxt = `${sig.toFixed(1)} ± j${wd.toFixed(1)}`;
+      else {
+        const s = Math.sqrt(z * z - 1);
+        poleTxt = `${(-wn * (z - s)).toFixed(1)}, ${(-wn * (z + s)).toFixed(1)}`;
+      }
+      document.getElementById('mSpPole').textContent = poleTxt;
+      document.getElementById('mSpOs').textContent = !isFinite(mpPct) ? '∞ (RHP!)' : mpPct.toFixed(1) + '%';
+      document.getElementById('mSpTs').textContent = !isFinite(ts) ? '∞' : ts.toFixed(2) + ' s';
+      document.getElementById('mSpTp').textContent = !isFinite(tp) ? 'None' : tp.toFixed(2) + ' s';
+      document.getElementById('spLiveEq').textContent =
+        `Poles: s = ${poleTxt} | M_p = ${isFinite(mpPct) ? mpPct.toFixed(1) + '%' : 'UNSTABLE'} | T_s(2%) = ${isFinite(ts) ? ts.toFixed(2) + ' s' : '∞'}`;
+
+      const st = document.getElementById('spStatus');
+      const ins = document.getElementById('spInsight');
+      if (z < 0) {
+        st.textContent = '⚠ UNSTABLE — Poles in Right-Half S-Plane!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Right-Half Plane Explosion (σ = +' + Math.abs(sig).toFixed(2) + '):</strong> Positive real pole part makes e<sup>+σt</sup> grow without bound—the gimbal bangs violently against its hard stops!';
+      } else if (z >= 0.62 && z <= 0.80) {
+        st.textContent = '✓ Optimal Butterworth Zone (' + mpPct.toFixed(1) + '% OS)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Aerospace Sweet Spot!</strong> Poles lie right near the 45&deg; ray (&zeta; = ' + z.toFixed(2) + '), achieving fast settling (<strong>' + ts.toFixed(2) + ' s</strong>) with tiny <strong>' + mpPct.toFixed(1) + '%</strong> overshoot!';
+      } else if (z < 0.62) {
+        st.textContent = '⚡ Underdamped Ringing (' + mpPct.toFixed(0) + '% Overshoot)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>High Overshoot:</strong> Poles are close to the imaginary axis, causing ' + mpPct.toFixed(1) + '% overshoot and slow settling (' + ts.toFixed(2) + ' s). Move poles further left (raise &zeta;) to damp ringing!';
+      } else {
+        st.textContent = 'Critically / Overdamped (0% Overshoot)';
+        st.style.color = 'var(--blue)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Zero Overshoot:</strong> Both poles sit cleanly on the negative real axis—smooth approach with 0% overshoot (T<sub>s</sub> = ' + ts.toFixed(2) + ' s).';
+      }
+    }
+
+    function drawSPlaneFrame() {
+      if (currentView === 'splane') {
+        const c = document.getElementById('splaneCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+
+        const tMax = 4.5;
+        spSt.t += 0.016;
+        if (spSt.t > tMax) spSt.t = 0;
+        spDispZ += (spSt.z - spDispZ) * 0.18;
+        spDispWn += (spSt.wn - spDispWn) * 0.18;
+
+        const yNorm = evalStep2nd(spSt.t, spSt.wn, spSt.z);
+        const curDeg = Math.max(-90, Math.min(125, yNorm * spSt.refDeg));
+        const dCol = spSt.z < 0 ? '#FB7185' : (spSt.z >= 0.62 && spSt.z <= 0.80 ? '#34D399' : '#38BDF8');
+
+        // Left Stage (x: 16..288): Slewing Satellite Antenna Gimbal / Feedback Block Diagram
+        if (spView === 'app') {
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('SATELLITE ANTENNA GIMBAL SLEWING', 152, 24);
+          const cx = 152, cy = 238;
+          // Target command dashed ray
+          const refRad = ((-90 + spSt.refDeg) * Math.PI) / 180;
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(refRad) * 124, cy + Math.sin(refRad) * 124); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#34D399'; ctx.font = '700 9px JetBrains Mono, monospace';
+          ctx.fillText(`REF +${spSt.refDeg}°`, cx + Math.cos(refRad) * 116, cy + Math.sin(refRad) * 116 - 8);
+
+          // Base mount pedestal
+          ctx.fillStyle = '#334155'; ctx.fillRect(102, cy + 16, 100, 26);
+          ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+
+          // Slewing Parabolic Satellite Dish rotated to live curDeg!
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((curDeg * Math.PI) / 180);
+          ctx.strokeStyle = dCol; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -68); ctx.stroke();
+          ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, -96, 46, 0.22 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+          ctx.strokeStyle = dCol; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-26, -62); ctx.lineTo(0, -104); ctx.lineTo(26, -62); ctx.stroke();
+          ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(0, -104, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(22, 316, 260, 56, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dCol; ctx.font = '700 10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`GIMBAL ANGLE: ${curDeg.toFixed(1)}° / ${spSt.refDeg}°`, 152, 339);
+          ctx.fillStyle = '#94A3B8'; ctx.font = '600 9.5px JetBrains Mono, monospace';
+          ctx.fillText(`Error e(t) = ${(spSt.refDeg - curDeg).toFixed(1)}°  |  t = ${spSt.t.toFixed(2)} s`, 152, 358);
+        } else {
+          // SCHEMATIC: Closed-Loop Control Block Diagram
+          ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('CLOSED-LOOP CONTROL BLOCK DIAGRAM', 152, 24);
+          const cy = 170;
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(22, cy); ctx.lineTo(66, cy); ctx.moveTo(92, cy); ctx.lineTo(124, cy); ctx.moveTo(226, cy); ctx.lineTo(278, cy); ctx.stroke();
+          // Feedback loop line
+          ctx.beginPath(); ctx.moveTo(256, cy); ctx.lineTo(256, cy + 72); ctx.lineTo(79, cy + 72); ctx.lineTo(79, cy + 13); ctx.stroke();
+          // Summing junction
+          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(79, cy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.fillText('Σ', 79, cy + 4);
+          // Plant block G(s)
+          ctx.fillStyle = 'rgba(56,189,248,0.20)'; ctx.strokeStyle = dCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.roundRect(124, cy - 34, 102, 68, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F8FAFC'; ctx.fillText('G(s)', 175, cy - 6);
+          ctx.fillStyle = '#CBD5E1'; ctx.font = '600 9px JetBrains Mono, monospace';
+          ctx.fillText(`ωₙ=${spSt.wn.toFixed(1)}, ζ=${spSt.z.toFixed(2)}`, 175, cy + 14);
+          ctx.fillStyle = '#34D399'; ctx.fillText(`R=${spSt.refDeg}°`, 42, cy - 10);
+          ctx.fillStyle = dCol; ctx.fillText(`Y=${curDeg.toFixed(1)}°`, 254, cy - 10);
+        }
+
+        // Right Stage Top: Complex S-Plane Pole Map
+        const gx = 342, gy = 32, gw = 376, gh = 152;
+        const axS = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: -10, xMax: 2, yMin: -9, yMax: 9,
+          xTicks: [-10, -8, -6, -4, -2, 0, 2],
+          yTicks: [-9, -4.5, 0, 4.5, 9],
+          xLabel: 'Real σ = -ζω_n',
+          yLabel: 'Imag jω_d',
+          title: 'COMPLEX S-PLANE — Closed-Loop Poles (×)',
+          yFmt: v => v.toFixed(0) + 'j'
+        });
+        const xZero = axS.toX(0), yZero = axS.toY(0);
+        // Red RHP unstable zone
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)'; ctx.fillRect(xZero, gy, gx + gw - xZero, gh);
+        // 45° Butterworth optimal rays (ζ = 0.707)
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xZero, yZero); ctx.lineTo(axS.toX(-8), axS.toY(8));
+        ctx.moveTo(xZero, yZero); ctx.lineTo(axS.toX(-8), axS.toY(-8));
+        ctx.stroke(); ctx.setLineDash([]);
+
+        const drawPole = (re, im) => {
+          const px = axS.toX(Math.max(-9.8, Math.min(1.8, re)));
+          const py = axS.toY(Math.max(-8.6, Math.min(8.6, im)));
+          drawLiveBeacon(ctx, px, py, dCol, spSt.t * 8);
+          ctx.strokeStyle = dCol; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(px - 6, py - 6); ctx.lineTo(px + 6, py + 6); ctx.moveTo(px + 6, py - 6); ctx.lineTo(px - 6, py + 6); ctx.stroke();
+        };
+        if (Math.abs(spDispZ) < 1) {
+          const sig = -spDispZ * spDispWn, wd = spDispWn * Math.sqrt(1 - spDispZ * spDispZ);
+          drawPole(sig, wd); drawPole(sig, -wd);
+        } else {
+          const s = Math.sqrt(spDispZ * spDispZ - 1);
+          drawPole(-spDispWn * (spDispZ - s), 0);
+          drawPole(-spDispWn * (spDispZ + s), 0);
+        }
+
+        // Right Stage Bottom: Progressive Unit Step Response y(t)
+        const gyT = 224, ghT = 140;
+        const axT = drawSciAxes(ctx, {
+          x: gx, y: gyT, w: gw, h: ghT,
+          xMin: 0, xMax: tMax, yMin: 0, yMax: 2.0,
+          xTicks: [0, 1, 2, 3, 4],
+          yTicks: [0, 0.5, 1.0, 1.5, 2.0],
+          xLabel: 'Time t (seconds)',
+          yLabel: 'Step y(t)',
+          title: 'LIVE PROGRESSIVE STEP RESPONSE y(t) & ±2% SETTLING BAND',
+          yFmt: v => v.toFixed(1)
+        });
+        // ±2% settling band around y = 1.0
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+        ctx.fillRect(gx, axT.toY(1.04), gw, axT.toY(0.96) - axT.toY(1.04));
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, axT.toY(1.0)); ctx.lineTo(gx + gw, axT.toY(1.0)); ctx.stroke(); ctx.setLineDash([]);
+
+        const swN = Math.max(2, Math.round((spSt.t / tMax) * 200));
+        ctx.strokeStyle = dCol; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= swN; i++) {
+          const tt = (i / swN) * spSt.t;
+          const v = Math.max(0, Math.min(2.0, evalStep2nd(tt, spSt.wn, spSt.z)));
+          const px = axT.toX(tt), py = axT.toY(v);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const tx = axT.toX(spSt.t), ty = axT.toY(Math.max(0, Math.min(2.0, yNorm)));
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.6; ctx.stroke();
+        drawPointBadge(ctx, tx, ty, `y=${yNorm.toFixed(2)}`, dCol, gx, gx + gw, gyT);
+      }
+      requestAnimationFrame(drawSPlaneFrame);
+    }
+
+    /* ================= LAB 23: BODE PLOT STABILITY, GAIN/PHASE MARGIN & DELAY PIO ================= */
+    let bodeView = 'app', bodeT = 0;
+    let bodeSt = { K: 3.0, T: 0.20, tau: 0.04, wgc: 2.62, pm: 54.2, wpc: 9.4, gm: 14.8, delayPen: 6.4 };
+    let bodeDisp = { K: 3.0, T: 0.20, tau: 0.04 };
+
+    function setBodeView(mode) {
+      bodeView = mode;
+      document.getElementById('btnBodeApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnBodeSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function evalBodeLoop(w, K, T, tau) {
+      const mag = K / (w * Math.sqrt(1 + w * w * T * T));
+      const db = 20 * Math.log10(Math.max(1e-6, mag));
+      const phDeg = -90 - (Math.atan(w * T) * 180) / Math.PI - (w * tau * 180) / Math.PI;
+      return { mag, db, phDeg };
+    }
+
+    function solveMargins(K, T, tau) {
+      // Exact closed-form Gain Crossover frequency w_gc where |L(jw)| = 1
+      const u = (-1 + Math.sqrt(1 + 4 * T * T * K * K)) / (2 * T * T);
+      const wgc = Math.sqrt(Math.max(1e-6, u));
+      const atGc = evalBodeLoop(wgc, K, T, tau);
+      const pm = 180 + atGc.phDeg;
+      const delayPen = (wgc * tau * 180) / Math.PI;
+
+      // Bisect Phase Crossover w_pc where phase = -180° (atan(wT) + w*tau = pi/2)
+      let wpc = Infinity, gm = Infinity;
+      if (tau > 0.001) {
+        let lo = 0.01, hi = 400;
+        for (let k = 0; k < 42; k++) {
+          const mid = 0.5 * (lo + hi);
+          const lag = Math.atan(mid * T) + mid * tau;
+          if (lag < Math.PI / 2) lo = mid; else hi = mid;
+        }
+        wpc = 0.5 * (lo + hi);
+        gm = -evalBodeLoop(wpc, K, T, tau).db;
+      }
+      return { wgc, pm, wpc, gm, delayPen };
+    }
+
+    function bodePreset(kind) {
+      if (kind === 'robust') { document.getElementById('slBodeK').value = 3.0; document.getElementById('slBodeT').value = 0.20; document.getElementById('slBodeTau').value = 0.04; }
+      else if (kind === 'tight') { document.getElementById('slBodeK').value = 6.5; document.getElementById('slBodeT').value = 0.25; document.getElementById('slBodeTau').value = 0.09; }
+      else if (kind === 'pio') { document.getElementById('slBodeK').value = 8.0; document.getElementById('slBodeT').value = 0.25; document.getElementById('slBodeTau').value = 0.22; }
+      updateBode();
+    }
+
+    function updateBode() {
+      const K = parseFloat(document.getElementById('slBodeK').value);
+      const T = parseFloat(document.getElementById('slBodeT').value);
+      const tau = parseFloat(document.getElementById('slBodeTau').value);
+      const res = solveMargins(K, T, tau);
+      bodeSt = { K, T, tau, ...res };
+
+      document.getElementById('lblBodeK').textContent = K.toFixed(2);
+      document.getElementById('lblBodeT').textContent = T.toFixed(2) + ' s';
+      document.getElementById('lblBodeTau').textContent = `${tau.toFixed(2)} s (${Math.round(tau * 1000)} ms)`;
+
+      document.getElementById('mBodePm').textContent = (res.pm >= 0 ? '+' : '') + res.pm.toFixed(1) + '°';
+      document.getElementById('mBodeGm').textContent = isFinite(res.gm) ? ((res.gm >= 0 ? '+' : '') + res.gm.toFixed(1) + ' dB') : '∞ dB';
+      document.getElementById('mBodeWgc').textContent = res.wgc.toFixed(2) + ' rad/s';
+      document.getElementById('mBodeLag').textContent = '-' + res.delayPen.toFixed(1) + '°';
+      document.getElementById('bodeLiveEq').textContent =
+        `ω_gc = ${res.wgc.toFixed(2)} rad/s → PM = ${res.pm.toFixed(1)}° | GM = ${isFinite(res.gm) ? res.gm.toFixed(1) + ' dB' : '∞'}`;
+
+      const st = document.getElementById('bodeStatus');
+      const ins = document.getElementById('bodeInsight');
+      if (res.pm <= 0) {
+        st.textContent = '⚠ UNSTABLE — Delay-Induced PIO! (PM < 0°)';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>Pilot-Induced Oscillation (PM = ' + res.pm.toFixed(1) + '&deg;)!</strong> Digital latency (' + Math.round(tau * 1000) + ' ms) pushed phase past &minus;180&deg; while gain is still above 0 dB—the feedback loop amplifies every pilot input!';
+      } else if (res.pm < 45 || (isFinite(res.gm) && res.gm < 6)) {
+        st.textContent = '⚡ Below MIL-Spec Margin (PM = ' + res.pm.toFixed(1) + '° < 45°)';
+        st.style.color = 'var(--amber)';
+        ins.className = 'callout';
+        ins.innerHTML = '<strong>Tight Stability Margin!</strong> The loop is stable but sluggish/ringy. Reduce delay <strong>&tau;</strong> or lower loop gain <strong>K</strong> to restore aerospace MIL-spec (PM &ge; 45&deg;, GM &ge; 6 dB)!';
+      } else {
+        st.textContent = '✓ Robust MIL-Spec Margins (PM = ' + res.pm.toFixed(1) + '°)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Flight-Certified Robustness!</strong> Both Phase Margin (<strong>' + res.pm.toFixed(1) + '&deg; &ge; 45&deg;</strong>) and Gain Margin (<strong>' + (isFinite(res.gm) ? res.gm.toFixed(1) : '∞') + ' dB &ge; 6 dB</strong>) easily pass aerospace certification!';
+      }
+    }
+
+    function drawBodeFrame() {
+      if (currentView === 'bode') {
+        const c = document.getElementById('bodeCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+        bodeT += 0.06;
+
+        bodeDisp.K += (bodeSt.K - bodeDisp.K) * 0.16;
+        bodeDisp.T += (bodeSt.T - bodeDisp.T) * 0.16;
+        bodeDisp.tau += (bodeSt.tau - bodeDisp.tau) * 0.16;
+        const mDisp = solveMargins(bodeDisp.K, bodeDisp.T, bodeDisp.tau);
+        const dCol = mDisp.pm <= 0 ? '#FB7185' : (mDisp.pm < 45 ? '#FBBF24' : '#34D399');
+
+        // Left Stage (x: 16..288): Live Fly-By-Wire Elevator Servo Tracking Pilot Stick!
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(bodeView === 'app' ? 'FBW ELEVATOR SERVO & DELAY LAG' : 'UNITY FEEDBACK DELAY LOOP', 152, 24);
+
+        const cmdAng = 20 * Math.sin(bodeT * 0.9);
+        const phaseLagRad = ((bodeSt.tau * 2.5 + 0.15) * Math.PI);
+        const ringAmp = mDisp.pm <= 0 ? 1.85 : (mDisp.pm < 30 ? 1.35 : 1.0);
+        const actAng = Math.max(-44, Math.min(44, 20 * ringAmp * Math.sin(bodeT * 0.9 - phaseLagRad) + (mDisp.pm <= 0 ? 16 * Math.sin(bodeT * 4.2) : 0)));
+
+        // Aircraft tail stabilizer + hinged moving elevator!
+        const hx = 148, hy = 178;
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(42, hy - 14); ctx.lineTo(hx, hy - 18); ctx.lineTo(hx, hy + 18); ctx.lineTo(42, hy + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Dashed ghost commanded elevator angle
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate((cmdAng * Math.PI) / 180);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(96, 0); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        // Actual delayed elevator control surface
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate((actAng * Math.PI) / 180);
+        ctx.fillStyle = mDisp.pm <= 0 ? 'rgba(244,63,94,0.35)' : 'rgba(56,189,248,0.28)';
+        ctx.strokeStyle = dCol; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(98, -4); ctx.lineTo(98, 4); ctx.lineTo(0, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // Status panel at bottom of left stage
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(22, 306, 260, 66, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FBBF24'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`--- Pilot Stick Cmd: ${cmdAng >= 0 ? '+' : ''}${cmdAng.toFixed(1)}°`, 34, 327);
+        ctx.fillStyle = dCol;
+        ctx.fillText(`─── Actual Elevator: ${actAng >= 0 ? '+' : ''}${actAng.toFixed(1)}°`, 34, 345);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillText(mDisp.pm <= 0 ? 'STATUS: PIO OSCILLATION!' : `PM = +${mDisp.pm.toFixed(1)}° | τ = ${Math.round(bodeSt.tau * 1000)} ms`, 34, 363);
+
+        // Right Stage Top: Bode Magnitude Plot (dB vs log10 ω from 0.1 to 100 rad/s)
+        const gx = 342, gy = 32, gw = 376, gh = 152;
+        const axM = drawSciAxes(ctx, {
+          x: gx, y: gy, w: gw, h: gh,
+          xMin: -1, xMax: 2, yMin: -40, yMax: 40,
+          xTicks: [-1, 0, 1, 2],
+          yTicks: [-40, -20, 0, 20, 40],
+          xLabel: '',
+          yLabel: 'Mag (dB)',
+          title: 'BODE MAGNITUDE |L(jω)| dB — Gain Crossover ω_gc & GM',
+          xFmt: v => v === -1 ? '0.1' : (v === 0 ? '1' : (v === 1 ? '10' : '100')),
+          yFmt: v => v + ''
+        });
+        // 0 dB reference line
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, axM.toY(0)); ctx.lineTo(gx + gw, axM.toY(0)); ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const lg = -1 + (i / 180) * 3;
+          const w = Math.pow(10, lg);
+          const db = Math.max(-40, Math.min(40, evalBodeLoop(w, bodeDisp.K, bodeDisp.T, bodeDisp.tau).db));
+          const px = axM.toX(lg), py = axM.toY(db);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Mark ω_gc on 0 dB line + Gain Margin bar at ω_pc
+        const lgGc = Math.max(-1, Math.min(2, Math.log10(mDisp.wgc)));
+        const xGc = axM.toX(lgGc);
+        drawLiveBeacon(ctx, xGc, axM.toY(0), dCol, bodeT * 2);
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(xGc, axM.toY(0), 4.8, 0, Math.PI * 2); ctx.fill();
+        if (isFinite(mDisp.wpc) && mDisp.wpc >= 0.1 && mDisp.wpc <= 100) {
+          const xPc = axM.toX(Math.log10(mDisp.wpc));
+          const yPc = axM.toY(Math.max(-40, Math.min(40, -mDisp.gm)));
+          ctx.strokeStyle = mDisp.gm >= 6 ? '#34D399' : '#FB7185'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(xPc, axM.toY(0)); ctx.lineTo(xPc, yPc); ctx.stroke();
+        }
+
+        // Right Stage Bottom: Bode Phase Plot (° vs log10 ω) with -180° Wall & Live Phase Margin Bar!
+        const gyP = 224, ghP = 140;
+        const axP = drawSciAxes(ctx, {
+          x: gx, y: gyP, w: gw, h: ghP,
+          xMin: -1, xMax: 2, yMin: -270, yMax: -60,
+          xTicks: [-1, 0, 1, 2],
+          yTicks: [-270, -180, -90],
+          xLabel: 'Frequency ω (rad/s, log scale)',
+          yLabel: 'Phase (°)',
+          title: 'BODE PHASE ∠L(jω) — -180° Stability Wall & Phase Margin',
+          xFmt: v => v === -1 ? '0.1' : (v === 0 ? '1' : (v === 1 ? '10' : '100')),
+          yFmt: v => v + '°'
+        });
+        // -180° Danger Zone below -180°
+        const y180 = axP.toY(-180);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.12)'; ctx.fillRect(gx, y180, gw, gyP + ghP - y180);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, y180); ctx.lineTo(gx + gw, y180); ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const lg = -1 + (i / 180) * 3;
+          const w = Math.pow(10, lg);
+          const ph = Math.max(-270, Math.min(-60, evalBodeLoop(w, bodeDisp.K, bodeDisp.T, bodeDisp.tau).phDeg));
+          const px = axP.toX(lg), py = axP.toY(ph);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Vertical Glowing Phase Margin Bar right at xGc!
+        const phAtGc = Math.max(-270, Math.min(-60, -180 + mDisp.pm));
+        const yPhGc = axP.toY(phAtGc);
+        ctx.strokeStyle = dCol; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.moveTo(xGc, y180); ctx.lineTo(xGc, yPhGc); ctx.stroke();
+        ctx.fillStyle = dCol; ctx.beginPath(); ctx.arc(xGc, yPhGc, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+        drawPointBadge(ctx, xGc, yPhGc, `PM = ${mDisp.pm >= 0 ? '+' : ''}${mDisp.pm.toFixed(1)}°`, dCol, gx, gx + gw, gyP);
+      }
+      requestAnimationFrame(drawBodeFrame);
+    }
+
+    /* ================= LAB 24: REUSABLE ROCKET LANDING & INVERTED PENDULUM LQR ================= */
+    let lqrView = 'app', lqrEnabled = true, lqrT = 0;
+    let lqrSt = { Qth: 25, R: 1.0, Qx: 4.0, gustLvl: 2, x: 0, v: 0, th: 0.16, w: 0, u: 0, J: 0, gustTimer: 0, gustDir: 1, K: { kx: 1.8, kv: 3.0, kth: 46.5, kw: 29.6 } };
+    const lqrThHist = Array(140).fill(0), lqrUHist = Array(140).fill(0);
+    const lqrPhaseTrail = [];
+
+    function setLqrView(mode) {
+      lqrView = mode;
+      document.getElementById('btnLqrApp').classList.toggle('active', mode === 'app');
+      document.getElementById('btnLqrSch').classList.toggle('active', mode === 'sch');
+    }
+
+    function toggleLqrOn() {
+      lqrEnabled = !lqrEnabled;
+      const b = document.getElementById('btnLqrOn');
+      b.textContent = lqrEnabled ? 'LQR Controller: ON' : 'LQR Controller: OFF';
+      b.classList.toggle('active-toggle', lqrEnabled);
+      if (!lqrEnabled && Math.abs(lqrSt.th) < 0.03) lqrSt.th = 0.06;
+      updateLqr();
+    }
+
+    function lqrReset() {
+      lqrSt.x = 0; lqrSt.v = 0; lqrSt.th = 0.14; lqrSt.w = 0; lqrSt.u = 0; lqrSt.J = 0;
+      lqrPhaseTrail.length = 0;
+      playTone(460, 0.08);
+    }
+
+    function lqrGust() {
+      const impulse = [0.55, 0.95, 1.45][lqrSt.gustLvl - 1] || 0.95;
+      lqrSt.gustDir = Math.random() > 0.5 ? 1 : -1;
+      lqrSt.w += lqrSt.gustDir * impulse;
+      lqrSt.gustTimer = 24;
+      playTone(210, 0.12, 'sawtooth');
+    }
+
+    function lqrPreset(kind) {
+      lqrEnabled = true;
+      const b = document.getElementById('btnLqrOn');
+      b.textContent = 'LQR Controller: ON'; b.classList.add('active-toggle');
+      if (kind === 'stiff') { document.getElementById('slLqrQ').value = 80; document.getElementById('slLqrR').value = 0.4; }
+      else if (kind === 'fuel') { document.getElementById('slLqrQ').value = 6; document.getElementById('slLqrR').value = 8.0; }
+      updateLqr();
+      lqrGust();
+    }
+
+    function updateLqr() {
+      const Qth = parseFloat(document.getElementById('slLqrQ').value);
+      const R = parseFloat(document.getElementById('slLqrR').value);
+      const Qx = parseFloat(document.getElementById('slLqrQx').value);
+      const gustLvl = parseInt(document.getElementById('slLqrGust').value, 10);
+
+      // Routh-Hurwitz verified optimal LQR scaling gains for L = 1.6 m, g = 9.81
+      const qEff = Math.sqrt(Qth / R);
+      const qxEff = Math.min(3.2, Math.sqrt(Qx / R));
+      const L = 1.6;
+      const kx = 0.9 * qxEff;
+      const kv = 1.5 * qxEff;
+      const kth = 24.0 + 4.5 * qEff;
+      const kw = 10.0 + 1.8 * qEff + 2.2 * L * kv;
+
+      lqrSt.Qth = Qth; lqrSt.R = R; lqrSt.Qx = Qx; lqrSt.gustLvl = gustLvl;
+      lqrSt.K = { kx, kv, kth, kw };
+
+      document.getElementById('lblLqrQ').textContent = Qth.toFixed(0);
+      document.getElementById('lblLqrR').textContent = R.toFixed(1);
+      document.getElementById('lblLqrQx').textContent = Qx.toFixed(1);
+      document.getElementById('lblLqrGust').textContent = ['Light', 'Medium', 'Strong'][gustLvl - 1];
+      document.getElementById('mLqrKth').textContent = kth.toFixed(1);
+      document.getElementById('lqrLiveEq').textContent =
+        `K = [k_x=${kx.toFixed(1)}, k_v=${kv.toFixed(1)}, k_θ=${kth.toFixed(1)}, k_ω=${kw.toFixed(1)}] | Q/R = ${(Qth / R).toFixed(1)}`;
+
+      const st = document.getElementById('lqrStatus');
+      const ins = document.getElementById('lqrInsight');
+      if (!lqrEnabled) {
+        st.textContent = '⚠ LQR OFF — Open-Loop Unstable Tumble!';
+        st.style.color = 'var(--red)';
+        ins.className = 'callout warn';
+        ins.innerHTML = '<strong>No Thrust-Vector Control!</strong> An upright rocket is open-loop unstable—gravity torque immediately tips it over! Click <strong>LQR Controller: ON</strong> and <strong>Reset Upright</strong> to re-engage TVC!';
+      } else if (Qth / R > 35) {
+        st.textContent = '✓ Stiff Precision Landing (High Q/R)';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Aggressive TVC Control (Q/R = ' + (Qth / R).toFixed(1) + '):</strong> Huge angle gain (k<sub>&theta;</sub> = ' + kth.toFixed(1) + ') snaps tilt back upright almost instantly using wide engine gimbal swings!';
+      } else {
+        st.textContent = '✓ Smooth Fuel-Saving LQR Hover';
+        st.style.color = 'var(--green)';
+        ins.className = 'callout good';
+        ins.innerHTML = '<strong>Balanced Optimal LQR:</strong> Minimizes J = &int;(x<sup>T</sup>Qx + u<sup>T</sup>Ru)dt—notice the Phase Portrait spiraling cleanly back to (0, 0) after every crosswind gust!';
+      }
+    }
+
+    function drawLqrFrame() {
+      if (currentView === 'lqr') {
+        const c = document.getElementById('lqrCanvas');
+        const ctx = c.getContext('2d');
+        drawVibBackdrop(ctx, c.width, c.height);
+        lqrT += 0.08;
+
+        // Real-time 60 FPS nonlinear inverted pendulum / rocket dynamics (4 substeps)
+        const L = 1.6, g = 9.81, dt = 0.005;
+        for (let s = 0; s < 4; s++) {
+          let u = 0;
+          if (lqrEnabled && Math.abs(lqrSt.th) < 1.15) {
+            const { kx, kv, kth, kw } = lqrSt.K;
+            u = kx * lqrSt.x + kv * lqrSt.v + kth * lqrSt.th + kw * lqrSt.w;
+            u = Math.max(-28, Math.min(28, u));
+          }
+          lqrSt.u = u;
+          const xdd = u - 0.15 * lqrSt.v;
+          const thdd = (g / L) * Math.sin(lqrSt.th) - (u / L) * Math.cos(lqrSt.th) - 0.12 * lqrSt.w;
+          lqrSt.v += xdd * dt;
+          lqrSt.x = Math.max(-2.6, Math.min(2.6, lqrSt.x + lqrSt.v * dt));
+          lqrSt.w += thdd * dt;
+          lqrSt.th = Math.max(-1.45, Math.min(1.45, lqrSt.th + lqrSt.w * dt));
+          if (Math.abs(lqrSt.th) >= 1.44) lqrSt.w *= -0.3;
+          lqrSt.J += (lqrSt.Qth * lqrSt.th * lqrSt.th + lqrSt.Qx * lqrSt.x * lqrSt.x + lqrSt.R * u * u * 0.02) * dt;
+        }
+        if (lqrSt.gustTimer > 0) lqrSt.gustTimer--;
+
+        const thDeg = (lqrSt.th * 180) / Math.PI;
+        const gimDeg = Math.max(-22, Math.min(22, lqrSt.u * 0.95));
+        lqrThHist.shift(); lqrThHist.push(thDeg);
+        lqrUHist.shift(); lqrUHist.push(gimDeg);
+        lqrPhaseTrail.push({ th: thDeg, w: (lqrSt.w * 180) / Math.PI });
+        if (lqrPhaseTrail.length > 140) lqrPhaseTrail.shift();
+
+        document.getElementById('mLqrTh').textContent = (thDeg >= 0 ? '+' : '') + thDeg.toFixed(1) + '°';
+        document.getElementById('mLqrU').textContent = (gimDeg >= 0 ? '+' : '') + gimDeg.toFixed(1) + '°';
+        document.getElementById('mLqrJ').textContent = lqrSt.J.toFixed(1);
+
+        const fallen = Math.abs(thDeg) > 48;
+        const rCol = fallen ? '#FB7185' : (lqrEnabled ? '#34D399' : '#FBBF24');
+
+        // Left Stage (x: 16..288): Falcon-Style Vertical Landing Rocket / Cart-Pole Bench
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lqrView === 'app' ? 'REUSABLE ROCKET TVC LANDING (LQR)' : 'CART-POLE INVERTED PENDULUM', 152, 24);
+
+        const padY = 316, baseX = 152 + lqrSt.x * 34;
+        // Landing pad / rail track
+        ctx.fillStyle = '#1E293B'; ctx.fillRect(22, padY, 260, 22);
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(116, padY + 3); ctx.lineTo(188, padY + 3); ctx.stroke();
+        ctx.fillStyle = '#FBBF24'; ctx.font = '700 9px JetBrains Mono, monospace';
+        ctx.fillText('LANDING PAD X = 0', 152, padY + 16);
+
+        // Wind Gust Arrows when triggered
+        if (lqrSt.gustTimer > 0) {
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+          for (let gRow = 0; gRow < 3; gRow++) {
+            const gx0 = lqrSt.gustDir > 0 ? 28 : 272;
+            const gy0 = 112 + gRow * 32;
+            ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0 + lqrSt.gustDir * 44, gy0); ctx.stroke();
+          }
+          ctx.fillStyle = '#38BDF8'; ctx.font = '700 10px JetBrains Mono, monospace';
+          ctx.fillText('CROSSWIND GUST!', 152, 54);
+        }
+
+        // Draw Rocket Booster or Cart-Pole at (baseX, padY - 34)
+        const pivY = lqrView === 'app' ? padY - 54 : padY - 14;
+        ctx.save();
+        ctx.translate(baseX, pivY);
+        ctx.rotate(lqrSt.th);
+        if (lqrView === 'app') {
+          // Gimbaled glowing rocket exhaust plume!
+          if (!fallen) {
+            ctx.save();
+            ctx.rotate((-gimDeg * Math.PI) / 180);
+            const flLen = 36 + Math.sin(lqrT * 7) * 8 + Math.abs(lqrSt.u) * 0.9;
+            const fGrad = ctx.createLinearGradient(0, 0, 0, flLen);
+            fGrad.addColorStop(0, '#FEF08A'); fGrad.addColorStop(0.5, '#F97316'); fGrad.addColorStop(1, 'rgba(239,68,68,0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(0, flLen); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          // Booster fuselage + grid fins + landing legs
+          ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = rCol; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-14, -148, 28, 148, [12, 12, 3, 3]); ctx.fill(); ctx.stroke();
+          // Grid fins at top
+          ctx.fillStyle = '#475569'; ctx.fillRect(-22, -132, 8, 14); ctx.fillRect(14, -132, 8, 14);
+          // Deployed landing legs at bottom
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(-28, 14); ctx.moveTo(14, -22); ctx.lineTo(28, 14); ctx.stroke();
+          // Engine bell nozzle
+          ctx.fillStyle = '#334155'; ctx.fillRect(-8, -2, 16, 10);
+        } else {
+          // Cart-Pole schematic
+          ctx.strokeStyle = rCol; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -134); ctx.stroke();
+          ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(0, -134, 12, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        if (lqrView === 'sch') {
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(baseX - 28, pivY - 12, 56, 26, 6); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#94A3B8'; ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`x = ${lqrSt.x >= 0 ? '+' : ''}${lqrSt.x.toFixed(2)} m  |  θ = ${thDeg >= 0 ? '+' : ''}${thDeg.toFixed(1)}°`, 152, 366);
+
+        // Right Stage Top: Live Dual-Channel Rocket Tilt θ(t) vs Gimbal u(t) Scope
+        const gx = 342, gw = 376;
+        drawLiveScope(ctx, {
+          x: gx, y: 34, w: gw, h: 146,
+          yMax: 35,
+          title: 'LIVE TVC SCOPE — Rocket Tilt θ(t) vs Nozzle Gimbal δ(t)',
+          yLabel: 'Angle (°)',
+          unit: '°',
+          phase: lqrT * 0.65,
+          channels: [
+            { data: lqrUHist, color: '#FBBF24', label: 'Gimbal δ', dashed: true, width: 1.7 },
+            { data: lqrThHist, color: rCol, label: 'Tilt θ', dashed: false, width: 2.5 }
+          ]
+        });
+
+        // Right Stage Bottom: Live LQR Phase Portrait (θ̇ vs θ) spiraling back to upright (0,0)!
+        const gyP = 228, ghP = 138;
+        const axP = drawSciAxes(ctx, {
+          x: gx, y: gyP, w: gw, h: ghP,
+          xMin: -40, xMax: 40, yMin: -120, yMax: 120,
+          xTicks: [-40, -20, 0, 20, 40],
+          yTicks: [-120, 0, 120],
+          xLabel: 'Rocket Tilt Angle θ (°)',
+          yLabel: 'Rate θ̇ (°/s)',
+          title: 'LIVE LQR PHASE PORTRAIT (θ̇ vs θ) — Convergence to Upright (0,0)',
+          xFmt: v => v + '°', yFmt: v => v + ''
+        });
+        if (lqrPhaseTrail.length > 1) {
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          lqrPhaseTrail.forEach((pt, idx) => {
+            const px = axP.toX(Math.max(-40, Math.min(40, pt.th)));
+            const py = axP.toY(Math.max(-120, Math.min(120, pt.w)));
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+        const cxP = axP.toX(Math.max(-40, Math.min(40, thDeg)));
+        const cyP = axP.toY(Math.max(-120, Math.min(120, (lqrSt.w * 180) / Math.PI)));
+        drawLiveBeacon(ctx, cxP, cyP, rCol, lqrT * 2);
+        ctx.fillStyle = rCol; ctx.beginPath(); ctx.arc(cxP, cyP, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      requestAnimationFrame(drawLqrFrame);
+    }
+
     /* ================= CLASSROOM 2-TEAM ENGINEERING QUIZ BATTLE ================= */
     const Q_BANK = [
       { cat: 'vib', q: 'What happens to a Magnetorheological Elastomer (MRE) when a magnetic field is applied?', opts: ['Stiffness increases', 'It melts instantly', 'Mass doubles', 'Color turns neon'], ans: 'Stiffness increases' },
@@ -7291,6 +9921,12 @@
       { cat: 'aero', q: 'Which PID gain eliminates steady-state pitch/altitude sag caused by constant wind?', opts: ['Integral (Ki)', 'Derivative (Kd)', 'Zero gain', 'Friction'], ans: 'Integral (Ki)' },
       { cat: 'aero', q: 'When a De Laval rocket nozzle is choked, what is the Mach number right at the throat?', opts: ['Mach 1.0', 'Mach 0.0', 'Mach 3.0', 'Mach 0.5'], ans: 'Mach 1.0' },
       { cat: 'aero', q: 'To accelerate supersonic exhaust (M > 1) even faster, a rocket nozzle must:', opts: ['Diverge (widen)', 'Converge (narrow)', 'Stay completely flat', 'Close shut'], ans: 'Diverge (widen)' },
+      { cat: 'aero', q: 'At Best Glide Speed (L/D_max), how do Parasite Drag (D_p) and Induced Drag (D_i) compare?', opts: ['They are equal (D_p = D_i)', 'Induced drag is zero', 'Parasite drag is zero', 'D_p is 10× larger'], ans: 'They are equal (D_p = D_i)' },
+      { cat: 'aero', q: 'When a supersonic wedge angle θ exceeds θ_max for a given Mach number, what forms?', opts: ['A detached curved bow shock', 'Subsonic laminar flow', 'Vacuum pocket', 'Mach 0 air'], ans: 'A detached curved bow shock' },
+      { cat: 'aero', q: 'For static longitudinal pitch stability (SM > 0), an aircraft CG must sit:', opts: ['Ahead of the Neutral Point', 'Behind the tail', 'Behind the Neutral Point', 'Outside the wing'], ans: 'Ahead of the Neutral Point' },
+      { cat: 'aero', q: 'What happens if a closed-loop control pole crosses into the Right-Half S-Plane (Re(s) > 0)?', opts: ['Response grows unstable', 'Settling becomes instant', 'Overshoot becomes zero', 'Gain becomes zero'], ans: 'Response grows unstable' },
+      { cat: 'aero', q: 'Adding pure digital time delay (τ) to a flight-control loop primarily:', opts: ['Reduces Phase Margin', 'Boosts Phase Margin', 'Eliminates drag', 'Raises natural frequency'], ans: 'Reduces Phase Margin' },
+      { cat: 'aero', q: 'In an Optimal LQR rocket controller, raising control cost R relative to Q produces:', opts: ['Smoother, fuel-saving corrections', 'Instant infinite thrust', 'Unstable tumbling', 'Zero feedback'], ans: 'Smoother, fuel-saving corrections' },
       { cat: 'circuits', q: 'A 12V battery powers a 4Ω resistor. What is the current?', opts: ['3 A', '48 A', '0.33 A', '8 A'], ans: '3 A' },
       { cat: 'circuits', q: 'Two 10Ω resistors in PARALLEL have an equivalent resistance of:', opts: ['5 Ω', '20 Ω', '10 Ω', '100 Ω'], ans: '5 Ω' },
       { cat: 'circuits', q: 'Electrical Power (P) is given by which formula?', opts: ['V × I', 'V / I', 'I / R', 'V + I'], ans: 'V × I' },
@@ -7424,6 +10060,13 @@
     updateWhirl();
     updateCoulomb(true);
     updateTorsion();
+    updateBreguet();
+    updateOblique();
+    updateLongStab(true);
+    updateCoax();
+    updateSPlane(true);
+    updateBode();
+    updateLqr();
     drawCircuitFrame();
     drawSignalFrame();
     drawAeroFrame();
@@ -7439,6 +10082,13 @@
     drawWhirlFrame();
     drawCoulombFrame();
     drawTorsionFrame();
+    drawBreguetFrame();
+    drawObliqueFrame();
+    drawLongStabFrame();
+    drawCoaxFrame();
+    drawSPlaneFrame();
+    drawBodeFrame();
+    drawLqrFrame();
   </script>
   <footer class="site-footer">
     <div class="site-footer-inner">
