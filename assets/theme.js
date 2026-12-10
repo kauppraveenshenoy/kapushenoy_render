@@ -11,13 +11,17 @@
   wm.className = 'science-watermark';
   wm.setAttribute('aria-hidden', 'true');
   wm.innerHTML = `
+    <div class="wm-aurora a1"></div>
+    <div class="wm-aurora a2"></div>
+    <div class="wm-aurora a3"></div>
+    <canvas class="ks-bg-canvas" id="ksBgCanvas"></canvas>
     <svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- 1. AERONAUTICS: Cambered Airfoil & Streamlines -->
-      <g opacity="0.15" stroke="#1D4ED8" stroke-width="1.6" class="wm-drift">
-        <path d="M980 95 C1060 92, 1135 55, 1235 66 C1310 75, 1365 92, 1435 104"/>
-        <path d="M975 124 C1058 118, 1132 76, 1240 90 C1315 99, 1368 114, 1438 128"/>
-        <path d="M982 184 C1070 184, 1152 198, 1255 186 C1330 177, 1380 170, 1440 174"/>
-        <path d="M986 210 C1076 212, 1164 226, 1265 214 C1336 206, 1386 198, 1440 202"/>
+      <!-- 1. AERONAUTICS: Cambered Airfoil & Flowing Streamlines -->
+      <g opacity="0.165" stroke="#1D4ED8" stroke-width="1.6" class="wm-drift">
+        <path class="wm-flow" d="M980 95 C1060 92, 1135 55, 1235 66 C1310 75, 1365 92, 1435 104"/>
+        <path class="wm-flow" d="M975 124 C1058 118, 1132 76, 1240 90 C1315 99, 1368 114, 1438 128"/>
+        <path class="wm-flow" d="M982 184 C1070 184, 1152 198, 1255 186 C1330 177, 1380 170, 1440 174"/>
+        <path class="wm-flow" d="M986 210 C1076 212, 1164 226, 1265 214 C1336 206, 1386 198, 1440 202"/>
         <path d="M1072 156 C1092 108, 1190 104, 1326 146 C1210 162, 1110 176, 1072 156 Z" fill="#1D4ED8" fill-opacity="0.12" stroke-width="2.1"/>
         <line x1="1182" y1="142" x2="1182" y2="54" stroke="#0D9488" stroke-width="2" stroke-dasharray="5 4"/>
         <polygon points="1182,44 1176,58 1188,58" fill="#0D9488"/>
@@ -25,31 +29,33 @@
       </g>
 
       <!-- 2. VIBRATIONS & DYNAMICS: Damped Harmonic Wave + Decay Envelope -->
-      <g opacity="0.15" stroke="#0D9488" stroke-width="1.6">
+      <g opacity="0.16" stroke="#0D9488" stroke-width="1.6">
         <line x1="56" y1="150" x2="450" y2="150" stroke="#64748B" stroke-width="1" stroke-dasharray="4 4"/>
         <path d="M60 72 Q170 96, 280 124 T445 144" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>
         <path d="M60 228 Q170 204, 280 176 T445 156" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <path d="M60 76 C76 76, 82 218, 102 218 C122 218, 128 94, 148 94 C168 94, 175 198, 196 198 C217 198, 224 112, 244 112 C264 112, 271 182, 292 182 C312 182, 320 128, 340 128 C360 128, 368 168, 388 168 C408 168, 418 140, 444 146" stroke-width="2.1"/>
+        <path class="wm-flow" d="M60 76 C76 76, 82 218, 102 218 C122 218, 128 94, 148 94 C168 94, 175 198, 196 198 C217 198, 224 112, 244 112 C264 112, 271 182, 292 182 C312 182, 320 128, 340 128 C360 128, 368 168, 388 168 C408 168, 418 140, 444 146" stroke-width="2.1"/>
         <text x="68" y="60" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">m·x″ + c·x′ + k·x = 0</text>
       </g>
 
-      <!-- 3. ATOMIC & QUANTUM SCIENCE: Orbital Rings -->
-      <g opacity="0.135" stroke="#7C3AED" stroke-width="1.6" transform="translate(690, 122)" class="wm-float">
-        <ellipse rx="78" ry="26" transform="rotate(28)"/>
-        <ellipse rx="78" ry="26" transform="rotate(-28)"/>
-        <ellipse rx="78" ry="26" transform="rotate(90)"/>
-        <circle r="8" fill="#7C3AED" fill-opacity="0.32"/>
-        <circle cx="67" cy="36" r="4.5" fill="#1D4ED8"/>
-        <circle cx="-62" cy="40" r="4.5" fill="#0D9488"/>
-        <circle cx="0" cy="-78" r="4.5" fill="#D97706"/>
+      <!-- 3. ATOMIC & QUANTUM SCIENCE: Rotating Orbital Rings -->
+      <g opacity="0.145" stroke="#7C3AED" stroke-width="1.6" transform="translate(690, 122)">
+        <g class="wm-spin-slow">
+          <ellipse rx="78" ry="26" transform="rotate(28)"/>
+          <ellipse rx="78" ry="26" transform="rotate(-28)"/>
+          <ellipse rx="78" ry="26" transform="rotate(90)"/>
+          <circle r="8" fill="#7C3AED" fill-opacity="0.32"/>
+          <circle cx="67" cy="36" r="4.5" fill="#1D4ED8"/>
+          <circle cx="-62" cy="40" r="4.5" fill="#0D9488"/>
+          <circle cx="0" cy="-78" r="4.5" fill="#D97706"/>
+        </g>
       </g>
 
       <!-- 4. SMART MATERIALS (MRE) & MAGNETISM -->
-      <g opacity="0.14" stroke="#1D4ED8" stroke-width="1.6" transform="translate(56, 360)">
+      <g opacity="0.15" stroke="#1D4ED8" stroke-width="1.6" transform="translate(56, 360)">
         <rect x="24" y="28" width="122" height="86" rx="8" stroke-dasharray="6 4" fill="#1D4ED8" fill-opacity="0.05"/>
-        <path d="M52 8 L52 134"/><path d="M85 6 L85 136"/><path d="M118 8 L118 134"/>
-        <path d="M24 22 C-14 44, -14 98, 24 120" stroke="#0284C7"/>
-        <path d="M146 22 C184 44, 184 98, 146 120" stroke="#0284C7"/>
+        <path class="wm-flow" d="M52 8 L52 134"/><path class="wm-flow" d="M85 6 L85 136"/><path class="wm-flow" d="M118 8 L118 134"/>
+        <path class="wm-flow" d="M24 22 C-14 44, -14 98, 24 120" stroke="#0284C7"/>
+        <path class="wm-flow" d="M146 22 C184 44, 184 98, 146 120" stroke="#0284C7"/>
         <circle cx="52" cy="44" r="4" fill="#1D4ED8"/><circle cx="52" cy="64" r="4" fill="#1D4ED8"/><circle cx="52" cy="84" r="4" fill="#1D4ED8"/><circle cx="52" cy="100" r="4" fill="#1D4ED8"/>
         <circle cx="85" cy="44" r="4" fill="#1D4ED8"/><circle cx="85" cy="64" r="4" fill="#1D4ED8"/><circle cx="85" cy="84" r="4" fill="#1D4ED8"/><circle cx="85" cy="100" r="4" fill="#1D4ED8"/>
         <circle cx="118" cy="44" r="4" fill="#1D4ED8"/><circle cx="118" cy="64" r="4" fill="#1D4ED8"/><circle cx="118" cy="84" r="4" fill="#1D4ED8"/><circle cx="118" cy="100" r="4" fill="#1D4ED8"/>
@@ -57,7 +63,7 @@
       </g>
 
       <!-- 5. SPACE & CUBESAT ORBITAL SCIENCE -->
-      <g opacity="0.145" stroke="#0284C7" stroke-width="1.6" transform="translate(1130, 410)" class="wm-float">
+      <g opacity="0.155" stroke="#0284C7" stroke-width="1.6" transform="translate(1130, 410)" class="wm-float">
         <ellipse cx="90" cy="80" rx="135" ry="42" transform="rotate(-18 90 80)" stroke-dasharray="7 5"/>
         <rect x="64" y="42" width="44" height="44" rx="4" fill="#0284C7" fill-opacity="0.11" stroke-width="2"/>
         <line x1="64" y1="42" x2="78" y2="28"/><line x1="108" y1="42" x2="122" y2="28"/><line x1="108" y1="86" x2="122" y2="72"/>
@@ -68,14 +74,21 @@
         <text x="26" y="142" fill="#0284C7" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" stroke="none">CUBESAT TELEMETRY</text>
       </g>
 
-      <!-- 6. MECHANICAL ENGINEERING: Gear Mesh + Spring-Mass Schematic -->
-      <g opacity="0.14" stroke="#D97706" stroke-width="1.6" transform="translate(68, 690)">
-        <circle cx="84" cy="94" r="46" stroke-dasharray="10 6" stroke-width="6"/>
-        <circle cx="84" cy="94" r="32"/>
-        <circle cx="84" cy="94" r="12" fill="#D97706" fill-opacity="0.16"/>
-        <circle cx="152" cy="144" r="28" stroke-dasharray="8 5" stroke-width="5"/>
-        <circle cx="152" cy="144" r="18"/>
-        <circle cx="152" cy="144" r="6" fill="#D97706" fill-opacity="0.20"/>
+      <!-- 6. MECHANICAL ENGINEERING: Continuously Meshing Gears + Spring-Mass -->
+      <g opacity="0.15" stroke="#D97706" stroke-width="1.6" transform="translate(68, 690)">
+        <g class="wm-spin-cw">
+          <circle cx="84" cy="94" r="46" stroke-dasharray="10 6" stroke-width="6"/>
+          <circle cx="84" cy="94" r="32"/>
+          <circle cx="84" cy="94" r="12" fill="#D97706" fill-opacity="0.16"/>
+          <line x1="84" y1="62" x2="84" y2="126" stroke-width="1.3"/>
+          <line x1="52" y1="94" x2="116" y2="94" stroke-width="1.3"/>
+        </g>
+        <g class="wm-spin-ccw">
+          <circle cx="152" cy="144" r="28" stroke-dasharray="8 5" stroke-width="5"/>
+          <circle cx="152" cy="144" r="18"/>
+          <circle cx="152" cy="144" r="6" fill="#D97706" fill-opacity="0.20"/>
+          <line x1="152" y1="126" x2="152" y2="162" stroke-width="1.2"/>
+        </g>
         <line x1="230" y1="40" x2="310" y2="40" stroke="#0F172A" stroke-width="2.5"/>
         <path d="M250 40 L250 54 L240 62 L260 72 L240 82 L260 92 L240 102 L250 110 L250 124" stroke="#1D4ED8"/>
         <line x1="290" y1="40" x2="290" y2="82" stroke="#0D9488"/>
@@ -86,7 +99,7 @@
       </g>
 
       <!-- 7. CHEMISTRY & LIFE SCIENCE: Molecular Hexagon Lattice + DNA Helix -->
-      <g opacity="0.13" stroke="#059669" stroke-width="1.6" transform="translate(560, 740)">
+      <g opacity="0.14" stroke="#059669" stroke-width="1.6" transform="translate(560, 740)" class="wm-float">
         <polygon points="45,10 80,30 80,70 45,90 10,70 10,30"/>
         <polygon points="115,10 150,30 150,70 115,90 80,70 80,30"/>
         <polygon points="80,70 115,90 115,130 80,150 45,130 45,90"/>
@@ -102,7 +115,7 @@
       </g>
 
       <!-- 8. MATHEMATICS & FRF RESONANCE SHIFT -->
-      <g opacity="0.145" stroke="#7C3AED" stroke-width="1.6" transform="translate(1030, 695)">
+      <g opacity="0.155" stroke="#7C3AED" stroke-width="1.6" transform="translate(1030, 695)">
         <line x1="10" y1="170" x2="340" y2="170" stroke="#475569" stroke-width="1.4"/>
         <line x1="30" y1="20" x2="30" y2="184" stroke="#475569" stroke-width="1.4"/>
         <path d="M30 160 C80 156, 118 148, 138 42 C158 148, 198 156, 250 162 L330 166" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
@@ -114,10 +127,10 @@
         <text x="235" y="192" fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" stroke="none">∫ f(x)dx · FFT</text>
       </g>
 
-      <!-- 9. SUBTLE CENTER COMPASS ARCS -->
-      <g opacity="0.055" stroke="#1D4ED8" stroke-width="1.2">
-        <circle cx="720" cy="480" r="245" stroke-dasharray="3 9"/>
-        <circle cx="720" cy="480" r="320" stroke-dasharray="8 14"/>
+      <!-- 9. SLOWLY ROTATING CENTER COMPASS CALIBRATION RINGS -->
+      <g opacity="0.065" stroke="#1D4ED8" stroke-width="1.2">
+        <circle class="wm-spin-slow" cx="720" cy="480" r="245" stroke-dasharray="3 9"/>
+        <circle class="wm-spin-rev" cx="720" cy="480" r="320" stroke-dasharray="8 14"/>
       </g>
     </svg>
   `;
@@ -144,11 +157,139 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
-  // 4. Anime.js-inspired Blueprint SVG Line-Drawing + Subtle Scroll Parallax
+  // 4. Live 60 FPS Interactive Engineering Mesh & Harmonic Wave Canvas + Blueprint Draw
   if (!reduceMotion) {
+    // 4a. Interactive FEA / Vortex-Lattice Constellation + Flowing Harmonic Ribbons
+    const bgCanvas = wm.querySelector('#ksBgCanvas');
+    if (bgCanvas && bgCanvas.getContext) {
+      const ctx = bgCanvas.getContext('2d');
+      const PALETTE = [
+        [29, 78, 216],   // cobalt
+        [13, 148, 136],  // teal
+        [124, 58, 237],  // violet
+        [217, 119, 6]    // amber
+      ];
+      let cw = 0, ch = 0, dpr = 1;
+      let nodes = [];
+      let bgTime = 0;
+      const mouse = { x: -9999, y: -9999, active: false };
+
+      function resizeBg() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        bgCanvas.width = Math.round(cw * dpr);
+        bgCanvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = cw < 680 ? 22 : Math.min(46, Math.max(30, Math.round((cw * ch) / 30000)));
+        if (nodes.length !== count) {
+          nodes = Array.from({ length: count }, (_, i) => ({
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.36,
+            r: 1.8 + (i % 3) * 0.85,
+            col: PALETTE[i % PALETTE.length],
+            phase: Math.random() * Math.PI * 2
+          }));
+        }
+      }
+      resizeBg();
+      window.addEventListener('resize', resizeBg, { passive: true });
+      if (finePointer) {
+        window.addEventListener('pointermove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.active = true;
+        }, { passive: true });
+        window.addEventListener('pointerleave', () => { mouse.active = false; });
+      }
+
+      function tickBg() {
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, cw, ch);
+          bgTime += 0.014;
+
+          // Subtle Dual Travelling Harmonic / Aerodynamic Streamline Ribbons
+          for (let w = 0; w < 2; w++) {
+            const baseY = ch * (w === 0 ? 0.34 : 0.72);
+            const amp = (w === 0 ? 22 : 18);
+            const freq = (w === 0 ? 0.0042 : 0.0033);
+            const spd = (w === 0 ? 1.1 : -0.85);
+            ctx.beginPath();
+            for (let x = 0; x <= cw; x += 18) {
+              const y = baseY
+                + Math.sin(x * freq + bgTime * spd) * amp
+                + Math.cos(x * freq * 1.9 - bgTime * 0.65) * (amp * 0.35);
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = w === 0 ? 'rgba(29, 78, 216, 0.085)' : 'rgba(13, 148, 136, 0.085)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+
+          // Update & draw physics constellation nodes + connecting FEA mesh lines
+          const linkDist = cw < 680 ? 115 : 152;
+          const mouseDist = 175;
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx + Math.sin(bgTime * 0.7 + n.phase) * 0.14;
+            n.y += n.vy + Math.cos(bgTime * 0.6 + n.phase) * 0.12;
+            if (n.x < -20) n.x = cw + 20;
+            if (n.x > cw + 20) n.x = -20;
+            if (n.y < -20) n.y = ch + 20;
+            if (n.y > ch + 20) n.y = -20;
+
+            // Gentle pointer field interaction
+            if (mouse.active) {
+              const dx = mouse.x - n.x;
+              const dy = mouse.y - n.y;
+              const d = Math.hypot(dx, dy);
+              if (d < mouseDist && d > 1) {
+                const pull = (1 - d / mouseDist);
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(mouse.x, mouse.y);
+                ctx.strokeStyle = `rgba(13, 148, 136, ${(pull * 0.22).toFixed(3)})`;
+                ctx.lineWidth = 1.05;
+                ctx.stroke();
+                n.x += (dx / d) * pull * 0.28;
+                n.y += (dy / d) * pull * 0.28;
+              }
+            }
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const dx = n.x - m.x;
+              const dy = n.y - m.y;
+              const d = Math.hypot(dx, dy);
+              if (d < linkDist) {
+                const a = (1 - d / linkDist) * 0.14;
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = `rgba(${n.col[0]}, ${n.col[1]}, ${n.col[2]}, ${a.toFixed(3)})`;
+                ctx.lineWidth = 0.9;
+                ctx.stroke();
+              }
+            }
+
+            const pulse = 0.55 + 0.45 * Math.sin(bgTime * 1.8 + n.phase);
+            ctx.fillStyle = `rgba(${n.col[0]}, ${n.col[1]}, ${n.col[2]}, ${(0.18 + pulse * 0.22).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(tickBg);
+      }
+      requestAnimationFrame(tickBg);
+    }
+
+    // 4b. Blueprint SVG Line-Drawing + Subtle Scroll Parallax
     const svg = wm.querySelector('svg');
     if (svg) {
-      const solidStrokes = svg.querySelectorAll('path:not([stroke-dasharray]), line:not([stroke-dasharray]), ellipse:not([stroke-dasharray]), polygon:not([stroke-dasharray])');
+      const solidStrokes = svg.querySelectorAll('path:not([stroke-dasharray]):not(.wm-flow), line:not([stroke-dasharray]):not(.wm-flow), ellipse:not([stroke-dasharray]), polygon:not([stroke-dasharray])');
       solidStrokes.forEach((el, idx) => {
         try {
           if (typeof el.getTotalLength !== 'function') return;
