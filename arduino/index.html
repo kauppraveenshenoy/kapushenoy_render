@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arduino Visual Theory &amp; Interactive Simulator — kapushenoy.com/arduino</title>
+  <meta name="description" content="Two-part Arduino Learning Studio by Dr. Praveen Shenoy K: Part 1 intuitive visual Arduino theory with interactive UNO R3 anatomy &amp; circuit diagrams; Part 2 Cirkit-style live Arduino UNO breadboard &amp; C++ code simulator with 10 projects, oscilloscope &amp; serial monitor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .mode-bar-wrap {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 22;
+    }
+    .mode-bar {
+      max-width: 1360px; margin: 0 auto; padding: 10px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mode-tab {
+      font-family: inherit; font-size: 0.84rem; font-weight: 700;
+      padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.18s var(--ease-fluid);
+    }
+    .mode-tab:hover { border-color: var(--teal); color: var(--teal); }
+    .mode-tab[data-part="theory"].active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24); }
+    .mode-tab[data-part="sim"].active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24); }
+
+    .ard-part { display: none; position: relative; z-index: 2; }
+    .ard-part.active { display: block; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 24px 56px; }
+    .container-wide { max-width: 1380px; margin: 0 auto; padding: 20px 22px 56px; }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 5px;
+    }
+    h1.page-h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.14; letter-spacing: -0.02em;
+    }
+    .page-sub { color: var(--muted); font-size: 0.92rem; margin-top: 5px; max-width: 820px; }
+    .wb-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+
+    .btn {
+      font-family: inherit; font-size: 0.8rem; font-weight: 600;
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+    .btn.primary { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+    .btn.primary:hover { background: #1E40AF; color: #FFFFFF; }
+    .btn.teal { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+    .btn.teal:hover { background: #0F766E; color: #FFFFFF; }
+    .btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .panel {
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow-hairline);
+    }
+    .panel-title {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--subtle); margin-bottom: 11px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* ========== PART 1: VISUAL ARDUINO THEORY & UNO ANATOMY ========== */
+    .uno-split { display: grid; grid-template-columns: 1.32fr 1fr; gap: 18px; align-items: start; margin-bottom: 24px; }
+    .uno-board-svg { width: 100%; height: auto; display: block; border-radius: 12px; background: #0B1222; border: 1px solid #1E293B; }
+    .uno-hotspot { cursor: pointer; transition: opacity 0.18s ease, stroke-width 0.18s ease; }
+    .uno-hotspot:hover, .uno-hotspot.active { stroke: #FBBF24 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 8px rgba(251,191,36,0.7)); }
+
+    .uno-part-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
+    .uno-part-btn {
+      font-family: inherit; font-size: 0.77rem; font-weight: 700;
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--ink); cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .uno-part-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .uno-part-btn.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+
+    .drawer-stack { display: flex; flex-direction: column; gap: 12px; }
+    .theory-visual-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: center; }
+    .svg-figure {
+      background: #0B1222; border: 1px solid #1E293B; border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .svg-figure svg { width: 100%; height: auto; display: block; }
+    .svg-cap { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; color: #94A3B8; text-align: center; }
+
+    .analogy-box {
+      background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 4px solid var(--teal);
+      border-radius: 10px; padding: 11px 13px; color: #065F46; font-size: 0.85rem; line-height: 1.56; margin-bottom: 10px;
+    }
+    .code-mini {
+      background: #0B1222; color: #E2E8F0; border: 1px solid #1E293B; border-radius: 10px;
+      padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.55;
+      overflow-x: auto; margin-bottom: 10px;
+    }
+    .code-mini .kw { color: #38BDF8; font-weight: 700; }
+    .code-mini .cm { color: #64748B; }
+    .code-mini .num { color: #FBBF24; }
+    .rule-box {
+      background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 10px 13px; color: #78350F; font-size: 0.83rem; line-height: 1.52;
+    }
+
+    /* ========== PART 2: CIRKIT-STYLE 3-PANE INTERACTIVE ARDUINO SIMULATOR ========== */
+    .sim-ide { display: grid; grid-template-columns: 248px 1fr 340px; gap: 14px; align-items: start; }
+    .ard-proj-list { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow-y: auto; padding-right: 3px; }
+    .ard-proj-btn {
+      width: 100%; text-align: left; font-family: inherit;
+      padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #FFFFFF; cursor: pointer; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start;
+      transition: all 0.15s ease;
+    }
+    .ard-proj-btn:hover { border-color: var(--cobalt); background: #F8FBFF; }
+    .ard-proj-btn.active { border-color: var(--cobalt); background: var(--cobalt-soft); box-shadow: inset 3px 0 0 var(--cobalt); }
+    .ard-proj-num {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      color: var(--cobalt); background: #DBEAFE; border-radius: 6px; padding: 2px 5px; text-align: center;
+    }
+    .ard-proj-btn strong { display: block; font-size: 0.79rem; color: var(--ink); line-height: 1.25; }
+    .ard-proj-btn small { display: block; font-size: 0.69rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    canvas.ard-canvas {
+      width: 100%; height: auto; display: block; border-radius: 12px;
+      background: #0F172A; border: 1px solid #1E293B; cursor: pointer;
+    }
+    canvas.ard-scope {
+      width: 100%; height: auto; display: block; border-radius: 10px; margin-top: 10px;
+      background: #070E1D; border: 1px solid #1E293B;
+    }
+    .sim-toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center; }
+
+    .control-group { margin-bottom: 10px; }
+    .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+    .control-top code { font-family: 'JetBrains Mono', monospace; background: var(--cobalt-soft); color: var(--cobalt); padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+    .ard-tip { padding: 9px 11px; border-radius: 9px; background: var(--cobalt-soft); border: 1px solid #BFDBFE; font-size: 0.78rem; color: #1E3A8A; line-height: 1.48; }
+
+    .code-editor {
+      width: 100%; height: 290px; resize: vertical;
+      background: #0B1222; color: #E2E8F0; border: 1px solid #1E293B; border-radius: 11px;
+      padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.54;
+      tab-size: 2;
+    }
+    .serial-box {
+      margin-top: 10px; background: #070E1D; color: #34D399; border: 1px solid #1E293B;
+      border-radius: 10px; padding: 10px 12px; height: 148px; overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.48;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 1160px) {
+      .sim-ide { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .uno-split, .theory-visual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-nav-inner wide">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="./" class="active-teal">Arduino</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 2-Part Arduino Studio Switcher -->
+  <div class="mode-bar-wrap">
+    <div class="mode-bar">
+      <div class="mode-tabs" role="tablist" aria-label="Arduino Studio Parts">
+        <button class="mode-tab active" data-part="theory" onclick="switchArdPart('theory')">&#128214; Part 1: Intuitive Arduino Visual Theory &amp; Diagrams</button>
+        <button class="mode-tab" data-part="sim" onclick="switchArdPart('sim')">&#9889; Part 2: Cirkit-Style Interactive Arduino Simulator (10 Live Projects)</button>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--subtle);">
+        Interactive UNO R3 &middot; Breadboard &middot; Live C++ Sketch Runner
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PART 1: INTUITIVE ARDUINO VISUAL THEORY ==================== -->
+  <section id="ard-part-theory" class="ard-part active">
+    <div class="container">
+      <div class="wb-head">
+        <div>
+          <div class="eyebrow">Part 1 &middot; Embedded Systems Made Visual &middot; Zero Electronics Prerequisites</div>
+          <h1 class="page-h1">Arduino Fundamentals: Visual Theory, Pinout &amp; Circuit Diagrams</h1>
+          <p class="page-sub">Learn how an <strong>Arduino UNO R3</strong> senses the physical world, runs C++ logic, and drives real LEDs, servos, sensors, and LCD displays—through clean annotated pictures, analogies, and wiring rules before building live in Part 2.</p>
+        </div>
+        <button class="btn primary" onclick="switchArdPart('sim')">Launch Interactive Arduino Simulator &rarr;</button>
+      </div>
+
+      <!-- Interactive Annotated Arduino UNO R3 Board Anatomy -->
+      <div class="uno-split">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Interactive Arduino UNO R3 Board Anatomy</span>
+            <span style="color:var(--teal);">Click any glowing block on the board to inspect!</span>
+          </div>
+          <svg class="uno-board-svg" viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Arduino UNO R3 Pinout Diagram">
+            <!-- PCB Base -->
+            <rect x="64" y="34" width="520" height="312" rx="14" fill="#007982" stroke="#38BDF8" stroke-width="2"/>
+            <!-- Mounting Holes -->
+            <circle cx="94" cy="64" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="554" cy="64" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="94" cy="316" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="554" cy="316" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
+
+            <!-- USB-B Hotspot -->
+            <g class="uno-hotspot" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')" stroke="#94A3B8" stroke-width="2">
+              <rect x="34" y="76" width="84" height="72" rx="5" fill="#CBD5E1"/>
+              <text x="76" y="116" text-anchor="middle" fill="#0F172A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">USB-B</text>
+            </g>
+
+            <!-- DC Barrel Power Hotspot -->
+            <g class="uno-hotspot" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')" stroke="#94A3B8" stroke-width="2">
+              <rect x="38" y="236" width="76" height="62" rx="5" fill="#1E293B"/>
+              <text x="76" y="271" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">7–12V DC</text>
+              <rect x="194" y="302" width="136" height="32" rx="4" fill="#0F172A"/>
+              <text x="262" y="322" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">3.3V · 5V · GND · Vin</text>
+            </g>
+
+            <!-- Digital I/O Hotspot -->
+            <g class="uno-hotspot" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')" stroke="#38BDF8" stroke-width="2">
+              <rect x="176" y="46" width="356" height="34" rx="4" fill="#0F172A"/>
+              <text x="354" y="67" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">GND · 13 · 12 · ~11 · ~10 · ~9 · 8  |  7 · ~6 · ~5 · 4 · ~3 · 2 · TX · RX</text>
+            </g>
+
+            <!-- PWM Callout Strip -->
+            <g class="uno-hotspot" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')" stroke="#38BDF8" stroke-width="1.8">
+              <rect x="274" y="92" width="188" height="24" rx="12" fill="rgba(29,78,216,0.45)"/>
+              <text x="368" y="108" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">6 PWM (~) PINS: 3,5,6,9,10,11</text>
+            </g>
+
+            <!-- ATmega328P MCU Brain Hotspot -->
+            <g class="uno-hotspot active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')" stroke="#FBBF24" stroke-width="2.5">
+              <rect x="262" y="194" width="234" height="62" rx="5" fill="#0F172A"/>
+              <text x="379" y="222" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" stroke="none">ATMEGA328P-PU</text>
+              <text x="379" y="241" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" stroke="none">16 MHz AVR Brain · 32 KB Flash</text>
+            </g>
+
+            <!-- Analog Inputs Hotspot -->
+            <g class="uno-hotspot" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')" stroke="#34D399" stroke-width="2">
+              <rect x="352" y="302" width="180" height="32" rx="4" fill="#0F172A"/>
+              <text x="442" y="322" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">A0 · A1 · A2 · A3 · A4 · A5</text>
+            </g>
+
+            <!-- Board Title & Crystal -->
+            <text x="150" y="160" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-size="24" font-weight="800">ARDUINO</text>
+            <text x="275" y="160" fill="#CCFBF1" font-family="JetBrains Mono,monospace" font-size="17" font-weight="700">UNO R3</text>
+            <rect x="156" y="198" width="54" height="22" rx="11" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+            <text x="183" y="213" text-anchor="middle" fill="#0F172A" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700">16 MHz</text>
+            <!-- Built-in L LED -->
+            <circle cx="516" cy="146" r="6" fill="#FBBF24"/>
+            <text x="530" y="150" fill="#FEF08A" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">L (D13)</text>
+            <circle cx="516" cy="168" r="6" fill="#34D399"/>
+            <text x="530" y="172" fill="#A7F3D0" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">ON (5V)</text>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Select Hardware Block</span></div>
+          <div class="uno-part-pills">
+            <button class="uno-part-btn active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')">1. ATmega328P Brain</button>
+            <button class="uno-part-btn" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')">2. Digital I/O (D0–D13)</button>
+            <button class="uno-part-btn" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')">3. PWM (~) Output Pins</button>
+            <button class="uno-part-btn" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')">4. Analog ADC (A0–A5)</button>
+            <button class="uno-part-btn" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')">5. 5V / 3.3V / GND Rails</button>
+            <button class="uno-part-btn" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')">6. USB &amp; Serial Bridge</button>
+          </div>
+          <div id="unoAnatomyCard" style="padding-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 6 Visual Illustrated Arduino Theory Chapters -->
+      <div class="drawer-stack">
+        <!-- Chapter 1 -->
+        <details class="drawer" open>
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--teal);"></span>
+              <span class="drawer-title">Chapter 1 &mdash; How Arduino Thinks: Sense &rarr; Decide &rarr; Act (setup &amp; loop)</span>
+              <span class="drawer-hint">Human Body Analogy &middot; Microcontroller Lifecycle Diagram</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="theory-visual-grid">
+              <div class="svg-figure">
+                <svg viewBox="0 0 540 200" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="14" y="44" width="136" height="112" rx="10" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+                  <text x="82" y="72" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">1. INPUTS (SENSES)</text>
+                  <text x="82" y="96" text-anchor="middle" fill="#E2E8F0" font-family="Plus Jakarta Sans,sans-serif" font-size="11">Pushbutton, Knob</text>
+                  <text x="82" y="114" text-anchor="middle" fill="#E2E8F0" font-family="Plus Jakarta Sans,sans-serif" font-size="11">Ultrasonic, Temp</text>
+                  <text x="82" y="132" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">digitalRead / analogRead</text>
+
+                  <path d="M154 100 L194 100" stroke="#38BDF8" stroke-width="3" marker-end="url(#arr)"/>
+                  <rect x="200" y="28" width="140" height="144" rx="12" fill="#00626B" stroke="#38BDF8" stroke-width="2.4"/>
+                  <text x="270" y="56" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">2. ARDUINO BRAIN</text>
+                  <rect x="216" y="70" width="108" height="34" rx="6" fill="#0F172A"/>
+                  <text x="270" y="86" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">void setup()</text>
+                  <text x="270" y="99" text-anchor="middle" fill="#94A3B8" font-family="Plus Jakarta Sans,sans-serif" font-size="9">Runs ONCE at boot</text>
+                  <rect x="216" y="114" width="108" height="44" rx="6" fill="#0F172A"/>
+                  <text x="270" y="132" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">void loop() &#8635;</text>
+                  <text x="270" y="148" text-anchor="middle" fill="#94A3B8" font-family="Plus Jakarta Sans,sans-serif" font-size="9">Repeats forever!</text>
+
+                  <path d="M344 100 L384 100" stroke="#FBBF24" stroke-width="3"/>
+                  <rect x="390" y="44" width="136" height="112" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="2"/>
+                  <text x="458" y="72" text-anchor="middle" fill="#FB7185" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">3. OUTPUTS (MUSCLES)</text>
+                  <text x="458" y="96" text-anchor="middle" fill="#E2E8F0" font-family="Plus Jakarta Sans,sans-serif" font-size="11">LEDs, Servo, Fan</text>
+                  <text x="458" y="114" text-anchor="middle" fill="#E2E8F0" font-family="Plus Jakarta Sans,sans-serif" font-size="11">Buzzer, 16&times;2 LCD</text>
+                  <text x="458" y="132" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">digitalWrite / analogWrite</text>
+                </svg>
+                <div class="svg-cap">Fig 1.1 &mdash; Every Arduino project is a closed-loop Sense &rarr; Decide &rarr; Act cycle.</div>
+              </div>
+              <div>
+                <div class="analogy-box"><strong>Everyday Analogy:</strong> When you touch a hot cup, your <em>skin</em> (Sensor) sends a signal to your <em>brain</em> (Arduino), which instantly tells your <em>hand</em> (Actuator) to pull back! Every smart drone, automatic night lamp, and vibration controller works on this exact 3-step loop.</div>
+                <div class="code-mini"><span class="kw">void setup</span>() { <span class="cm">// Runs ONCE when power turns on</span><br>&nbsp;&nbsp;pinMode(<span class="num">13</span>, OUTPUT);<br>}<br><span class="kw">void loop</span>() { <span class="cm">// Repeats thousands of times/sec</span><br>&nbsp;&nbsp;digitalWrite(<span class="num">13</span>, HIGH); delay(<span class="num">500</span>);<br>}</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chapter 2 -->
+        <details class="drawer">
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--cobalt);"></span>
+              <span class="drawer-title">Chapter 2 &mdash; Digital I/O (5V / 0V), LED Polarity &amp; Why You NEED a 220 &Omega; Resistor</span>
+              <span class="drawer-hint">Ohm's Law Visual Circuit &middot; Anode (+) vs Cathode (&minus;)</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="theory-visual-grid">
+              <div class="svg-figure">
+                <svg viewBox="0 0 540 190" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="20" y="54" width="106" height="82" rx="8" fill="#00626B" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="73" y="88" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">PIN D13</text>
+                  <text x="73" y="108" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="11">HIGH = 5.0V</text>
+                  <!-- Wire to Resistor -->
+                  <line x1="126" y1="84" x2="180" y2="84" stroke="#EF4444" stroke-width="3"/>
+                  <rect x="180" y="70" width="90" height="28" rx="6" fill="#D6B88C" stroke="#F8FAFC" stroke-width="1.5"/>
+                  <rect x="196" y="70" width="8" height="28" fill="#EF4444"/><rect x="214" y="70" width="8" height="28" fill="#EF4444"/><rect x="232" y="70" width="8" height="28" fill="#78350F"/>
+                  <text x="225" y="56" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">R = 220 &Omega;</text>
+                  <!-- Wire to LED -->
+                  <line x1="270" y1="84" x2="340" y2="84" stroke="#EF4444" stroke-width="3"/>
+                  <circle cx="366" cy="84" r="24" fill="rgba(239,68,68,0.35)" stroke="#EF4444" stroke-width="2.5"/>
+                  <circle cx="366" cy="84" r="12" fill="#EF4444"/>
+                  <text x="366" y="48" text-anchor="middle" fill="#FDA4AF" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">LED (V_f &approx; 2.0V)</text>
+                  <text x="334" y="114" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="10">+ Long Leg</text>
+                  <text x="394" y="114" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">&minus; Flat</text>
+                  <!-- Return GND Loop -->
+                  <path d="M390 84 L465 84 L465 152 L73 152 L73 136" fill="none" stroke="#94A3B8" stroke-width="3"/>
+                  <text x="275" y="172" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono,monospace" font-size="11">I = (5.0V &minus; 2.0V) / 220 &Omega; = 13.6 mA (SAFE &lt; 20 mA!)</text>
+                </svg>
+                <div class="svg-cap">Fig 1.2 &mdash; Current-limiting resistor protects both the LED and Arduino pin from burning out.</div>
+              </div>
+              <div>
+                <div class="analogy-box"><strong>Everyday Analogy:</strong> Voltage (5V) is water pressure, and an LED has almost zero resistance once open—like opening a fire hydrant into a drinking straw! A <strong>220 &Omega; resistor</strong> acts as a narrow nozzle limiting flow to a safe <strong>13.6 mA</strong>.</div>
+                <div class="rule-box"><strong>Hardware Safety Rule:</strong> Always check LED legs! The <strong>longer leg (Anode +)</strong> faces the 5V signal pin; the <strong>shorter leg / flat rim (Cathode &minus;)</strong> goes to <strong>GND</strong>. For buttons, use <code>pinMode(2, INPUT_PULLUP)</code> so pressed = <code>LOW (0V)</code> with zero external pull-up resistor needed!</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chapter 3 -->
+        <details class="drawer">
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--emerald);"></span>
+              <span class="drawer-title">Chapter 3 &mdash; Analog Inputs &amp; 10-Bit ADC (How 0–5V Becomes 0–1023)</span>
+              <span class="drawer-hint">Potentiometer &amp; LDR Voltage Divider &middot; 4.88 mV Quantization</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="theory-visual-grid">
+              <div class="svg-figure">
+                <svg viewBox="0 0 540 190" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Potentiometer Schematic -->
+                  <line x1="90" y1="30" x2="90" y2="55" stroke="#EF4444" stroke-width="3"/>
+                  <text x="90" y="22" text-anchor="middle" fill="#EF4444" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">+5.0V</text>
+                  <rect x="74" y="55" width="32" height="86" rx="4" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                  <line x1="90" y1="141" x2="90" y2="168" stroke="#94A3B8" stroke-width="3"/>
+                  <text x="90" y="182" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11">GND (0V)</text>
+                  <!-- Wiper to A0 -->
+                  <path d="M106 98 L190 98" stroke="#34D399" stroke-width="3"/>
+                  <polygon points="106,98 118,92 118,104" fill="#34D399"/>
+                  <text x="148" y="86" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="10">V_out = 2.5V</text>
+                  <!-- ADC Box -->
+                  <rect x="194" y="52" width="142" height="92" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="2"/>
+                  <text x="265" y="78" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">10-BIT ADC (A0)</text>
+                  <text x="265" y="100" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">2¹⁰ = 1024 Steps</text>
+                  <text x="265" y="122" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">4.88 mV / step</text>
+                  <!-- Output Number -->
+                  <path d="M336 98 L382 98" stroke="#FBBF24" stroke-width="3"/>
+                  <rect x="386" y="60" width="134" height="76" rx="10" fill="#1E293B" stroke="#FBBF24" stroke-width="2"/>
+                  <text x="453" y="88" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">analogRead(A0)</text>
+                  <text x="453" y="116" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="20" font-weight="800">512</text>
+                </svg>
+                <div class="svg-cap">Fig 1.3 &mdash; Arduino's 10-bit ADC slices continuous 0–5V sensor voltage into integers 0..1023.</div>
+              </div>
+              <div>
+                <div class="analogy-box"><strong>Everyday Analogy:</strong> Digital pins are like a light switch (strictly ON or OFF). Analog pins (<code>A0–A5</code>) are like a measuring tape with <strong>1,024 fine millimeter ticks</strong>—letting Arduino read smooth temperature, light intensity, wing pitch, or joystick angle!</div>
+                <div class="code-mini"><span class="kw">int</span> raw = analogRead(A0); <span class="cm">// 0 .. 1023</span><br><span class="kw">float</span> volts = (raw * <span class="num">5.0</span>) / <span class="num">1023.0</span>;</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chapter 4 -->
+        <details class="drawer">
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--violet);"></span>
+              <span class="drawer-title">Chapter 4 &mdash; PWM (~ Pins): How Digital 5V Pulses Dim LEDs &amp; Control Motors</span>
+              <span class="drawer-hint">25% vs 50% vs 90% Duty Cycle Waveforms &middot; analogWrite(0..255)</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="theory-visual-grid">
+              <div class="svg-figure">
+                <svg viewBox="0 0 540 205" xmlns="http://www.w3.org/2000/svg">
+                  <!-- 25% Duty -->
+                  <text x="16" y="42" fill="#38BDF8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">25% (val=64)</text>
+                  <path d="M128 52 L128 24 L162 24 L162 52 L264 52 L264 24 L298 24 L298 52 L400 52 L400 24 L434 24 L434 52 L515 52" fill="none" stroke="#38BDF8" stroke-width="2.6"/>
+                  <text x="455" y="34" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">Avg 1.25V</text>
+                  <!-- 50% Duty -->
+                  <text x="16" y="106" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">50% (val=128)</text>
+                  <path d="M128 116 L128 88 L196 88 L196 116 L264 116 L264 88 L332 88 L332 116 L400 116 L400 88 L468 88 L468 116 L515 116" fill="none" stroke="#34D399" stroke-width="2.6"/>
+                  <text x="455" y="98" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">Avg 2.50V</text>
+                  <!-- 90% Duty -->
+                  <text x="16" y="170" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">90% (val=230)</text>
+                  <path d="M128 180 L128 152 L250 152 L250 180 L264 180 L264 152 L386 152 L386 180 L400 180 L400 152 L510 152 L510 180" fill="none" stroke="#FBBF24" stroke-width="2.6"/>
+                  <text x="455" y="162" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="10">Avg 4.50V</text>
+                </svg>
+                <div class="svg-cap">Fig 1.4 &mdash; Pulse Width Modulation varies the ON-time fraction at 490 Hz so eyes &amp; motors feel smooth average voltage!</div>
+              </div>
+              <div>
+                <div class="analogy-box"><strong>Everyday Analogy:</strong> Imagine flicking a room light ON and OFF 500 times every second. Your eye cannot see the flicker—if it stays ON 25% of the time it looks dim; 90% of the time it looks blazing bright! That's <strong>PWM</strong>!</div>
+                <div class="rule-box"><strong>Important Pin Rule:</strong> Only pins marked with a tilde <strong>(~3, ~5, ~6, ~9, ~10, ~11)</strong> support hardware <code>analogWrite(pin, 0..255)</code>. Try Project 04 &amp; Project 05 in Part 2 to see the live PWM square wave on our Oscilloscope!</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chapter 5 -->
+        <details class="drawer">
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--amber);"></span>
+              <span class="drawer-title">Chapter 5 &mdash; Breadboard X-Ray: How the Hidden Metal Clips Are Connected</span>
+              <span class="drawer-hint">Horizontal Power Rails vs Vertical 5-Hole Strips &middot; Avoid Short Circuits!</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="theory-visual-grid">
+              <div class="svg-figure">
+                <svg viewBox="0 0 540 195" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="20" y="16" width="500" height="164" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                  <!-- Horizontal Top Power Rails -->
+                  <rect x="42" y="28" width="456" height="10" rx="4" fill="rgba(239,68,68,0.28)" stroke="#EF4444" stroke-width="1.6"/>
+                  <text x="270" y="36" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">HORIZONTAL +5V POWER RAIL (ALL CONNECTED LEFT &rarr; RIGHT)</text>
+                  <rect x="42" y="44" width="456" height="10" rx="4" fill="rgba(37,99,235,0.22)" stroke="#2563EB" stroke-width="1.6"/>
+                  <text x="270" y="52" text-anchor="middle" fill="#1D4ED8" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">HORIZONTAL GND RAIL (0V REFERENCE)</text>
+                  <!-- Center Trench -->
+                  <rect x="34" y="96" width="472" height="14" fill="#CBD5E1"/>
+                  <text x="270" y="106" text-anchor="middle" fill="#334155" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">ISOLATED CENTER DIP VALLEY (TOP &amp; BOTTOM ARE NOT CONNECTED)</text>
+                  <!-- Vertical 5-hole terminal columns -->
+                  <g fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="1.4">
+                    <rect x="64" y="60" width="16" height="32" rx="3"/><rect x="108" y="60" width="16" height="32" rx="3"/><rect x="152" y="60" width="16" height="32" rx="3"/><rect x="196" y="60" width="16" height="32" rx="3"/>
+                    <rect x="64" y="114" width="16" height="32" rx="3"/><rect x="108" y="114" width="16" height="32" rx="3"/><rect x="152" y="114" width="16" height="32" rx="3"/><rect x="196" y="114" width="16" height="32" rx="3"/>
+                  </g>
+                  <text x="366" y="80" text-anchor="middle" fill="#065F46" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">Vertical 5-Hole Strips</text>
+                  <text x="366" y="132" text-anchor="middle" fill="#065F46" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">Place LED legs across</text>
+                  <text x="366" y="146" text-anchor="middle" fill="#065F46" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">TWO DIFFERENT columns!</text>
+                </svg>
+                <div class="svg-cap">Fig 1.5 &mdash; Hidden copper spring clips under a solderless breadboard.</div>
+              </div>
+              <div>
+                <div class="analogy-box"><strong>#1 Beginner Lab Mistake Solved:</strong> Never plug both legs of an LED or resistor into the <em>same vertical 5-hole column</em>—that shorts them together! Always straddle across two neighboring columns (or across the center trench for ICs &amp; pushbuttons).</div>
+                <div class="rule-box"><strong>Color-Coding Best Practice:</strong> Use <strong>Red</strong> strictly for <code>+5V</code>, <strong>Black/Dark Blue</strong> strictly for <code>GND</code>, and bright colors (Yellow/Green/Cyan) for data signals—just like Cirkit Designer and our Part 2 Simulator!</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Chapter 6 -->
+        <details class="drawer">
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: var(--coral);"></span>
+              <span class="drawer-title">Chapter 6 &mdash; Real Aerospace &amp; Robotics Sensors, Actuators &amp; Serial Debugging</span>
+              <span class="drawer-hint">HC-SR04 Ultrasonic &middot; SG90 Servo &middot; TMP36 &middot; 16&times;2 LCD &middot; Serial Monitor</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+              <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:11px;padding:13px;">
+                <strong style="color:var(--cobalt);font-size:0.86rem;">HC-SR04 Ultrasonic Sonar</strong>
+                <p style="font-size:0.81rem;color:var(--muted);margin:5px 0 0;">Fires a 40 kHz acoustic ping and times the echo: <code>d = (t &times; 0.0343) / 2</code> cm. Used in indoor GPS-disabled drone obstacle avoidance!</p>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:11px;padding:13px;">
+                <strong style="color:var(--teal);font-size:0.86rem;">SG90 Servo Actuator (0&deg;&ndash;180&deg;)</strong>
+                <p style="font-size:0.81rem;color:var(--muted);margin:5px 0 0;">Internal closed-loop gearmotor controlled by 1–2 ms pulses every 20 ms via <code>servo.write(angle)</code>. Steers RC aircraft ailerons, elevators, and gimbals!</p>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:11px;padding:13px;">
+                <strong style="color:var(--amber);font-size:0.86rem;">TMP36 &amp; LDR Analog Sensors</strong>
+                <p style="font-size:0.81rem;color:var(--muted);margin:5px 0 0;">Convert temperature (<code>10 mV/&deg;C</code>) and ambient brightness into clean 0–5V analog voltages read by <code>A0–A5</code> for thermal cooling fans &amp; night lamps.</p>
+              </div>
+              <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:11px;padding:13px;">
+                <strong style="color:var(--violet);font-size:0.86rem;">16&times;2 LCD &amp; Serial Monitor</strong>
+                <p style="font-size:0.81rem;color:var(--muted);margin:5px 0 0;"><code>Serial.begin(9600)</code> streams live sensor variables over USB to your laptop while <code>lcd.print()</code> shows standalone flight/thermal telemetry!</p>
+              </div>
+            </div>
+            <div style="margin-top:14px;text-align:right;">
+              <button class="btn primary" onclick="switchArdPart('sim')">Ready! Try All 10 Live Projects in Part 2 Simulator &rarr;</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART 2: CIRKIT-STYLE INTERACTIVE ARDUINO SIMULATOR ==================== -->
+  <section id="ard-part-sim" class="ard-part">
+    <div class="container-wide">
+      <div class="wb-head" style="margin-bottom:12px;">
+        <div>
+          <div class="eyebrow" style="color:var(--cobalt);">Part 2 &middot; Cirkit-Style Interactive Arduino UNO R3 &amp; C++ Simulator</div>
+          <h1 class="page-h1">Live Breadboard Circuit &amp; Arduino Code Workbench</h1>
+          <p class="page-sub">Pick any of the <strong>10 live projects</strong>, interact directly with sensors on the breadboard (click buttons, drag knobs &amp; ultrasonic targets), draw custom jumper wires, <strong>edit real Arduino C++ code</strong>, and watch live LEDs, Servo, Fan, 16&times;2 LCD, Oscilloscope, and Serial Monitor respond instantaneously!</p>
+        </div>
+        <button class="btn" onclick="switchArdPart('theory')">&larr; Back to Part 1 Visual Theory</button>
+      </div>
+
+      <div class="sim-ide">
+        <!-- Left Pane: 10 Projects + Add Components -->
+        <aside class="panel" style="padding:13px;">
+          <div class="panel-title"><span>10 Live Projects</span></div>
+          <div class="ard-proj-list" id="ardProjectList" data-lenis-prevent></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="panel-title" style="margin-bottom:7px;"><span>Add Extra Part</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn" style="padding:5px 9px;font-size:0.74rem;" onclick="ArduinoStudio.addExtraPart('led')">+ LED</button>
+              <button class="btn" style="padding:5px 9px;font-size:0.74rem;" onclick="ArduinoStudio.addExtraPart('buzzer')">+ Buzzer</button>
+              <button class="btn" style="padding:5px 9px;font-size:0.74rem;" onclick="ArduinoStudio.addExtraPart('servo')">+ Servo</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Pane: Live Arduino UNO + Breadboard Canvas + Scope + Sensor Controls -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Interactive Circuit Canvas (UNO R3 + Breadboard)</span>
+            <span id="ardSimStatus" style="color:var(--emerald);">&#9679; RUNNING LIVE</span>
+          </div>
+          <div class="sim-toolbar">
+            <button class="btn primary" id="btnArdRun" onclick="ArduinoStudio.toggleSimulation()">&#9632; Stop Simulation</button>
+            <button class="btn" onclick="ArduinoStudio.resetProject()">&#8635; Reset</button>
+            <button class="btn ard-tool-btn active" data-tool="interact" onclick="ArduinoStudio.setTool('interact')">Interact</button>
+            <button class="btn ard-tool-btn" data-tool="wire" onclick="ArduinoStudio.setTool('wire')">+ Draw Wire</button>
+            <button class="btn ard-tool-btn" data-tool="delWire" onclick="ArduinoStudio.setTool('delWire')">Undo Wire</button>
+            <button class="btn" id="btnArdSound" onclick="ArduinoStudio.toggleSound()">&#128263; Sound Off</button>
+          </div>
+          <canvas id="ardCanvas" class="ard-canvas" width="820" height="440"></canvas>
+          <canvas id="ardScopeCanvas" class="ard-scope" width="820" height="92"></canvas>
+          <div id="ardEnvControls" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Right Pane: Editable Real Arduino C++ Sketch + Serial Monitor -->
+        <aside class="panel">
+          <div class="panel-title">
+            <span>Arduino C++ Sketch Editor</span>
+            <button class="btn primary" style="padding:5px 11px;font-size:0.75rem;" onclick="ArduinoStudio.startSimulation()">&#9654; Run Code</button>
+          </div>
+          <textarea id="ardCodeEditor" class="code-editor" spellcheck="false" aria-label="Editable Arduino C++ Sketch"></textarea>
+          <div class="panel-title" style="margin-top:12px;margin-bottom:6px;">
+            <span>Serial Monitor (9600 Baud)</span>
+            <button class="btn" style="padding:3px 8px;font-size:0.7rem;" onclick="ArduinoStudio.clearSerial()">Clear</button>
+          </div>
+          <div id="ardSerialLog" class="serial-box" data-lenis-prevent></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/arduino</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../learn/">96 Visual Labs</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="../research/">Research</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script src="./arduino-engine.js"></script>
+  <script src="./arduino-sim.js"></script>
+  <script>
+    function switchArdPart(part) {
+      document.querySelectorAll('.ard-part').forEach(el => el.classList.remove('active'));
+      const tgt = document.getElementById('ard-part-' + part);
+      if (tgt) tgt.classList.add('active');
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.part === part));
+      if (part === 'sim') {
+        ArduinoStudio.startSimulation();
+      }
+    }
+    ArduinoStudio.init();
+  </script>
+</body>
+</html>
