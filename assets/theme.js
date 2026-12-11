@@ -539,12 +539,70 @@
     });
   }
 
+  // 11. Lenis Inertial Smooth Scrolling (darkroomengineering/lenis via CDN, graceful fallback)
+  function initLenisSmoothScroll() {
+    if (reduceMotion) return;
+    // Protect inner scrollable panels from being hijacked by Lenis wheel handler
+    const protectScrollables = () => {
+      document.querySelectorAll('.mat-scroll, .eg-selector, .nav-dropdown-panel, .qr-modal, [data-lenis-prevent]').forEach(el => {
+        el.setAttribute('data-lenis-prevent', '');
+      });
+    };
+    protectScrollables();
+
+    const startLenis = () => {
+      if (typeof window.Lenis !== 'function' || window.__ksLenis) return;
+      try {
+        const lenis = new window.Lenis({
+          duration: 1.05,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+          touchMultiplier: 1.4
+        });
+        window.__ksLenis = lenis;
+        if (window.gsap && window.ScrollTrigger) {
+          lenis.on('scroll', window.ScrollTrigger.update);
+        }
+        // Smooth anchor links (#profile, #spaces, etc.) through Lenis
+        document.addEventListener('click', (e) => {
+          const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!a) return;
+          const id = a.getAttribute('href');
+          if (!id || id === '#') return;
+          const tgt = document.querySelector(id);
+          if (tgt) {
+            e.preventDefault();
+            lenis.scrollTo(tgt, { offset: -74 });
+          }
+        });
+        function raf(time) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+      } catch (_) {}
+    };
+
+    if (typeof window.Lenis === 'function') {
+      startLenis();
+    } else {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js';
+      s.async = true;
+      s.onload = startLenis;
+      s.onerror = () => {};
+      document.head.appendChild(s);
+    }
+  }
+
   function bootAll() {
     animateStatCounters();
     initScrollReveals();
     initFluidNavAndScroll();
     initFluidDrawers();
     initMagneticButtons();
+    initLenisSmoothScroll();
   }
 
   if (document.readyState === 'loading') {

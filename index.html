@@ -10,94 +10,178 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/theme.css">
   <style>
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    /* Minimalist Airy Hero */
-    .hero { padding: 60px 0 40px; }
-    .hero-grid { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 48px; align-items: center; }
+    /* Hallmark / Studio Editorial Hero Frame with Live Three.js GPU Backdrop */
+    .hero { padding: 28px 0 32px; }
+    .hero-studio {
+      position: relative;
+      border-radius: 24px;
+      border: 1px solid rgba(15, 23, 42, 0.095);
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(239,246,255,0.92) 56%, rgba(240,253,250,0.92) 100%);
+      box-shadow: 0 24px 64px -26px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+      overflow: hidden;
+      padding: clamp(28px, 4.5vw, 52px) clamp(24px, 4vw, 48px);
+    }
+    #heroThreeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 0;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.38fr 0.82fr;
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+    }
 
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.1em; color: var(--teal); margin-bottom: 14px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--cobalt);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(29, 78, 216, 0.15);
+      padding: 5px 11px; border-radius: 999px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
     }
-    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
 
     h1 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(2.4rem, 4.8vw, 3.5rem);
-      font-weight: 700; line-height: 1.07; letter-spacing: -0.025em; margin-bottom: 12px;
+      font-size: clamp(2.45rem, 4.9vw, 3.85rem);
+      font-weight: 600; line-height: 1.03; letter-spacing: -0.032em;
+      color: var(--ink);
+      margin-bottom: 16px;
     }
-    h1 .name-accent {
-      background: linear-gradient(120deg, #1D4ED8 0%, #0284C7 55%, #0D9488 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cobalt);
     }
 
-    .role-line { font-size: 1rem; font-weight: 600; color: #1E3A8A; margin-bottom: 14px; }
-    .hero-tagline { font-size: 1.01rem; color: var(--muted); max-width: 540px; margin-bottom: 26px; }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+    .author-byline {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+      font-size: 0.96rem; color: var(--ink); font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .author-byline span { font-weight: 500; color: var(--muted); font-size: 0.89rem; }
+    .hero-tagline { font-size: 0.97rem; color: var(--muted); max-width: 530px; line-height: 1.65; margin-bottom: 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
     .btn-primary {
       display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
-      color: #FFFFFF; padding: 12px 22px; border-radius: 10px;
-      font-size: 0.91rem; font-weight: 700;
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      background: var(--ink);
+      color: #FFFFFF; padding: 12px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 600; letter-spacing: -0.005em;
+      box-shadow: 0 10px 24px -8px rgba(11, 18, 33, 0.38);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(29, 78, 216, 0.30); }
+    .btn-primary:hover { background: var(--cobalt); box-shadow: 0 14px 28px -8px rgba(29, 78, 216, 0.42); }
 
     .btn-secondary {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.92); color: var(--ink);
-      border: 1.5px solid #CBD5E1; padding: 12px 20px; border-radius: 10px;
-      font-size: 0.91rem; font-weight: 700;
-      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.88); color: var(--ink);
+      border: 1px solid rgba(15, 23, 42, 0.14); padding: 11px 18px; border-radius: 999px;
+      font-size: 0.87rem; font-weight: 600;
+      backdrop-filter: blur(8px);
     }
-    .btn-secondary:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); transform: translateY(-2px); }
+    .btn-secondary:hover { border-color: var(--cobalt); color: var(--cobalt); background: #FFFFFF; }
 
-    /* Minimal Portrait */
-    .portrait-wrap { display: flex; flex-direction: column; align-items: center; }
-    .portrait-card {
-      background: rgba(255, 255, 255, 0.92); border: 1.5px solid #DBEAFE;
-      border-radius: 20px; padding: 11px; width: 100%; max-width: 265px;
-      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.09);
+    /* Closewise / Hallmark Floating Editorial Dossier Card */
+    .dossier-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 48px -18px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+      width: 100%;
     }
-    .portrait-frame { width: 100%; border-radius: 13px; overflow: hidden; background: #E2E8F0; aspect-ratio: 4 / 4.65; }
+    .dossier-top {
+      display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .portrait-frame {
+      width: 76px; height: 88px; border-radius: 12px; overflow: hidden;
+      background: #E2E8F0; border: 1px solid rgba(15, 23, 42, 0.08);
+    }
     .portrait-frame img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-    .portrait-caption { padding: 10px 4px 2px; text-align: center; font-size: 0.79rem; font-weight: 600; color: var(--muted); }
+    .dossier-id { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 600; }
+    .dossier-name { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); line-height: 1.15; margin-top: 2px; }
+    .dossier-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; line-height: 1.38; }
 
-    /* Stats Bar */
-    .stats-bar {
-      margin-top: 42px; background: var(--surface); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 14px;
-      display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden;
+    .dossier-ledger { list-style: none; margin-top: 10px; }
+    .dossier-ledger li {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding: 8px 2px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 0.8rem;
     }
-    .stat-item { padding: 16px 20px; border-right: 1px solid var(--border); display: flex; align-items: baseline; gap: 10px; }
-    .stat-item:last-child { border-right: none; }
-    .stat-num { font-family: 'Newsreader', Georgia, serif; font-size: 1.65rem; font-weight: 700; line-height: 1; }
-    .stat-item.s-blue .stat-num { color: var(--cobalt); }
-    .stat-item.s-teal .stat-num { color: var(--teal); }
-    .stat-item.s-amber .stat-num { color: var(--amber); }
-    .stat-item.s-violet .stat-num { color: var(--violet); }
-    .stat-lbl { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .dossier-ledger li:last-child { border-bottom: none; padding-bottom: 2px; }
+    .dossier-ledger .dl-k { color: var(--muted); font-weight: 500; }
+    .dossier-ledger .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+    .dossier-ledger .dl-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600;
+      color: var(--cobalt); background: var(--cobalt-soft); padding: 2px 8px; border-radius: 999px;
+    }
 
-    /* Sections & Cards */
-    .section { padding: 46px 0; }
+    /* Sections & Hallmark Asymmetric Bento Grid */
+    .section { padding: 42px 0; }
     .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
-    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.6rem, 2.8vw, 2rem); font-weight: 700; letter-spacing: -0.02em; }
-    .sec-head p { color: var(--muted); font-size: 0.93rem; margin-top: 3px; }
+    .sec-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--subtle); margin-bottom: 4px; }
+    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.7rem, 2.9vw, 2.15rem); font-weight: 600; letter-spacing: -0.025em; }
+    .sec-head p { color: var(--muted); font-size: 0.91rem; margin-top: 3px; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 16px; }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
     .card {
-      background: var(--surface); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-top: 2.5px solid var(--card-accent, var(--cobalt));
-      border-radius: 15px; padding: 22px 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: var(--shadow-hairline);
-      transition: transform 0.24s var(--ease-fluid), box-shadow 0.24s var(--ease-fluid), border-color 0.22s ease;
+      transition: transform 0.26s var(--ease-fluid), box-shadow 0.26s var(--ease-fluid), border-color 0.22s ease;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--card-accent); box-shadow: var(--shadow-lift); }
+    .card:hover { transform: translateY(-4px); border-color: rgba(29, 78, 216, 0.28); box-shadow: var(--shadow-lift); }
+    .card.bento-wide { grid-column: span 2; background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%); }
+    .card.bento-feature { background: linear-gradient(135deg, #FFFFFF 0%, #F3FBF9 100%); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-idx { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600; color: var(--subtle); letter-spacing: 0.04em; }
+    .card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .card-chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.045); color: var(--muted); border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .subdomain-url { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--card-accent, var(--cobalt)); background: var(--card-soft, var(--cobalt-soft)); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.36rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 7px; color: var(--ink); }
+    .card.bento-wide h3 { font-size: 1.58rem; }
+    .card p { font-size: 0.87rem; color: var(--muted); line-height: 1.58; margin-bottom: 14px; }
+    .card-link { font-size: 0.82rem; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 5px; transition: gap 0.18s var(--ease-fluid), color 0.18s ease; }
+    .card:hover .card-link { gap: 10px; color: var(--card-accent, var(--cobalt)); }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .card.bento-wide { grid-column: span 2; }
+    }
+    @media (max-width: 620px) {
+      .bento-grid { grid-template-columns: 1fr; }
+      .card.bento-wide { grid-column: span 1; }
+    }
 
     /* Hairline + Hallmark Cursor-Reactive Isometric Field Strip */
     .hairline-strip {
@@ -363,38 +447,49 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Aeronautics &middot; Vibrations &middot; Smart Materials</div>
-            <h1>Dr. <span class="name-accent">Praveen Shenoy K</span></h1>
-            <p class="role-line">Associate Professor &amp; Head, Aeronautical Engineering &middot; SIT Mangaluru</p>
-            <p class="hero-tagline">
-              Ph.D. (NITK Surathkal) researching smart vibration control, experimental modal analysis, and open-source aerospace—while building visual labs that make science intuitive.
-            </p>
-            <div class="hero-actions">
-              <a href="./learn/" class="btn-primary">Open 96 Visual Labs &rarr;</a>
-              <a href="./fem/" class="btn-secondary" style="border-color:#BFDBFE;color:var(--cobalt);">FEM Studio &amp; Solver</a>
-              <a href="./research/" class="btn-secondary">Papers &amp; Patents</a>
-              <a href="#profile" class="btn-secondary">Full Bio &amp; CV &#9662;</a>
-              <button type="button" class="btn-secondary" onclick="openQrPass()" style="cursor:pointer;font-family:inherit;">QR Connect</button>
-            </div>
-          </div>
-
-          <div class="portrait-wrap">
-            <div class="portrait-card">
-              <div class="portrait-frame">
-                <img src="praveen-shenoy.jpg" alt="Portrait of Dr. Praveen Shenoy K">
+        <div class="hero-studio" id="heroStudioCard">
+          <canvas id="heroThreeCanvas" aria-hidden="true"></canvas>
+          <div class="hero-grid">
+            <div>
+              <div class="eyebrow ks-hero-anim"><span class="eyebrow-dot" aria-hidden="true"></span>Aeronautics &middot; Vibrations &middot; Smart Materials</div>
+              <h1 class="ks-hero-anim">Aeronautics, <em>Vibrations</em>, &amp; Living Engineering.</h1>
+              <div class="author-byline ks-hero-anim">
+                Dr. Praveen Shenoy K <span>&middot; Associate Professor &amp; Head (Aero), SIT Mangaluru</span>
               </div>
-              <div class="portrait-caption">Ph.D. (CSD, NITK Surathkal) &middot; Mangaluru</div>
+              <p class="hero-tagline ks-hero-anim">
+                Ph.D. (NITK Surathkal) researching smart MRE vibration control, experimental modal analysis, and open-source aerospace—while crafting interactive 2D/3D FEA software and visual labs that make engineering unmistakable.
+              </p>
+              <div class="hero-actions ks-hero-anim">
+                <a href="./fem/" class="btn-primary">Launch 3D FEM Studio &rarr;</a>
+                <a href="./learn/" class="btn-secondary">96 Visual Labs</a>
+                <a href="./research/" class="btn-secondary">Papers &amp; Patents</a>
+                <a href="#profile" class="btn-secondary">Full CV &#9662;</a>
+                <button type="button" class="btn-secondary" onclick="openQrPass()" style="cursor:pointer;font-family:inherit;">QR Pass</button>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div class="stats-bar" aria-label="Highlights">
-          <div class="stat-item s-blue"><span class="stat-num">96</span><span class="stat-lbl">Interactive Labs</span></div>
-          <div class="stat-item s-teal"><span class="stat-num">26+</span><span class="stat-lbl">Papers &amp; Chapter</span></div>
-          <div class="stat-item s-amber"><span class="stat-num">3</span><span class="stat-lbl">Indian Patents</span></div>
-          <div class="stat-item s-violet"><span class="stat-num">19</span><span class="stat-lbl">R&amp;D &amp; Industry Projects</span></div>
+            <!-- Closewise / Hallmark Floating Editorial Dossier Card -->
+            <aside class="dossier-card ks-hero-anim" aria-label="Academic Dossier">
+              <div class="dossier-top">
+                <div class="portrait-frame">
+                  <img src="praveen-shenoy.jpg" alt="Portrait of Dr. Praveen Shenoy K">
+                </div>
+                <div>
+                  <div class="dossier-id">Ph.D. &middot; CSD NITK Surathkal</div>
+                  <div class="dossier-name">Dr. Praveen Shenoy K</div>
+                  <div class="dossier-sub">HoD Aeronautical Engineering &middot; Convenor, Innovation &amp; Design Thinking</div>
+                </div>
+              </div>
+              <ul class="dossier-ledger">
+                <li><span class="dl-k">Interactive Engineering Labs</span><strong class="stat-num">96</strong></li>
+                <li><span class="dl-k">2D &amp; 3D FEA Models + Elements</span><strong class="stat-num">44+</strong></li>
+                <li><span class="dl-k">Journal &amp; Conference Papers</span><strong class="stat-num">26+</strong></li>
+                <li><span class="dl-k">Indian Patents (Granted &amp; Pub.)</span><strong class="stat-num">3</strong></li>
+                <li><span class="dl-k">R&amp;D &amp; Industry Projects</span><strong class="stat-num">19</strong></li>
+                <li><span class="dl-k">Defense Tripartite R&amp;D</span><span class="dl-tag">Assam Rifles</span></li>
+              </ul>
+            </aside>
+          </div>
         </div>
 
         <!-- Hairline Isometric Cursor-Reactive Field (Editorial Interactive Strip) -->
@@ -436,50 +531,57 @@
       <div class="container">
         <div class="sec-head">
           <div>
-            <h2>Explore Spaces</h2>
-            <p>Seven focused interactive spaces across labs, live FEM software, research, games, tools, and mentorship.</p>
+            <div class="sec-kicker">Index &middot; 01 &ndash; 07</div>
+            <h2>Explore Interactive Spaces</h2>
+            <p>Seven focused engineering spaces across live 2D/3D FEA software, visual labs, research, games, tools, and mentorship.</p>
           </div>
         </div>
 
-        <div class="grid">
-          <a class="card theme-learn" href="./learn/">
+        <div class="bento-grid">
+          <a class="card bento-wide theme-learn" href="./fem/" style="--card-accent:#1D4ED8;--card-soft:#EFF6FF;">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-7 4 14 3.5-9 2 2H22"/></svg>
-                </div>
-                <span class="subdomain-url">/learn</span>
+                <span class="card-idx">01 &middot; FLAGSHIP SOFTWARE</span>
+                <span class="subdomain-url">/fem &middot; 2D &amp; 3D FEA</span>
               </div>
-              <h3>Engineering &amp; Vibration Labs</h3>
-              <p>96 semester-wise visual labs across separate discipline tabs — Vibrations (10), Aeronautical (30), Electronics (36, incl. 16 Basic Electronics), and Mechanical (20) + quiz battle.</p>
-            </div>
-            <span class="card-link">Open Labs &rarr;</span>
-          </a>
-
-          <a class="card theme-learn" href="./fem/" style="--card-accent:#0284C7;--card-soft:#E0F2FE;">
-            <div>
-              <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="8.5" x2="22" y2="15.5"/><line x1="22" y1="8.5" x2="2" y2="15.5"/></svg>
-                </div>
-                <span class="subdomain-url">/fem &middot; New</span>
+              <h3>ANSYS-Style 2D &amp; 3D Solid FEM Workbench &amp; Academy</h3>
+              <p>Run genuine finite-element analysis right in the browser: draw or sculpt 24 engineering CAD parts, switch between HEX8 Bricks &amp; TET4 Tetrahedra with root-biased mesh grading, paint 3D faces with supports/pressures/torques, inspect 20 rotating finite elements, and master 6 chapters of zero-prerequisite FEM math.</p>
+              <div class="card-chips">
+                <span class="card-chip">12 2D CAD Parts</span>
+                <span class="card-chip">12 3D HEX8/TET4 Parts</span>
+                <span class="card-chip">20-Element 3D Gallery</span>
+                <span class="card-chip">X-Ray Cut Plane</span>
               </div>
-              <h3>2D &amp; 3D FEM Workbench &amp; Theory</h3>
-              <p>Full ANSYS-style 2D &amp; 3D Solid FEA workbenches (CAD sculpting, HEX8 vs. TET4 meshing, 3D face BCs/pressures/torques, X-ray section cut), 6-chapter FEM theory academy, and 12 live matrix labs.</p>
             </div>
             <span class="card-link">Launch FEM Studio &rarr;</span>
+          </a>
+
+          <a class="card bento-feature theme-research" href="./learn/" style="--card-accent:#0D9488;--card-soft:#F0FDFA;">
+            <div>
+              <div class="card-top">
+                <span class="card-idx">02 &middot; SIMULATIONS</span>
+                <span class="subdomain-url">/learn</span>
+              </div>
+              <h3>96 Visual Engineering &amp; Vibration Labs</h3>
+              <p>Semester-wise interactive physics simulators with dynamic live plots, industry context, and quiz battle.</p>
+              <div class="card-chips">
+                <span class="card-chip">Vibrations (10)</span>
+                <span class="card-chip">Aero (30)</span>
+                <span class="card-chip">Electronics (36)</span>
+                <span class="card-chip">Mech (20)</span>
+              </div>
+            </div>
+            <span class="card-link">Open 96 Labs &rarr;</span>
           </a>
 
           <a class="card theme-research" href="./research/">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/></svg>
-                </div>
+                <span class="card-idx">03</span>
                 <span class="subdomain-url">/research</span>
               </div>
               <h3>Research &amp; Patents</h3>
-              <p>Journal papers, IEEE/IoP/AIP proceedings, 3 Indian patents, CRC chapter, and consultancy.</p>
+              <p>26+ journal &amp; conference papers, Apache ECharts impact dashboard, 3 Indian patents, CRC chapter, and defense R&amp;D.</p>
             </div>
             <span class="card-link">View Research &rarr;</span>
           </a>
@@ -487,13 +589,11 @@
           <a class="card theme-play" href="./play/">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>
-                </div>
+                <span class="card-idx">04</span>
                 <span class="subdomain-url">/play</span>
               </div>
               <h3>Classroom Games</h3>
-              <p>5 live 2-team smartboard games for Standard 1 &amp; 2 kids across Math, Phonics, Clock &amp; EVS.</p>
+              <p>5 live 2-team smartboard games for Standard 1 &amp; 2 learners across Math, Phonics, Clock &amp; EVS.</p>
             </div>
             <span class="card-link">Open Arcade &rarr;</span>
           </a>
@@ -501,9 +601,7 @@
           <a class="card theme-tools" href="./tools/">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
-                </div>
+                <span class="card-idx">05</span>
                 <span class="subdomain-url">/tools</span>
               </div>
               <h3>Engineering Calculators</h3>
@@ -515,9 +613,7 @@
           <a class="card theme-mentor" href="./mentor/">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                </div>
+                <span class="card-idx">06</span>
                 <span class="subdomain-url">/mentor</span>
               </div>
               <h3>Student &amp; IIC Hub</h3>
@@ -526,16 +622,14 @@
             <span class="card-link">Visit Mentor &rarr;</span>
           </a>
 
-          <a class="card theme-beyond" href="./beyond/">
+          <a class="card bento-wide theme-beyond" href="./beyond/">
             <div>
               <div class="card-top">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </div>
+                <span class="card-idx">07</span>
                 <span class="subdomain-url">/beyond</span>
               </div>
               <h3>Beyond the College</h3>
-              <p>Short essays on curiosity, teaching, and engineering, plus a curated reading shelf.</p>
+              <p>Short editorial essays on curiosity, teaching, aviation, and engineering craft—plus a curated reading shelf.</p>
             </div>
             <span class="card-link">Read Beyond &rarr;</span>
           </a>
@@ -1016,6 +1110,108 @@
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+    })();
+  </script>
+
+  <!-- Open-Source GitHub Studio Engines: GSAP + ScrollTrigger (greensock/GSAP) & Three.js (mrdoob/three.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+    // 1. GSAP + ScrollTrigger Fluid Studio Choreography
+    (function initStudioGSAP() {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !window.gsap) return;
+      if (window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        if (window.__ksLenis) window.__ksLenis.on('scroll', ScrollTrigger.update);
+      }
+      gsap.from('.ks-hero-anim', {
+        y: 20, opacity: 0, duration: 0.78, stagger: 0.08,
+        ease: 'power3.out', clearProps: 'transform,opacity'
+      });
+      if (window.ScrollTrigger) {
+        gsap.from('.bento-grid > .card', {
+          y: 26, opacity: 0, duration: 0.65, stagger: 0.07,
+          ease: 'power3.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.bento-grid', start: 'top 84%', once: true }
+        });
+      }
+    })();
+
+    // 2. Three.js GPU WebGL Interactive 3D Aerodynamic & Modal Mesh Surface inside Hero
+    (function initHeroThreeMesh() {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('heroThreeCanvas');
+      const card = document.getElementById('heroStudioCard');
+      if (reduce || !canvas || !card || !window.THREE) return;
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 100);
+        camera.position.set(0, 3.6, 8.2);
+        camera.lookAt(0, -0.2, 0);
+
+        const geo = new THREE.PlaneGeometry(18, 9, 44, 22);
+        geo.rotateX(-Math.PI / 2.25);
+        const pos = geo.attributes.position;
+        const baseY = new Float32Array(pos.count);
+        for (let i = 0; i < pos.count; i++) baseY[i] = pos.getY(i);
+
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0x1D4ED8, wireframe: true, transparent: true, opacity: 0.13
+        });
+        const mesh = new THREE.Mesh(geo, wireMat);
+        mesh.position.set(0.8, -1.15, -0.8);
+        scene.add(mesh);
+
+        const ptMat = new THREE.PointsMaterial({
+          color: 0x0D9488, size: 0.065, transparent: true, opacity: 0.34
+        });
+        const points = new THREE.Points(geo, ptMat);
+        points.position.copy(mesh.position);
+        scene.add(points);
+
+        function resize() {
+          const r = card.getBoundingClientRect();
+          const w = Math.max(320, Math.round(r.width));
+          const h = Math.max(260, Math.round(r.height));
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        let mx = 0, my = 0;
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        }, { passive: true });
+
+        let t = 0;
+        function animate() {
+          if (!document.hidden) {
+            t += 0.014;
+            for (let i = 0; i < pos.count; i++) {
+              const x = pos.getX(i), z = pos.getZ(i);
+              const wave = Math.sin(x * 0.42 + t) * 0.34
+                + Math.cos(z * 0.55 - t * 0.8) * 0.24
+                + Math.sin((x + z) * 0.25 + t * 0.5) * 0.16;
+              pos.setY(i, baseY[i] + wave);
+            }
+            pos.needsUpdate = true;
+            mesh.rotation.y += (mx * 0.12 - mesh.rotation.y) * 0.04;
+            mesh.rotation.x += (my * 0.06 - mesh.rotation.x) * 0.04;
+            points.rotation.copy(mesh.rotation);
+            renderer.render(scene, camera);
+          }
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      } catch (_) {}
     })();
   </script>
 </body>
