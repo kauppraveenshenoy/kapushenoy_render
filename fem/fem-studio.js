@@ -12,6 +12,7 @@ window.FEMStudio = (function () {
   'use strict';
 
   const S = window.FEMSolver;
+  const isSolid3D = (lv) => lv === 'solid3d' || lv === 'torsion3d' || lv === 'lbracket3d' || lv === 'wingbox3d';
 
   /* ---------- ANSYS-Style Rainbow / Thermal Color Map ---------- */
   function femColor(t, palette) {
@@ -147,7 +148,19 @@ window.FEMStudio = (function () {
     // Level 6: Modal Beam
     modal: { L: 1.2, E: 69, rho: 2700, b_mm: 40, h_mm: 8, nElem: 6, bc: 'cant', activeMode: 0 },
     // Level 7: Thermal 2D
-    thermal: { L: 0.24, H: 0.12, density: 2, kMat: 167, Tbase: 180, hConv: 45, Tinf: 25, qGen: 0 }
+    thermal: { L: 0.24, H: 0.12, density: 2, kMat: 167, Tbase: 180, hConv: 45, Tinf: 25, qGen: 0 },
+    // Level 8: 3D Solid Cantilever Block (HEX8)
+    solid3d: { mat: 'al6061', nx: 5, ny: 2, nz: 2, Fy_kN: 25, Fx_kN: 0, field: 'vm' },
+    // Level 9: 3D Torsion Bar (HEX8)
+    torsion3d: { mat: 'steel', nx: 5, ny: 2, nz: 2, T_kNm: 6, field: 'tau' },
+    // Level 10: 3D Aerospace L-Bracket (HEX8)
+    lbracket3d: { mat: 'ti64', Fy_kN: 18, Fz_kN: 8, field: 'vm' },
+    // Level 11: 3D Hollow Aerospace Wing Torque Box (HEX8)
+    wingbox3d: { mat: 'al6061', nx: 5, Lift_kN: 22, Torque_kNm: 4, field: 'vm' },
+    // Level 12: 2D Rigid Portal Frame (3 DOFs/Node)
+    frame2d: { L: 5.0, H: 3.5, Fh_kN: 35, q_kNm: 14, I_cm4: 2400, fixBase: true },
+    // Interactive 3D Orbit Camera for Levels 8-11
+    cam3d: { yaw: 0.58, pitch: 0.34, dragging: false, lx: 0, ly: 0 }
   };
 
   /* ---------- Level Metadata (Progressive Curriculum Ladder) ---------- */
@@ -228,6 +241,61 @@ window.FEMStudio = (function () {
         { k: 'Dirichlet vs. Robin BCs', t: 'Fixed Base Temp vs. Convective Air Cooling', b: 'The heated left wall enforces fixed temperature T<sub>base</sub> (Dirichlet BC), while exposed fin surfaces add convective stiffness <em>h&middot;L<sub>e</sub>/6</em> directly into [K<sub>th</sub>]!' },
         { k: 'Biot Number & Fin Selection', t: 'Aluminum vs. Titanium Heat Dissipation', b: 'Switch thermal conductivity k from Aluminum (167 W/m&middot;K) down to Titanium (7 W/m&middot;K): watch temperature plummet rapidly near the base as the tip becomes thermally useless!' }
       ]
+    },
+    solid3d: {
+      num: 'Level 08 · 3D Solid Mesh FEA',
+      title: '3D Solid Cantilever Block (HEX8 8-Node Brick Mesh)',
+      subtitle: 'Step into true 3D continuum Finite Element Analysis! Every brick has 8 nodes &times; 3 DOFs (u_x, u_y, u_z) = 24&times;24 stiffness integrated via 2&times;2&times;2 Gauss quadrature. Drag the viewport to orbit the 3D mesh in real time!',
+      formula: '[k<sup>(e)</sup>]<sub>24&times;24</sub> = &Sigma;<sub>g=1..8</sub> [B(&xi;<sub>g</sub>)]<sup>T</sup>[D]<sub>6&times;6</sub>[B(&xi;<sub>g</sub>)] det[J] &nbsp;|&nbsp; &sigma; = {&sigma;<sub>x</sub>,&sigma;<sub>y</sub>,&sigma;<sub>z</sub>,&tau;<sub>xy</sub>,&tau;<sub>yz</sub>,&tau;<sub>zx</sub>}<sup>T</sup>',
+      theory: [
+        { k: 'Why 24×24 per Brick?', t: '8 Corner Nodes × 3 Translational DOFs Each', b: 'Unlike 2D plates (2 DOFs/node), every 3D solid node moves in X, Y, and Z. A single HEX8 brick therefore creates a <strong>24&times;24</strong> stiffness matrix integrated at 8 interior Gauss points (&plusmn;1/&radic;3).' },
+        { k: '3D Poisson Anticlastic Effect', t: 'Lateral Bulging & Compression in True 3D', b: 'Because the 6&times;6 constitutive matrix [D](E, &nu;) couples all 3 normal strains, pulling the top surface into tension simultaneously narrows it sideways while the compressed bottom bulges outward!' },
+        { k: 'Shear Locking Warning', t: 'Why Coarse Linear Bricks Look Too Stiff', b: 'Try increasing span divisions N<sub>x</sub> from 3 to 6: linear HEX8 bricks exhibit slight bending shear-locking when coarse, so ANSYS recommends at least 2–3 bricks through thickness or HEX20 quadratic bricks!' }
+      ]
+    },
+    torsion3d: {
+      num: 'Level 09 · 3D Solid Torsion FEA',
+      title: '3D Solid Shaft Under Pure Torsion (HEX8 3D Twist)',
+      subtitle: 'Apply a pure twisting torque T_x to the free face of a 3D HEX8 solid shaft! Watch the 3D solid twist helically around X while Saint-Venant shear stress peaks on the outer faces and vanishes along the neutral core.',
+      formula: '&tau; = &radic;(&tau;<sub>xy</sub>&sup2; + &tau;<sub>yz</sub>&sup2; + &tau;<sub>zx</sub>&sup2;) &nbsp;|&nbsp; &theta;<sub>twist</sub> = T&middot;L / (G&middot;J) &nbsp;|&nbsp; G = E / 2(1+&nu;)',
+      theory: [
+        { k: '3D Shear Tensor in Action', t: 'Pure Torsion Activates τ_xy and τ_zx', b: 'Under pure twist around the X-axis, axial stress &sigma;<sub>xx</sub> stays near zero while transverse shear components &tau;<sub>xy</sub> and &tau;<sub>zx</sub> carry 100% of the applied torque!' },
+        { k: 'Non-Circular Warping', t: 'Why Square Shafts Peak at Face Midpoints', b: 'Unlike round shafts, square/rectangular 3D bars warp out-of-plane under torsion! Peak shear stress occurs at the midpoint of the widest outer flat face, while the sharp corners actually carry zero shear!' },
+        { k: 'Drive Shaft & Rotor Sizing', t: 'Why Hollow Tubes Beat Solid Rods in Torsion', b: 'Because the center core of a solid bar carries almost zero shear stress, aerospace tail-rotor shafts and helicopter drive tubes hollow out the center—saving massive weight with minimal stiffness loss!' }
+      ]
+    },
+    lbracket3d: {
+      num: 'Level 10 · 3D Multi-Axis Stress',
+      title: '3D Aerospace L-Bracket (Combined Bending + Off-Axis Torsion)',
+      subtitle: 'Analyze a realistic 3D machined aerospace bracket clamped at its top mounting flange and loaded with simultaneous vertical shear (F_y) and lateral off-axis force (F_z) that induces 3D combined bending + twist!',
+      formula: '&sigma;<sub>vm</sub> = &radic;[ &frac12;((&sigma;<sub>x</sub>&minus;&sigma;<sub>y</sub>)&sup2;+(&sigma;<sub>y</sub>&minus;&sigma;<sub>z</sub>)&sup2;+(&sigma;<sub>z</sub>&minus;&sigma;<sub>x</sub>)&sup2;) + 3(&tau;<sub>xy</sub>&sup2;+&tau;<sub>yz</sub>&sup2;+&tau;<sub>zx</sub>&sup2;) ]',
+      theory: [
+        { k: 'Combined 3D Stress State', t: 'Why 2D Plane Stress Fails on Off-Axis Loads', b: 'Add sideways force F<sub>z</sub> &gt; 0 and orbit the 3D bracket: the horizontal arm simultaneously bends downward AND twists laterally—a genuinely 3D 6-component stress tensor impossible to capture in 2D!' },
+        { k: 'Inner Corner Hotspot', t: '3D Stress Concentration & Fillet Design', b: 'Notice the bright red Von Mises hotspot locked right at the interior 90&deg; junction! In real CNC aerospace brackets, engineers add generous fillet radii here to slash peak &sigma;<sub>vm</sub> by 40–60%.' },
+        { k: 'Material Trade-Off', t: 'Titanium Ti-6Al-4V vs. Al-6061-T6 vs. Steel', b: 'Switch between Aluminum, Structural Steel, and Aerospace Titanium: compare Safety Factor (S<sub>y</sub>/&sigma;<sub>vm</sub>) against total bracket mass (kg) for strength-to-weight optimization!' }
+      ]
+    },
+    wingbox3d: {
+      num: 'Level 11 · 3D Aerospace Structure',
+      title: '3D Hollow Aerospace Wing Torque Box (HEX8 Thin-Walled Box)',
+      subtitle: 'Solve a genuine 3D hollow aircraft wing spar-and-skin torque box (40 HEX8 solid bricks, 288 DOFs) under upward aerodynamic Lift (+Y) and nose-down Pitching Torque (T_x). Orbit to peer inside the hollow core!',
+      formula: 'Lift (+Y) &rarr; Spar Bending &sigma;<sub>xx</sub> &nbsp;|&nbsp; Pitching Torque T<sub>x</sub> &rarr; Closed-Cell Bredt Shear Flow q = T / (2A<sub>enc</sub>)',
+      theory: [
+        { k: 'Why Wings Are Hollow Boxes', t: 'Maximum Bending I & Torsional J per Kilogram', b: 'Placing solid material along the outer skins and front/rear spars while leaving the center hollow maximizes both area moment of inertia <em>I</em> (lift bending) and enclosed area <em>A<sub>enc</sub></em> (flutter-resisting torsional stiffness)!' },
+        { k: 'Combined Lift + Pitching Moment', t: 'Aerodynamic Center vs. Elastic Axis', b: 'Drag Pitching Torque T<sub>x</sub> up while keeping Lift active: watch the 3D box simultaneously bend upward AND twist along its span—the exact coupling that drives aeroelastic wing divergence &amp; flutter!' },
+        { k: 'True 3D Solid vs. Shell Trade-off', t: '288 DOFs Solved Live in Your Browser', b: 'This hollow wing box assembles a real 288&times;288 global 3D stiffness matrix [K] from 40 HEX8 elements in under 25 milliseconds—giving students instant ANSYS-grade 3D feedback!' }
+      ]
+    },
+    frame2d: {
+      num: 'Level 12 · 2D Structural Frame FEA',
+      title: '2D Rigid Portal Frame (3 DOFs/Node: u, v, θ — Wind + Gravity)',
+      subtitle: 'Unite 2D Truss axial stiffness (EA/L) and Euler–Bernoulli Beam bending stiffness (EI/L³) into a 6&times;6 rotated Frame Element! Test horizontal wind sidesway, roof gravity UDL, and Fixed vs. Pinned column bases.',
+      formula: '[k<sub>frame</sub>]<sub>6&times;6</sub> = [T]<sup>T</sup> ( [k<sub>axial</sub>] &oplus; [k<sub>beam</sub>] ) [T] &nbsp;|&nbsp; 3 DOFs/Node: {u<sub>x</sub>, u<sub>y</sub>, &theta;<sub>z</sub>}',
+      theory: [
+        { k: 'Rigid 90° Frame Knees', t: 'Why Moment Transfers Around Corners', b: 'Unlike pin-jointed trusses (Level 3), rigid portal frame joints enforce identical rotation &theta;<sub>z</sub> across both the column and roof girder—so the 90&deg; knee angles stay locked at 90&deg; even as the building sways!' },
+        { k: 'Fixed vs. Pinned Base', t: 'Watch Sidesway Drop 3× When Bases Are Clamped', b: 'Toggle "Fixed Column Bases" off (Pinned) and on (Fixed): clamping base rotations (&theta;<sub>1</sub> = &theta;<sub>4</sub> = 0) dramatically cuts horizontal wind sway while shifting peak bending moments down to the foundation!' },
+        { k: 'Superposition of Loads', t: 'Wind Sidesway + Roof Gravity UDL', b: 'Roof gravity alone creates symmetric hogging moments at both knees; adding horizontal wind force breaks symmetry, amplifying the leeward knee bending moment—a classic structural &amp; hangar design check!' }
+      ]
     }
   };
 
@@ -276,6 +344,10 @@ window.FEMStudio = (function () {
       res = S.solveModalBeam(state.modal);
     } else if (lv === 'thermal') {
       res = S.solveThermal2D(state.thermal);
+    } else if (isSolid3D(lv) && window.FEMSolver3D) {
+      res = window.FEMSolver3D.solveSolid3D(lv, state[lv]);
+    } else if (lv === 'frame2d' && window.FEMSolver3D) {
+      res = window.FEMSolver3D.solveFrame2D(state.frame2d);
     }
     state.lastResult = res;
     updateMetricsAndInspector();
@@ -439,6 +511,62 @@ window.FEMStudio = (function () {
         slider('th_Tbase', 'Heated Base Temp (T_base)', 60, 400, 10, th.Tbase, '°C') +
         slider('th_h', 'Convection Coeff (h)', 5, 180, 5, th.hConv, 'W/m²K') +
         slider('th_qGen', 'Internal Heat Gen (q‴)', 0, 600, 25, th.qGen, 'kW/m³');
+    } else if (isSolid3D(lv)) {
+      const cfg = state[lv];
+      const matOpts = Object.keys(S.MATERIALS).map(k =>
+        `<option value="${k}" ${cfg.mat === k ? 'selected' : ''}>${S.MATERIALS[k].name} (E=${S.MATERIALS[k].E / 1e9} GPa)</option>`
+      ).join('');
+      toolbar.innerHTML = `
+        <button class="btn ${cfg.field === 'vm' ? 'primary' : ''}" onclick="FEMStudio.setSolid3DField('vm')">Von Mises σ_vm</button>
+        <button class="btn ${cfg.field === 'sxx' ? 'primary' : ''}" onclick="FEMStudio.setSolid3DField('sxx')">Axial σ_xx</button>
+        <button class="btn ${cfg.field === 'tau' ? 'primary' : ''}" onclick="FEMStudio.setSolid3DField('tau')">3D Shear |τ|</button>
+        <button class="btn ${cfg.field === 'disp' ? 'primary' : ''}" onclick="FEMStudio.setSolid3DField('disp')">3D Disp |u|</button>
+        <button class="btn" onclick="FEMStudio.resetCam3D()">&#8635; Reset 3D View</button>
+        <button class="btn" onclick="FEMStudio.exportCSV()">&#8681; CSV</button>`;
+      let specificSliders = '';
+      if (lv === 'solid3d') {
+        specificSliders =
+          slider('s3_nx', 'Spanwise HEX8 Bricks (N_x)', 3, 6, 1, cfg.nx, 'bricks') +
+          slider('s3_Fy', 'Vertical Tip Shear Load (F_y)', 5, 80, 5, cfg.Fy_kN, 'kN') +
+          slider('s3_Fx', 'Axial Tip Pull / Push (F_x)', -40, 60, 5, cfg.Fx_kN, 'kN');
+      } else if (lv === 'torsion3d') {
+        specificSliders =
+          slider('t3_nx', 'Spanwise HEX8 Bricks (N_x)', 3, 6, 1, cfg.nx, 'bricks') +
+          slider('t3_T', 'Applied Twisting Torque (T_x)', 1, 20, 1, cfg.T_kNm, 'kN·m');
+      } else if (lv === 'lbracket3d') {
+        specificSliders =
+          slider('lb_Fy', 'Vertical Tip Load (F_y)', 4, 50, 2, cfg.Fy_kN, 'kN') +
+          slider('lb_Fz', 'Off-Axis Lateral Force (F_z — Twist!)', -25, 25, 1, cfg.Fz_kN, 'kN');
+      } else if (lv === 'wingbox3d') {
+        specificSliders =
+          slider('wb3_nx', 'Spanwise Hollow Bays (N_x)', 3, 6, 1, cfg.nx, 'bays') +
+          slider('wb3_L', 'Aerodynamic Lift Force (+Y)', 5, 60, 5, cfg.Lift_kN, 'kN') +
+          slider('wb3_T', 'Pitching Torque (T_x)', -10, 14, 1, cfg.Torque_kNm, 'kN·m');
+      }
+      box.innerHTML = `
+        <div class="control-group">
+          <div class="control-top"><span>3D Solid Material</span><code>Sy = ${S.MATERIALS[cfg.mat].Sy / 1e6} MPa</code></div>
+          <select class="fem-select" onchange="FEMStudio.setSolid3DMat(this.value)">${matOpts}</select>
+        </div>
+        ${specificSliders}
+        ${slider('fem_scale', '3D Deformation Exaggeration', 0, 2.5, 0.1, state.scale, '×')}
+        <label class="fem-check"><input type="checkbox" ${state.showMesh ? 'checked' : ''} onchange="FEMStudio.setGlobalFlag('showMesh',this.checked)"> Show HEX8 3D Brick Wireframe</label>
+        <div class="fem-cad-tip">Tip: Click &amp; drag directly on the 3D viewport to orbit around the HEX8 mesh!</div>`;
+    } else if (lv === 'frame2d') {
+      const fr = state.frame2d;
+      toolbar.innerHTML = `
+        <button class="btn ${fr.fixBase ? 'primary' : ''}" onclick="FEMStudio.setFrameBase(true)">Fixed Column Bases</button>
+        <button class="btn ${!fr.fixBase ? 'primary' : ''}" onclick="FEMStudio.setFrameBase(false)">Pinned Column Bases</button>
+        <button class="btn" onclick="FEMStudio.framePreset('wind')">Storm Wind Only</button>
+        <button class="btn" onclick="FEMStudio.framePreset('combo')">Wind + Roof UDL</button>
+        <button class="btn" onclick="FEMStudio.exportCSV()">&#8681; Export CSV</button>`;
+      box.innerHTML =
+        slider('fr_Fh', 'Horizontal Wind Load (F_h)', 0, 90, 5, fr.Fh_kN, 'kN') +
+        slider('fr_q', 'Roof Gravity UDL (q)', 0, 40, 2, fr.q_kNm, 'kN/m') +
+        slider('fr_L', 'Portal Span Width (L)', 3.0, 9.0, 0.5, fr.L, 'm') +
+        slider('fr_H', 'Column Height (H)', 2.5, 6.0, 0.5, fr.H, 'm') +
+        slider('fr_I', 'Section Inertia (I)', 800, 6000, 200, fr.I_cm4, 'cm⁴') +
+        `<label class="fem-check"><input type="checkbox" ${fr.fixBase ? 'checked' : ''} onchange="FEMStudio.setFrameBase(this.checked)"> Clamp Column Foundations (&theta;₁ = &theta;₄ = 0)</label>`;
     }
   }
 
@@ -571,6 +699,49 @@ window.FEMStudio = (function () {
       eqEl.textContent = `([K_cond] + [K_conv]){T} = {Q} | k=${state.thermal.kMat} W/m·K, h=${state.thermal.hConv} W/m²K`;
       insEl.className = 'callout good';
       insEl.innerHTML = `<strong>Universal PDE Engine:</strong> The exact same triangular mesh and matrix solver used for structural stress solves 2D steady-state heat conduction + convective cooling—showing isotherms and Fourier heat-flux arrows (q&Prime; = &minus;k&nabla;T)!`;
+    } else if (isSolid3D(lv)) {
+      const fail = res.minFoS < 1.0;
+      stEl.textContent = fail
+        ? `⚠ 3D YIELD EXCEEDED (FoS = ${res.minFoS.toFixed(2)}) · ${res.nElem} HEX8 Bricks`
+        : `✓ Solved 3D HEX8 Mesh: ${res.nElem} Bricks · ${res.ndof} DOFs in ${res.solveMs.toFixed(1)} ms`;
+      stEl.style.color = fail ? 'var(--red)' : 'var(--green)';
+      if (lv === 'torsion3d') {
+        setM(0, 'Peak 3D Shear |τ|', res.maxTau.toFixed(1) + ' MPa');
+        setM(1, 'Tip Twist Angle', res.twistDeg.toFixed(2) + '°');
+        setM(2, 'Peak Von Mises', res.maxVM.toFixed(1) + ' MPa');
+        setM(3, 'Safety Factor', res.minFoS >= 99 ? '>99×' : res.minFoS.toFixed(2) + '×');
+        eqEl.textContent = `HEX8 3D Torsion · ${res.nNodes} Nodes · ${res.ndof} DOFs · Mass ${res.massKg.toFixed(1)} kg · ${res.mat.name}`;
+        insEl.className = fail ? 'callout warn' : 'callout good';
+        insEl.innerHTML = `<strong>Saint-Venant 3D Torsion:</strong> Pure torque twists the free face by <strong>${Math.abs(res.twistDeg).toFixed(2)}&deg;</strong>. Notice outer face shear reaches <strong>${res.maxTau.toFixed(1)} MPa</strong> while axial stress &sigma;<sub>xx</sub> stays minimal — orbit the 3D shaft to inspect all four warped faces!`;
+      } else if (lv === 'wingbox3d') {
+        setM(0, 'Peak Von Mises', res.maxVM.toFixed(1) + ' MPa');
+        setM(1, 'Max 3D Disp |u|', res.maxDispMm.toFixed(2) + ' mm');
+        setM(2, 'Wing Tip Twist', res.twistDeg.toFixed(2) + '°');
+        setM(3, 'Box Mass / FoS', `${res.massKg.toFixed(1)} kg · ${res.minFoS >= 99 ? '>99' : res.minFoS.toFixed(1)}×`);
+        eqEl.textContent = `3D Hollow Wing Box: ${res.nElem} HEX8 Bricks · ${res.ndof}×${res.ndof} Global [K] · Solved in ${res.solveMs.toFixed(1)} ms`;
+        insEl.className = fail ? 'callout warn' : 'callout good';
+        insEl.innerHTML = `<strong>3D Hollow Aerospace Torque Box:</strong> Combining Lift (+${state.wingbox3d.Lift_kN} kN) with Pitching Torque (${state.wingbox3d.Torque_kNm} kN&middot;m) creates <strong>${res.maxDispMm.toFixed(2)} mm</strong> bending + <strong>${res.twistDeg.toFixed(2)}&deg;</strong> twist across a <strong>${res.massKg.toFixed(1)} kg</strong> hollow shell. Drag to look right down the hollow core!`;
+      } else {
+        setM(0, 'Peak Von Mises', res.maxVM.toFixed(1) + ' MPa');
+        setM(1, 'Max 3D Disp |u|', res.maxDispMm.toFixed(2) + ' mm');
+        setM(2, 'Min Safety Factor', res.minFoS >= 99 ? '>99×' : res.minFoS.toFixed(2) + '×');
+        setM(3, 'HEX8 Mesh / Mass', `${res.nElem} Bricks · ${res.massKg.toFixed(1)} kg`);
+        eqEl.textContent = `HEX8 8-Pt Gauss · ${res.nNodes} Nodes · ${res.ndof}×${res.ndof} Global [K] · Peak |τ|=${res.maxTau.toFixed(1)} MPa`;
+        insEl.className = fail ? 'callout warn' : 'callout good';
+        insEl.innerHTML = lv === 'lbracket3d'
+          ? `<strong>3D Multi-Axis L-Bracket:</strong> Simultaneous vertical load (${state.lbracket3d.Fy_kN} kN) and off-axis twist (${state.lbracket3d.Fz_kN} kN) drives a 3D peak Von Mises hotspot of <strong>${res.maxVM.toFixed(1)} MPa</strong> right at the inner 90&deg; elbow (FoS = ${res.minFoS >= 99 ? '>99' : res.minFoS.toFixed(2)}&times;).`
+          : `<strong>True 3D Solid Continuum:</strong> Solved ${res.ndof} coupled 3D equations (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>) across ${res.nElem} HEX8 solid bricks in <strong>${res.solveMs.toFixed(1)} ms</strong>! Expand the Glass-Box inspector below to see the exact 24&times;24 HEX8 local stiffness matrix.`;
+      }
+    } else if (lv === 'frame2d') {
+      stEl.textContent = `✓ Solved 12-DOF Rigid Portal Frame (${state.frame2d.fixBase ? 'Fixed' : 'Pinned'} Bases)`;
+      stEl.style.color = 'var(--green)';
+      setM(0, 'Knee Sidesway Δx', res.swayMm.toFixed(2) + ' mm');
+      setM(1, 'Peak Moment |M|', res.peakMoment.toFixed(1) + ' kN·m');
+      setM(2, 'Max Column Axial', res.maxAxial.toFixed(1) + ' kN');
+      setM(3, 'Base Condition', state.frame2d.fixBase ? 'Fixed (6 BCs)' : 'Pinned (4 BCs)');
+      eqEl.textContent = `12×12 Global Frame [K] (u, v, θ) | Sway=${res.swayMm.toFixed(2)} mm | Knee M_max=${res.peakMoment.toFixed(1)} kN·m`;
+      insEl.className = 'callout good';
+      insEl.innerHTML = `<strong>Rigid Knee Continuity:</strong> Both 90&deg; portal knees rotate together as rigid welded corners. Toggle between <strong>Fixed</strong> and <strong>Pinned</strong> bases above to see horizontal wind sidesway drop dramatically when foundation rotations are clamped!`;
     }
 
     renderMatrixInspector(res);
@@ -614,7 +785,8 @@ window.FEMStudio = (function () {
     // 1. Sample Local Element Matrix [k^(1)]
     const kLoc = res.elemMats ? res.elemMats[0]?.mat : (res.sampleKe || res.ke);
     if (kLoc) {
-      html += renderMatrixTable(kLoc, 'Element 1 Local Stiffness [k⁽¹⁾]', null, 6);
+      const kTitle = isSolid3D(lv) ? 'HEX8 Brick 1 Local Stiffness [k⁽¹⁾] (24×24)' : 'Element 1 Local Stiffness [k⁽¹⁾]';
+      html += renderMatrixTable(kLoc, kTitle, null, isSolid3D(lv) ? 8 : 6);
     }
     // 2. Global Assembled Matrix [K] (starred rows/cols = Dirichlet constrained DOFs)
     if (res.K) {
@@ -632,6 +804,27 @@ window.FEMStudio = (function () {
           <td>${e.stressMPa.toFixed(1)}</td>
           <td>${e.fos > 99 ? '>99' : e.fos.toFixed(2)}</td>
           <td>${e.buckled ? '⚠ Buckled' : (e.fos < 1 ? '⚠ Yield' : (e.forceKN >= 0 ? 'Tension' : 'Compression'))}</td>
+        </tr>`).join('') + '</tbody></table></div></div>';
+    } else if (isSolid3D(lv) && res.elemStress) {
+      const top = res.elemStress.slice().sort((a, b) => b.vm - a.vm).slice(0, 10);
+      const SyMPa = res.mat.Sy / 1e6;
+      html += `<div class="mat-card" style="margin-top:12px;"><div class="mat-title">Top 10 Peak-Stress 3D HEX8 Solid Elements (6-Component Stress Tensor in MPa)</div><div class="mat-scroll"><table class="mat-tbl res-tbl">
+        <thead><tr><th>HEX8 #</th><th>σ_xx</th><th>σ_yy</th><th>σ_zz</th><th>|τ_3D|</th><th>Von Mises σ_vm</th><th>Safety Factor</th></tr></thead><tbody>` +
+        top.map(e => {
+          const fos = e.vm > 1e-3 ? SyMPa / e.vm : 99;
+          return `<tr>
+            <td>H${e.id}</td><td>${e.sx.toFixed(1)}</td><td>${e.sy.toFixed(1)}</td><td>${e.sz.toFixed(1)}</td>
+            <td>${e.tauMag.toFixed(1)}</td><td style="font-weight:700;color:${fos < 1.2 ? '#E11D48' : '#1D4ED8'};">${e.vm.toFixed(1)} MPa</td>
+            <td>${fos >= 99 ? '>99×' : fos.toFixed(2) + '×'}</td>
+          </tr>`;
+        }).join('') + '</tbody></table></div></div>';
+    } else if (lv === 'frame2d' && res.memberResults) {
+      html += `<div class="mat-card" style="margin-top:12px;"><div class="mat-title">2D Portal Frame Member Forces &amp; Knee Bending Moments</div><div class="mat-scroll"><table class="mat-tbl res-tbl">
+        <thead><tr><th>Member</th><th>Length (m)</th><th>Axial Force (kN)</th><th>M_start (kN·m)</th><th>M_end (kN·m)</th><th>Peak |M| (kN·m)</th></tr></thead><tbody>` +
+        res.memberResults.map(m => `<tr>
+          <td><b>${m.name}</b></td><td>${m.L.toFixed(2)}</td>
+          <td style="color:${m.axialKN >= 0 ? '#1D4ED8' : '#E11D48'};font-weight:700;">${m.axialKN >= 0 ? '+' : ''}${m.axialKN.toFixed(1)}</td>
+          <td>${m.mStartKNm.toFixed(1)}</td><td>${m.mEndKNm.toFixed(1)}</td><td><b>${m.maxMomentKNm.toFixed(1)}</b></td>
         </tr>`).join('') + '</tbody></table></div></div>';
     } else if (lv === 'modal' && res.modes) {
       html += `<div class="mat-card" style="margin-top:12px;"><div class="mat-title">FEM Eigen-Frequencies vs Exact Euler–Bernoulli Theory</div><div class="mat-scroll"><table class="mat-tbl res-tbl">
@@ -707,6 +900,8 @@ window.FEMStudio = (function () {
     else if (lv === 'plate') drawPlate2D(ctx, w, h, res, pulse);
     else if (lv === 'modal') drawModalBeam(ctx, w, h, res);
     else if (lv === 'thermal') drawThermal2D(ctx, w, h, res);
+    else if (isSolid3D(lv)) drawSolid3D(ctx, w, h, res, pulse);
+    else if (lv === 'frame2d') drawFrame2D(ctx, w, h, res, pulse);
   }
 
   /* --- Draw Level 1: 1D Springs --- */
@@ -1206,6 +1401,268 @@ window.FEMStudio = (function () {
     drawColorbar(ctx, w - 74, 58, 16, 290, res.Tmin, res.Tmax, 'T (°C)', 'thermal');
   }
 
+  /* --- Draw Levels 8–11: Real 3D HEX8 Solid Mesh Interactive Orbit Viewport --- */
+  function drawSolid3D(ctx, w, h, res, pulse) {
+    const lv = state.level;
+    const cfg = state[lv];
+    const fldMap = {
+      vm: ['VON MISES STRESS σ_vm (MPa)', res.nodalVM, 0, Math.max(1, res.maxVM), 'MPa'],
+      sxx: ['AXIAL STRESS σ_xx (MPa)', res.nodalSxx, -Math.max(1, res.maxSxx), Math.max(1, res.maxSxx), 'MPa'],
+      tau: ['3D SHEAR MAGNITUDE |τ| (MPa)', res.nodalTau, 0, Math.max(1, res.maxTau), 'MPa'],
+      disp: ['TOTAL 3D DISPLACEMENT |u| (mm)', res.nodalDispMm, 0, Math.max(0.001, res.maxDispMm), 'mm']
+    };
+    const [fldLabel, nodalVals, minVal, maxVal, unit] = fldMap[cfg.field] || fldMap.vm;
+
+    ctx.fillStyle = '#94A3B8'; ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`3D HEX8 SOLID FEA · ${fldLabel} · ${res.nElem} BRICKS (${res.ndof} DOFs)`, 18, 22);
+
+    // Compute bounding box center & radius of undeformed 3D solid
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    res.nodes.forEach(n => {
+      if (n.x < minX) minX = n.x; if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y; if (n.y > maxY) maxY = n.y;
+      if (n.z < minZ) minZ = n.z; if (n.z > maxZ) maxZ = n.z;
+    });
+    const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = (minZ + maxZ) * 0.5;
+    const rad = Math.max(0.05, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.5);
+
+    const maxD = Math.max(1e-7, res.maxDispMm / 1000);
+    const visScale = ((rad * 0.22) / maxD) * state.scale * pulse;
+
+    const cosY = Math.cos(state.cam3d.yaw), sinY = Math.sin(state.cam3d.yaw);
+    const cosP = Math.cos(state.cam3d.pitch), sinP = Math.sin(state.cam3d.pitch);
+    const cxPx = w * 0.46, cyPx = h * 0.53;
+    const fovScale = Math.min(w - 170, h - 92) * 0.56 / rad;
+
+    const project = (x, y, z) => {
+      const dx = x - cx, dy = y - cy, dz = z - cz;
+      const x1 = dx * cosY - dz * sinY;
+      const z1 = dx * sinY + dz * cosY;
+      const y2 = dy * cosP - z1 * sinP;
+      const z2 = dy * sinP + z1 * cosP;
+      const persp = 3.6 / Math.max(1.2, 3.6 - z2 / (rad * 2.4));
+      return { sx: cxPx + x1 * fovScale * persp, sy: cyPx - y2 * fovScale * persp, z: z2, vx: x1, vy: y2 };
+    };
+
+    // Project deformed 3D nodes
+    const proj = res.nodes.map((n, i) => project(
+      n.x + res.u[3 * i] * visScale,
+      n.y + res.u[3 * i + 1] * visScale,
+      n.z + res.u[3 * i + 2] * visScale
+    ));
+
+    // Build exterior quad face list and painter-sort back-to-front
+    const faces = res.extFaces.map(f => {
+      const pts = f.nodes.map(ni => proj[ni]);
+      const zAvg = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) * 0.25;
+      const val = (nodalVals[f.nodes[0]] + nodalVals[f.nodes[1]] + nodalVals[f.nodes[2]] + nodalVals[f.nodes[3]]) * 0.25;
+      // 3D face normal in camera space for crisp Lambert shading
+      const ax = pts[1].vx - pts[0].vx, ay = pts[1].vy - pts[0].vy, az = pts[1].z - pts[0].z;
+      const bx = pts[2].vx - pts[0].vx, by = pts[2].vy - pts[0].vy, bz = pts[2].z - pts[0].z;
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      // Light from top-left-front
+      const dot = Math.abs((nx * -0.35 + ny * 0.55 + nz * 0.76) / nLen);
+      return { pts, zAvg, val, shade: 0.76 + 0.24 * dot };
+    });
+    faces.sort((a, b) => a.zAvg - b.zAvg);
+
+    const span = Math.max(1e-9, maxVal - minVal);
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      const norm = (f.val - minVal) / span;
+      ctx.fillStyle = femColor(norm);
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].sx, f.pts[0].sy);
+      ctx.lineTo(f.pts[1].sx, f.pts[1].sy);
+      ctx.lineTo(f.pts[2].sx, f.pts[2].sy);
+      ctx.lineTo(f.pts[3].sx, f.pts[3].sy);
+      ctx.closePath();
+      ctx.fill();
+      // Subtle 3D shading overlay to separate orthogonal faces visually
+      if (f.shade < 0.96) {
+        ctx.fillStyle = `rgba(7,14,29,${((1 - f.shade) * 0.95).toFixed(2)})`;
+        ctx.fill();
+      }
+      ctx.strokeStyle = state.showMesh ? 'rgba(15,23,42,0.68)' : 'rgba(15,23,42,0.20)';
+      ctx.lineWidth = state.showMesh ? 1.15 : 0.55;
+      ctx.stroke();
+    }
+
+    // Highlight clamped 3D support nodes & applied 3D load arrows
+    res.nodes.forEach((n, i) => {
+      const p = proj[i];
+      if (n.fixX || n.fixY || n.fixZ) {
+        ctx.fillStyle = '#FBBF24';
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1;
+        ctx.fillRect(p.sx - 3.5, p.sy - 3.5, 7, 7);
+        ctx.strokeRect(p.sx - 3.5, p.sy - 3.5, 7, 7);
+      }
+      const fMag = Math.hypot(n.fx, n.fy, n.fz);
+      if (fMag > 1) {
+        const sLen = rad * 0.28;
+        const dx = (n.fx / fMag) * sLen, dy = (n.fy / fMag) * sLen, dz = (n.fz / fMag) * sLen;
+        const pTip = project(
+          n.x + res.u[3 * i] * visScale + dx,
+          n.y + res.u[3 * i + 1] * visScale + dy,
+          n.z + res.u[3 * i + 2] * visScale + dz
+        );
+        ctx.strokeStyle = '#FB7185'; ctx.fillStyle = '#FB7185'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.stroke();
+        const ang = Math.atan2(pTip.sy - p.sy, pTip.sx - p.sx);
+        ctx.beginPath();
+        ctx.moveTo(pTip.sx, pTip.sy);
+        ctx.lineTo(pTip.sx - 7 * Math.cos(ang - 0.45), pTip.sy - 7 * Math.sin(ang - 0.45));
+        ctx.lineTo(pTip.sx - 7 * Math.cos(ang + 0.45), pTip.sy - 7 * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fill();
+      }
+    });
+
+    // Rotating 3D XYZ Orientation Triad (bottom-left)
+    const tx = 52, ty = h - 46, tLen = 26;
+    const axes = [
+      { v: [1, 0, 0], c: '#FB7185', l: 'X' },
+      { v: [0, 1, 0], c: '#34D399', l: 'Y' },
+      { v: [0, 0, 1], c: '#38BDF8', l: 'Z' }
+    ];
+    axes.forEach(a => {
+      const x1 = a.v[0] * cosY - a.v[2] * sinY;
+      const z1 = a.v[0] * sinY + a.v[2] * cosY;
+      const y2 = a.v[1] * cosP - z1 * sinP;
+      ctx.strokeStyle = a.c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + x1 * tLen, ty - y2 * tLen); ctx.stroke();
+      ctx.fillStyle = a.c; ctx.font = '800 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(a.l, tx + x1 * (tLen + 9), ty - y2 * (tLen + 9) + 3);
+    });
+
+    // Legend footer & vertical colorbar
+    ctx.fillStyle = '#94A3B8'; ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('DRAG TO ORBIT 3D MESH · Gold Squares = Fixed Support · Coral Arrows = 3D Loads', 96, h - 14);
+    drawColorbar(ctx, w - 74, 56, 16, 290, minVal, maxVal, unit);
+  }
+
+  /* --- Draw Level 12: 2D Rigid Portal Frame (3 DOFs/Node: u, v, theta) --- */
+  function drawFrame2D(ctx, w, h, res, pulse) {
+    const fr = state.frame2d;
+    ctx.fillStyle = '#94A3B8'; ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('2D RIGID PORTAL FRAME (3 DOFs/NODE: u, v, θ) — WIND SIDESWAY + ROOF UDL ELASTICA', w / 2, 22);
+
+    const padL = 104, padR = 104, padT = 84, padB = 72;
+    const sc = Math.min((w - padL - padR) / res.L, (h - padT - padB) / res.H);
+    const ox = padL + ((w - padL - padR) - res.L * sc) * 0.5;
+    const oy = padT + (h - padT - padB);
+    const toPx = (x, y) => [ox + x * sc, oy - y * sc];
+
+    // Ground beam line
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ox - 54, oy); ctx.lineTo(ox + res.L * sc + 54, oy); ctx.stroke();
+
+    // Undeformed dashed portal outline
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    res.nodes.forEach((n, i) => {
+      const p = toPx(n.x, n.y);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Exaggeration factor so sway & roof sag are visually clear
+    const maxSwayM = Math.max(1e-5, res.swayMm / 1000);
+    const mag = Math.min(260, (res.L * 0.11) / maxSwayM) * pulse;
+
+    // Draw smooth Hermite cubic deformed curve for each of the 3 frame members
+    const cols = ['#38BDF8', '#FBBF24', '#34D399'];
+    res.elemMats.forEach((em, idx) => {
+      const m = res.members[idx];
+      const n1 = res.nodes[m.i], n2 = res.nodes[m.j];
+      const ul = res.memberResults[idx].ul;
+      const Lm = em.Lm;
+      ctx.save(); ctx.shadowColor = cols[idx]; ctx.shadowBlur = 10;
+      ctx.strokeStyle = cols[idx]; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      const segs = 28;
+      for (let s = 0; s <= segs; s++) {
+        const xi = s / segs;
+        // Linear axial interpolation + cubic Hermite transverse deflection
+        const uLoc = (1 - xi) * ul[0] + xi * ul[3];
+        const H1 = 1 - 3 * xi * xi + 2 * xi * xi * xi;
+        const H2 = Lm * (xi - 2 * xi * xi + xi * xi * xi);
+        const H3 = 3 * xi * xi - 2 * xi * xi * xi;
+        const H4 = Lm * (-xi * xi + xi * xi * xi);
+        const vLoc = H1 * ul[1] + H2 * ul[2] + H3 * ul[4] + H4 * ul[5];
+        const gx = n1.x + em.c * (xi * Lm) + (em.c * uLoc - em.s * vLoc) * mag;
+        const gy = n1.y + em.s * (xi * Lm) + (em.s * uLoc + em.c * vLoc) * mag;
+        const p = toPx(gx, gy);
+        if (s === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke(); ctx.restore();
+    });
+
+    // Draw Fixed or Pinned column base symbols at N1 and N4
+    [0, 3].forEach(ni => {
+      const p = toPx(res.nodes[ni].x, res.nodes[ni].y);
+      if (fr.fixBase) {
+        ctx.fillStyle = '#FBBF24'; ctx.fillRect(p[0] - 18, p[1], 36, 12);
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.5; ctx.strokeRect(p[0] - 18, p[1], 36, 12);
+      } else {
+        ctx.fillStyle = '#34D399';
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] - 14, p[1] + 18); ctx.lineTo(p[0] + 14, p[1] + 18); ctx.closePath(); ctx.fill();
+      }
+    });
+
+    // Draw Horizontal Wind Arrow at Left Knee (N2)
+    const pK2 = toPx(res.nodes[1].x + res.u[3] * mag, res.nodes[1].y + res.u[4] * mag);
+    const pK3 = toPx(res.nodes[2].x + res.u[6] * mag, res.nodes[2].y + res.u[7] * mag);
+    if (fr.Fh_kN > 0) {
+      ctx.strokeStyle = '#FB7185'; ctx.fillStyle = '#FB7185'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pK2[0] - 66, pK2[1]); ctx.lineTo(pK2[0] - 12, pK2[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pK2[0] - 8, pK2[1]); ctx.lineTo(pK2[0] - 20, pK2[1] - 7); ctx.lineTo(pK2[0] - 20, pK2[1] + 7); ctx.closePath(); ctx.fill();
+      ctx.font = '800 10px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`Wind ${fr.Fh_kN} kN`, pK2[0] - 16, pK2[1] - 12);
+    }
+
+    // Draw Distributed Roof Gravity UDL Arrows along Girder N2-N3
+    if (fr.q_kNm > 0) {
+      const p0L = toPx(0, res.H), p0R = toPx(res.L, res.H);
+      ctx.strokeStyle = '#FBBF24'; ctx.fillStyle = '#FBBF24'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(p0L[0], p0L[1] - 34); ctx.lineTo(p0R[0], p0R[1] - 34); ctx.stroke();
+      for (let k = 0; k <= 6; k++) {
+        const ax = p0L[0] + (k / 6) * (p0R[0] - p0L[0]);
+        ctx.beginPath(); ctx.moveTo(ax, p0L[1] - 34); ctx.lineTo(ax, p0L[1] - 12); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax, p0L[1] - 8); ctx.lineTo(ax - 4, p0L[1] - 16); ctx.lineTo(ax + 4, p0L[1] - 16); ctx.closePath(); ctx.fill();
+      }
+      ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`Roof UDL q = ${fr.q_kNm} kN/m`, (p0L[0] + p0R[0]) / 2, p0L[1] - 42);
+    }
+
+    // Node circles & labels
+    res.nodes.forEach((n, i) => {
+      const p = toPx(n.x + res.u[3 * i] * mag, n.y + res.u[3 * i + 1] * mag);
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0F172A'; ctx.font = '800 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), p[0], p[1] + 3);
+    });
+
+    // Member Peak Moment & Axial Badges
+    const mr = res.memberResults;
+    const badge = (x, y, line1, line2, col) => {
+      ctx.fillStyle = 'rgba(7,14,29,0.86)'; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      ctx.fillRect(x - 62, y - 18, 124, 34); ctx.strokeRect(x - 62, y - 18, 124, 34);
+      ctx.fillStyle = col; ctx.font = '700 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(line1, x, y - 4);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText(line2, x, y + 10);
+    };
+    const pMidL = toPx(0, res.H * 0.48), pMidR = toPx(res.L, res.H * 0.48), pMidT = toPx(res.L * 0.5, res.H);
+    badge(pMidL[0] - 42, pMidL[1], `L-Col |M|=${mr[0].maxMomentKNm.toFixed(1)}`, `N=${mr[0].axialKN.toFixed(1)} kN`, '#38BDF8');
+    badge(pMidT[0], pMidT[1] + 34, `Girder |M|=${mr[1].maxMomentKNm.toFixed(1)}`, `Sway Δx=${res.swayMm.toFixed(2)} mm`, '#FBBF24');
+    badge(pMidR[0] + 42, pMidR[1], `R-Col |M|=${mr[2].maxMomentKNm.toFixed(1)}`, `N=${mr[2].axialKN.toFixed(1)} kN`, '#34D399');
+
+    ctx.fillStyle = '#94A3B8'; ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Base Mode: ${fr.fixBase ? 'FIXED CLAMPED (θ₁ = θ₄ = 0)' : 'PINNED HINGED (Free Base Rotation)'}  ·  90° Welded Rigid Knees Stay 90°`, w / 2, h - 16);
+  }
+
   /* ---------- Interactive Canvas Click & Hover Handler (2D Truss CAD!) ---------- */
   function bindCanvasEvents() {
     const c = document.getElementById('femCanvas');
@@ -1217,7 +1674,23 @@ window.FEMStudio = (function () {
       return [((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height];
     };
 
+    c.addEventListener('mousedown', (e) => {
+      if (isSolid3D(state.level)) {
+        state.cam3d.dragging = true;
+        state.cam3d.lx = e.clientX;
+        state.cam3d.ly = e.clientY;
+      }
+    });
+    window.addEventListener('mouseup', () => { state.cam3d.dragging = false; });
+
     c.addEventListener('mousemove', (e) => {
+      if (isSolid3D(state.level) && state.cam3d.dragging) {
+        state.cam3d.yaw += (e.clientX - state.cam3d.lx) * 0.011;
+        state.cam3d.pitch = Math.max(-1.25, Math.min(1.25, state.cam3d.pitch + (e.clientY - state.cam3d.ly) * 0.011));
+        state.cam3d.lx = e.clientX;
+        state.cam3d.ly = e.clientY;
+        return;
+      }
       if (state.level !== 'truss' || !state.lastResult) { state.hoverInfo = null; return; }
       const [mx, my] = getCanvasXY(e);
       const vp = getTrussViewport(c.width, c.height, state.truss.nodes);
@@ -1298,6 +1771,9 @@ window.FEMStudio = (function () {
     if (!LEVELS[lv]) return;
     state.level = lv;
     state.truss.pendingNode = -1;
+    if (lv === 'lbracket3d') { state.cam3d.yaw = -0.52; state.cam3d.pitch = 0.30; }
+    else if (lv === 'wingbox3d') { state.cam3d.yaw = 0.68; state.cam3d.pitch = 0.28; }
+    else if (isSolid3D(lv)) { state.cam3d.yaw = 0.58; state.cam3d.pitch = 0.34; }
     document.querySelectorAll('.fem-tab').forEach(b => b.classList.toggle('active', b.dataset.lv === lv));
     renderControls();
     solveCurrent();
@@ -1362,7 +1838,22 @@ window.FEMStudio = (function () {
       th_k: () => state.thermal.kMat = num,
       th_Tbase: () => state.thermal.Tbase = num,
       th_h: () => state.thermal.hConv = num,
-      th_qGen: () => state.thermal.qGen = num
+      th_qGen: () => state.thermal.qGen = num,
+      s3_nx: () => state.solid3d.nx = Math.round(num),
+      s3_Fy: () => state.solid3d.Fy_kN = num,
+      s3_Fx: () => state.solid3d.Fx_kN = num,
+      t3_nx: () => state.torsion3d.nx = Math.round(num),
+      t3_T: () => state.torsion3d.T_kNm = num,
+      lb_Fy: () => state.lbracket3d.Fy_kN = num,
+      lb_Fz: () => state.lbracket3d.Fz_kN = num,
+      wb3_nx: () => state.wingbox3d.nx = Math.round(num),
+      wb3_L: () => state.wingbox3d.Lift_kN = num,
+      wb3_T: () => state.wingbox3d.Torque_kNm = num,
+      fr_Fh: () => state.frame2d.Fh_kN = num,
+      fr_q: () => state.frame2d.q_kNm = num,
+      fr_L: () => state.frame2d.L = num,
+      fr_H: () => state.frame2d.H = num,
+      fr_I: () => state.frame2d.I_cm4 = num
     };
     if (map[id]) map[id]();
     solveCurrent();
@@ -1375,6 +1866,12 @@ window.FEMStudio = (function () {
     if (state.level === 'truss' && res.elemResults) {
       rows.push(['Element', 'Node i', 'Node j', 'Length (m)', 'Force (kN)', 'Stress (MPa)', 'FoS']);
       res.elemResults.forEach(e => rows.push([e.id, e.i + 1, e.j + 1, e.L.toFixed(3), e.forceKN.toFixed(2), e.stressMPa.toFixed(2), e.fos.toFixed(2)]));
+    } else if (isSolid3D(state.level) && res.elemStress) {
+      rows.push(['HEX8 #', 'sigma_xx (MPa)', 'sigma_yy (MPa)', 'sigma_zz (MPa)', 'tau_mag (MPa)', 'Von Mises (MPa)']);
+      res.elemStress.forEach(e => rows.push([e.id, e.sx.toFixed(2), e.sy.toFixed(2), e.sz.toFixed(2), e.tauMag.toFixed(2), e.vm.toFixed(2)]));
+    } else if (state.level === 'frame2d' && res.memberResults) {
+      rows.push(['Member', 'Length (m)', 'Axial (kN)', 'M_start (kN*m)', 'M_end (kN*m)', 'Peak |M| (kN*m)']);
+      res.memberResults.forEach(m => rows.push([m.name, m.L.toFixed(2), m.axialKN.toFixed(2), m.mStartKNm.toFixed(2), m.mEndKNm.toFixed(2), m.maxMomentKNm.toFixed(2)]));
     } else if (state.level === 'modal' && res.modes) {
       rows.push(['Mode', 'FEM Freq (Hz)', 'Exact Freq (Hz)', 'Error (%)']);
       res.modes.forEach(m => rows.push([m.mode, m.freqHz.toFixed(3), m.exactHz.toFixed(3), m.errPct.toFixed(2)]));
@@ -1452,6 +1949,23 @@ window.FEMStudio = (function () {
       if (p === 'al') Object.assign(state.thermal, { kMat: 167, Tbase: 180, hConv: 45, qGen: 0 });
       if (p === 'cu') Object.assign(state.thermal, { kMat: 390, Tbase: 180, hConv: 45, qGen: 0 });
       if (p === 'ti') Object.assign(state.thermal, { kMat: 7, Tbase: 260, hConv: 60, qGen: 0 });
+      renderControls(); solveCurrent();
+    },
+    setSolid3DField(f) {
+      if (isSolid3D(state.level)) { state[state.level].field = f; renderControls(); }
+    },
+    setSolid3DMat(m) {
+      if (isSolid3D(state.level)) { state[state.level].mat = m; renderControls(); solveCurrent(); }
+    },
+    resetCam3D() {
+      if (state.level === 'lbracket3d') { state.cam3d.yaw = -0.52; state.cam3d.pitch = 0.30; }
+      else if (state.level === 'wingbox3d') { state.cam3d.yaw = 0.68; state.cam3d.pitch = 0.28; }
+      else { state.cam3d.yaw = 0.58; state.cam3d.pitch = 0.34; }
+    },
+    setFrameBase(fix) { state.frame2d.fixBase = !!fix; renderControls(); solveCurrent(); },
+    framePreset(p) {
+      if (p === 'wind') Object.assign(state.frame2d, { Fh_kN: 60, q_kNm: 0 });
+      if (p === 'combo') Object.assign(state.frame2d, { Fh_kN: 35, q_kNm: 18 });
       renderControls(); solveCurrent();
     }
   };

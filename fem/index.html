@@ -338,6 +338,54 @@
     .theory-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; color: var(--ink); margin-bottom: 6px; }
     .theory-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin: 0; }
 
+    /* ========== COMPLETE BEGINNER-FRIENDLY FEM THEORY & MATH TEXTBOOK (MODE 2) ========== */
+    .theory-book { margin-top: 28px; }
+    .theory-book-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .theory-book-head h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.38rem, 2.4vw, 1.85rem);
+      line-height: 1.18; letter-spacing: -0.02em; margin: 2px 0 4px;
+    }
+    .theory-book-head p { color: var(--muted); font-size: 0.88rem; max-width: 780px; margin: 0; }
+    .chapter-body { display: flex; flex-direction: column; gap: 12px; font-size: 0.86rem; color: var(--muted); line-height: 1.62; }
+    .chapter-body h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.06rem; color: var(--ink); margin: 4px 0 2px; }
+    .chapter-body p { margin: 0; }
+    .chapter-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .analogy-box {
+      background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 4px solid var(--teal);
+      border-radius: 10px; padding: 12px 14px; color: #065F46; font-size: 0.85rem; line-height: 1.56;
+    }
+    .analogy-box strong { color: #064E3B; }
+    .math-eq-box {
+      background: #0B1222; color: #E2E8F0; border: 1px solid #1E293B;
+      border-radius: 11px; padding: 13px 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.68;
+      overflow-x: auto;
+    }
+    .math-eq-box .eq-tag {
+      display: inline-block; font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: #38BDF8; margin-bottom: 4px;
+    }
+    .math-eq-box .eq-main { color: #F8FAFC; font-size: 0.86rem; font-weight: 700; display: block; margin: 2px 0; }
+    .math-eq-box .eq-note { color: #94A3B8; font-size: 0.74rem; display: block; margin-top: 4px; }
+    .worked-box {
+      background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid var(--cobalt);
+      border-radius: 10px; padding: 12px 14px; color: #1E3A8A; font-size: 0.84rem; line-height: 1.56;
+    }
+    .ansys-rule {
+      background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 11px 14px; color: #78350F; font-size: 0.83rem; line-height: 1.54;
+    }
+    .compare-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #FFFFFF; border-radius: 10px; overflow: hidden; }
+    .compare-tbl th, .compare-tbl td { border: 1px solid #E2EBF5; padding: 8px 10px; text-align: left; vertical-align: top; }
+    .compare-tbl th { background: #F8FAFC; color: var(--ink); font-weight: 700; }
+    .compare-tbl td code { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: #EFF6FF; color: var(--cobalt); padding: 1px 5px; border-radius: 4px; }
+    .fem-tab.tab-3d { border-color: #BAE6FD; color: #0369A1; background: rgba(240, 249, 255, 0.94); }
+    .fem-tab.tab-3d:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
     @media (max-width: 1120px) {
       .wb-ide { grid-template-columns: 1fr; }
       .workflow-strip { grid-template-columns: repeat(2, 1fr); }
@@ -370,8 +418,8 @@
     <div class="mode-bar">
       <div class="mode-tabs" role="tablist" aria-label="FEM Studio Modes">
         <button class="mode-tab active" data-mode="workbench" onclick="switchFemMode('workbench')">&#128208; 2D CAD &rarr; FEM Workbench (ANSYS-Style)</button>
-        <button class="mode-tab" data-mode="guide" onclick="switchFemMode('guide')">&#129482; 1D &middot; 2D &middot; 3D Elements &amp; Mesh Guide</button>
-        <button class="mode-tab" data-mode="labs" onclick="switchFemMode('labs')">&#129518; Guided Matrix Labs (7 Levels)</button>
+        <button class="mode-tab" data-mode="guide" onclick="switchFemMode('guide')">&#129482; 1D &middot; 2D &middot; 3D Elements, Mesh &amp; Theory</button>
+        <button class="mode-tab" data-mode="labs" onclick="switchFemMode('labs')">&#129518; Guided &amp; 3D Mesh Labs (12 Levels)</button>
       </div>
       <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--subtle);">
         100% Browser FEA Engine &middot; Zero License Required
@@ -507,10 +555,238 @@
         <div class="wf-step"><span class="wf-num">STEP 4</span><h4>BCs &amp; Loads</h4><p>Apply Fixed/Roller supports (removing rigid-body motion) and Force/Pressure loads.</p></div>
         <div class="wf-step"><span class="wf-num">STEP 5</span><h4>Solve &amp; Verify</h4><p>Solve [K]{u}={F}, inspect Von Mises &amp; Safety Factor, and run mesh convergence!</p></div>
       </div>
+
+      <!-- ==================== COMPLETE BEGINNER-TO-SOLVER FEM THEORY & MATHEMATICS ==================== -->
+      <div class="theory-book" id="femTheoryBook">
+        <div class="theory-book-head">
+          <div>
+            <div class="eyebrow" style="color:var(--teal);">Complete Step-by-Step FEM Theory &amp; Mathematics &middot; Zero Prerequisites</div>
+            <h2>How Finite Element Method Actually Works — From Meshing to Solving [K]{u} = {F}</h2>
+            <p>Designed so even a student with <strong>zero prior FEM background</strong> understands every concept and every matrix equation. Each chapter pairs an <strong>everyday analogy</strong> with the <strong>exact mathematics</strong>, a <strong>worked numerical example</strong>, and an <strong>ANSYS / Simscape engineering rule</strong>.</p>
+          </div>
+          <button class="btn primary" onclick="switchFemMode('labs', 'solid3d')">Launch 3D HEX8 Solid Mesh Labs &rarr;</button>
+        </div>
+
+        <div class="drawer-stack">
+          <!-- CHAPTER 1: MESHING & DISCRETIZATION -->
+          <details class="drawer" open>
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--cobalt);"></span>
+                <span class="drawer-title">Chapter 1 &mdash; Meshing &amp; Discretization: Why We Slice Solids into Nodes &amp; Elements</span>
+                <span class="drawer-hint">Nodes, Elements, DOFs, Connectivity, Aspect Ratio &amp; h- vs p-Refinement</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="analogy-box">
+                <strong>Everyday Analogy (LEGO Bricks &amp; Digital Photos):</strong> Imagine trying to measure the exact area or bend of a curvy aircraft wing using one single hand formula &mdash; impossible! Just as a smartphone photo represents a smooth face using tiny square <em>pixels</em>, and a sculptor approximates a curved bridge using <em>LEGO bricks</em>, <strong>Meshing</strong> slices any complex CAD shape into simple triangles, quads, tetrahedra, or 3D bricks (<strong>Elements</strong>) joined at corner dots called <strong>Nodes</strong>.
+              </div>
+              <div class="chapter-cols">
+                <div>
+                  <h4>1.1 From Infinite Unknowns to Finite Algebra</h4>
+                  <p>A real solid bar contains infinitely many atoms, so its governing physics is a <strong>Partial Differential Equation (PDE)</strong> that computers cannot solve directly on curved brackets or engine blocks. Meshing replaces infinite points with a finite set of <strong>N Nodes</strong>. Instead of finding displacement everywhere at once, the computer solves for displacement only at those N nodes!</p>
+                </div>
+                <div>
+                  <h4>1.2 Counting Degrees of Freedom (DOFs)</h4>
+                  <p>A <strong>Degree of Freedom (DOF)</strong> is simply one independent direction a node is allowed to move or rotate. Multiply the number of nodes by the DOFs per node to find the exact size of the computer's matrix problem:</p>
+                </div>
+              </div>
+              <div class="math-eq-box">
+                <span class="eq-tag">System Matrix Size &amp; Element Connectivity</span>
+                <span class="eq-main">Total DOFs = (Number of Nodes N) &times; (DOFs per Node d)</span>
+                1D Axial Bar / Thermal: d = 1 (u<sub>x</sub> or T) &nbsp;|&nbsp; 2D Plane Stress / Truss: d = 2 (u<sub>x</sub>, u<sub>y</sub>)<br>
+                2D Beam: d = 2 (w, &theta;) &nbsp;|&nbsp; 2D Frame: d = 3 (u<sub>x</sub>, u<sub>y</sub>, &theta;<sub>z</sub>) &nbsp;|&nbsp; 3D Solid Brick (HEX8): d = 3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)
+                <span class="eq-note">Example: Our Level 11 3D Hollow Wing Box has N = 96 nodes &times; 3 DOFs = 288 coupled equations solved in &lt; 25 ms!</span>
+              </div>
+              <div class="worked-box">
+                <strong>Mesh Quality Metrics Every Engineer Checks:</strong><br>
+                &bull; <strong>Aspect Ratio (AR = L<sub>max</sub> / L<sub>min</sub>):</strong> Ratio of longest to shortest edge of an element. An ideal equilateral triangle or cube has AR = 1.0. Long skinny "needle" elements (AR &gt; 10) distort Jacobian matrices and corrupt stress accuracy.<br>
+                &bull; <strong>Skewness:</strong> How badly angles deviate from ideal (60&deg; for triangles, 90&deg; for quads/bricks). Keep skewness &lt; 0.75.<br>
+                &bull; <strong>h-Refinement vs. p-Refinement:</strong> <em>h-refinement</em> shrinks element size (more bricks); <em>p-refinement</em> keeps the same mesh but upgrades polynomial order (e.g., adding mid-side nodes: Linear 2-node &rarr; Quadratic 3-node bar, or HEX8 &rarr; HEX20).
+              </div>
+              <div class="ansys-rule">
+                <strong>ANSYS Golden Rule (Mesh Independence Study):</strong> Never trust your first mesh! Solve with Coarse &rarr; Medium &rarr; Fine meshes until peak Von Mises stress changes by <strong>&lt; 2%</strong>. Try this live right now in <em>Level 05 (Plate with Hole)</em> or <em>Level 08 (3D Solid Block)</em>!
+              </div>
+            </div>
+          </details>
+
+          <!-- CHAPTER 2: SHAPE FUNCTIONS -->
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--teal);"></span>
+                <span class="drawer-title">Chapter 2 &mdash; Shape Functions N<sub>i</sub>(&xi;): How FEM Connects the Dots Inside an Element</span>
+                <span class="drawer-hint">Natural Coordinates (&xi;, &eta;, &zeta;), Kronecker Delta, Partition of Unity &amp; 1D/2D/3D Formulas</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="analogy-box">
+                <strong>Everyday Analogy (Weighted Blending Sliders):</strong> Suppose you know the temperature at the left end of a rod is 100&deg;C and at the right end is 20&deg;C. What is the temperature halfway across? <strong>60&deg;C</strong> &mdash; 50% of the left node plus 50% of the right node! A <strong>Shape Function N<sub>i</sub></strong> is simply the mathematical "blending weight" (between 0 and 1) telling how much influence Node <em>i</em> has at any interior point of an element.
+              </div>
+              <p>To make coding fast and universal, FEA maps every real element (no matter how stretched or tilted in X, Y, Z) onto a clean standard <strong>Natural Coordinate</strong> cube where &xi;, &eta;, &zeta; run from <strong>&minus;1 to +1</strong>:</p>
+              <div class="math-eq-box">
+                <span class="eq-tag">Exact Shape Functions Across 1D, 2D &amp; 3D Elements</span>
+                <span class="eq-main">u(&xi;) = &Sigma;<sub>i=1..n</sub> N<sub>i</sub>(&xi;) &middot; u<sub>i</sub></span>
+                <strong>1D Linear Bar (2 nodes at &xi; = &minus;1, +1):</strong> &nbsp; N<sub>1</sub>(&xi;) = &frac12;(1 &minus; &xi;), &nbsp; N<sub>2</sub>(&xi;) = &frac12;(1 + &xi;)<br>
+                <strong>1D Quadratic Bar (3 nodes at &minus;1, 0, +1):</strong> &nbsp; N<sub>1</sub> = &frac12;&xi;(&xi;&minus;1), &nbsp; N<sub>2</sub> = 1&minus;&xi;&sup2;, &nbsp; N<sub>3</sub> = &frac12;&xi;(&xi;+1)<br>
+                <strong>2D Quad Q4 (4 corners):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;) = &frac14;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)<br>
+                <strong>3D Brick HEX8 (8 corners &mdash; used in Levels 8&ndash;11!):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;, &zeta;) = &#8539;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)(1 + &zeta;<sub>i</sub>&zeta;)
+                <span class="eq-note">Two Sacred Rules obeyed by EVERY valid shape function: (1) Kronecker Delta N<sub>i</sub>(node j) = 1 if i=j else 0; (2) Partition of Unity &Sigma; N<sub>i</sub> = 1 everywhere (guaranteeing rigid-body motion causes zero strain!).</span>
+              </div>
+              <div class="worked-box">
+                <strong>Worked Mini-Example (1D Bar Midpoint):</strong> A 2-node bar stretches so Node 1 moves u<sub>1</sub> = 0.0 mm and Node 2 moves u<sub>2</sub> = 2.0 mm. At three-quarters along the bar (&xi; = +0.5):<br>
+                N<sub>1</sub>(0.5) = 0.5(1 &minus; 0.5) = <strong>0.25</strong> &nbsp;|&nbsp; N<sub>2</sub>(0.5) = 0.5(1 + 0.5) = <strong>0.75</strong> &nbsp;(Check: 0.25 + 0.75 = 1.0 &#10003;)<br>
+                Displacement u(0.5) = 0.25(0.0) + 0.75(2.0) = <strong>1.50 mm</strong>!
+              </div>
+            </div>
+          </details>
+
+          <!-- CHAPTER 3: STRAIN [B], STRESS [D] & VON MISES -->
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--violet);"></span>
+                <span class="drawer-title">Chapter 3 &mdash; From Movement to Strain [B], Stress [D] &amp; Von Mises Failure Criterion</span>
+                <span class="drawer-hint">Derivatives, 1D Hooke's Law, 2D Plane Stress/Strain, Full 3D 6&times;6 [D] &amp; Safety Factor</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="analogy-box">
+                <strong>Everyday Analogy (Stretching a Rubber Band):</strong> Moving a whole rubber band 10 cm across a table does NOT break it (zero stretch). What actually snaps it is <em>how much it stretches per unit length</em> &mdash; that's <strong>Strain (&epsilon; = du/dx)</strong>! Multiply stretch by how stiff the material is (Young's Modulus <strong>E</strong>), and you get the internal tearing force per area &mdash; <strong>Stress (&sigma;)</strong>!
+              </div>
+              <div class="math-eq-box">
+                <span class="eq-tag">The 3-Link Mechanics Chain Inside Every FEA Element</span>
+                <span class="eq-main">1) Strain: {&epsilon;} = [B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 2) Stress: {&sigma;} = [D]{&epsilon;} = [D][B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 3) Failure: FoS = S<sub>y</sub> / &sigma;<sub>vm</sub></span>
+                <strong>1D Bar:</strong> &nbsp; &epsilon;<sub>x</sub> = du/dx = (u<sub>2</sub> &minus; u<sub>1</sub>)/L, &nbsp; &sigma;<sub>x</sub> = E &middot; &epsilon;<sub>x</sub><br>
+                <strong>2D Plane Stress (Thin Plates, &sigma;<sub>z</sub> = 0):</strong> &nbsp; [D]<sub>3&times;3</sub> = [E / (1 &minus; &nu;&sup2;)] &middot; [ 1, &nu;, 0 ; &nu;, 1, 0 ; 0, 0, (1&minus;&nu;)/2 ]<br>
+                <strong>3D Solid Elasticity (HEX8 Bricks):</strong> &nbsp; {&sigma;} = {&sigma;<sub>x</sub>, &sigma;<sub>y</sub>, &sigma;<sub>z</sub>, &tau;<sub>xy</sub>, &tau;<sub>yz</sub>, &tau;<sub>zx</sub>}<sup>T</sup> = [D]<sub>6&times;6</sub> {&epsilon;}<br>
+                &nbsp;&nbsp;&nbsp;where c = E / [(1+&nu;)(1&minus;2&nu;)], &nbsp; D<sub>11</sub>=D<sub>22</sub>=D<sub>33</sub> = c(1&minus;&nu;), &nbsp; D<sub>12</sub> = c&nu;, &nbsp; Shear G = E / [2(1+&nu;)]<br>
+                <strong>3D Von Mises Equivalent Stress (Distortion Energy Theory):</strong><br>
+                &nbsp;&nbsp;&nbsp;&sigma;<sub>vm</sub> = &radic;[ &frac12;( (&sigma;<sub>x</sub>&minus;&sigma;<sub>y</sub>)&sup2; + (&sigma;<sub>y</sub>&minus;&sigma;<sub>z</sub>)&sup2; + (&sigma;<sub>z</sub>&minus;&sigma;<sub>x</sub>)&sup2; ) + 3(&tau;<sub>xy</sub>&sup2; + &tau;<sub>yz</sub>&sup2; + &tau;<sub>zx</sub>&sup2;) ]
+                <span class="eq-note">Why Von Mises? Ductile metals (Steel, Aluminum, Titanium) yield when distortion energy matches a simple uniaxial tensile test (&sigma;<sub>vm</sub> &ge; S<sub>y</sub>), collapsing all 6 3D stress components into one single Safety Factor!</span>
+              </div>
+              <div class="ansys-rule">
+                <strong>Plane Stress vs. Plane Strain (Common Beginner Trap!):</strong> Use <strong>Plane Stress</strong> (&sigma;<sub>z</sub> = 0) for <em>thin</em> brackets and aircraft skins where thickness is free to thin out. Use <strong>Plane Strain</strong> (&epsilon;<sub>z</sub> = 0) for <em>very long, thick</em> dams, tunnels, or retaining walls constrained along Z. Whenever loads act in all 3 directions (like our Level 10 3D L-Bracket), use a true <strong>3D Solid Mesh</strong>!
+              </div>
+            </div>
+          </details>
+
+          <!-- CHAPTER 4: WEAK FORM, ENERGY & GAUSS QUADRATURE -->
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--amber);"></span>
+                <span class="drawer-title">Chapter 4 &mdash; Potential Energy &Pi;, Stiffness Matrix [k<sup>(e)</sup>] &amp; Gauss Quadrature</span>
+                <span class="drawer-hint">Why [k^(e)] = &int; [B]ᵀ[D][B] dV and How 8 Gauss Points Integrate a 3D Brick</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="analogy-box">
+                <strong>Everyday Analogy (Ball Rolling to the Bottom of a Bowl):</strong> Nature is gloriously lazy! Every bridge, aircraft wing, and hanging chain settles into the exact deformed shape that <strong>minimizes its Total Potential Energy (&Pi;)</strong> &mdash; just like a marble always stops at the lowest point of a curved bowl where the slope d&Pi;/du = 0!
+              </div>
+              <div class="math-eq-box">
+                <span class="eq-tag">Principle of Minimum Total Potential Energy &rarr; Element Stiffness Integral</span>
+                <span class="eq-main">&Pi;({u}) = Strain Energy U &minus; External Work W = &frac12; &int;<sub>V</sub> {&epsilon;}<sup>T</sup>{&sigma;} dV &minus; {u}<sup>T</sup>{F}</span>
+                Substitute {&epsilon;} = [B]{u} and {&sigma;} = [D][B]{u}: &nbsp; &Pi; = &frac12;{u}<sup>T</sup> ( &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV ) {u} &minus; {u}<sup>T</sup>{F}<br>
+                Set derivative &part;&Pi;/&part;{u} = {0} to find the lowest-energy equilibrium:<br>
+                <span class="eq-main">[k<sup>(e)</sup>] {u<sub>e</sub>} = {f<sub>e</sub>} &nbsp;&nbsp;&nbsp;where&nbsp;&nbsp;&nbsp; [k<sup>(e)</sup>] = &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV</span>
+                <strong>Gauss-Legendre Numerical Integration (Used in Our 3D HEX8 Solver!):</strong><br>
+                &int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup> [B]<sup>T</sup>[D][B] det[J] d&xi; d&eta; d&zeta; &nbsp;&approx;&nbsp; &Sigma;<sub>g=1..8</sub> w<sub>g</sub> [B(&xi;<sub>g</sub>)]<sup>T</sup>[D][B(&xi;<sub>g</sub>)] det[J(&xi;<sub>g</sub>)]<br>
+                at the 8 magic Gauss points (&xi;<sub>g</sub>, &eta;<sub>g</sub>, &zeta;<sub>g</sub>) = (&plusmn;1/&radic;3, &plusmn;1/&radic;3, &plusmn;1/&radic;3) with weights w<sub>g</sub> = 1.0!
+                <span class="eq-note">Jacobian [J] maps curved/skewed real brick coordinates (x,y,z) to the ideal (&minus;1..+1) parent cube; det[J] is the local volume scaling factor! If det[J] &le; 0, the element is turned inside-out (mesh error!).</span>
+              </div>
+              <div class="worked-box">
+                <strong>Why Gauss Points Are Genius:</strong> Using just <strong>2 Gauss points per axis</strong> (2&times;2&times;2 = 8 points in 3D) integrates any cubic polynomial <em>with 100% mathematical exactness</em> &mdash; thousands of times faster than brute-force Riemann sums! That is how our browser solves 40 HEX8 3D bricks in ~20 milliseconds.
+              </div>
+            </div>
+          </details>
+
+          <!-- CHAPTER 5: GLOBAL ASSEMBLY, BCs & SOLVING -->
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--red);"></span>
+                <span class="drawer-title">Chapter 5 &mdash; Worked By-Hand Example: Assembling Global [K], Boundary Conditions &amp; Reactions</span>
+                <span class="drawer-hint">2-Spring 3&times;3 Stiffness Assembly, Why det[K]=0 Without Supports &amp; Solving [K_ff]{u_f}={F_f}</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="analogy-box">
+                <strong>Everyday Analogy (Budget Spreadsheet Superposition):</strong> Think of Global [K] as a master spreadsheet where each row and column belongs to one Node. Wherever Element 1 and Element 2 share Node 2, you simply <strong>ADD their numbers together</strong> in cell (2,2)!
+              </div>
+              <div class="worked-box">
+                <strong>Complete Worked Numerical Example (2 Springs in Series, Wall at Node 1):</strong><br>
+                Suppose Spring 1 (k<sub>1</sub> = 100 N/mm) links Nodes 1&ndash;2, and Spring 2 (k<sub>2</sub> = 200 N/mm) links Nodes 2&ndash;3. Pull Node 3 with F<sub>3</sub> = 600 N, while Node 1 is bolted to a wall (u<sub>1</sub> = 0):
+              </div>
+              <div class="math-eq-box">
+                <span class="eq-tag">Step-by-Step Direct Stiffness Assembly &amp; Partitioning</span>
+                Element 1 (DOFs 1,2): [k<sup>(1)</sup>] = [ +100, &minus;100 ; &minus;100, +100 ] &nbsp;|&nbsp; Element 2 (DOFs 2,3): [k<sup>(2)</sup>] = [ +200, &minus;200 ; &minus;200, +200 ]<br><br>
+                <strong>Assembled Global 3&times;3 Matrix [K] (Notice K<sub>22</sub> = 100 + 200 = 300!):</strong><br>
+                &nbsp;&nbsp;[ +100 &nbsp; &minus;100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 ] &nbsp;{ u<sub>1</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { R<sub>1</sub> } &nbsp;&nbsp;(Row 1 &amp; Col 1 are struck out because u<sub>1</sub> = 0!)<br>
+                &nbsp;&nbsp;[ &minus;100 &nbsp; <strong>+300</strong> &nbsp; &minus;200 ] &nbsp;{ u<sub>2</sub> } &nbsp;=&nbsp; { &nbsp;0 }<br>
+                &nbsp;&nbsp;[ &nbsp;&nbsp;&nbsp;0 &nbsp; &minus;200 &nbsp; +200 ] &nbsp;{ u<sub>3</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { 600 }<br><br>
+                <strong>Solve Reduced 2&times;2 Free System [K<sub>ff</sub>]{u<sub>f</sub>} = {F<sub>f</sub>}:</strong><br>
+                &nbsp;&nbsp;300 u<sub>2</sub> &minus; 200 u<sub>3</sub> = 0 &nbsp;&amp;&nbsp; &minus;200 u<sub>2</sub> + 200 u<sub>3</sub> = 600 &nbsp;&rArr;&nbsp; <strong>u<sub>2</sub> = 6.0 mm, &nbsp; u<sub>3</sub> = 9.0 mm!</strong><br>
+                <strong>Recover Wall Reaction from Row 1:</strong> &nbsp; R<sub>1</sub> = 100(0) &minus; 100(6.0) = <strong>&minus;600 N</strong> (Exact equilibrium: &Sigma;F = 0 &#10003;!)
+                <span class="eq-note">Critical Insight: Before applying u<sub>1</sub> = 0, every row of [K] sums to zero, meaning det[K] = 0 (Singular!). Supports remove rigid-body floating so the solver can invert [K<sub>ff</sub>]!</span>
+              </div>
+              <div class="ansys-rule">
+                <strong>Try It Live:</strong> Switch to <em>Mode 3 &rarr; Level 01 (1D Springs &amp; [K])</em> or <em>Level 03 (2D Truss CAD)</em> and delete a support &mdash; watch our Glass-Box solver immediately flag <strong>Singular [K] (Unstable Mechanism)</strong> just like ANSYS!
+              </div>
+            </div>
+          </details>
+
+          <!-- CHAPTER 6: DYNAMICS, 3D CHOICE & VERIFICATION -->
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: #059669;"></span>
+                <span class="drawer-title">Chapter 6 &mdash; Modal Dynamics, Thermal FEM, 1D vs 2D vs 3D Selection &amp; Verification Checklist</span>
+                <span class="drawer-hint">Eigen-Equation ([K]&minus;&omega;&sup2;[M]){&phi;}=0, Choosing the Right Mesh &amp; 5 Pre-Submit Checks</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body chapter-body">
+              <div class="math-eq-box">
+                <span class="eq-tag">One Universal FEM Engine Powers All Physics</span>
+                <strong>Static Structural:</strong> &nbsp;&nbsp;&nbsp; [K]{u} = {F} &nbsp;&nbsp;(Levels 1&ndash;5, 8&ndash;12 &amp; Mode 1 CAD Workbench)<br>
+                <strong>Modal Vibration:</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ([K] &minus; &omega;<sub>n</sub>&sup2;[M]){&phi;<sub>n</sub>} = {0} &nbsp;&rarr;&nbsp; Natural Frequencies f<sub>n</sub> = &omega;<sub>n</sub> / 2&pi; &nbsp;(Level 06)<br>
+                <strong>Steady Heat Transfer:</strong> ([K<sub>cond</sub>] + [K<sub>conv</sub>]){T} = {Q} &nbsp;&rarr;&nbsp; Isotherms &amp; Flux q&Prime; = &minus;k&nabla;T &nbsp;(Level 07)
+              </div>
+              <h4>Choosing 1D vs. 2D vs. 3D Elements (Engineering Decision Table)</h4>
+              <div class="mat-scroll">
+                <table class="compare-tbl">
+                  <thead>
+                    <tr><th>Dimension</th><th>Common Elements</th><th>DOFs / Node</th><th>Best Real-World Applications</th><th>Pros &amp; Trade-Offs</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>1D Line</strong></td><td><code>LINK2</code>, <code>BEAM2</code>, <code>FRAME2</code></td><td>1 to 6</td><td>Bridge trusses, crane booms, wing spars, portal frames, drive shafts</td><td>Blazing fast (milliseconds), exact moments &amp; axial forces; ignores local hole/fillet concentrations</td></tr>
+                    <tr><td><strong>2D Surface</strong></td><td><code>CST (T3)</code>, <code>QUAD4</code>, <code>SHELL4</code></td><td>2 (plane) or 6 (shell)</td><td>Sheet-metal brackets, gusset plates, aircraft fuselage skins, 2D heat fins</td><td>10&ndash;100&times; faster than 3D; accurately captures stress concentration K<sub>t</sub> around cutouts</td></tr>
+                    <tr><td><strong>3D Solid</strong></td><td><code>TET4</code>, <code>TET10</code>, <code>HEX8</code>, <code>HEX20</code></td><td>3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)</td><td>Machined 3D L-brackets, turbine blades, 3D shafts in torsion, hollow wing boxes</td><td>Full 6-component 3D stress tensor &amp; warping; high DOF count (keep HEX8 structured when possible!)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="worked-box">
+                <strong>5-Point Professional FEA Verification Checklist (Before Trusting Any Rainbow Plot!):</strong><br>
+                <strong>1. Equilibrium Check:</strong> Do total Support Reactions {R} equal Applied Loads {F} to within 0.01%?<br>
+                <strong>2. Deflected Shape Sanity:</strong> Does the part bend, twist, or stretch in the physically right direction? (Animate at 10&times; scale!)<br>
+                <strong>3. Hand-Formula Back-of-Envelope:</strong> Check nominal stress (&sigma; = P/A or Mc/I) or beam deflection (PL&sup3;/3EI) within order of magnitude.<br>
+                <strong>4. Singularity Watch:</strong> Sharp 90&deg; un-filleted inner corners and single-point loads cause artificial infinite stress as mesh shrinks &mdash; add fillets!<br>
+                <strong>5. Mesh Convergence:</strong> Refine the mesh once more and verify peak stress stabilizes within &lt; 2&ndash;5%.
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== MODE 3: GUIDED MATRIX & THEORY LABS (7 LEVELS) ==================== -->
+  <!-- ==================== MODE 3: GUIDED & 3D MESH LABS (12 LEVELS) ==================== -->
   <section id="mode-labs" class="studio-mode">
     <div class="container">
       <div class="wb-head" style="margin-bottom:10px;">
@@ -531,6 +807,11 @@
         <button class="fem-tab" data-lv="plate" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Contours</button>
         <button class="fem-tab" data-lv="modal" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
         <button class="fem-tab" data-lv="thermal" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
+        <button class="fem-tab tab-3d" data-lv="solid3d" onclick="FEMStudio.selectLevel('solid3d')">8. 3D Solid Block (HEX8)</button>
+        <button class="fem-tab tab-3d" data-lv="torsion3d" onclick="FEMStudio.selectLevel('torsion3d')">9. 3D Torsion Bar (HEX8)</button>
+        <button class="fem-tab tab-3d" data-lv="lbracket3d" onclick="FEMStudio.selectLevel('lbracket3d')">10. 3D L-Bracket (HEX8)</button>
+        <button class="fem-tab tab-3d" data-lv="wingbox3d" onclick="FEMStudio.selectLevel('wingbox3d')">11. 3D Wing Box (HEX8)</button>
+        <button class="fem-tab" data-lv="frame2d" onclick="FEMStudio.selectLevel('frame2d')">12. 2D Portal Frame</button>
       </div>
 
       <div class="toolbar-row" id="femToolbar"></div>
@@ -605,16 +886,23 @@
 
   <script src="../assets/theme.js"></script>
   <script src="./fem-solver.js"></script>
+  <script src="./fem-solver-3d.js"></script>
   <script src="./fem-studio.js"></script>
   <script src="./fem-cad-workbench.js"></script>
   <script>
-    function switchFemMode(mode) {
+    let labsVisited = false;
+    function switchFemMode(mode, optLevel) {
       document.querySelectorAll('.studio-mode').forEach(el => el.classList.remove('active'));
       const tgt = document.getElementById('mode-' + mode);
       if (tgt) tgt.classList.add('active');
       document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       if (mode === 'labs') {
-        requestAnimationFrame(() => FEMStudio.selectLevel('springs'));
+        requestAnimationFrame(() => {
+          if (optLevel) FEMStudio.selectLevel(optLevel);
+          else if (!labsVisited) FEMStudio.selectLevel('springs');
+          else window.dispatchEvent(new Event('resize'));
+          labsVisited = true;
+        });
       }
     }
     FEMWorkbench.init();
