@@ -2,6 +2,12 @@
    kapushenoy.com — Shared Science Watermark & Dropdown Behavior
    ========================================================================= */
 (function () {
+  // 0. Restore saved Night/Day preference immediately across all 9 pages
+  try {
+    const savedTheme = localStorage.getItem('ks_theme');
+    if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+  } catch (_) {}
+
   // 1. Inject Top Scroll Progress Hairline + Full-Page Multi-Discipline Science Watermark
   const spectrum = document.createElement('div');
   spectrum.className = 'top-spectrum';
@@ -212,6 +218,7 @@
           bgTime += 0.014;
 
           // Subtle Dual Travelling Harmonic / Aerodynamic Streamline Ribbons
+          const isDark = document.documentElement.dataset.theme === 'dark';
           for (let w = 0; w < 2; w++) {
             const baseY = ch * (w === 0 ? 0.34 : 0.72);
             const amp = (w === 0 ? 22 : 18);
@@ -224,7 +231,9 @@
                 + Math.cos(x * freq * 1.9 - bgTime * 0.65) * (amp * 0.35);
               if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = w === 0 ? 'rgba(29, 78, 216, 0.085)' : 'rgba(13, 148, 136, 0.085)';
+            ctx.strokeStyle = isDark
+              ? (w === 0 ? 'rgba(96, 165, 250, 0.14)' : 'rgba(45, 212, 191, 0.14)')
+              : (w === 0 ? 'rgba(29, 78, 216, 0.085)' : 'rgba(13, 148, 136, 0.085)');
             ctx.lineWidth = 1.4;
             ctx.stroke();
           }
@@ -276,7 +285,8 @@
             }
 
             const pulse = 0.55 + 0.45 * Math.sin(bgTime * 1.8 + n.phase);
-            ctx.fillStyle = `rgba(${n.col[0]}, ${n.col[1]}, ${n.col[2]}, ${(0.18 + pulse * 0.22).toFixed(3)})`;
+            const colRgb = isDark ? [96, 165, 250] : n.col;
+            ctx.fillStyle = `rgba(${colRgb[0]}, ${colRgb[1]}, ${colRgb[2]}, ${(0.20 + pulse * 0.24).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
             ctx.fill();
@@ -596,6 +606,44 @@
     }
   }
 
+  // 12. Site-Wide Night Mode Toggle Button (Auto-Injected in Sticky Header Across All 9 Pages)
+  function initNightModeToggle() {
+    const nav = document.querySelector('nav.site-nav');
+    if (!nav || document.getElementById('ksThemeToggle')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'ksThemeToggle';
+    btn.className = 'ks-theme-btn';
+    btn.setAttribute('aria-label', 'Toggle Night Mode');
+
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+
+    const syncLabel = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      btn.innerHTML = dark ? `${SUN_SVG}<span>Day</span>` : `${MOON_SVG}<span>Night</span>`;
+      btn.title = dark ? 'Switch to Day Mode' : 'Switch to Night Mode';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    };
+
+    btn.addEventListener('click', () => {
+      const nextDark = document.documentElement.dataset.theme !== 'dark';
+      if (nextDark) {
+        document.documentElement.dataset.theme = 'dark';
+        try { localStorage.setItem('ks_theme', 'dark'); } catch (_) {}
+      } else {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.setItem('ks_theme', 'light'); } catch (_) {}
+      }
+      syncLabel();
+      window.dispatchEvent(new CustomEvent('ks-theme-change', { detail: { dark: nextDark } }));
+    });
+
+    syncLabel();
+    nav.appendChild(btn);
+  }
+
   function bootAll() {
     animateStatCounters();
     initScrollReveals();
@@ -603,6 +651,7 @@
     initFluidDrawers();
     initMagneticButtons();
     initLenisSmoothScroll();
+    initNightModeToggle();
   }
 
   if (document.readyState === 'loading') {

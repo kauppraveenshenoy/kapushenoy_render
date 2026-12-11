@@ -573,3 +573,366 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .btn-primary::before, .btn.primary::before { display: none !important; }
   .ks-nav-pill { transition: none !important; }
 }
+
+/* =========================================================================
+   HALLMARK-DUSK NIGHT MODE — Balanced Midnight Obsidian Palette (All Pages)
+   ========================================================================= */
+.ks-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 4px;
+  position: relative;
+  z-index: 3;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.16s var(--ease-fluid);
+}
+.ks-theme-btn:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+}
+.ks-theme-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070C17;
+  --surface: rgba(15, 23, 42, 0.88);
+  --surface-solid: #111A2E;
+  --ink: #EDF2FA;
+  --muted: #9FB0C8;
+  --subtle: #7C90AD;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.30);
+  --shadow-hairline: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.45), 0 22px 48px -16px rgba(0, 0, 0, 0.72);
+
+  /* Luminous Night-Tuned Domain Accents (> 7:1 Contrast on Midnight Slate) */
+  --cobalt: #60A5FA;
+  --cobalt-soft: rgba(59, 130, 246, 0.16);
+  --blue: #60A5FA;
+  --blue-soft: rgba(59, 130, 246, 0.16);
+  --teal: #2DD4BF;
+  --teal-soft: rgba(20, 184, 166, 0.15);
+  --coral: #FB7185;
+  --coral-soft: rgba(244, 63, 94, 0.16);
+  --red: #FB7185;
+  --red-soft: rgba(244, 63, 94, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --violet: #A78BFA;
+  --violet-soft: rgba(139, 92, 246, 0.16);
+  --emerald: #34D399;
+  --emerald-soft: rgba(16, 185, 129, 0.15);
+  --green: #34D399;
+  --green-soft: rgba(16, 185, 129, 0.15);
+}
+
+/* Smooth theme transition */
+body, header.site-header, footer.site-footer, .panel, .card, details.drawer, .mode-bar-wrap {
+  transition: background-color 0.25s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+/* Midnight Blueprint Watermark & Soft Glowing Auroras */
+html[data-theme="dark"] .science-watermark {
+  background-color: #070C17;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.048) 1px, transparent 1px);
+}
+html[data-theme="dark"] .wm-aurora { opacity: 0.28; }
+html[data-theme="dark"] .science-watermark svg g { opacity: 0.22; }
+html[data-theme="dark"] .top-spectrum { background: rgba(148, 163, 184, 0.12); }
+html[data-theme="dark"] .top-spectrum-fill { background: linear-gradient(90deg, #38BDF8 0%, #60A5FA 50%, #2DD4BF 100%); }
+
+/* Frosted Obsidian Header, Mode Bar, Domain Bar, Footer & Nav Pill */
+html[data-theme="dark"] header.site-header,
+html[data-theme="dark"] .mode-bar-wrap,
+html[data-theme="dark"] .domain-bar-wrap,
+html[data-theme="dark"] .sublab-bar,
+html[data-theme="dark"] footer.site-footer {
+  background: rgba(9, 15, 29, 0.88);
+  border-color: var(--border);
+}
+html[data-theme="dark"] header.site-header.is-scrolled {
+  background: rgba(11, 18, 34, 0.95);
+  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] .ks-nav-pill {
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.26);
+}
+html[data-theme="dark"] nav.site-nav > a.active { background: #3B82F6; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-cobalt { background: #2563EB; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-teal { background: #0D9488; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-coral { background: #E11D48; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-amber { background: #D97706; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-violet { background: #7C3AED; color: #FFFFFF; }
+html[data-theme="dark"] nav.site-nav > a.active-emerald { background: #059669; color: #FFFFFF; }
+
+html[data-theme="dark"] details.nav-dropdown summary,
+html[data-theme="dark"] .nav-dropdown-panel {
+  background: #111B30;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+/* Homepage Hero Studio, Dossier, Hairline Strip & Bento Cards */
+html[data-theme="dark"] .hero-studio {
+  background: linear-gradient(135deg, #0B1325 0%, #0F1E3A 56%, #0B222C 100%) !important;
+  border-color: rgba(96, 165, 250, 0.18) !important;
+  box-shadow: 0 28px 68px -26px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .eyebrow {
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(96, 165, 250, 0.26);
+  color: #7DD3FC;
+}
+html[data-theme="dark"] .dossier-card {
+  background: rgba(15, 23, 42, 0.84) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme="dark"] .dossier-ledger li { border-bottom-color: rgba(148, 163, 184, 0.12); }
+html[data-theme="dark"] .hairline-strip {
+  background: rgba(15, 23, 42, 0.90) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .hl-stage {
+  background: linear-gradient(180deg, #0B1324 0%, #0F1A31 100%) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .card.bento-wide,
+html[data-theme="dark"] .card.bento-feature {
+  background: linear-gradient(155deg, rgba(17, 27, 48, 0.94) 0%, rgba(13, 21, 38, 0.94) 100%) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .card:hover { border-color: rgba(96, 165, 250, 0.42) !important; }
+html[data-theme="dark"] .card-chip {
+  background: rgba(148, 163, 184, 0.10);
+  border-color: rgba(148, 163, 184, 0.16);
+  color: #CBD5E1;
+}
+
+/* Primary & Secondary Buttons, Tabs, Pills & Form Controls Across All 9 Pages */
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn.primary {
+  background: #2563EB;
+  border-color: #3B82F6;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .btn-primary:hover,
+html[data-theme="dark"] .btn.primary:hover { background: #1D4ED8; color: #FFFFFF; }
+
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .mode-tab,
+html[data-theme="dark"] .fem-tab,
+html[data-theme="dark"] .eg-btn,
+html[data-theme="dark"] .tree-item,
+html[data-theme="dark"] .mini-pill,
+html[data-theme="dark"] .hl-pill,
+html[data-theme="dark"] .uno-part-btn,
+html[data-theme="dark"] .ard-proj-btn,
+html[data-theme="dark"] .toggle-all-btn,
+html[data-theme="dark"] .tab-btn,
+html[data-theme="dark"] .disc-tab,
+html[data-theme="dark"] .dom-tab,
+html[data-theme="dark"] .sublab-pill,
+html[data-theme="dark"] .core-subtab,
+html[data-theme="dark"] .sem-pill,
+html[data-theme="dark"] .sem-filter-btn,
+html[data-theme="dark"] .core-search,
+html[data-theme="dark"] .fem-select,
+html[data-theme="dark"] select,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="search"] {
+  background: #152138;
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #E2E8F0;
+}
+html[data-theme="dark"] .btn:hover,
+html[data-theme="dark"] .btn-secondary:hover,
+html[data-theme="dark"] .mode-tab:hover,
+html[data-theme="dark"] .tree-item:hover,
+html[data-theme="dark"] .ard-proj-btn:hover {
+  background: #1C2B47;
+  border-color: #60A5FA;
+  color: #93C5FD;
+}
+html[data-theme="dark"] .mini-pill.active,
+html[data-theme="dark"] .hl-pill.active,
+html[data-theme="dark"] .btn.active {
+  background: #2563EB;
+  border-color: #3B82F6;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .tree-item.active,
+html[data-theme="dark"] .ard-proj-btn.active {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: #60A5FA;
+  box-shadow: inset 3px 0 0 #60A5FA;
+}
+html[data-theme="dark"] .fem-tab.tab-3d {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #7DD3FC;
+}
+html[data-theme="dark"] .eg-btn.active,
+html[data-theme="dark"] .uno-part-btn.active {
+  background: #0D9488;
+  border-color: #14B8A6;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .ard-proj-num {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93C5FD;
+}
+
+/* Panels, Drawers, Metrics, Nested Cards & Modals */
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .extra-mode-panel,
+html[data-theme="dark"] .lab-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .stats-bar,
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] .tool-card,
+html[data-theme="dark"] .game-card,
+html[data-theme="dark"] .paper-card,
+html[data-theme="dark"] .essay-card,
+html[data-theme="dark"] .qr-pass {
+  background: rgba(17, 26, 46, 0.92);
+  border-color: var(--border);
+  color: var(--ink);
+}
+html[data-theme="dark"] .d-card,
+html[data-theme="dark"] .concept-card,
+html[data-theme="dark"] .theory-card,
+html[data-theme="dark"] .wf-step,
+html[data-theme="dark"] .mat-card,
+html[data-theme="dark"] .em-card,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .mat-props,
+html[data-theme="dark"] .facts-list,
+html[data-theme="dark"] .drawer-body {
+  background: #121D33;
+  border-color: var(--border);
+  color: var(--ink);
+}
+html[data-theme="dark"] .drawer-body [style*="background:#FFFFFF"],
+html[data-theme="dark"] .drawer-body [style*="background: #FFFFFF"] {
+  background: #16233C !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] details.drawer[open] {
+  border-color: rgba(96, 165, 250, 0.34);
+}
+html[data-theme="dark"] details.drawer summary:hover {
+  background: rgba(96, 165, 250, 0.08);
+}
+
+/* Callouts, Analogies, Worked Examples & Tips — Zero Glare Dark Tints */
+html[data-theme="dark"] .callout,
+html[data-theme="dark"] .worked-box,
+html[data-theme="dark"] .fem-cad-tip,
+html[data-theme="dark"] .ard-tip {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(96, 165, 250, 0.28) !important;
+  border-left-color: #60A5FA !important;
+  color: #DBEAFE !important;
+}
+html[data-theme="dark"] .callout.good,
+html[data-theme="dark"] .analogy-box {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  border-left-color: #34D399 !important;
+  color: #D1FAE5 !important;
+}
+html[data-theme="dark"] .analogy-box strong { color: #6EE7B7 !important; }
+html[data-theme="dark"] .callout.warn,
+html[data-theme="dark"] .ansys-rule,
+html[data-theme="dark"] .rule-box {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.30) !important;
+  border-left-color: #FBBF24 !important;
+  color: #FEF3C7 !important;
+}
+
+/* Tables (Matrix Inspector & Comparison Tables) */
+html[data-theme="dark"] .mat-tbl th,
+html[data-theme="dark"] .compare-tbl th {
+  background: #17243E;
+  color: #E2E8F0;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+html[data-theme="dark"] .mat-tbl td,
+html[data-theme="dark"] .compare-tbl td {
+  background: #101A2E;
+  color: #CBD5E1 !important;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+html[data-theme="dark"] .mat-tbl th.dof-fix {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FDE68A;
+}
+html[data-theme="dark"] .compare-tbl { background: #101A2E; }
+html[data-theme="dark"] .compare-tbl td code {
+  background: rgba(59, 130, 246, 0.20);
+  color: #93C5FD;
+}
+html[data-theme="dark"] .tree-badge.pend {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FDE68A;
+}
+
+/* Keep QR Code White Frame Scannable by Phone Cameras! */
+html[data-theme="dark"] .qr-frame {
+  background: #FFFFFF;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+html[data-theme="dark"] .qr-btn {
+  background: #182540;
+  border-color: var(--border);
+  color: var(--ink);
+}
+html[data-theme="dark"] .qr-btn.solid {
+  background: #2563EB;
+  border-color: #3B82F6;
+  color: #FFFFFF;
+}
+
+/* Learn / 96-Labs Dark Mode Polish (Discipline Tabs, Semester Pills & Battle Banner) */
+html[data-theme="dark"] .domain-tabs.glide-on .dom-tab.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .dom-tab.active,
+html[data-theme="dark"] .core-subtab.active,
+html[data-theme="dark"] .sem-filter-btn.active,
+html[data-theme="dark"] .sublab-pill.active {
+  background: #2563EB;
+  border-color: #3B82F6;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .battle-banner,
+html[data-theme="dark"] .win-box {
+  background: rgba(17, 26, 46, 0.94);
+  border-color: var(--border);
+  color: var(--ink);
+}
+html[data-theme="dark"] .control-top code {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93C5FD;
+}
