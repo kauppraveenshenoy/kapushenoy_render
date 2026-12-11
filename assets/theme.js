@@ -2,10 +2,11 @@
    kapushenoy.com — Shared Science Watermark & Dropdown Behavior
    ========================================================================= */
 (function () {
-  // 1. Inject Top Spectrum Bar + Full-Page Multi-Discipline Science Watermark
+  // 1. Inject Top Scroll Progress Hairline + Full-Page Multi-Discipline Science Watermark
   const spectrum = document.createElement('div');
   spectrum.className = 'top-spectrum';
   spectrum.setAttribute('aria-hidden', 'true');
+  spectrum.innerHTML = '<div class="top-spectrum-fill" id="ksScrollFill"></div>';
 
   const wm = document.createElement('div');
   wm.className = 'science-watermark';
@@ -427,10 +428,128 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { animateStatCounters(); initScrollReveals(); });
-  } else {
+  // 8. Astryx / 21st.dev Fluid Gliding Header Nav Pill + Scroll Progress Hairline
+  function initFluidNavAndScroll() {
+    const header = document.querySelector('header.site-header');
+    const fill = document.getElementById('ksScrollFill');
+    let sTick = false;
+    const syncScroll = () => {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const frac = Math.max(0.06, Math.min(1, window.scrollY / docH));
+      if (fill) fill.style.transform = `scaleX(${frac.toFixed(4)})`;
+      if (header) header.classList.toggle('is-scrolled', window.scrollY > 10);
+      sTick = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!sTick) { sTick = true; requestAnimationFrame(syncScroll); }
+    }, { passive: true });
+    syncScroll();
+
+    const nav = document.querySelector('nav.site-nav');
+    if (!nav || !finePointer) return;
+    const links = Array.from(nav.querySelectorAll(':scope > a'));
+    if (!links.length) return;
+    const pill = document.createElement('span');
+    pill.className = 'ks-nav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.prepend(pill);
+    nav.classList.add('ks-glide-ready');
+
+    const moveTo = (el, show) => {
+      if (!el) { pill.style.opacity = '0'; return; }
+      pill.style.width = `${el.offsetWidth}px`;
+      pill.style.height = `${el.offsetHeight}px`;
+      pill.style.transform = `translate3d(${el.offsetLeft}px, ${el.offsetTop}px, 0)`;
+      pill.style.opacity = show ? '1' : '0';
+    };
+
+    links.forEach(a => {
+      a.addEventListener('mouseenter', () => {
+        const isAct = Array.from(a.classList).some(c => c.startsWith('active'));
+        moveTo(a, !isAct);
+      });
+    });
+    nav.addEventListener('mouseleave', () => { pill.style.opacity = '0'; });
+  }
+
+  // 9. Fluid Spring Accordion for All <details class="drawer"> (21st.dev / WAAPI)
+  function initFluidDrawers() {
+    if (reduceMotion) return;
+    document.addEventListener('click', (e) => {
+      const sum = e.target && e.target.closest ? e.target.closest('details.drawer > summary') : null;
+      if (!sum) return;
+      const det = sum.parentElement;
+      const body = det.querySelector(':scope > .drawer-body');
+      if (!body || typeof body.animate !== 'function') return;
+      if (det.dataset.animating === '1') { e.preventDefault(); return; }
+
+      e.preventDefault();
+      det.dataset.animating = '1';
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+      if (!det.open) {
+        det.open = true;
+        const targetH = body.scrollHeight;
+        const anim = body.animate(
+          [
+            { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' },
+            { height: `${targetH}px`, opacity: 1, paddingTop: '14px', paddingBottom: '20px' }
+          ],
+          { duration: 320, easing: ease }
+        );
+        anim.onfinish = () => { det.dataset.animating = ''; };
+      } else {
+        const startH = body.offsetHeight;
+        const anim = body.animate(
+          [
+            { height: `${startH}px`, opacity: 1, paddingTop: '14px', paddingBottom: '20px' },
+            { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' }
+          ],
+          { duration: 240, easing: ease }
+        );
+        anim.onfinish = () => {
+          det.open = false;
+          det.dataset.animating = '';
+        };
+      }
+    });
+  }
+
+  // 10. Subtle Magnetic Pointer Pull on Primary CTAs (Unslop Tactile Micro-Motion)
+  function initMagneticButtons() {
+    if (reduceMotion || !finePointer) return;
+    const SEL = '.btn-primary, .btn-secondary, .wb-solve-big';
+    let activeBtn = null;
+    document.addEventListener('pointermove', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if (activeBtn && activeBtn !== btn) {
+        activeBtn.style.transform = '';
+        activeBtn = null;
+      }
+      if (!btn) return;
+      activeBtn = btn;
+      const r = btn.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dx = ((e.clientX - (r.left + r.width * 0.5)) / (r.width * 0.5)) * 2.8;
+      const dy = ((e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.5)) * 2.2;
+      btn.style.transform = `translate3d(${dx.toFixed(2)}px, ${(dy - 1.2).toFixed(2)}px, 0)`;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      if (activeBtn) { activeBtn.style.transform = ''; activeBtn = null; }
+    });
+  }
+
+  function bootAll() {
     animateStatCounters();
     initScrollReveals();
+    initFluidNavAndScroll();
+    initFluidDrawers();
+    initMagneticButtons();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAll);
+  } else {
+    bootAll();
   }
 })();
