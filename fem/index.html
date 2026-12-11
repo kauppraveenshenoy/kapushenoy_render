@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEM Studio &amp; Academy — Learn &amp; Solve Finite Elements | kapushenoy.com/fem</title>
+  <meta name="description" content="Interactive browser-based Finite Element Method (FEM) academy and live FEA solver by Dr. Praveen Shenoy K: 1D Springs, Tapered & Thermal Bars, Interactive 2D Truss CAD Workbench, Hermite Beams, 2D Plane-Stress CST Von Mises Contours, Modal Eigen-Solver, and 2D Heat Transfer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    :root {
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --red: #E11D48;
+      --red-soft: #FFF1F2;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+    }
+
+    /* Progressive 7-Level FEM Curriculum Tab Bar */
+    .fem-bar-wrap {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 20;
+    }
+    .fem-bar {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fem-tabs {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fem-glide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 0; height: 0;
+      border-radius: 999px;
+      background: var(--cobalt);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.26s ease, opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+    }
+    .fem-tab {
+      position: relative;
+      z-index: 2;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .fem-tab:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .fem-tab.active { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+    .fem-tabs.glide-on .fem-tab.active { background: transparent !important; border-color: transparent !important; color: #FFFFFF; }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 22px 24px 56px; }
+
+    .fem-header {
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+    .fem-header h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+    }
+    .fem-header p { color: var(--muted); font-size: 0.92rem; margin-top: 5px; max-width: 780px; }
+
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; align-items: center; }
+    .btn {
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+    .btn.primary { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+    .btn.primary:hover { background: #1E40AF; color: #FFFFFF; }
+
+    .fem-split {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
+    }
+    .panel-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    canvas.fem-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #0B1222;
+      border: 1px solid #1E293B;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      cursor: crosshair;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 0.7rem; color: var(--subtle); font-weight: 600; }
+    .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    /* Controls */
+    .control-group { margin-bottom: 13px; }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .control-top code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; height: 6px; }
+
+    .fem-sub-lbl {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--subtle); margin-bottom: 6px;
+    }
+    .mini-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-pill {
+      font-family: inherit; font-size: 0.75rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--muted); cursor: pointer; transition: all 0.14s ease;
+    }
+    .mini-pill.active, .mini-pill:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .fem-select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #FFFFFF; font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--ink);
+    }
+    .fem-check {
+      display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600;
+      color: var(--ink); cursor: pointer; margin-top: 4px;
+    }
+    .fem-cad-tip {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      background: var(--cobalt-soft); border: 1px solid #BFDBFE;
+      font-size: 0.79rem; color: #1E3A8A; font-weight: 600; line-height: 1.45;
+    }
+
+    .formula-bar {
+      margin-top: 12px;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      line-height: 1.5;
+    }
+    .formula-live { color: #38BDF8; display: block; margin-top: 4px; font-weight: 600; }
+    .callout {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      background: var(--blue-soft);
+      border-left: 3.5px solid var(--blue);
+      color: #1E3A8A;
+    }
+    .callout.good { background: var(--green-soft); border-left-color: var(--green); color: #065F46; }
+    .callout.warn { background: var(--red-soft); border-left-color: var(--red); color: #9F1239; }
+
+    /* Glass-Box Matrix Inspector & Theory Drawers */
+    .drawer-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+    .mat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .mat-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px;
+    }
+    .mat-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--cobalt); margin-bottom: 8px;
+    }
+    .mat-scroll { overflow-x: auto; }
+    .mat-tbl { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; }
+    .mat-tbl th, .mat-tbl td {
+      border: 1px solid #E2EBF5; padding: 5px 7px; text-align: right; white-space: nowrap;
+    }
+    .mat-tbl th { background: #F8FAFC; color: var(--subtle); font-weight: 700; text-align: center; }
+    .mat-tbl th.dof-fix { background: #FEF3C7; color: #92400E; }
+    .mat-tbl.res-tbl td { text-align: center; }
+
+    .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .theory-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-top: 3px solid var(--cobalt);
+      border-radius: 11px; padding: 15px 16px;
+    }
+    .theory-card.ind { border-top-color: var(--teal); }
+    .theory-card.rule { border-top-color: var(--amber); }
+    .theory-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); margin-bottom: 5px;
+    }
+    .theory-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; color: var(--ink); margin-bottom: 6px; }
+    .theory-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin: 0; }
+
+    @media (max-width: 960px) {
+      .fem-split { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-nav-inner wide">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="./" class="active-cobalt">FEM Studio</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Progressive 7-Level FEM Learning Ladder -->
+  <div class="fem-bar-wrap">
+    <div class="fem-bar">
+      <div class="fem-tabs" id="femTabs" role="tablist" aria-label="FEM Curriculum Levels">
+        <span class="fem-glide" id="femTabGlide" aria-hidden="true"></span>
+        <button class="fem-tab active" data-lv="springs" onclick="FEMStudio.selectLevel('springs')">1. 1D Springs &amp; [K]</button>
+        <button class="fem-tab" data-lv="bar" onclick="FEMStudio.selectLevel('bar')">2. 1D Bar &amp; Thermal</button>
+        <button class="fem-tab" data-lv="truss" onclick="FEMStudio.selectLevel('truss')">3. 2D Truss CAD Solver</button>
+        <button class="fem-tab" data-lv="beam" onclick="FEMStudio.selectLevel('beam')">4. 2D Hermite Beam</button>
+        <button class="fem-tab" data-lv="plate" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Von Mises</button>
+        <button class="fem-tab" data-lv="modal" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
+        <button class="fem-tab" data-lv="thermal" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
+      </div>
+      <button class="btn" id="btnFemAnim" onclick="FEMStudio.toggleAnim()">&#9208; Pause Motion</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="fem-header">
+      <div>
+        <div class="eyebrow" id="femEyebrow">Level 01 &middot; Finite Element Method Academy &amp; Live Solver</div>
+        <h1 id="femTitle">1D Spring Elements &amp; Direct Stiffness Assembly</h1>
+        <p id="femSubtitle">Learn Finite Element Analysis from the ground up with a real glass-box matrix solver running right in your browser.</p>
+      </div>
+    </div>
+
+    <div class="toolbar-row" id="femToolbar"></div>
+
+    <div class="fem-split">
+      <!-- Left: High-DPI FEA Visual Viewport & Metrics -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Interactive FEA Solver Viewport</span>
+          <span id="femStatus" style="color:var(--green);">&#10003; Ready</span>
+        </div>
+        <canvas id="femCanvas" class="fem-canvas" width="760" height="430"></canvas>
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-label" id="fmL_0">Max Disp</div><div class="metric-val" id="fmV_0">—</div></div>
+          <div class="metric"><div class="metric-label" id="fmL_1">Peak Stress</div><div class="metric-val" id="fmV_1">—</div></div>
+          <div class="metric"><div class="metric-label" id="fmL_2">Factor / Err</div><div class="metric-val" id="fmV_2">—</div></div>
+          <div class="metric"><div class="metric-label" id="fmL_3">Summary</div><div class="metric-val" id="fmV_3">—</div></div>
+        </div>
+      </div>
+
+      <!-- Right: Parameters, Equations & Live Engineering Insight -->
+      <div class="panel">
+        <div class="panel-title"><span>Model Parameters &amp; Boundary Conditions</span></div>
+        <div id="femControls"></div>
+        <div class="formula-bar">
+          <span id="femFormulaStatic">[K]{u} = {F}</span>
+          <span class="formula-live" id="femLiveEq">Solving...</span>
+        </div>
+        <div class="callout good" id="femInsight">Ready.</div>
+      </div>
+    </div>
+
+    <!-- Glass-Box Matrix Inspector & Progressive FEM Theory Drawers -->
+    <div class="drawer-stack">
+      <details class="drawer" id="femMatrixDrawer" open>
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--cobalt);"></span>
+            <span class="drawer-title">Glass-Box FEM Matrix Inspector — Local [k<sup>(e)</sup>], Global [K] &amp; Nodal Results</span>
+            <span class="drawer-hint">See exact stiffness assembly, Dirichlet constraints (*), displacements {u}, and reactions {R}</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="drawer-body" id="femMatrixBody"></div>
+      </details>
+
+      <details class="drawer" id="femTheoryDrawer">
+        <summary>
+          <div class="drawer-left">
+            <span class="drawer-dot" style="background: var(--teal);"></span>
+            <span class="drawer-title">FEM Formulation, Weak Form &amp; Engineering Intuition</span>
+            <span class="drawer-hint">From Fundamentals to ANSYS-Level FEA Verification</span>
+          </div>
+          <span class="drawer-chev">&#9662;</span>
+        </summary>
+        <div class="drawer-body">
+          <div class="theory-grid" id="femTheoryGrid"></div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/fem</p>
+      <div class="site-footer-links">
+        <a href="../">Home</a>
+        <a href="../learn/">96 Visual Labs</a>
+        <a href="../research/">Research</a>
+        <a href="../tools/">Tools</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script src="./fem-solver.js"></script>
+  <script src="./fem-studio.js"></script>
+  <script>FEMStudio.init();</script>
+</body>
+</html>
