@@ -451,7 +451,7 @@
           <div class="tree-list">
             <button class="tree-item" data-stage="cad" onclick="FEMWorkbench.goStage('cad')">
               <div class="tree-top"><span class="tree-name">1. Geometry (2D CAD)</span><span class="tree-badge ok" id="tbCad">4 Shapes</span></div>
-              <span class="tree-sub">Draw solids, holes, polygons or upload SVG</span>
+              <span class="tree-sub">12 2D parts, draw shapes/holes or SVG</span>
             </button>
             <button class="tree-item" data-stage="material" onclick="FEMWorkbench.goStage('material')">
               <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tbMat">Al-6061</span></div>
@@ -504,7 +504,7 @@
         <div>
           <div class="eyebrow" style="color:#0284C7;">ANSYS-Style Full 3D Static Structural Pipeline &middot; Preprocessor &rarr; 3D Mesh &rarr; BCs &rarr; Solver &rarr; Post-Processor</div>
           <h1 class="page-h1">3D Solid FEA Interactive Workbench (HEX8 &amp; TET4)</h1>
-          <p class="page-sub">Take complete control of every 3D Finite Element stage: sculpt or resize <strong>6 3D engineering parts</strong> (Wing Torque Box, L-Bracket, Solid Spar, Torsion Shaft, I-Beam, Block w/ Hole), customize <strong>3D material elasticity [D]</strong>, switch between <strong>HEX8 Bricks &amp; Conforming TET4 Tetrahedra</strong>, click 3D faces to apply <strong>Supports, 3D Forces, Pressures, Torques &amp; Gravity</strong>, and slice inside the solved 3D solid with a live <strong>X-Ray Section Cut Plane</strong>.</p>
+          <p class="page-sub">Take complete control of every 3D Finite Element stage: sculpt or resize <strong>12 3D engineering parts</strong> (Wing Torque Box, L-Bracket, Solid Spar, Torsion Shaft, I-Beam, Block w/ Hole, C-Channel, T-Stiffener, Stepped Shaft, Arch Bridge, Forked Clevis Yoke &amp; Hollow Tube), customize <strong>3D material elasticity [D]</strong>, control <strong>HEX8 vs. TET4 meshing &amp; root-biased mesh grading</strong>, click 3D faces to apply <strong>Supports, 3D Forces, Pressures, Torques &amp; Gravity</strong>, and slice inside the solved 3D solid with a live <strong>X-Ray Section Cut Plane</strong>.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" onclick="switchFemMode('guide')">Read 3D FEM Math &amp; Theory &rarr;</button>
@@ -518,7 +518,7 @@
           <div class="tree-list">
             <button class="tree-item" data-stage="cad" onclick="FEMWorkbench3D.goStage('cad')">
               <div class="tree-top"><span class="tree-name">1. 3D Geometry (CAD)</span><span class="tree-badge ok" id="tb3Cad">40 Cells</span></div>
-              <span class="tree-sub">6 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
+              <span class="tree-sub">12 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
             </button>
             <button class="tree-item" data-stage="material" onclick="FEMWorkbench3D.goStage('material')">
               <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tb3Mat">69 GPa</span></div>

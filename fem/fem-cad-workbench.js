@@ -139,6 +139,145 @@ window.FEMWorkbench = (function () {
         const fEach = loadNodes.length ? 9000 / loadNodes.length : 0;
         loadNodes.forEach(n => { n.fx = 0; n.fy = -fEach; });
       }
+    },
+    wingrib: {
+      name: 'Aircraft Wing Rib (3 Lightening Holes)',
+      mat: 'al6061',
+      t_mm: 6,
+      elemSize: 9,
+      shapes: [
+        { type: 'poly', op: 'add', pts: [{ x: 18, y: 22 }, { x: 222, y: 48 }, { x: 222, y: 92 }, { x: 18, y: 118 }] },
+        { type: 'circle', op: 'cut', cx: 68, cy: 70, r: 19 },
+        { type: 'circle', op: 'cut', cx: 124, cy: 70, r: 15 },
+        { type: 'circle', op: 'cut', cx: 174, cy: 70, r: 11 }
+      ],
+      defaultBC(nodes) {
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxX = Math.max(...nodes.map(n => n.x));
+        nodes.forEach(n => { if (n.x <= minX + 7) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= maxX - 12);
+        const fEach = loadNodes.length ? 16000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = 0; n.fy = fEach; });
+      }
+    },
+    conrod: {
+      name: 'Engine Connecting Rod (Twin Journal Bores)',
+      mat: 'ti64',
+      t_mm: 12,
+      elemSize: 9,
+      shapes: [
+        { type: 'rect', op: 'add', x: 52, y: 54, w: 136, h: 32 },
+        { type: 'circle', op: 'add', cx: 52, cy: 70, r: 32 },
+        { type: 'circle', op: 'add', cx: 188, cy: 70, r: 24 },
+        { type: 'circle', op: 'cut', cx: 52, cy: 70, r: 15 },
+        { type: 'circle', op: 'cut', cx: 188, cy: 70, r: 10 }
+      ],
+      defaultBC(nodes) {
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxX = Math.max(...nodes.map(n => n.x));
+        nodes.forEach(n => { if (n.x <= minX + 12) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= maxX - 12);
+        const fEach = loadNodes.length ? 55000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = fEach; n.fy = 0; });
+      }
+    },
+    notchedBar: {
+      name: 'Double-Notched Tensile Coupon (K_t Benchmark)',
+      mat: 'steel',
+      t_mm: 8,
+      elemSize: 8,
+      shapes: [
+        { type: 'rect', op: 'add', x: 18, y: 24, w: 204, h: 92 },
+        { type: 'circle', op: 'cut', cx: 120, cy: 24, r: 22 },
+        { type: 'circle', op: 'cut', cx: 120, cy: 116, r: 22 }
+      ],
+      defaultBC(nodes) {
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxX = Math.max(...nodes.map(n => n.x));
+        nodes.forEach(n => { if (n.x <= minX + 5) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= maxX - 5);
+        const fEach = loadNodes.length ? 70000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = fEach; n.fy = 0; });
+      }
+    },
+    steppedPlate: {
+      name: 'Stepped Shoulder Bar (D/d Concentration)',
+      mat: 'al6061',
+      t_mm: 10,
+      elemSize: 9,
+      shapes: [
+        { type: 'rect', op: 'add', x: 18, y: 20, w: 96, h: 100 },
+        { type: 'rect', op: 'add', x: 110, y: 45, w: 112, h: 50 }
+      ],
+      defaultBC(nodes) {
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxX = Math.max(...nodes.map(n => n.x));
+        nodes.forEach(n => { if (n.x <= minX + 6) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= maxX - 6);
+        const fEach = loadNodes.length ? 60000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = fEach; n.fy = 0; });
+      }
+    },
+    archBridge: {
+      name: '2D Masonry / Concrete Arch Bridge Span',
+      mat: 'steel',
+      t_mm: 20,
+      elemSize: 9,
+      shapes: [
+        { type: 'rect', op: 'add', x: 18, y: 18, w: 204, h: 102 },
+        { type: 'circle', op: 'cut', cx: 120, cy: 18, r: 64 }
+      ],
+      defaultBC(nodes) {
+        const minY = Math.min(...nodes.map(n => n.y));
+        const maxY = Math.max(...nodes.map(n => n.y));
+        nodes.forEach(n => {
+          if (n.y <= minY + 8 && (n.x <= 56 || n.x >= 184)) { n.fixX = true; n.fixY = true; }
+        });
+        const loadNodes = nodes.filter(n => n.y >= maxY - 7 && Math.abs(n.x - 120) <= 32);
+        const fEach = loadNodes.length ? 80000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = 0; n.fy = -fEach; });
+      }
+    },
+    craneHook: {
+      name: 'Heavy Lifting Shackle & Hook Throat',
+      mat: 'steel',
+      t_mm: 16,
+      elemSize: 9,
+      shapes: [
+        { type: 'rect', op: 'add', x: 46, y: 18, w: 122, h: 104 },
+        { type: 'circle', op: 'add', cx: 107, cy: 112, r: 24 },
+        { type: 'circle', op: 'cut', cx: 107, cy: 112, r: 10 },
+        { type: 'rect', op: 'cut', x: 104, y: 44, w: 72, h: 42 },
+        { type: 'circle', op: 'cut', cx: 104, cy: 65, r: 21 }
+      ],
+      defaultBC(nodes) {
+        const maxY = Math.max(...nodes.map(n => n.y));
+        nodes.forEach(n => { if (n.y >= maxY - 12) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= 110 && n.y <= 46 && n.y >= 28);
+        const fEach = loadNodes.length ? 36000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = 0; n.fy = -fEach; });
+      }
+    },
+    gussetPlate: {
+      name: '4-Bolt Structural Truss Gusset Plate',
+      mat: 'steel',
+      t_mm: 12,
+      elemSize: 9,
+      shapes: [
+        { type: 'poly', op: 'add', pts: [{ x: 24, y: 18 }, { x: 214, y: 18 }, { x: 186, y: 122 }, { x: 24, y: 122 }] },
+        { type: 'circle', op: 'cut', cx: 56, cy: 46, r: 9 },
+        { type: 'circle', op: 'cut', cx: 56, cy: 94, r: 9 },
+        { type: 'circle', op: 'cut', cx: 158, cy: 46, r: 9 },
+        { type: 'circle', op: 'cut', cx: 146, cy: 94, r: 9 }
+      ],
+      defaultBC(nodes) {
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxX = Math.max(...nodes.map(n => n.x));
+        nodes.forEach(n => { if (n.x <= minX + 8) { n.fixX = true; n.fixY = true; } });
+        const loadNodes = nodes.filter(n => n.x >= maxX - 24 && n.y >= 68);
+        const fEach = loadNodes.length ? 48000 / loadNodes.length : 0;
+        loadNodes.forEach(n => { n.fx = fEach * 0.78; n.fy = fEach * 0.62; });
+      }
     }
   };
 
@@ -150,6 +289,9 @@ window.FEMWorkbench = (function () {
     matKey: 'al6061',
     t_mm: 10,
     elemSize: 10,
+    meshPattern: 'alt', // 'alt' | 'right' | 'left' | 'cross'
+    snapCurves: true,
+    meshQuality: null,
     // CAD drawing state
     cadTool: 'rectAdd', // 'rectAdd' | 'holeCut' | 'slotCut' | 'polyAdd' | 'delete'
     polyDraft: [],
@@ -240,11 +382,12 @@ window.FEMWorkbench = (function () {
     const spanX = Math.max(10, maxX - minX);
     const spanY = Math.max(10, maxY - minY);
 
-    // Clamp grid count to keep browser solve ultra-snappy (<45 ms)
+    // Clamp grid count to keep browser solve ultra-snappy (<55 ms)
     let h = Math.max(6, Math.min(20, wb.elemSize));
     let nx = Math.max(4, Math.min(24, Math.round(spanX / h)));
     let ny = Math.max(3, Math.min(16, Math.round(spanY / h)));
-    while ((nx + 1) * (ny + 1) > 260) {
+    const maxNodesCap = wb.meshPattern === 'cross' ? 145 : 265;
+    while ((nx + 1) * (ny + 1) > maxNodesCap) {
       nx = Math.max(4, nx - 1);
       ny = Math.max(3, ny - 1);
     }
@@ -259,16 +402,18 @@ window.FEMWorkbench = (function () {
       let x = minX + ix * dx;
       let y = minY + iy * dy;
       // Gently snap nodes just inside a circular hole onto the exact hole rim for smoother circular holes!
-      for (let k = shapes.length - 1; k >= 0; k--) {
-        const s = shapes[k];
-        if (s.type === 'circle') {
-          const d = Math.hypot(x - s.cx, y - s.cy);
-          if (s.op === 'cut' && d > 0.5 && d < s.r && (s.r - d) < Math.min(dx, dy) * 0.55) {
-            x = s.cx + ((x - s.cx) / d) * s.r;
-            y = s.cy + ((y - s.cy) / d) * s.r;
-          } else if (s.op === 'add' && d > s.r && (d - s.r) < Math.min(dx, dy) * 0.45) {
-            x = s.cx + ((x - s.cx) / d) * s.r;
-            y = s.cy + ((y - s.cy) / d) * s.r;
+      if (wb.snapCurves) {
+        for (let k = shapes.length - 1; k >= 0; k--) {
+          const s = shapes[k];
+          if (s.type === 'circle') {
+            const d = Math.hypot(x - s.cx, y - s.cy);
+            if (s.op === 'cut' && d > 0.5 && d < s.r && (s.r - d) < Math.min(dx, dy) * 0.55) {
+              x = s.cx + ((x - s.cx) / d) * s.r;
+              y = s.cy + ((y - s.cy) / d) * s.r;
+            } else if (s.op === 'add' && d > s.r && (d - s.r) < Math.min(dx, dy) * 0.45) {
+              x = s.cx + ((x - s.cx) / d) * s.r;
+              y = s.cy + ((y - s.cy) / d) * s.r;
+            }
           }
         }
       }
@@ -294,7 +439,15 @@ window.FEMWorkbench = (function () {
         if (cIn || cnt >= 3) {
           const n00 = getNode(ix, iy), n10 = getNode(ix + 1, iy);
           const n11 = getNode(ix + 1, iy + 1), n01 = getNode(ix, iy + 1);
-          if ((ix + iy) % 2 === 0) {
+          if (wb.meshPattern === 'cross') {
+            const cid = rawNodes.length;
+            rawNodes.push({ id: cid, x: cx, y: cy, fixX: false, fixY: false, fx: 0, fy: 0 });
+            rawTris.push([n00, n10, cid], [n10, n11, cid], [n11, n01, cid], [n01, n00, cid]);
+          } else if (wb.meshPattern === 'right') {
+            rawTris.push([n00, n10, n11], [n00, n11, n01]);
+          } else if (wb.meshPattern === 'left') {
+            rawTris.push([n00, n10, n01], [n10, n11, n01]);
+          } else if ((ix + iy) % 2 === 0) {
             rawTris.push([n00, n10, n11], [n00, n11, n01]);
           } else {
             rawTris.push([n00, n10, n01], [n10, n11, n01]);
@@ -383,6 +536,25 @@ window.FEMWorkbench = (function () {
         newLoaded.forEach(n => { n.fx = fxE; n.fy = fyE; });
       }
     }
+
+    // Compute live 2D mesh quality diagnostics (Aspect Ratio & Min Area)
+    let sumAR = 0, maxAR = 1, minArea = Infinity;
+    tris.forEach(([i, j, k]) => {
+      const a = nodes[i], b = nodes[j], c = nodes[k];
+      const e1 = Math.hypot(b.x - a.x, b.y - a.y);
+      const e2 = Math.hypot(c.x - b.x, c.y - b.y);
+      const e3 = Math.hypot(a.x - c.x, a.y - c.y);
+      const ar = Math.max(e1, e2, e3) / Math.max(1e-6, Math.min(e1, e2, e3));
+      const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) * 0.5;
+      sumAR += ar;
+      if (ar > maxAR) maxAR = ar;
+      if (area < minArea) minArea = area;
+    });
+    wb.meshQuality = {
+      avgAR: tris.length ? sumAR / tris.length : 1,
+      maxAR,
+      minAreaMm2: isFinite(minArea) ? minArea : 0
+    };
 
     wb.mesh = { nodes, tris, dx, dy };
     wb.solution = null;
@@ -878,7 +1050,7 @@ window.FEMWorkbench = (function () {
     const hasBC = !!(wb.mesh && wb.mesh.nodes.some(n => n.fixX || n.fixY) && wb.mesh.nodes.some(n => Math.hypot(n.fx, n.fy) > 1));
     const hasSol = !!(wb.solution && !wb.solution.singular);
 
-    document.querySelectorAll('.tree-item').forEach(el => {
+    document.querySelectorAll('#mode-workbench .tree-item').forEach(el => {
       el.classList.toggle('active', el.dataset.stage === wb.stage);
     });
     const setBadge = (id, ok, txt) => {
@@ -897,11 +1069,20 @@ window.FEMWorkbench = (function () {
     const insp = document.getElementById('wbInspector');
     if (insp) {
       if (wb.stage === 'cad') {
+        const presetOpts = Object.keys(CAD_PRESETS).map((k, idx) =>
+          `<option value="${k}" ${wb.preset === k ? 'selected' : ''}>${String(idx + 1).padStart(2, '0')}. ${CAD_PRESETS[k].name}</option>`
+        ).join('');
+        const shortNames = {
+          lug: 'Wing Lug', plateHole: 'Twin Hole', cclamp: 'C-Clamp', lbracket: 'L-Bracket',
+          spanner: 'Spanner', wingrib: 'Wing Rib', conrod: 'Con-Rod', notchedBar: 'Notched Bar',
+          steppedPlate: 'Stepped Bar', archBridge: 'Arch Bridge', craneHook: 'Crane Hook', gussetPlate: '4-Bolt Gusset'
+        };
         const presetHtml = Object.keys(CAD_PRESETS).map(k =>
-          `<button class="mini-pill ${wb.preset === k ? 'active' : ''}" onclick="FEMWorkbench.loadPreset('${k}')">${CAD_PRESETS[k].name.split('(')[0].trim()}</button>`
+          `<button class="mini-pill ${wb.preset === k ? 'active' : ''}" onclick="FEMWorkbench.loadPreset('${k}')">${shortNames[k] || k}</button>`
         ).join('');
         insp.innerHTML = `
-          <div class="fem-sub-lbl">Starter Engineering CAD Parts</div>
+          <div class="fem-sub-lbl">12 Starter 2D Engineering CAD Parts</div>
+          <select class="fem-select" style="margin-bottom:8px;" onchange="FEMWorkbench.loadPreset(this.value)">${presetOpts}</select>
           <div class="mini-pill-row" style="margin-bottom:12px;">${presetHtml}</div>
           <div class="fem-sub-lbl">2D CAD Sketch Tools (Click &amp; Drag on Grid)</div>
           <div class="cad-tool-grid">
@@ -941,20 +1122,39 @@ window.FEMWorkbench = (function () {
           </div>
           <button class="btn primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="FEMWorkbench.goStage('mesh')">Next: Generate Mesh &rarr;</button>`;
       } else if (wb.stage === 'mesh') {
+        const mq = wb.meshQuality || { avgAR: 1, maxAR: 1, minAreaMm2: 0 };
         insp.innerHTML = `
+          <div class="fem-sub-lbl">Quick Mesh Density Sizing</div>
+          <div class="mini-pill-row" style="margin-bottom:10px;">
+            <button class="mini-pill ${wb.elemSize >= 15 ? 'active' : ''}" onclick="FEMWorkbench.setMeshPreset(16)">Coarse (16 mm)</button>
+            <button class="mini-pill ${wb.elemSize >= 9 && wb.elemSize <= 11 ? 'active' : ''}" onclick="FEMWorkbench.setMeshPreset(10)">Medium (10 mm)</button>
+            <button class="mini-pill ${wb.elemSize === 7 ? 'active' : ''}" onclick="FEMWorkbench.setMeshPreset(7)">Fine (7 mm)</button>
+            <button class="mini-pill ${wb.elemSize <= 6 ? 'active' : ''}" onclick="FEMWorkbench.setMeshPreset(6)">Ultra (6 mm)</button>
+          </div>
           <div class="control-group">
-            <div class="control-top"><span>Element Size (h)</span><code id="wbLblH">${wb.elemSize} mm</code></div>
+            <div class="control-top"><span>Target Element Size (h)</span><code id="wbLblH">${wb.elemSize} mm</code></div>
             <input type="range" min="6" max="18" step="1" value="${wb.elemSize}" oninput="FEMWorkbench.setElemSize(this.value)">
           </div>
-          <button class="btn primary" style="width:100%;justify-content:center;" onclick="FEMWorkbench.remesh()">&#9881; Generate / Update Mesh</button>
-          <div class="mat-props" style="margin-top:12px;">
-            <div><span>Element Type</span><strong>2D CST (3-Node Tri)</strong></div>
-            <div><span>Nodes</span><strong>${wb.mesh ? wb.mesh.nodes.length : 0}</strong></div>
-            <div><span>Elements</span><strong>${wb.mesh ? wb.mesh.tris.length : 0} Triangles</strong></div>
-            <div><span>System DOFs</span><strong>${wb.mesh ? wb.mesh.nodes.length * 2 : 0} (Ux, Uy)</strong></div>
+          <div class="fem-sub-lbl">Triangulation Split Pattern</div>
+          <div class="mini-pill-row" style="margin-bottom:10px;">
+            <button class="mini-pill ${wb.meshPattern === 'alt' ? 'active' : ''}" onclick="FEMWorkbench.setMeshPattern('alt')">Balanced Alt</button>
+            <button class="mini-pill ${wb.meshPattern === 'cross' ? 'active' : ''}" onclick="FEMWorkbench.setMeshPattern('cross')">Cross 4-Tri</button>
+            <button class="mini-pill ${wb.meshPattern === 'right' ? 'active' : ''}" onclick="FEMWorkbench.setMeshPattern('right')">Slant (/)</button>
+            <button class="mini-pill ${wb.meshPattern === 'left' ? 'active' : ''}" onclick="FEMWorkbench.setMeshPattern('left')">Slant (\\)</button>
           </div>
-          <label class="fem-check" style="margin-top:10px;"><input type="checkbox" ${wb.showNodes ? 'checked' : ''} onchange="FEMWorkbench.setOpt('showNodes',this.checked)"> Highlight Mesh Nodes</label>
-          <button class="btn" style="width:100%;justify-content:center;margin-top:12px;border-color:var(--cobalt);color:var(--cobalt);" onclick="FEMWorkbench.goStage('setup')">Next: Apply Supports &amp; Loads &rarr;</button>`;
+          <label class="fem-check"><input type="checkbox" ${wb.snapCurves ? 'checked' : ''} onchange="FEMWorkbench.setSnapCurves(this.checked)"> Snap Boundary Nodes to Circular Holes</label>
+          <label class="fem-check" style="margin-bottom:10px;"><input type="checkbox" ${wb.showNodes ? 'checked' : ''} onchange="FEMWorkbench.setOpt('showNodes',this.checked)"> Highlight Mesh Nodes</label>
+          <div class="cad-tool-grid">
+            <button class="btn" onclick="FEMWorkbench.remesh()">&#9881; Update Mesh</button>
+            <button class="btn primary" onclick="FEMWorkbench.remeshAndSolve()">&#9889; Mesh &amp; Solve</button>
+          </div>
+          <div class="mat-props" style="margin-top:11px;">
+            <div><span>Nodes / Elements</span><strong>${wb.mesh ? wb.mesh.nodes.length : 0} N / ${wb.mesh ? wb.mesh.tris.length : 0} Tris</strong></div>
+            <div><span>System DOFs</span><strong>${wb.mesh ? wb.mesh.nodes.length * 2 : 0} (U<sub>x</sub>, U<sub>y</sub>)</strong></div>
+            <div><span>Avg / Max Aspect Ratio</span><strong style="color:${mq.maxAR > 4 ? 'var(--red)' : 'var(--green)'};">${mq.avgAR.toFixed(2)} / ${mq.maxAR.toFixed(2)}</strong></div>
+            <div><span>Min Element Area</span><strong>${mq.minAreaMm2.toFixed(1)} mm²</strong></div>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;margin-top:10px;border-color:var(--cobalt);color:var(--cobalt);" onclick="FEMWorkbench.goStage('setup')">Next: Apply Supports &amp; Loads &rarr;</button>`;
       } else if (wb.stage === 'setup') {
         const nFix = wb.mesh ? wb.mesh.nodes.filter(n => n.fixX || n.fixY).length : 0;
         const nLoad = wb.mesh ? wb.mesh.nodes.filter(n => Math.hypot(n.fx, n.fy) > 1).length : 0;
@@ -1086,7 +1286,11 @@ window.FEMWorkbench = (function () {
     setMaterial(k) { wb.matKey = k; wb.solution = null; refreshUI(); },
     setThickness(v) { wb.t_mm = parseFloat(v); const l = document.getElementById('wbLblT'); if (l) l.textContent = v + ' mm'; wb.solution = null; },
     setElemSize(v) { wb.elemSize = parseFloat(v); const l = document.getElementById('wbLblH'); if (l) l.textContent = v + ' mm'; },
+    setMeshPreset(h) { wb.elemSize = h; generateMeshFromCAD(false); },
+    setMeshPattern(p) { wb.meshPattern = p; generateMeshFromCAD(false); },
+    setSnapCurves(b) { wb.snapCurves = !!b; generateMeshFromCAD(false); },
     remesh() { generateMeshFromCAD(false); },
+    remeshAndSolve() { generateMeshFromCAD(false); solveWorkbench(); },
     setBcTool(t) { wb.bcTool = t; refreshUI(); },
     setForceMag(v) { wb.forceMagKN = parseFloat(v); const l = document.getElementById('wbLblF'); if (l) l.textContent = v + ' kN'; },
     setForceAng(v) { wb.forceAngleDeg = parseFloat(v); refreshUI(); },

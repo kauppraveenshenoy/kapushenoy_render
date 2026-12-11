@@ -48,14 +48,14 @@ window.FEMWorkbench3D = (function () {
     copper: '#B45309'
   };
 
-  /* ---------- 6 Editable 3D Engineering Geometries ---------- */
+  /* ---------- 12 Editable 3D Engineering Geometries ---------- */
   function makeVoxels(preset, nx, ny, nz) {
     const vox = [];
     for (let ix = 0; ix < nx; ix++) {
       for (let iy = 0; iy < ny; iy++) {
         for (let iz = 0; iz < nz; iz++) {
-          if (preset === 'wingbox') {
-            // Hollow thin-walled closed box: skip interior core cells
+          if (preset === 'wingbox' || preset === 'hollowTube') {
+            // Hollow thin-walled closed box/tube: skip interior core cells
             if (ny >= 3 && nz >= 3 && iy > 0 && iy < ny - 1 && iz > 0 && iz < nz - 1) continue;
           } else if (preset === 'lbracket') {
             // 3D L-Bracket cutout in upper-right quadrant
@@ -72,6 +72,33 @@ window.FEMWorkbench3D = (function () {
             // 3D Block with central through-hole along Z!
             const mx = (nx - 1) / 2, my = (ny - 1) / 2;
             if (Math.abs(ix - mx) < 0.85 && Math.abs(iy - my) < 0.85 && nx >= 4 && ny >= 3) continue;
+          } else if (preset === 'cchannel') {
+            // 3D Open C-Channel: top & bottom flanges + back vertical web (iz === 0)
+            const isFlange = iy === 0 || iy === ny - 1;
+            const isBackWeb = iz === 0;
+            if (!isFlange && !isBackWeb) continue;
+          } else if (preset === 'tbeam') {
+            // 3D T-Section Ribbed Stiffener: wide top skin flange + central vertical web
+            const midZ = Math.floor(nz / 2);
+            const isTopFlange = iy === ny - 1;
+            const isWeb = iz === midZ;
+            if (!isTopFlange && !isWeb) continue;
+          } else if (preset === 'steppedShaft') {
+            // 3D Stepped Drive Shaft: full thick root hub for ix < half, slender center shaft for ix >= half
+            const stepX = Math.max(2, Math.floor(nx * 0.45));
+            if (ix >= stepX && ny >= 3 && nz >= 3) {
+              const midY = Math.floor(ny / 2), midZ = Math.floor(nz / 2);
+              if (iy !== midY || iz !== midZ) continue;
+            }
+          } else if (preset === 'bridgeArch') {
+            // 3D Portal Arch Bridge: left & right vertical piers + continuous top deck, open central archway
+            const isTopDeck = iy === ny - 1;
+            const isPier = ix === 0 || ix === nx - 1;
+            if (!isTopDeck && !isPier) continue;
+          } else if (preset === 'uClevis') {
+            // 3D Forked Clevis Yoke: solid base block splitting into 2 parallel outer prongs along Z
+            const splitX = Math.max(1, Math.floor(nx * 0.38));
+            if (ix >= splitX && nz >= 3 && iz > 0 && iz < nz - 1) continue;
           }
           vox.push({ ix, iy, iz });
         }
@@ -179,6 +206,103 @@ window.FEMWorkbench3D = (function () {
         });
         return bcs;
       }
+    },
+    cchannel: {
+      name: '3D Open C-Channel Beam',
+      matKey: 'steel',
+      L_mm: 860, H_mm: 220, W_mm: 160,
+      nx: 5, ny: 3, nz: 3,
+      cam: { yaw: 0.72, pitch: 0.30 },
+      defaultBCs(voxelFaces, nx) {
+        const bcs = {};
+        const tipFaces = voxelFaces.filter(vf => vf.dir === '+x' && vf.ix === nx - 1);
+        const fyEach = tipFaces.length ? -22 / tipFaces.length : 0;
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-x' && vf.ix === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+x' && vf.ix === nx - 1) bcs[vf.faceKey] = { force: { fx: 0, fy: fyEach, fz: 0 } };
+        });
+        return bcs;
+      }
+    },
+    tbeam: {
+      name: '3D T-Section Ribbed Stiffener',
+      matKey: 'al6061',
+      L_mm: 820, H_mm: 210, W_mm: 220,
+      nx: 5, ny: 3, nz: 3,
+      cam: { yaw: 0.62, pitch: 0.34 },
+      defaultBCs(voxelFaces, nx, ny) {
+        const bcs = {};
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-x' && vf.ix === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+y' && vf.iy === ny - 1) bcs[vf.faceKey] = { pressure: 0.9 };
+        });
+        return bcs;
+      }
+    },
+    steppedShaft: {
+      name: '3D Stepped Shoulder Drive Shaft',
+      matKey: 'steel',
+      L_mm: 720, H_mm: 210, W_mm: 210,
+      nx: 5, ny: 3, nz: 3,
+      cam: { yaw: 0.56, pitch: 0.30 },
+      defaultBCs(voxelFaces, nx) {
+        const bcs = {};
+        const tipFaces = voxelFaces.filter(vf => vf.dir === '+x' && vf.ix === nx - 1);
+        const fyEach = tipFaces.length ? -16 / tipFaces.length : 0;
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-x' && vf.ix === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+x' && vf.ix === nx - 1) bcs[vf.faceKey] = { force: { fx: 0, fy: fyEach, fz: 0 }, torque: 5.0 };
+        });
+        return bcs;
+      }
+    },
+    bridgeArch: {
+      name: '3D Portal Arch Bridge Deck',
+      matKey: 'steel',
+      L_mm: 960, H_mm: 320, W_mm: 220,
+      nx: 5, ny: 3, nz: 2,
+      cam: { yaw: 0.48, pitch: 0.28 },
+      defaultBCs(voxelFaces, nx, ny) {
+        const bcs = {};
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-y' && vf.iy === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+y' && vf.iy === ny - 1) bcs[vf.faceKey] = { pressure: 1.5 };
+        });
+        return bcs;
+      }
+    },
+    uClevis: {
+      name: '3D Forked Clevis Yoke (Twin Prongs)',
+      matKey: 'ti64',
+      L_mm: 520, H_mm: 160, W_mm: 240,
+      nx: 5, ny: 2, nz: 3,
+      cam: { yaw: 0.66, pitch: 0.36 },
+      defaultBCs(voxelFaces, nx) {
+        const bcs = {};
+        const tipFaces = voxelFaces.filter(vf => vf.dir === '+x' && vf.ix === nx - 1);
+        const fxEach = tipFaces.length ? 42 / tipFaces.length : 0;
+        const fyEach = tipFaces.length ? -14 / tipFaces.length : 0;
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-x' && vf.ix === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+x' && vf.ix === nx - 1) bcs[vf.faceKey] = { force: { fx: fxEach, fy: fyEach, fz: 0 } };
+        });
+        return bcs;
+      }
+    },
+    hollowTube: {
+      name: '3D Hollow Torsion Drive Tube',
+      matKey: 'cfrp',
+      L_mm: 780, H_mm: 180, W_mm: 180,
+      nx: 5, ny: 3, nz: 3,
+      cam: { yaw: 0.62, pitch: 0.28 },
+      defaultBCs(voxelFaces, nx) {
+        const bcs = {};
+        voxelFaces.forEach(vf => {
+          if (vf.dir === '-x' && vf.ix === 0) bcs[vf.faceKey] = { fix: true };
+          if (vf.dir === '+x' && vf.ix === nx - 1) bcs[vf.faceKey] = { torque: 12.0 };
+        });
+        return bcs;
+      }
     }
   };
 
@@ -188,6 +312,7 @@ window.FEMWorkbench3D = (function () {
     preset: 'wingbox',
     L_mm: 800, H_mm: 180, W_mm: 240,
     nx: 5, ny: 3, nz: 3,
+    biasX: 1.0, // Spanwise mesh grading: 1.0 = uniform, >1 = root-clustered!
     voxels: [],
     undoStack: [],
     cadTool: 'carve', // 'carve' | 'add'
@@ -246,6 +371,7 @@ window.FEMWorkbench3D = (function () {
       voxels: wb3.voxels,
       nx: wb3.nx, ny: wb3.ny, nz: wb3.nz,
       L: wb3.L_mm / 1000, H: wb3.H_mm / 1000, W: wb3.W_mm / 1000,
+      biasX: wb3.biasX,
       elemType: wb3.elemType
     });
 
@@ -279,6 +405,7 @@ window.FEMWorkbench3D = (function () {
     wb3.preset = key;
     wb3.L_mm = pr.L_mm; wb3.H_mm = pr.H_mm; wb3.W_mm = pr.W_mm;
     wb3.nx = pr.nx; wb3.ny = pr.ny; wb3.nz = pr.nz;
+    wb3.biasX = 1.0;
     wb3.voxels = makeVoxels(key, wb3.nx, wb3.ny, wb3.nz);
     wb3.undoStack = [];
     wb3.cam.yaw = pr.cam.yaw; wb3.cam.pitch = pr.cam.pitch; wb3.cam.zoom = 1.0;
@@ -428,11 +555,20 @@ window.FEMWorkbench3D = (function () {
     const st = wb3.stage;
 
     if (st === 'cad') {
+      const presetOpts = Object.keys(PRESETS_3D).map((k, idx) =>
+        `<option value="${k}" ${wb3.preset === k ? 'selected' : ''}>${String(idx + 1).padStart(2, '0')}. ${PRESETS_3D[k].name}</option>`
+      ).join('');
+      const short3D = {
+        wingbox: 'Wing Box', lbracket: 'L-Bracket', block: 'Solid Spar', torsion: 'Torsion Shaft',
+        ibeam: 'I-Beam', platehole: 'Block w/ Hole', cchannel: 'C-Channel', tbeam: 'T-Stiffener',
+        steppedShaft: 'Stepped Shaft', bridgeArch: 'Arch Bridge', uClevis: 'Clevis Yoke', hollowTube: 'Hollow Tube'
+      };
       const presetBtns = Object.keys(PRESETS_3D).map(k =>
-        `<button class="mini-pill ${wb3.preset === k ? 'active' : ''}" onclick="FEMWorkbench3D.loadPreset('${k}')">${PRESETS_3D[k].name.replace(/^3D /, '')}</button>`
+        `<button class="mini-pill ${wb3.preset === k ? 'active' : ''}" onclick="FEMWorkbench3D.loadPreset('${k}')">${short3D[k] || k}</button>`
       ).join('');
       el.innerHTML = `
-        <div class="fem-sub-lbl">1. Load Editable 3D CAD Part</div>
+        <div class="fem-sub-lbl">1. Select Editable 3D CAD Part (12 Models)</div>
+        <select class="fem-select" style="margin-bottom:8px;" onchange="FEMWorkbench3D.loadPreset(this.value)">${presetOpts}</select>
         <div class="mini-pill-row" style="margin-bottom:10px;">${presetBtns}</div>
         <div class="fem-sub-lbl">2. Interactive 3D Solid Sculpting</div>
         <div class="cad-tool-grid" style="margin-bottom:10px;">
@@ -494,23 +630,37 @@ window.FEMWorkbench3D = (function () {
       const m = wb3.mesh;
       const nN = m ? m.nodes.length : 0;
       const nE = m ? m.elements.length : 0;
+      const dxMm = Math.round(wb3.L_mm / wb3.nx);
+      const dyMm = Math.round(wb3.H_mm / wb3.ny);
+      const dzMm = Math.round(wb3.W_mm / wb3.nz);
       el.innerHTML = `
         <div class="fem-sub-lbl">3D Finite Element Formulation</div>
-        <div class="cad-tool-grid" style="margin-bottom:10px;">
+        <div class="cad-tool-grid" style="margin-bottom:9px;">
           <button class="btn ${wb3.elemType === 'hex8' ? 'primary' : ''}" onclick="FEMWorkbench3D.setElemType('hex8')">HEX8 Brick (8-Node)</button>
           <button class="btn ${wb3.elemType === 'tet4' ? 'primary' : ''}" onclick="FEMWorkbench3D.setElemType('tet4')">TET4 Tet (5-Tet/Cell)</button>
         </div>
+        <div class="fem-sub-lbl">Quick 3D Mesh Sizing Presets</div>
+        <div class="mini-pill-row" style="margin-bottom:9px;">
+          <button class="mini-pill" onclick="FEMWorkbench3D.setMeshSizingPreset('coarse')">Coarse</button>
+          <button class="mini-pill" onclick="FEMWorkbench3D.setMeshSizingPreset('balanced')">Balanced</button>
+          <button class="mini-pill" onclick="FEMWorkbench3D.setMeshSizingPreset('fineSpan')">Fine Span</button>
+          <button class="mini-pill" onclick="FEMWorkbench3D.setMeshSizingPreset('fineSec')">Fine Section</button>
+        </div>
         <div class="control-group">
-          <div class="control-top"><span>Span Divisions (N<sub>x</sub>)</span><code>${wb3.nx}</code></div>
+          <div class="control-top"><span>Span Divisions (N<sub>x</sub>)</span><code>${wb3.nx} (~${dxMm} mm)</code></div>
           <input type="range" min="2" max="7" step="1" value="${wb3.nx}" oninput="FEMWorkbench3D.setGrid('nx', this.value)">
         </div>
         <div class="control-group">
-          <div class="control-top"><span>Height Divisions (N<sub>y</sub>)</span><code>${wb3.ny}</code></div>
+          <div class="control-top"><span>Height Divisions (N<sub>y</sub>)</span><code>${wb3.ny} (${dyMm} mm)</code></div>
           <input type="range" min="2" max="4" step="1" value="${wb3.ny}" oninput="FEMWorkbench3D.setGrid('ny', this.value)">
         </div>
         <div class="control-group">
-          <div class="control-top"><span>Depth Divisions (N<sub>z</sub>)</span><code>${wb3.nz}</code></div>
+          <div class="control-top"><span>Depth Divisions (N<sub>z</sub>)</span><code>${wb3.nz} (${dzMm} mm)</code></div>
           <input type="range" min="2" max="4" step="1" value="${wb3.nz}" oninput="FEMWorkbench3D.setGrid('nz', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-top"><span>Spanwise Mesh Biasing / Grading</span><code>${wb3.biasX.toFixed(2)} ${wb3.biasX > 1.05 ? '(Root Fine)' : (wb3.biasX < 0.95 ? '(Tip Fine)' : '(Uniform)')}</code></div>
+          <input type="range" min="0.65" max="2.0" step="0.05" value="${wb3.biasX}" oninput="FEMWorkbench3D.setBiasX(this.value)">
         </div>
         <div class="control-group">
           <div class="control-top"><span>Explode 3D Elements</span><code>${Math.round(wb3.explode * 100)}%</code></div>
@@ -520,12 +670,13 @@ window.FEMWorkbench3D = (function () {
           <div><span>Element Type</span><strong>${wb3.elemType === 'hex8' ? 'HEX8 (24×24 [k])' : 'TET4 (12×12 [k])'}</strong></div>
           <div><span>3D Elements / Nodes</span><strong>${nE} Elems / ${nN} Nodes</strong></div>
           <div><span>Total 3D DOFs</span><strong>${nN * 3} (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)</strong></div>
-          <div><span>Max Aspect Ratio</span><strong style="color:${m && m.maxAspectRatio > 4 ? 'var(--red)' : 'var(--green)'};">${m ? m.maxAspectRatio.toFixed(2) : '—'}</strong></div>
+          <div><span>Max Aspect Ratio</span><strong style="color:${m && m.maxAspectRatio > 5 ? 'var(--red)' : 'var(--green)'};">${m ? m.maxAspectRatio.toFixed(2) : '—'}</strong></div>
         </div>
-        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-          <button class="btn primary" onclick="FEMWorkbench3D.goStage('setup')">Next: 3D BCs &amp; Loads &rarr;</button>
+        <div class="cad-tool-grid" style="margin-top:10px;">
+          <button class="btn" onclick="FEMWorkbench3D.goStage('setup')">Next: BCs &rarr;</button>
+          <button class="btn primary" onclick="FEMWorkbench3D.solve3D()">&#9889; Mesh &amp; Solve</button>
         </div>
-        <div class="fem-cad-tip">Switch between <strong>HEX8 Bricks</strong> and <strong>TET4 Tetrahedra</strong> and pull the <strong>Explode slider</strong> to inspect individual 3D elements!</div>`;
+        <div class="fem-cad-tip">Increase <strong>Spanwise Biasing (&gt; 1.0)</strong> to pack finer 3D elements near the clamped root stress concentration without adding extra DOFs!</div>`;
     } else if (st === 'setup') {
       el.innerHTML = `
         <div class="fem-sub-lbl">1. Click-to-Assign 3D Face Tool</div>
@@ -1183,6 +1334,28 @@ window.FEMWorkbench3D = (function () {
         if (axis !== 'nx' && wb3.nx > 2) wb3.nx--;
         else if (axis !== 'ny' && wb3.ny > 2) wb3.ny--;
         else if (axis !== 'nz' && wb3.nz > 2) wb3.nz--;
+        else break;
+      }
+      wb3.voxels = makeVoxels(wb3.preset, wb3.nx, wb3.ny, wb3.nz);
+      rebuildMesh(true);
+      refreshUI();
+    },
+    setBiasX(v) {
+      wb3.biasX = parseFloat(v);
+      rebuildMesh(false);
+      refreshUI();
+    },
+    setMeshSizingPreset(mode) {
+      const need3 = ['wingbox', 'hollowTube', 'ibeam', 'cchannel', 'tbeam', 'steppedShaft'].includes(wb3.preset);
+      const minYZ = need3 ? 3 : 2;
+      if (mode === 'coarse') { wb3.nx = 3; wb3.ny = minYZ; wb3.nz = minYZ; wb3.biasX = 1.0; }
+      else if (mode === 'balanced') { wb3.nx = 5; wb3.ny = minYZ; wb3.nz = minYZ; wb3.biasX = 1.0; }
+      else if (mode === 'fineSpan') { wb3.nx = 7; wb3.ny = minYZ; wb3.nz = need3 ? 3 : 2; wb3.biasX = 1.45; }
+      else if (mode === 'fineSec') { wb3.nx = 4; wb3.ny = 4; wb3.nz = 3; wb3.biasX = 1.0; }
+      while ((wb3.nx + 1) * (wb3.ny + 1) * (wb3.nz + 1) > 150) {
+        if (wb3.nx > 3) wb3.nx--;
+        else if (wb3.nz > minYZ) wb3.nz--;
+        else if (wb3.ny > minYZ) wb3.ny--;
         else break;
       }
       wb3.voxels = makeVoxels(wb3.preset, wb3.nx, wb3.ny, wb3.nz);

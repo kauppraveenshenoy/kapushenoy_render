@@ -616,9 +616,13 @@ window.FEMSolver3D = (function () {
     { dir: '+x', local: [1, 2, 6, 5], normal: [ 1, 0, 0], d: [ 1, 0, 0] }
   ];
 
-  /* Build General 3D Mesh (HEX8 or Conforming 5-TET4) from Active Voxels */
+  /* Build General 3D Mesh (HEX8 or Conforming 5-TET4) from Active Voxels with Optional Spanwise Grading */
   function buildCustomMesh3D(opts) {
     const { voxels, nx, ny, nz, L, H, W, elemType } = opts;
+    const biasX = Math.max(0.55, Math.min(2.2, opts.biasX || 1.0));
+    const xCoord = (ix) => Math.pow(ix / nx, biasX) * L;
+    const dxMin = Math.min(xCoord(1) - xCoord(0), xCoord(nx) - xCoord(nx - 1));
+    const dxMax = Math.max(xCoord(1) - xCoord(0), xCoord(nx) - xCoord(nx - 1));
     const dx = L / nx, dy = H / ny, dz = W / nz;
     const nodes = [];
     const nodeGrid = {};
@@ -630,7 +634,7 @@ window.FEMSolver3D = (function () {
       const id = nodes.length;
       nodes.push({
         id, ix, iy, iz,
-        x: (ix / nx) * L,
+        x: xCoord(ix),
         y: ((iy / ny) - 0.5) * H,
         z: ((iz / nz) - 0.5) * W,
         fixX: false, fixY: false, fixZ: false,
@@ -657,7 +661,7 @@ window.FEMSolver3D = (function () {
       const hex = [n0, n1, n2, n3, n4, n5, n6, n7];
       hexes.push({ hex, ix, iy, iz, vi });
 
-      const cx = ((ix + 0.5) / nx) * L;
+      const cx = 0.5 * (xCoord(ix) + xCoord(ix + 1));
       const cy = (((iy + 0.5) / ny) - 0.5) * H;
       const cz = (((iz + 0.5) / nz) - 0.5) * W;
 
@@ -675,10 +679,11 @@ window.FEMSolver3D = (function () {
       }
 
       // Track exterior voxel faces for CAD sculpting + Face BC painting
+      const vDx = Math.max(1e-6, xCoord(ix + 1) - xCoord(ix));
       FACE_DIRS.forEach(fd => {
         const nbKey = `${ix + fd.d[0]},${iy + fd.d[1]},${iz + fd.d[2]}`;
         if (!voxSet.has(nbKey)) {
-          const area = fd.dir.includes('x') ? dy * dz : (fd.dir.includes('y') ? dx * dz : dx * dy);
+          const area = fd.dir.includes('x') ? dy * dz : (fd.dir.includes('y') ? vDx * dz : vDx * dy);
           const fNodes = fd.local.map(k => hex[k]);
           voxelFaces.push({
             faceKey: `${ix},${iy},${iz},${fd.dir}`,
@@ -711,12 +716,12 @@ window.FEMSolver3D = (function () {
       });
     }
 
-    const maxEdge = Math.max(dx, dy, dz), minEdge = Math.max(1e-9, Math.min(dx, dy, dz));
+    const maxEdge = Math.max(dxMax, dy, dz), minEdge = Math.max(1e-9, Math.min(dxMin, dy, dz));
     const maxAspectRatio = maxEdge / minEdge;
 
     return {
       nodes, hexes, elements, voxelFaces, surfFaces,
-      nx, ny, nz, L, H, W, dx, dy, dz, elemType: elemType || 'hex8',
+      nx, ny, nz, L, H, W, dx, dy, dz, dxMin, dxMax, biasX, elemType: elemType || 'hex8',
       maxAspectRatio
     };
   }
