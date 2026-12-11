@@ -227,17 +227,27 @@
     .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.0rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
 
     /* ========== MODE 2: 1D / 2D / 3D ELEMENT & MESH ACADEMY ========== */
-    .eg-split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; margin-top: 16px; }
-    .eg-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .eg-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; margin-top: 16px; }
+    .eg-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; padding-right: 3px; }
     .eg-btn {
-      font-family: inherit; font-size: 0.77rem; font-weight: 700; padding: 9px 10px;
-      border-radius: 10px; border: 1px solid var(--border); background: #FFFFFF;
+      font-family: inherit; font-size: 0.72rem; font-weight: 700; padding: 7px 8px;
+      border-radius: 9px; border: 1px solid var(--border); background: #FFFFFF;
       color: var(--ink); cursor: pointer; text-align: left; transition: all 0.14s ease;
     }
-    .eg-btn small { display: block; font-size: 0.67rem; font-weight: 600; color: var(--subtle); margin-top: 2px; }
+    .eg-btn small { display: block; font-size: 0.64rem; font-weight: 600; color: var(--subtle); margin-top: 2px; }
     .eg-btn:hover { border-color: var(--teal); color: var(--teal); }
     .eg-btn.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
     .eg-btn.active small { color: #CCFBF1; }
+    .extra-mode-panel {
+      margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
+      border-top: 3.5px solid var(--amber); border-radius: 15px; padding: 18px 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
+    }
+    .extra-mode-panel h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.32rem; margin: 2px 0 6px; }
+    .extra-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .em-card { background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; padding: 13px 15px; }
+    .em-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.02rem; margin: 0 0 5px; color: var(--ink); }
+    .em-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.54; margin: 0; }
 
     .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
     .concept-card {
@@ -590,25 +600,68 @@
         <button class="btn primary" onclick="switchFemMode('workbench')">Try It Now in 2D CAD Workbench &rarr;</button>
       </div>
 
-      <!-- Interactive Rotating 3D Element Gallery -->
+      <!-- Interactive Rotating 20-Element 3D Gallery -->
       <div class="eg-split">
         <div class="panel">
           <div class="panel-title">
-            <span>Interactive 3D Finite Element Inspector</span>
-            <span style="color:var(--teal);">Drag mouse on canvas to rotate 3D element</span>
+            <span>Interactive 20-Element 0D / 1D / 2D / 3D Inspector</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn" id="btnEgAnim" style="padding:4px 9px;font-size:0.72rem;" onclick="FEMElementGuide.toggleDeformAnim()">&#9208; Pause Mode Anim</button>
+            </div>
           </div>
-          <div class="eg-selector">
-            <button class="eg-btn" data-el="bar1d" onclick="FEMElementGuide.selectElem('bar1d')">1D Bar / Truss<small>2 Nodes · Axial</small></button>
-            <button class="eg-btn" data-el="beam1d" onclick="FEMElementGuide.selectElem('beam1d')">1D Beam<small>2 Nodes · Bending</small></button>
-            <button class="eg-btn" data-el="tri2d" onclick="FEMElementGuide.selectElem('tri2d')">2D Triangle (T3)<small>3 Nodes · Plane/Shell</small></button>
-            <button class="eg-btn" data-el="quad2d" onclick="FEMElementGuide.selectElem('quad2d')">2D Quad (Q4)<small>4 Nodes · Bilinear</small></button>
-            <button class="eg-btn" data-el="tet3d" onclick="FEMElementGuide.selectElem('tet3d')">3D Tet (TET4)<small>4 Nodes · Solid CAD</small></button>
-            <button class="eg-btn active" data-el="hex3d" onclick="FEMElementGuide.selectElem('hex3d')">3D Brick (HEX8)<small>8 Nodes · Gold Std</small></button>
+          <div class="mini-pill-row" style="margin-bottom:9px;">
+            <button class="mini-pill eg-cat-pill active" data-cat="all" onclick="FEMElementGuide.setCategory('all')">All 20 Elements</button>
+            <button class="mini-pill eg-cat-pill" data-cat="0d1d" onclick="FEMElementGuide.setCategory('0d1d')">0D &amp; 1D (6)</button>
+            <button class="mini-pill eg-cat-pill" data-cat="2d" onclick="FEMElementGuide.setCategory('2d')">2D &amp; Shell (6)</button>
+            <button class="mini-pill eg-cat-pill" data-cat="3d" onclick="FEMElementGuide.setCategory('3d')">3D Solid (6)</button>
+            <button class="mini-pill eg-cat-pill" data-cat="special" onclick="FEMElementGuide.setCategory('special')">Special / Bubble (2)</button>
           </div>
-          <canvas id="egCanvas" class="eg-canvas" width="660" height="360"></canvas>
+          <div class="eg-selector" id="egSelector"></div>
+          <canvas id="egCanvas" class="eg-canvas" width="660" height="340"></canvas>
         </div>
 
         <div class="panel" id="egInfo"></div>
+      </div>
+
+      <!-- Dedicated Explainer: What Does Adding an Extra Node or Deformation Mode Actually Do? -->
+      <div class="extra-mode-panel" id="extraNodeModeGuide">
+        <div class="eyebrow" style="color:var(--amber);">Deep Engineering Insight &middot; p-Refinement, Mid-Side Nodes &amp; Deformation Modes</div>
+        <h3>What Does Adding an Extra Node (or Extra Deformation / Vibration Mode) Actually Do?</h3>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.58;margin:0;">Click any element marked with <strong>&#9733;</strong> above (like <strong>BAR3</strong>, <strong>T6</strong>, <strong>Q8</strong>, <strong>Q9</strong>, <strong>TET10</strong>, <strong>HEX20</strong>, <strong>HEX27</strong>) and watch the glowing <strong>coral extra nodes</strong> bend the element into smooth parabolic curves! Here is the exact physics &amp; mathematics of why extra nodes and modes transform FEA accuracy:</p>
+
+        <div class="extra-mode-grid">
+          <div class="em-card">
+            <h4>1. Straight Edges &rarr; Curved Parabolic Geometry</h4>
+            <p>A linear element (2 nodes per edge: <code>T3, Q4, TET4, HEX8</code>) can only connect corners with <strong>straight lines</strong>, turning round bolt holes into jagged polygons. Adding <strong>1 mid-side node per edge</strong> (<code>T6, Q8, TET10, HEX20</code>) raises shape functions from linear to <strong>quadratic polynomials</strong>, hugging curved fillets accurately with 5&times; fewer elements!</p>
+          </div>
+          <div class="em-card">
+            <h4>2. Constant Stress &rarr; Smooth Linear Stress Gradient</h4>
+            <p>Because strain is the derivative of displacement (<em>&epsilon; = du/dx</em>), linear displacement gives <strong>constant strain/stress</strong> inside every element (stair-stepped contours). Adding extra mid-side nodes makes displacement quadratic &mdash; so stress varies <strong>smoothly and linearly</strong> across every element, cutting peak stress error near holes from ~25% to &lt; 2%!</p>
+          </div>
+          <div class="em-card">
+            <h4>3. Unlocks Pure Bending Mode (Cures Shear Locking!)</h4>
+            <p>Linear bricks/quads (<code>Q4, TET4, HEX8</code>) cannot curve into a circular bending arc without generating fake parasitic shear strain ("<strong>shear locking</strong>"), making beams look artificially stiff. Extra mid-side nodes unlock a true <strong>quadratic bending curvature mode</strong> &mdash; while adding a center node (<code>Q9, HEX27</code>) unlocks the interior <strong>bubble mode</strong> that eliminates hourglass instability!</p>
+          </div>
+          <div class="em-card">
+            <h4>4. Modal Dynamics: Why Extra DOFs Unlock Higher Vibration Modes</h4>
+            <p>In structural dynamics <code>([K]&minus;&omega;&sup2;[M]){&phi;}=0</code>, a mesh with <em>N</em> free DOFs can produce at most <em>N</em> natural vibration modes! Adding an extra node or rotational DOF unlocks higher-order S-shaped &amp; twisting vibration modes (Mode 2, Mode 3, Mode 4&hellip;) &mdash; essential for flutter, resonance, and impact hammer modal correlation!</p>
+          </div>
+        </div>
+
+        <div class="mat-scroll" style="margin-top:14px;">
+          <table class="compare-tbl">
+            <thead>
+              <tr><th>Upgrade Pair (Adding Extra Nodes)</th><th>Extra Nodes Added</th><th>DOFs / Elem Jump</th><th>Polynomial &amp; Strain Order</th><th>What Changes Physically in ANSYS?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>BAR2 &rarr; BAR3</code></td><td>+1 mid-node</td><td>2 &rarr; 3 (1D)</td><td>Linear &rarr; Quadratic u, Linear &sigma;</td><td>Captures tapered bars &amp; centrifugal body-force stress variation accurately</td></tr>
+              <tr><td><code>TRI3 (CST) &rarr; TRI6 (LST)</code></td><td>+3 mid-side</td><td>6 &rarr; 12 (2D)</td><td>Const &sigma; &rarr; Linear &sigma;</td><td>Cures CST stiffness locking; matches curved 2D holes with parabolic edges</td></tr>
+              <tr><td><code>QUAD4 &rarr; QUAD8 &rarr; QUAD9</code></td><td>+4 mid / +1 center</td><td>8 &rarr; 16 &rarr; 18</td><td>Bilinear &rarr; Serendipity &rarr; Bubble</td><td>Eliminates bending shear locking; 9th center node adds stabilizing bubble mode</td></tr>
+              <tr><td><code>TET4 &rarr; TET10 (SOLID187)</code></td><td>+6 mid-edge</td><td>12 &rarr; 30 (3D)</td><td>Const &sigma; &rarr; Linear 3D &sigma;</td><td><strong>Mandatory in 3D stress FEA!</strong> Eliminates severe TET4 volumetric/bending locking</td></tr>
+              <tr><td><code>HEX8 &rarr; HEX20 &rarr; HEX27</code></td><td>+12 edge / +7 face+ctr</td><td>24 &rarr; 60 &rarr; 81</td><td>Trilinear &rarr; Quad &rarr; Triquadratic</td><td>Near-exact 3D bending in 1 layer; HEX27 excels in rubber/MRE large strain!</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Core Vocabulary Cards -->
@@ -973,6 +1026,7 @@
   <script src="./fem-solver-3d.js"></script>
   <script src="./fem-studio.js"></script>
   <script src="./fem-cad-workbench.js"></script>
+  <script src="./fem-element-library.js"></script>
   <script src="./fem-3d-workbench.js"></script>
   <script>
     let labsVisited = false;
