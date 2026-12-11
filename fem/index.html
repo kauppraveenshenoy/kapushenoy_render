@@ -56,6 +56,7 @@
     .mode-tab:hover { border-color: var(--cobalt); color: var(--cobalt); }
     .mode-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); box-shadow: 0 6px 16px rgba(15,23,42,0.16); }
     .mode-tab[data-mode="workbench"].active { background: var(--cobalt); border-color: var(--cobalt); }
+    .mode-tab[data-mode="workbench3d"].active { background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%); border-color: #0284C7; }
     .mode-tab[data-mode="guide"].active { background: var(--teal); border-color: var(--teal); }
     .mode-tab[data-mode="labs"].active { background: var(--violet); border-color: var(--violet); }
 
@@ -413,16 +414,17 @@
     </div>
   </header>
 
-  <!-- 3-Mode FEM Platform Bar -->
+  <!-- 4-Mode FEM Platform Bar -->
   <div class="mode-bar-wrap">
     <div class="mode-bar">
       <div class="mode-tabs" role="tablist" aria-label="FEM Studio Modes">
-        <button class="mode-tab active" data-mode="workbench" onclick="switchFemMode('workbench')">&#128208; 2D CAD &rarr; FEM Workbench (ANSYS-Style)</button>
-        <button class="mode-tab" data-mode="guide" onclick="switchFemMode('guide')">&#129482; 1D &middot; 2D &middot; 3D Elements, Mesh &amp; Theory</button>
-        <button class="mode-tab" data-mode="labs" onclick="switchFemMode('labs')">&#129518; Guided &amp; 3D Mesh Labs (12 Levels)</button>
+        <button class="mode-tab active" data-mode="workbench" onclick="switchFemMode('workbench')">&#128208; 2D CAD &rarr; FEM Workbench</button>
+        <button class="mode-tab" data-mode="workbench3d" onclick="switchFemMode('workbench3d')">&#129482; 3D Solid FEA Workbench (Full Pipeline)</button>
+        <button class="mode-tab" data-mode="guide" onclick="switchFemMode('guide')">&#128214; Elements, Mesh &amp; Theory</button>
+        <button class="mode-tab" data-mode="labs" onclick="switchFemMode('labs')">&#129518; Guided &amp; 3D Mesh Labs (12)</button>
       </div>
       <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--subtle);">
-        100% Browser FEA Engine &middot; Zero License Required
+        100% Browser 2D &amp; 3D FEA Engine &middot; Zero License Required
       </div>
     </div>
   </div>
@@ -437,7 +439,8 @@
           <p class="page-sub">Draw your own 2D mechanical part (rectangles, polygons, bolt holes, slots) or upload an <strong>.SVG CAD drawing</strong>, generate a 2D triangular mesh, click/drag edges to place Fixed Supports &amp; Force Vectors, and run a real Plane-Stress FEA solve with Von Mises, Principal Stress &amp; Safety Factor contours.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" onclick="switchFemMode('guide')">New to FEM? Learn 1D/2D/3D Elements &rarr;</button>
+          <button class="btn primary" onclick="switchFemMode('workbench3d')">Switch to 3D Solid FEA Workbench &rarr;</button>
+          <button class="btn" onclick="switchFemMode('guide')">FEM Theory &amp; Math &rarr;</button>
         </div>
       </div>
 
@@ -494,7 +497,88 @@
     </div>
   </section>
 
-  <!-- ==================== MODE 2: 1D · 2D · 3D ELEMENTS & MESH ACADEMY ==================== -->
+  <!-- ==================== MODE 2: ANSYS-STYLE FULL 3D SOLID FEA WORKBENCH ==================== -->
+  <section id="mode-workbench3d" class="studio-mode">
+    <div class="container-wide">
+      <div class="wb-head">
+        <div>
+          <div class="eyebrow" style="color:#0284C7;">ANSYS-Style Full 3D Static Structural Pipeline &middot; Preprocessor &rarr; 3D Mesh &rarr; BCs &rarr; Solver &rarr; Post-Processor</div>
+          <h1 class="page-h1">3D Solid FEA Interactive Workbench (HEX8 &amp; TET4)</h1>
+          <p class="page-sub">Take complete control of every 3D Finite Element stage: sculpt or resize <strong>6 3D engineering parts</strong> (Wing Torque Box, L-Bracket, Solid Spar, Torsion Shaft, I-Beam, Block w/ Hole), customize <strong>3D material elasticity [D]</strong>, switch between <strong>HEX8 Bricks &amp; Conforming TET4 Tetrahedra</strong>, click 3D faces to apply <strong>Supports, 3D Forces, Pressures, Torques &amp; Gravity</strong>, and slice inside the solved 3D solid with a live <strong>X-Ray Section Cut Plane</strong>.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="switchFemMode('guide')">Read 3D FEM Math &amp; Theory &rarr;</button>
+        </div>
+      </div>
+
+      <div class="wb-ide">
+        <!-- Left Pane: 5-Stage 3D Project Outline Tree -->
+        <aside class="panel tree-panel" aria-label="3D FEA Project Outline Tree">
+          <div class="panel-title"><span>3D Project Outline Tree</span></div>
+          <div class="tree-list">
+            <button class="tree-item" data-stage="cad" onclick="FEMWorkbench3D.goStage('cad')">
+              <div class="tree-top"><span class="tree-name">1. 3D Geometry (CAD)</span><span class="tree-badge ok" id="tb3Cad">40 Cells</span></div>
+              <span class="tree-sub">6 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
+            </button>
+            <button class="tree-item" data-stage="material" onclick="FEMWorkbench3D.goStage('material')">
+              <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tb3Mat">69 GPa</span></div>
+              <span class="tree-sub">Custom E, &nu;, S<sub>y</sub>, &rho; &amp; 6&times;6 [D] matrix</span>
+            </button>
+            <button class="tree-item" data-stage="mesh" onclick="FEMWorkbench3D.goStage('mesh')">
+              <div class="tree-top"><span class="tree-name">3. 3D Mesh (HEX8/TET4)</span><span class="tree-badge ok" id="tb3Mesh">40 HEX8</span></div>
+              <span class="tree-sub">Switch Bricks vs Tets, N<sub>x</sub>/N<sub>y</sub>/N<sub>z</sub> &amp; Explode</span>
+            </button>
+            <button class="tree-item" data-stage="setup" onclick="FEMWorkbench3D.goStage('setup')">
+              <div class="tree-top"><span class="tree-name">4. Setup (3D BCs &amp; Loads)</span><span class="tree-badge ok" id="tb3Setup">Ready</span></div>
+              <span class="tree-sub">Click 3D faces: Fix, Roller, Force, Pressure, Torque</span>
+            </button>
+            <button class="tree-item active" data-stage="results" onclick="FEMWorkbench3D.goStage('results')">
+              <div class="tree-top"><span class="tree-name">5. Solution &amp; Post-Proc</span><span class="tree-badge ok" id="tb3Sol">Solved &#10003;</span></div>
+              <span class="tree-sub">9 contours, X-Ray cut plane, probe &amp; CSV</span>
+            </button>
+          </div>
+          <button class="wb-solve-big" onclick="FEMWorkbench3D.solve3D()">&#9889; SOLVE 3D SOLID FEA</button>
+        </aside>
+
+        <!-- Center Pane: High-DPI Interactive 3D Orbit / Sculpt / BC / Contour Viewport -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>3D Interactive CAD / Mesh / Contour Viewport</span>
+            <span id="wb3Status" style="color:var(--green);">Ready</span>
+          </div>
+          <canvas id="wb3Canvas" class="wb-canvas" width="860" height="490" style="cursor:grab;"></canvas>
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label" id="wb3ML_0">Peak Von Mises &sigma;<sub>vm</sub></div><div class="metric-val" id="wb3MV_0">—</div></div>
+            <div class="metric"><div class="metric-label" id="wb3ML_1">Max 3D Disp |u|</div><div class="metric-val" id="wb3MV_1">—</div></div>
+            <div class="metric"><div class="metric-label" id="wb3ML_2">Min Safety Factor</div><div class="metric-val" id="wb3MV_2">—</div></div>
+            <div class="metric"><div class="metric-label" id="wb3ML_3">3D Mass / Max &sigma;<sub>1</sub></div><div class="metric-val" id="wb3MV_3">—</div></div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Context-Sensitive 3D Step Inspector -->
+        <aside class="panel">
+          <div class="panel-title"><span>Active 3D Step Inspector</span></div>
+          <div id="wb3Inspector"></div>
+        </aside>
+      </div>
+
+      <div class="drawer-stack">
+        <details class="drawer" id="wb3DiagDrawer" open>
+          <summary>
+            <div class="drawer-left">
+              <span class="drawer-dot" style="background: #0284C7;"></span>
+              <span class="drawer-title">3D Solver Verification &mdash; Static Equilibrium (&Sigma;F + &Sigma;R = 0), Local [k<sup>(1)</sup>] &amp; Peak Cauchy Stress Tensor</span>
+              <span class="drawer-hint">Verify 3D reaction balance, positive Jacobian det[J], and top-stress elements</span>
+            </div>
+            <span class="drawer-chev">&#9662;</span>
+          </summary>
+          <div class="drawer-body" id="wb3DiagBody"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODE 3: 1D · 2D · 3D ELEMENTS & MESH ACADEMY ==================== -->
   <section id="mode-guide" class="studio-mode">
     <div class="container">
       <div class="wb-head">
@@ -889,6 +973,7 @@
   <script src="./fem-solver-3d.js"></script>
   <script src="./fem-studio.js"></script>
   <script src="./fem-cad-workbench.js"></script>
+  <script src="./fem-3d-workbench.js"></script>
   <script>
     let labsVisited = false;
     function switchFemMode(mode, optLevel) {
@@ -906,6 +991,7 @@
       }
     }
     FEMWorkbench.init();
+    FEMWorkbench3D.init();
     FEMElementGuide.init();
     FEMStudio.init();
   </script>

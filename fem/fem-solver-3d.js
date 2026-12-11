@@ -526,5 +526,441 @@ window.FEMSolver3D = (function () {
     };
   }
 
-  return { solveSolid3D, solveFrame2D };
+  /* Exact 3D Principal Stresses (sigma_1 >= sigma_2 >= sigma_3) from 6-component Cauchy tensor */
+  function principalStresses3D(sx, sy, sz, txy, tyz, tzx) {
+    const I1 = sx + sy + sz;
+    const mean = I1 / 3;
+    const dx = sx - mean, dy = sy - mean, dz = sz - mean;
+    const J2 = 0.5 * (dx * dx + dy * dy + dz * dz) + txy * txy + tyz * tyz + tzx * tzx;
+    if (J2 < 1e-12) return { s1: mean, s2: mean, s3: mean };
+    const J3 = dx * (dy * dz - tyz * tyz) - txy * (txy * dz - tyz * tzx) + tzx * (txy * tyz - dy * tzx);
+    const p = Math.sqrt(J2 / 3);
+    const arg = Math.max(-1, Math.min(1, (J3 / 2) / Math.pow(J2 / 3, 1.5)));
+    const theta = Math.acos(arg) / 3;
+    const s1 = mean + 2 * p * Math.cos(theta);
+    const s2 = mean + 2 * p * Math.cos(theta - (2 * Math.PI) / 3);
+    const s3 = mean + 2 * p * Math.cos(theta + (2 * Math.PI) / 3);
+    const arr = [s1, s2, s3].sort((a, b) => b - a);
+    return { s1: arr[0], s2: arr[1], s3: arr[2] };
+  }
+
+  /* 4-Node Linear Tetrahedron (TET4) Exact 12x12 Stiffness & 6x12 [DB] */
+  function tet4Stiffness(coords, D) {
+    const [p0, p1, p2, p3] = coords;
+    const J = [
+      [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]],
+      [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]],
+      [p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]]
+    ];
+    const invJ = inv3x3(J);
+    if (!invJ) return { ke: zerosMat(12), DB: zerosMat(6, 12), vol: 0, detJ: 0 };
+    const vol = Math.abs(invJ.det) / 6;
+    // Shape function gradients in physical space:
+    // N1, N2, N3 correspond to rows of J^-1; N0 = 1 - N1 - N2 - N3
+    const inv = invJ.inv;
+    const g1 = [inv[0][0], inv[1][0], inv[2][0]];
+    const g2 = [inv[0][1], inv[1][1], inv[2][1]];
+    const g3 = [inv[0][2], inv[1][2], inv[2][2]];
+    const g0 = [-(g1[0] + g2[0] + g3[0]), -(g1[1] + g2[1] + g3[1]), -(g1[2] + g2[2] + g3[2])];
+    const grads = [g0, g1, g2, g3];
+
+    const B = zerosMat(6, 12);
+    for (let k = 0; k < 4; k++) {
+      const [dNx, dNy, dNz] = grads[k];
+      const col = 3 * k;
+      B[0][col] = dNx;
+      B[1][col + 1] = dNy;
+      B[2][col + 2] = dNz;
+      B[3][col] = dNy;     B[3][col + 1] = dNx;
+      B[4][col + 1] = dNz; B[4][col + 2] = dNy;
+      B[5][col] = dNz;     B[5][col + 2] = dNx;
+    }
+
+    const DB = zerosMat(6, 12);
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 12; c++) {
+        let sum = 0;
+        for (let m = 0; m < 6; m++) if (D[r][m] !== 0 && B[m][c] !== 0) sum += D[r][m] * B[m][c];
+        DB[r][c] = sum;
+      }
+    }
+
+    const ke = zerosMat(12);
+    for (let r = 0; r < 12; r++) {
+      for (let c = r; c < 12; c++) {
+        let sum = 0;
+        for (let m = 0; m < 6; m++) if (B[m][r] !== 0 && DB[m][c] !== 0) sum += B[m][r] * DB[m][c];
+        const v = vol * sum;
+        ke[r][c] = v;
+        ke[c][r] = v;
+      }
+    }
+    return { ke, DB, vol, detJ: Math.abs(invJ.det) };
+  }
+
+  /* Conforming 5-Tet Subdivision Patterns (Parity-Alternating so Shared Diagonals Match!) */
+  const TET_EVEN = [
+    [0, 1, 2, 5], [0, 2, 3, 7], [0, 5, 7, 4], [2, 5, 7, 6], [0, 2, 5, 7]
+  ];
+  const TET_ODD = [
+    [1, 2, 3, 6], [1, 3, 0, 4], [1, 6, 4, 5], [3, 6, 4, 7], [1, 3, 6, 4]
+  ];
+  const TET_FACES = [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]];
+
+  const FACE_DIRS = [
+    { dir: '-z', local: [0, 3, 2, 1], normal: [0, 0, -1], d: [0, 0, -1] },
+    { dir: '+z', local: [4, 5, 6, 7], normal: [0, 0,  1], d: [0, 0,  1] },
+    { dir: '-y', local: [0, 1, 5, 4], normal: [0, -1, 0], d: [0, -1, 0] },
+    { dir: '+y', local: [3, 7, 6, 2], normal: [0,  1, 0], d: [0,  1, 0] },
+    { dir: '-x', local: [0, 4, 7, 3], normal: [-1, 0, 0], d: [-1, 0, 0] },
+    { dir: '+x', local: [1, 2, 6, 5], normal: [ 1, 0, 0], d: [ 1, 0, 0] }
+  ];
+
+  /* Build General 3D Mesh (HEX8 or Conforming 5-TET4) from Active Voxels */
+  function buildCustomMesh3D(opts) {
+    const { voxels, nx, ny, nz, L, H, W, elemType } = opts;
+    const dx = L / nx, dy = H / ny, dz = W / nz;
+    const nodes = [];
+    const nodeGrid = {};
+    const voxSet = new Set(voxels.map(v => `${v.ix},${v.iy},${v.iz}`));
+
+    const getNode = (ix, iy, iz) => {
+      const key = `${ix},${iy},${iz}`;
+      if (key in nodeGrid) return nodeGrid[key];
+      const id = nodes.length;
+      nodes.push({
+        id, ix, iy, iz,
+        x: (ix / nx) * L,
+        y: ((iy / ny) - 0.5) * H,
+        z: ((iz / nz) - 0.5) * W,
+        fixX: false, fixY: false, fixZ: false,
+        fx: 0, fy: 0, fz: 0
+      });
+      nodeGrid[key] = id;
+      return id;
+    };
+
+    const hexes = [];
+    const elements = [];
+    const voxelFaces = []; // Exterior quad faces of the 3D solid (used for interactive face selection & BCs)
+
+    voxels.forEach((v, vi) => {
+      const { ix, iy, iz } = v;
+      const n0 = getNode(ix, iy, iz);
+      const n1 = getNode(ix + 1, iy, iz);
+      const n2 = getNode(ix + 1, iy + 1, iz);
+      const n3 = getNode(ix, iy + 1, iz);
+      const n4 = getNode(ix, iy, iz + 1);
+      const n5 = getNode(ix + 1, iy, iz + 1);
+      const n6 = getNode(ix + 1, iy + 1, iz + 1);
+      const n7 = getNode(ix, iy + 1, iz + 1);
+      const hex = [n0, n1, n2, n3, n4, n5, n6, n7];
+      hexes.push({ hex, ix, iy, iz, vi });
+
+      const cx = ((ix + 0.5) / nx) * L;
+      const cy = (((iy + 0.5) / ny) - 0.5) * H;
+      const cz = (((iz + 0.5) / nz) - 0.5) * W;
+
+      if (elemType === 'tet4') {
+        const pat = ((ix + iy + iz) & 1) === 0 ? TET_EVEN : TET_ODD;
+        pat.forEach(tLoc => {
+          const tn = tLoc.map(k => hex[k]);
+          const tcx = (nodes[tn[0]].x + nodes[tn[1]].x + nodes[tn[2]].x + nodes[tn[3]].x) * 0.25;
+          const tcy = (nodes[tn[0]].y + nodes[tn[1]].y + nodes[tn[2]].y + nodes[tn[3]].y) * 0.25;
+          const tcz = (nodes[tn[0]].z + nodes[tn[1]].z + nodes[tn[2]].z + nodes[tn[3]].z) * 0.25;
+          elements.push({ type: 'tet4', nodes: tn, ix, iy, iz, vi, cx: tcx, cy: tcy, cz: tcz });
+        });
+      } else {
+        elements.push({ type: 'hex8', nodes: hex, ix, iy, iz, vi, cx, cy, cz });
+      }
+
+      // Track exterior voxel faces for CAD sculpting + Face BC painting
+      FACE_DIRS.forEach(fd => {
+        const nbKey = `${ix + fd.d[0]},${iy + fd.d[1]},${iz + fd.d[2]}`;
+        if (!voxSet.has(nbKey)) {
+          const area = fd.dir.includes('x') ? dy * dz : (fd.dir.includes('y') ? dx * dz : dx * dy);
+          const fNodes = fd.local.map(k => hex[k]);
+          voxelFaces.push({
+            faceKey: `${ix},${iy},${iz},${fd.dir}`,
+            ix, iy, iz, vi, dir: fd.dir, normal: fd.normal, area, nodes: fNodes
+          });
+        }
+      });
+    });
+
+    // Build renderable exterior surface faces (quads for HEX8, triangles for TET4)
+    const surfFaces = [];
+    if (elemType === 'tet4') {
+      const fMap = new Map();
+      elements.forEach((el, ei) => {
+        TET_FACES.forEach(tf => {
+          const tri = tf.map(k => el.nodes[k]);
+          const key = tri.slice().sort((a, b) => a - b).join(',');
+          if (fMap.has(key)) fMap.delete(key);
+          else fMap.set(key, { nodes: tri, elemIdx: ei, ix: el.ix, iy: el.iy, iz: el.iz, cx: el.cx, cy: el.cy, cz: el.cz });
+        });
+      });
+      fMap.forEach(val => surfFaces.push(val));
+    } else {
+      voxelFaces.forEach(vf => {
+        surfFaces.push({
+          nodes: vf.nodes, elemIdx: vf.vi, faceKey: vf.faceKey,
+          ix: vf.ix, iy: vf.iy, iz: vf.iz, dir: vf.dir, normal: vf.normal, area: vf.area,
+          cx: elements[vf.vi].cx, cy: elements[vf.vi].cy, cz: elements[vf.vi].cz
+        });
+      });
+    }
+
+    const maxEdge = Math.max(dx, dy, dz), minEdge = Math.max(1e-9, Math.min(dx, dy, dz));
+    const maxAspectRatio = maxEdge / minEdge;
+
+    return {
+      nodes, hexes, elements, voxelFaces, surfFaces,
+      nx, ny, nz, L, H, W, dx, dy, dz, elemType: elemType || 'hex8',
+      maxAspectRatio
+    };
+  }
+
+  /* Full Interactive 3D FEA Workbench Solver (HEX8 & TET4 + Custom Face BCs, Pressures, Torques & Gravity) */
+  function solveCustomSolid3D(opts) {
+    const t0 = performance.now();
+    const mat = opts.mat || Base.MATERIALS.al6061;
+    const mesh = opts.mesh || buildCustomMesh3D(opts);
+    const { nodes, elements, voxelFaces, surfFaces, elemType } = mesh;
+    const nNodes = nodes.length;
+    const ndof = 3 * nNodes;
+
+    // Reset nodal loads & constraints cleanly before applying user BCs
+    for (let i = 0; i < nNodes; i++) {
+      nodes[i].fixX = false; nodes[i].fixY = false; nodes[i].fixZ = false;
+      nodes[i].fx = 0; nodes[i].fy = 0; nodes[i].fz = 0;
+    }
+
+    const faceMap = {};
+    voxelFaces.forEach(vf => { faceMap[vf.faceKey] = vf; });
+
+    // Apply user Face BCs & Loads: opts.faceBCs = { [faceKey]: { fix, rollerX, rollerY, rollerZ, force, pressure, torque } }
+    const faceBCs = opts.faceBCs || {};
+    const torqueNodes = new Set();
+    let totalTorqueNm = 0;
+    let torqueFaceCount = 0;
+
+    Object.keys(faceBCs).forEach(fk => {
+      const vf = faceMap[fk];
+      const bc = faceBCs[fk];
+      if (!vf || !bc) return;
+      if (bc.fix) vf.nodes.forEach(ni => { nodes[ni].fixX = nodes[ni].fixY = nodes[ni].fixZ = true; });
+      if (bc.rollerX) vf.nodes.forEach(ni => { nodes[ni].fixX = true; });
+      if (bc.rollerY) vf.nodes.forEach(ni => { nodes[ni].fixY = true; });
+      if (bc.rollerZ) vf.nodes.forEach(ni => { nodes[ni].fixZ = true; });
+      if (bc.force) {
+        const fx = (bc.force.fx || 0) * 1000 / 4;
+        const fy = (bc.force.fy || 0) * 1000 / 4;
+        const fz = (bc.force.fz || 0) * 1000 / 4;
+        vf.nodes.forEach(ni => { nodes[ni].fx += fx; nodes[ni].fy += fy; nodes[ni].fz += fz; });
+      }
+      if (bc.pressure && Math.abs(bc.pressure) > 1e-6) {
+        // Positive pressure pushes inward (-normal)
+        const fMag = (bc.pressure * 1e6 * vf.area) / 4;
+        vf.nodes.forEach(ni => {
+          nodes[ni].fx -= vf.normal[0] * fMag;
+          nodes[ni].fy -= vf.normal[1] * fMag;
+          nodes[ni].fz -= vf.normal[2] * fMag;
+        });
+      }
+      if (bc.torque && Math.abs(bc.torque) > 1e-6) {
+        vf.nodes.forEach(ni => torqueNodes.add(ni));
+        totalTorqueNm += bc.torque * 1000;
+        torqueFaceCount++;
+      }
+    });
+
+    if (torqueNodes.size > 0 && Math.abs(totalTorqueNm) > 1e-6) {
+      const tArr = Array.from(torqueNodes);
+      const meanT = totalTorqueNm / Math.max(1, torqueFaceCount); // user sets total torque per group
+      let cy = 0, cz = 0;
+      tArr.forEach(ni => { cy += nodes[ni].y; cz += nodes[ni].z; });
+      cy /= tArr.length; cz /= tArr.length;
+      let sumR2 = 0;
+      tArr.forEach(ni => {
+        const ry = nodes[ni].y - cy, rz = nodes[ni].z - cz;
+        sumR2 += ry * ry + rz * rz;
+      });
+      if (sumR2 > 1e-12) {
+        const kT = meanT / sumR2;
+        tArr.forEach(ni => {
+          const ry = nodes[ni].y - cy, rz = nodes[ni].z - cz;
+          nodes[ni].fy -= kT * rz;
+          nodes[ni].fz += kT * ry;
+        });
+      }
+    }
+
+    const D = buildD3D(mat.E, mat.nu);
+    const K = zerosMat(ndof);
+    const F = new Array(ndof).fill(0);
+    const elemMeta = [];
+    let totalVol = 0, minDetJ = Infinity, sampleKe = null;
+    const gravityG = opts.gravityG || 0;
+
+    for (let e = 0; e < elements.length; e++) {
+      const el = elements[e];
+      const coords = el.nodes.map(ni => [nodes[ni].x, nodes[ni].y, nodes[ni].z]);
+      let ke, DB0, vol, detJ;
+      if (elemType === 'tet4') {
+        const r = tet4Stiffness(coords, D);
+        ke = r.ke; DB0 = r.DB; vol = r.vol; detJ = r.detJ;
+      } else {
+        const r = hex8Stiffness(coords, D);
+        ke = r.ke; DB0 = r.DB0; vol = r.vol; detJ = vol / 8;
+      }
+      if (e === 0) sampleKe = ke;
+      totalVol += vol;
+      if (detJ < minDetJ) minDetJ = detJ;
+
+      const nCorner = el.nodes.length;
+      const dofs = [];
+      for (let k = 0; k < nCorner; k++) {
+        dofs.push(3 * el.nodes[k], 3 * el.nodes[k] + 1, 3 * el.nodes[k] + 2);
+      }
+      const mDim = 3 * nCorner;
+      for (let r = 0; r < mDim; r++) {
+        const gr = dofs[r], Kr = K[gr], ker = ke[r];
+        for (let c = 0; c < mDim; c++) Kr[dofs[c]] += ker[c];
+      }
+
+      // Consistent gravity body force (-Y)
+      if (Math.abs(gravityG) > 1e-6) {
+        const fGravEach = -(mat.rho * vol * 9.81 * gravityG) / nCorner;
+        for (let k = 0; k < nCorner; k++) nodes[el.nodes[k]].fy += fGravEach;
+      }
+
+      elemMeta.push({ id: e + 1, nodes: el.nodes, DB0, vol, cx: el.cx, cy: el.cy, cz: el.cz });
+    }
+
+    const fixed = {};
+    let sumFx = 0, sumFy = 0, sumFz = 0;
+    for (let i = 0; i < nNodes; i++) {
+      F[3 * i] = nodes[i].fx;
+      F[3 * i + 1] = nodes[i].fy;
+      F[3 * i + 2] = nodes[i].fz;
+      sumFx += nodes[i].fx; sumFy += nodes[i].fy; sumFz += nodes[i].fz;
+      if (nodes[i].fixX) fixed[3 * i] = 0;
+      if (nodes[i].fixY) fixed[3 * i + 1] = 0;
+      if (nodes[i].fixZ) fixed[3 * i + 2] = 0;
+    }
+
+    const sol = Base.solveConstrained(K, F, fixed);
+    if (sol.singular) {
+      return {
+        singular: true, mesh, mat, D, nNodes, nElem: elements.length, ndof,
+        totalVol, massKg: totalVol * mat.rho, minDetJ, solveMs: performance.now() - t0
+      };
+    }
+
+    // Equilibrium reaction check
+    let sumRx = 0, sumRy = 0, sumRz = 0;
+    for (let i = 0; i < nNodes; i++) {
+      sumRx += sol.R[3 * i];
+      sumRy += sol.R[3 * i + 1];
+      sumRz += sol.R[3 * i + 2];
+    }
+
+    const SyMPa = mat.Sy / 1e6;
+    const nVM = new Float64Array(nNodes);
+    const nSxx = new Float64Array(nNodes);
+    const nSyy = new Float64Array(nNodes);
+    const nSzz = new Float64Array(nNodes);
+    const nTau = new Float64Array(nNodes);
+    const nSig1 = new Float64Array(nNodes);
+    const nVol = new Float64Array(nNodes);
+    const elemStress = [];
+    let maxVM = 0, maxSxx = 0, maxSyy = 0, maxSzz = 0, maxTau = 0, maxSig1 = -1e9, minSig1 = 1e9;
+    let maxElemIdx = 0;
+
+    for (let e = 0; e < elemMeta.length; e++) {
+      const em = elemMeta[e];
+      const nC = em.nodes.length;
+      const ue = new Float64Array(3 * nC);
+      for (let k = 0; k < nC; k++) {
+        ue[3 * k] = sol.u[3 * em.nodes[k]];
+        ue[3 * k + 1] = sol.u[3 * em.nodes[k] + 1];
+        ue[3 * k + 2] = sol.u[3 * em.nodes[k] + 2];
+      }
+      const sig = new Float64Array(6);
+      for (let r = 0; r < 6; r++) {
+        let sum = 0;
+        for (let c = 0; c < 3 * nC; c++) sum += em.DB0[r][c] * ue[c];
+        sig[r] = sum / 1e6; // MPa
+      }
+      const [sx, sy, sz, txy, tyz, tzx] = sig;
+      const vm = Math.sqrt(Math.max(0, 0.5 * ((sx - sy) ** 2 + (sy - sz) ** 2 + (sz - sx) ** 2) + 3 * (txy * txy + tyz * tyz + tzx * tzx)));
+      const tauMag = Math.hypot(txy, tyz, tzx);
+      const pr = principalStresses3D(sx, sy, sz, txy, tyz, tzx);
+      const fos = vm > 1e-3 ? Math.min(99, SyMPa / vm) : 99;
+
+      if (vm > maxVM) { maxVM = vm; maxElemIdx = e; }
+      if (Math.abs(sx) > maxSxx) maxSxx = Math.abs(sx);
+      if (Math.abs(sy) > maxSyy) maxSyy = Math.abs(sy);
+      if (Math.abs(sz) > maxSzz) maxSzz = Math.abs(sz);
+      if (tauMag > maxTau) maxTau = tauMag;
+      if (pr.s1 > maxSig1) maxSig1 = pr.s1;
+      if (pr.s1 < minSig1) minSig1 = pr.s1;
+
+      elemStress.push({
+        id: em.id, sx, sy, sz, txy, tyz, tzx, vm, tauMag,
+        sig1: pr.s1, sig3: pr.s3, fos, cx: em.cx, cy: em.cy, cz: em.cz
+      });
+      em.nodes.forEach(ni => {
+        nVM[ni] += vm * em.vol;
+        nSxx[ni] += sx * em.vol;
+        nSyy[ni] += sy * em.vol;
+        nSzz[ni] += sz * em.vol;
+        nTau[ni] += tauMag * em.vol;
+        nSig1[ni] += pr.s1 * em.vol;
+        nVol[ni] += em.vol;
+      });
+    }
+
+    const nodalDispMm = new Array(nNodes);
+    const nodalUyMm = new Array(nNodes);
+    const nodalFoS = new Array(nNodes);
+    let maxDispMm = 0, maxAbsUyMm = 0, maxDispNode = 0;
+
+    for (let i = 0; i < nNodes; i++) {
+      if (nVol[i] > 0) {
+        nVM[i] /= nVol[i]; nSxx[i] /= nVol[i]; nSyy[i] /= nVol[i];
+        nSzz[i] /= nVol[i]; nTau[i] /= nVol[i]; nSig1[i] /= nVol[i];
+      }
+      const d = Math.hypot(sol.u[3 * i], sol.u[3 * i + 1], sol.u[3 * i + 2]) * 1000;
+      const uy = sol.u[3 * i + 1] * 1000;
+      nodalDispMm[i] = d;
+      nodalUyMm[i] = uy;
+      nodalFoS[i] = nVM[i] > 1e-3 ? Math.min(12, SyMPa / nVM[i]) : 12;
+      if (d > maxDispMm) { maxDispMm = d; maxDispNode = i; }
+      if (Math.abs(uy) > maxAbsUyMm) maxAbsUyMm = Math.abs(uy);
+    }
+
+    const minFoS = maxVM > 1e-3 ? Math.min(99, SyMPa / maxVM) : 99;
+    const massKg = totalVol * mat.rho;
+
+    return {
+      singular: false,
+      solveMs: performance.now() - t0,
+      mat, D, mesh, nodes, elements, voxelFaces, surfFaces, elemType,
+      nNodes, nElem: elements.length, ndof,
+      K, F, fixed, u: sol.u, R: sol.R, sampleKe,
+      elemStress,
+      nodalVM: Array.from(nVM), nodalSxx: Array.from(nSxx), nodalSyy: Array.from(nSyy),
+      nodalSzz: Array.from(nSzz), nodalTau: Array.from(nTau), nodalSig1: Array.from(nSig1),
+      nodalDispMm, nodalUyMm, nodalFoS,
+      maxVM, maxSxx, maxSyy, maxSzz, maxTau, maxSig1, minSig1,
+      maxDispMm, maxAbsUyMm, minFoS, massKg, totalVol, minDetJ,
+      maxElemIdx, maxDispNode,
+      sumApplied: [sumFx, sumFy, sumFz],
+      sumReactions: [sumRx, sumRy, sumRz]
+    };
+  }
+
+  return { solveSolid3D, solveFrame2D, buildD3D, buildCustomMesh3D, solveCustomSolid3D };
 })();
