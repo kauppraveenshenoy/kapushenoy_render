@@ -420,7 +420,7 @@
   // 7. Clean Staggered Scroll Reveals (.card, .drawer, .sec-drawer)
   function initScrollReveals() {
     if (reduceMotion || !('IntersectionObserver' in window)) return;
-    const targets = document.querySelectorAll('.grid > .card, .accordion-stack > .drawer, .lower-drawers > .sec-drawer');
+    const targets = document.querySelectorAll('.grid > .card, .bento-grid > .card, .steps-grid > .step-card, .accordion-stack > .drawer, .lower-drawers > .sec-drawer');
     if (!targets.length) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -644,6 +644,85 @@
     nav.appendChild(btn);
   }
 
+  // 13. B7 Animated Mobile Full-Height Drawer + B11 Word-by-Word Scroll Tagline Reveal
+  function initElayaMobileAndTagline() {
+    // B7: Mobile menu toggle for floating header
+    const header = document.querySelector('header.site-header.floating');
+    const nav = header && header.querySelector('nav.site-nav');
+    if (header && nav && !document.getElementById('ksMobToggle')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'ksMobToggle';
+      btn.className = 'ks-mob-toggle';
+      btn.setAttribute('aria-label', 'Toggle navigation menu');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = '<span></span><span></span>';
+      nav.appendChild(btn);
+
+      const panel = document.createElement('div');
+      panel.className = 'ks-mob-panel';
+      panel.setAttribute('aria-hidden', 'true');
+      const links = Array.from(nav.querySelectorAll(':scope > a'));
+      links.forEach((a, i) => {
+        const clone = a.cloneNode(true);
+        // B7 Link entrance: 60ms stagger capped at 400ms total
+        clone.style.transitionDelay = `${Math.min(i * 60, 400)}ms`;
+        clone.addEventListener('click', () => setOpen(false));
+        panel.appendChild(clone);
+      });
+      document.body.appendChild(panel);
+
+      const setOpen = (open) => {
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        panel.classList.toggle('open', open);
+      };
+      btn.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    }
+
+    // B11: Mandatory Word-by-Word Scroll-Driven Tagline Reveal (rAF throttled, reduced-motion safe)
+    const taglines = document.querySelectorAll('[data-tagline-reveal]');
+    if (!taglines.length) return;
+
+    taglines.forEach((el) => {
+      const raw = (el.textContent || '').trim();
+      if (!raw) return;
+      const words = raw.split(/\s+/);
+      el.innerHTML = words.map(w => `<span class="tr-word">${w}</span>`).join(' ');
+      const spans = Array.from(el.querySelectorAll('.tr-word'));
+
+      if (reduceMotion) {
+        spans.forEach(s => s.classList.add('lit'));
+        return;
+      }
+
+      let ticking = false;
+      const updateWords = () => {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        // Start lighting as top crosses 85% viewport height, complete by 32% viewport height
+        const progress = Math.max(0, Math.min(1, (vh * 0.86 - rect.top) / (vh * 0.54 + rect.height * 0.4)));
+        const activeCount = Math.floor(progress * (spans.length + 0.5));
+        for (let i = 0; i < spans.length; i++) {
+          spans[i].classList.toggle('lit', i < activeCount);
+        }
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateWords);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      updateWords();
+    });
+  }
+
   function bootAll() {
     animateStatCounters();
     initScrollReveals();
@@ -652,6 +731,7 @@
     initMagneticButtons();
     initLenisSmoothScroll();
     initNightModeToggle();
+    initElayaMobileAndTagline();
   }
 
   if (document.readyState === 'loading') {

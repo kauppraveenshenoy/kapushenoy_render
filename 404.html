@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found — kapushenoy.com</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/theme.css">
+  <style>
+    .nf-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 96px 24px;
+      text-align: center;
+    }
+    .nf-code {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--subtle);
+      margin-bottom: 16px;
+    }
+    .nf-title {
+      font-size: 48px;
+      line-height: 48px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      margin-bottom: 16px;
+    }
+    .nf-desc {
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--muted);
+      text-wrap: pretty;
+      margin-bottom: 32px;
+    }
+    .nf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-nav-inner">
+      <a href="./" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./learn/">Labs</a>
+        <a href="./fem/">FEM Studio</a>
+        <a href="./arduino/">Arduino</a>
+        <a href="./research/">Research</a>
+        <a href="./tools/">Tools</a>
+      </nav>
+    </div>
+  </header>
+  <main class="nf-wrap">
+    <div class="nf-code">404 &middot; Route not found</div>
+    <h1 class="nf-title">This page drifted off course</h1>
+    <p class="nf-desc">The address you requested does not match an active lab, workbench, or research page on kapushenoy.com.</p>
+    <div class="nf-actions">
+      <a href="./" class="btn-primary">Return to home</a>
+      <a href="./fem/" class="btn-secondary">Open 3D FEM Studio</a>
+      <a href="./arduino/" class="btn-secondary">Open Arduino Simulator</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
+      <div class="site-footer-links"><a href="./">Home</a><a href="./learn/">96 Labs</a><a href="./fem/">FEM Studio</a><a href="./arduino/">Arduino</a></div>
+    </div>
+  </footer>
+  <script src="./assets/theme.js"></script>
+</body>
+</html>

@@ -3,427 +3,581 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dr. Praveen Shenoy K — kapushenoy.com</title>
-  <meta name="description" content="Official personal hub of Dr. Praveen Shenoy K — Associate Professor & Head of Aeronautical Engineering (SIT Mangaluru), Ph.D. (NITK Surathkal), Vibration Control & Smart Materials (MRE) Researcher, Educator, and Innovator.">
+  <title>Dr. Praveen Shenoy K — Aeronautics, Vibrations &amp; Living Engineering</title>
+  <meta name="description" content="Free browser based 2D and 3D finite element software, 96 visual engineering labs, and a 16 circuit Arduino simulator built by Dr. Praveen Shenoy K, Associate Professor and Head of Aeronautical Engineering at SIT Mangaluru.">
+  <meta property="og:title" content="Dr. Praveen Shenoy K — Aeronautics, Vibrations & Living Engineering">
+  <meta property="og:description" content="Interactive 2D/3D FEM Workbench, 96 visual engineering labs, 16 circuit Arduino academy, and smart vibration control research.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapushenoy.com/">
+  <meta property="og:image" content="https://kapushenoy.com/assets/hero-aerospace-art.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/theme.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need to install software or create an account to use the labs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every engineering lab, the 2D and 3D finite element workbench, and the 16 circuit Arduino simulator run directly in your browser with zero installation and no login."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the FEM workbench compute real finite element equations?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both the 2D and 3D workbenches assemble genuine element stiffness matrices for plane stress triangles, HEX8 bricks, and TET4 tetrahedra, solve nodal displacements, and plot von Mises stress fields."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What motor drivers and sensors can I simulate in the Arduino studio?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The studio includes 18 visual hardware sheets and 16 live circuits covering L298N dual H bridge drivers, A4988 and ULN2003 steppers, 5V opto relays, 30A brushless drone ESCs, IRFZ44N MOSFETs, MPU6050 IMUs, HC SR04 sonar, DHT22, MQ 2 smoke sensors, and I2C OLED screens."
+        }
+      }
+    ]
+  }
+  </script>
   <style>
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-300); }
 
-    /* Hallmark / Studio Editorial Hero Frame with Live Three.js GPU Backdrop */
-    .hero { padding: 28px 0 32px; }
-    .hero-studio {
+    /* ========== B5 HERO SECTION — FULL BLEED ART DIRECTED CANVAS ========== */
+    .hero { padding: var(--sp-300) 0 var(--sp-500); }
+    .hero-canvas-card {
       position: relative;
       border-radius: 24px;
-      border: 1px solid rgba(15, 23, 42, 0.095);
-      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(239,246,255,0.92) 56%, rgba(240,253,250,0.92) 100%);
-      box-shadow: 0 24px 64px -26px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+      border: 1px solid var(--border);
+      background-color: #090C11;
       overflow: hidden;
-      padding: clamp(28px, 4.5vw, 52px) clamp(24px, 4vw, 48px);
+      min-height: 540px;
+      display: flex;
+      align-items: center;
     }
-    #heroThreeCanvas {
+    html[data-theme="dark"] .hero-canvas-card { border-color: #272727; }
+
+    .hero-artwork {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: 74% center;
       display: block;
-      pointer-events: none;
-      opacity: 0.72;
       z-index: 0;
     }
-    .hero-grid {
+    /* Solid subtle veil strictly on left edge on narrow mobile so white text always maintains >= 7:1 contrast */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(9, 12, 17, 0.24);
+      pointer-events: none;
+    }
+
+    .hero-content {
       position: relative;
       z-index: 2;
-      display: grid;
-      grid-template-columns: 1.38fr 0.82fr;
-      gap: clamp(24px, 4vw, 48px);
-      align-items: center;
-    }
-
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.1em; color: var(--cobalt);
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(29, 78, 216, 0.15);
-      padding: 5px 11px; border-radius: 999px;
-      margin-bottom: 18px;
-      backdrop-filter: blur(8px);
-    }
-    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
-
-    h1 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(2.45rem, 4.9vw, 3.85rem);
-      font-weight: 600; line-height: 1.03; letter-spacing: -0.032em;
-      color: var(--ink);
-      margin-bottom: 16px;
-    }
-    h1 em {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--cobalt);
-    }
-
-    .author-byline {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-      font-size: 0.96rem; color: var(--ink); font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .author-byline span { font-weight: 500; color: var(--muted); font-size: 0.89rem; }
-    .hero-tagline { font-size: 0.97rem; color: var(--muted); max-width: 530px; line-height: 1.65; margin-bottom: 26px; }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--ink);
-      color: #FFFFFF; padding: 12px 22px; border-radius: 999px;
-      font-size: 0.88rem; font-weight: 600; letter-spacing: -0.005em;
-      box-shadow: 0 10px 24px -8px rgba(11, 18, 33, 0.38);
-    }
-    .btn-primary:hover { background: var(--cobalt); box-shadow: 0 14px 28px -8px rgba(29, 78, 216, 0.42); }
-
-    .btn-secondary {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(255, 255, 255, 0.88); color: var(--ink);
-      border: 1px solid rgba(15, 23, 42, 0.14); padding: 11px 18px; border-radius: 999px;
-      font-size: 0.87rem; font-weight: 600;
-      backdrop-filter: blur(8px);
-    }
-    .btn-secondary:hover { border-color: var(--cobalt); color: var(--cobalt); background: #FFFFFF; }
-
-    /* Closewise / Hallmark Floating Editorial Dossier Card */
-    .dossier-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 20px 48px -18px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255,255,255,0.9);
       width: 100%;
-    }
-    .dossier-top {
-      display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border);
-    }
-    .portrait-frame {
-      width: 76px; height: 88px; border-radius: 12px; overflow: hidden;
-      background: #E2E8F0; border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    .portrait-frame img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-    .dossier-id { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 600; }
-    .dossier-name { font-family: 'Newsreader', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); line-height: 1.15; margin-top: 2px; }
-    .dossier-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; line-height: 1.38; }
-
-    .dossier-ledger { list-style: none; margin-top: 10px; }
-    .dossier-ledger li {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-      padding: 8px 2px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      font-size: 0.8rem;
-    }
-    .dossier-ledger li:last-child { border-bottom: none; padding-bottom: 2px; }
-    .dossier-ledger .dl-k { color: var(--muted); font-weight: 500; }
-    .dossier-ledger .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
-    .dossier-ledger .dl-tag {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600;
-      color: var(--cobalt); background: var(--cobalt-soft); padding: 2px 8px; border-radius: 999px;
+      padding: var(--sp-600) var(--sp-600);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--sp-300);
     }
 
-    /* Sections & Hallmark Asymmetric Bento Grid */
-    .section { padding: 42px 0; }
-    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
-    .sec-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--subtle); margin-bottom: 4px; }
-    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.7rem, 2.9vw, 2.15rem); font-weight: 600; letter-spacing: -0.025em; }
-    .sec-head p { color: var(--muted); font-size: 0.91rem; margin-top: 3px; }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 999px;
+      background: rgba(24, 24, 24, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E4E4E7;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    .card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2DD4BF;
+      flex-shrink: 0;
+    }
+
+    /* B5: The ONLY permitted gradient — left to right on Hero Heading text (#FFFFFF -> #9B9B9B) */
+    .hero-title {
+      max-width: 680px;
+      background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 560px;
+      color: #D4D4D8;
+    }
+
+    /* A4: One clear primary CTA above the fold + one calm secondary link */
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-200);
+      padding-top: var(--sp-75);
+    }
+    .cta-primary-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-300);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #0A0A0A;
+      border: 1px solid #FFFFFF;
+      transition: transform var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .cta-primary-hero:hover { background: #E4E4E7; transform: translateY(-1px); }
+    .cta-primary-hero:active { transform: scale(0.98); }
+
+    .cta-ghost-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      background: rgba(24, 24, 24, 0.72);
+      color: #F5F5F5;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .cta-ghost-hero:hover { background: rgba(39, 39, 39, 0.88); border-color: rgba(255, 255, 255, 0.34); }
+    .cta-ghost-hero:active { transform: scale(0.98); }
+
+    /* Calm Author & Concrete Proof Bar anchored inside hero left bottom */
+    .hero-proof-bar {
+      margin-top: var(--sp-200);
+      display: inline-flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      padding: var(--sp-200);
+      border-radius: 16px;
+      background: rgba(24, 24, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .hero-proof-top {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-100);
+      padding-bottom: var(--sp-100);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    /* B3 Nested Radius: outer 16px - 8px visual inset = 8px inner radius */
+    .hero-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      background: #181818;
+    }
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .hero-author-meta { display: flex; flex-direction: column; gap: var(--sp-25); }
+    .hero-author-name { color: #FFFFFF; }
+    .hero-author-role { color: #A1A1AA; }
+    .hero-proof-nums {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-300);
+    }
+    .hpn-item { display: flex; flex-direction: column; }
+    .hpn-item strong { color: #FFFFFF; font-family: var(--font-mono); }
+    .hpn-item span { color: #A1A1AA; }
+
+    /* ========== FLAT METRICS & INTERACTIVE HAIRLINE MODAL FIELD ========== */
+    .section { padding: var(--sp-700) 0; }
+    .section-tight { padding: var(--sp-400) 0; }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      margin-bottom: var(--sp-400);
+    }
+    .sec-kicker { color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--sp-75); }
+    .sec-sub { color: var(--muted); max-width: 640px; margin-top: var(--sp-75); }
+
+    /* B5 Text Gradient Option for Light/Dark Section Display Headings */
+    .display-grad {
+      background: linear-gradient(90deg, #000000 0%, #666666 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html[data-theme="dark"] .display-grad {
+      background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Hairline Isometric Field Strip — Flat B4 Surfaces & Full Borders */
+    .hairline-strip {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px 24px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: var(--shadow-hairline);
-      transition: transform 0.26s var(--ease-fluid), box-shadow 0.26s var(--ease-fluid), border-color 0.22s ease;
-    }
-    .card:hover { transform: translateY(-4px); border-color: rgba(29, 78, 216, 0.28); box-shadow: var(--shadow-lift); }
-    .card.bento-wide { grid-column: span 2; background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%); }
-    .card.bento-feature { background: linear-gradient(135deg, #FFFFFF 0%, #F3FBF9 100%); }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-idx { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600; color: var(--subtle); letter-spacing: 0.04em; }
-    .card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .card-chip {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(15, 23, 42, 0.045); color: var(--muted); border: 1px solid rgba(15, 23, 42, 0.06);
-    }
-    .subdomain-url { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.7rem; color: var(--card-accent, var(--cobalt)); background: var(--card-soft, var(--cobalt-soft)); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
-    .card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.36rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 7px; color: var(--ink); }
-    .card.bento-wide h3 { font-size: 1.58rem; }
-    .card p { font-size: 0.87rem; color: var(--muted); line-height: 1.58; margin-bottom: 14px; }
-    .card-link { font-size: 0.82rem; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 5px; transition: gap 0.18s var(--ease-fluid), color 0.18s ease; }
-    .card:hover .card-link { gap: 10px; color: var(--card-accent, var(--cobalt)); }
-
-    @media (max-width: 920px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .bento-grid { grid-template-columns: repeat(2, 1fr); }
-      .card.bento-wide { grid-column: span 2; }
-    }
-    @media (max-width: 620px) {
-      .bento-grid { grid-template-columns: 1fr; }
-      .card.bento-wide { grid-column: span 1; }
-    }
-
-    /* Hairline + Hallmark Cursor-Reactive Isometric Field Strip */
-    .hairline-strip {
-      margin-top: 26px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow-hairline);
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1.38fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       align-items: stretch;
     }
     .hl-stage {
-      position: relative;
-      background: linear-gradient(180deg, #FCFDFE 0%, #F4F7FC 100%);
+      background: var(--surface-elevated);
       border-right: 1px solid var(--border);
-      padding: 14px 18px 12px;
+      padding: var(--sp-200) var(--sp-300);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: var(--sp-75);
     }
     .hl-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.69rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
-    #hairlineCanvas {
-      width: 100%;
-      height: 252px;
-      display: block;
-      cursor: crosshair;
-    }
+    #hairlineCanvas { width: 100%; height: 248px; display: block; cursor: crosshair; }
     .hl-aside {
-      padding: 22px 24px;
+      padding: var(--sp-400);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: var(--sp-300);
     }
-    .hl-aside h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.42rem;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      margin-top: 4px;
-    }
-    .hl-aside p {
-      font-size: 0.86rem;
-      color: var(--muted);
-      line-height: 1.58;
-      margin-top: 6px;
-    }
-    .hl-modes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .hl-modes { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
     .hl-pill {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
       font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface);
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.18s var(--ease-fluid);
+      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
-    .hl-pill:hover { border-color: var(--cobalt); color: var(--cobalt); }
-    .hl-pill.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-    @media (max-width: 860px) {
-      .hairline-strip { grid-template-columns: 1fr; }
-      .hl-stage { border-right: none; border-bottom: 1px solid var(--border); }
+    .hl-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .hl-pill:active { transform: scale(0.98); }
+    .hl-pill.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+    /* ========== B11 MANDATORY WORD BY WORD TAGLINE REVEAL SECTION ========== */
+    .tagline-section {
+      padding: var(--sp-900) 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .card-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--card-soft); color: var(--card-accent); display: inline-flex; align-items: center; justify-content: center; }
-    .subdomain-url { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; color: var(--card-accent); background: var(--card-soft); padding: 3px 9px; border-radius: 6px; font-weight: 600; }
-    .card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.28rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
-    .card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
-    .card-link { font-size: 0.84rem; font-weight: 700; color: var(--card-accent); display: inline-flex; align-items: center; gap: 5px; transition: gap 0.15s ease; }
-    .card:hover .card-link { gap: 9px; }
+    .tagline-inner { max-width: 680px; margin: 0 auto; }
+    .tagline-kicker { color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--sp-200); }
+    .tagline-text { color: var(--ink); }
+    .tr-word {
+      display: inline;
+      opacity: 0.26;
+      transition: opacity var(--dur-layout) var(--ease-fluid);
+    }
+    .tr-word.lit { opacity: 1; }
 
-    .card.theme-learn    { --card-accent: var(--cobalt);  --card-soft: var(--cobalt-soft); }
-    .card.theme-research { --card-accent: var(--teal);    --card-soft: var(--teal-soft); }
-    .card.theme-play     { --card-accent: var(--coral);   --card-soft: var(--coral-soft); }
-    .card.theme-tools    { --card-accent: var(--amber);   --card-soft: var(--amber-soft); }
-    .card.theme-mentor   { --card-accent: var(--violet);  --card-soft: var(--violet-soft); }
-    .card.theme-beyond   { --card-accent: var(--emerald); --card-soft: var(--emerald-soft); }
+    /* ========== A2 HOW IT WORKS (3 STEPS) ========== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-200);
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      transition: border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-layout) var(--ease-fluid);
+    }
+    .step-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    /* B3 Nested Radius: outer 16px, inner icon box 8px */
+    .step-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-num { color: var(--subtle); }
+    .step-card p { color: var(--muted); }
 
-    /* CV Drawer Interior Grids */
-    .accordion-stack { display: flex; flex-direction: column; gap: 10px; }
-    .about-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; padding-top: 4px; }
-    .about-split p { font-size: 0.91rem; color: var(--muted); margin-bottom: 11px; }
+    /* ========== 8 INTERACTIVE SPACES FLAT BENTO GRID ========== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-200);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      box-shadow: var(--shadow-hairline);
+      transition: transform var(--dur-layout) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid);
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+    .card:active { transform: scale(0.99); }
+    .card.bento-wide { grid-column: span 2; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-100); margin-bottom: var(--sp-100); }
+    .card-idx { color: var(--subtle); text-transform: uppercase; letter-spacing: 0.06em; }
+    .subdomain-url {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .card-chips { display: flex; flex-wrap: wrap; gap: var(--sp-75); margin-top: var(--sp-200); }
+    .card-chip {
+      padding: var(--sp-50) var(--sp-75);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .card h3 { color: var(--ink); margin-bottom: var(--sp-75); }
+    .card p { color: var(--muted); }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      color: var(--ink);
+      transition: gap var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .card:hover .card-link { gap: var(--sp-100); color: var(--cobalt); }
+
+    /* ========== CREDENTIALS DRAWERS & FAQ (FLAT B4 FULL BORDERS) ========== */
+    .accordion-stack { display: flex; flex-direction: column; gap: var(--sp-100); }
+    .about-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--sp-400); padding-top: var(--sp-50); }
+    .about-split p { color: var(--muted); margin-bottom: var(--sp-100); }
     .about-split p strong { color: var(--ink); }
 
-    .facts-list { list-style: none; background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; padding: 4px 16px; }
-    .facts-list li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.83rem; gap: 12px; }
+    .facts-list { list-style: none; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 12px; padding: var(--sp-50) var(--sp-200); }
+    .facts-list li { padding: var(--sp-100) 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: var(--sp-200); }
     .facts-list li:last-child { border-bottom: none; }
     .facts-list span { color: var(--muted); flex-shrink: 0; }
-    .facts-list strong { color: var(--ink); font-weight: 700; text-align: right; }
+    .facts-list strong { color: var(--ink); font-weight: 600; text-align: right; }
 
-    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; padding-top: 4px; }
-    .d-card { background: #FFFFFF; border: 1px solid var(--border); border-left: 3px solid var(--cobalt); border-radius: 10px; padding: 15px 17px; }
-    .d-card.teal { border-left-color: var(--teal); }
-    .d-card.amber { border-left-color: var(--amber); }
-    .d-card.violet { border-left-color: var(--violet); }
-    .d-date { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.71rem; font-weight: 600; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; }
-    .d-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; font-weight: 700; margin-bottom: 3px; line-height: 1.28; }
-    .d-org { font-size: 0.81rem; font-weight: 700; color: var(--cobalt); margin-bottom: 6px; }
-    .d-card p, .d-card li { font-size: 0.84rem; color: var(--muted); line-height: 1.52; }
-    .d-card ul { padding-left: 16px; margin-top: 5px; }
-    .d-card li { margin-bottom: 3px; }
-
-    .skill-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .skill-pill { font-size: 0.76rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--cobalt-soft); color: var(--cobalt); }
-    .skill-pill.teal { background: var(--teal-soft); color: var(--teal); }
-    .skill-pill.violet { background: var(--violet-soft); color: var(--violet); }
-
-    @media (max-width: 860px) {
-      .hero { padding: 38px 0 30px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 26px; }
-      .portrait-wrap { order: -1; }
-      .portrait-card { max-width: 220px; }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); }
-      .stat-item { border-bottom: 1px solid var(--border); }
-      .about-split { grid-template-columns: 1fr; }
+    /* B4: Uniform full perimeter border, NEVER single sided border-left */
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-200); padding-top: var(--sp-50); }
+    .d-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
     }
-    @media (max-width: 520px) {
-      .stats-bar { grid-template-columns: 1fr; }
-      .stat-item { border-right: none; }
+    .d-date { color: var(--teal); text-transform: uppercase; margin-bottom: var(--sp-50); }
+    .d-card h4 { color: var(--ink); margin-bottom: var(--sp-50); }
+    .d-org { color: var(--cobalt); margin-bottom: var(--sp-75); }
+    .d-card p, .d-card li { color: var(--muted); }
+    .d-card ul { padding-left: var(--sp-200); margin-top: var(--sp-75); display: flex; flex-direction: column; gap: var(--sp-50); }
+
+    .skill-pills { display: flex; flex-wrap: wrap; gap: var(--sp-75); margin-top: var(--sp-100); }
+    .skill-pill {
+      padding: var(--sp-50) var(--sp-75);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink);
     }
 
-    /* KokonutUI-style Minimalist Conference QR Pass Modal */
+    /* ========== FINAL CTA BANNER (IDENTICAL PRIMARY ACTION + RISK REVERSAL) ========== */
+    .final-cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: var(--sp-700) var(--sp-500);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-200);
+    }
+    .final-cta-box h2 { max-width: 680px; }
+    .final-cta-box p { max-width: 560px; color: var(--muted); }
+    .final-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-100); margin-top: var(--sp-75); }
+
+    /* Standard Primary / Secondary Buttons following B2/B9 */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-300);
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      transition: transform var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid);
+    }
+    .btn-primary:hover { transform: translateY(-1px); background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--surface-elevated); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* ========== QR DIGITAL PASS MODAL (FLAT B4) ========== */
     .qr-modal {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(15, 23, 42, 0.56);
+      background: rgba(0, 0, 0, 0.64);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: var(--sp-300);
     }
-    .qr-modal.open { display: flex; animation: qrFade 0.22s ease; }
-    @keyframes qrFade { from { opacity: 0; } to { opacity: 1; } }
+    .qr-modal.open { display: flex; }
     .qr-pass {
       width: 100%;
       max-width: 368px;
-      background: #FFFFFF;
-      border: 1px solid #DBEAFE;
-      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 28px 65px rgba(15, 23, 42, 0.28);
-      animation: qrPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes qrPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .qr-head {
-      background: linear-gradient(135deg, #0B1528 0%, #15284A 65%, #0D3B46 100%);
-      color: #F8FAFC;
-      padding: 20px 22px 18px;
+      background: #181818;
+      color: #F5F5F5;
+      padding: var(--sp-300);
       position: relative;
+      border-bottom: 1px solid #272727;
     }
     .qr-close {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      font-size: 1rem;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #313131;
+      background: #272727;
+      color: #F5F5F5;
+      font-size: 18px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .qr-close:hover { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; }
-    .qr-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #38BDF8;
-      margin-bottom: 5px;
-    }
-    .qr-head h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.38rem; line-height: 1.15; margin-bottom: 4px; }
-    .qr-head p { font-size: 0.78rem; color: #CBD5E1; line-height: 1.4; }
-    .qr-body { padding: 20px 22px 22px; text-align: center; }
+    .qr-kicker { color: #2DD4BF; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--sp-50); }
+    .qr-head p { color: #A1A1AA; margin-top: var(--sp-50); }
+    .qr-body { padding: var(--sp-300); text-align: center; }
     .qr-frame {
       display: inline-flex;
-      padding: 12px;
+      padding: var(--sp-100);
       background: #FFFFFF;
-      border: 1.5px solid #E2EBF5;
-      border-radius: 16px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: var(--sp-200);
     }
     .qr-frame svg { width: 176px; height: 176px; display: block; shape-rendering: crispEdges; }
-    .qr-url {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--cobalt);
-      margin-bottom: 14px;
-    }
-    .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qr-url { color: var(--cobalt); margin-bottom: var(--sp-200); }
+    .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-75); }
     .qr-btn {
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 9px 12px;
+      padding: var(--sp-100);
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #F8FAFF;
+      background: var(--surface-elevated);
       color: var(--ink);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background var(--dur-hover) var(--ease-fluid);
     }
-    .qr-btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-    .qr-btn.solid { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-    .qr-btn.solid:hover { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .qr-btn.solid { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+    /* ========== RESPONSIVE (TESTED CLEANLY DOWN TO 390PX) ========== */
+    @media (max-width: 960px) {
+      .steps-grid, .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .card.bento-wide { grid-column: span 2; }
+      .hairline-strip { grid-template-columns: 1fr; }
+      .hl-stage { border-right: none; border-bottom: 1px solid var(--border); }
+      .about-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .hero-canvas-card { min-height: 480px; }
+      .hero-content { padding: var(--sp-400) var(--sp-300); }
+      .hero-scrim { background: rgba(9, 12, 17, 0.62); }
+      .hero-title { font-size: 36px; line-height: 40px; }
+      .tagline-text { font-size: 30px; line-height: 36px; }
+      .steps-grid, .bento-grid { grid-template-columns: 1fr; }
+      .card.bento-wide { grid-column: span 1; }
+      .hero-proof-divider { display: none; }
+      .final-cta-box { padding: var(--sp-500) var(--sp-300); }
+    }
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- B7 Floating Centered Translucent Pill Navigation -->
+  <header class="site-header floating">
     <div class="site-nav-inner">
-      <a href="./" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+      <a href="./" class="site-brand" aria-current="page"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="./learn/">Labs</a>
         <a href="./fem/">FEM Studio</a>
+        <a href="./learn/">Labs</a>
         <a href="./arduino/">Arduino</a>
         <a href="./research/">Research</a>
         <a href="./play/">Play</a>
@@ -431,7 +585,7 @@
         <a href="./mentor/">Mentor</a>
         <a href="./beyond/">Beyond</a>
         <details class="nav-dropdown">
-          <summary>Profiles &#9662;</summary>
+          <summary class="button-sm">Profiles &#9662;</summary>
           <div class="nav-dropdown-panel">
             <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar <span>&#8599;</span></a>
             <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
@@ -445,83 +599,93 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
+    <!-- ==================== 1. FULL BLEED ART DIRECTED HERO (B5) ==================== -->
     <section class="hero">
       <div class="container">
-        <div class="hero-studio" id="heroStudioCard">
-          <canvas id="heroThreeCanvas" aria-hidden="true"></canvas>
-          <div class="hero-grid">
-            <div>
-              <div class="eyebrow ks-hero-anim"><span class="eyebrow-dot" aria-hidden="true"></span>Aeronautics &middot; Vibrations &middot; Smart Materials</div>
-              <h1 class="ks-hero-anim">Aeronautics, <em>Vibrations</em>, &amp; Living Engineering.</h1>
-              <div class="author-byline ks-hero-anim">
-                Dr. Praveen Shenoy K <span>&middot; Associate Professor &amp; Head (Aero), SIT Mangaluru</span>
-              </div>
-              <p class="hero-tagline ks-hero-anim">
-                Ph.D. (NITK Surathkal) researching smart MRE vibration control, experimental modal analysis, and open-source aerospace—while crafting interactive 2D/3D FEA software and visual labs that make engineering unmistakable.
-              </p>
-              <div class="hero-actions ks-hero-anim">
-                <a href="./fem/" class="btn-primary">Launch 3D FEM Studio &rarr;</a>
-                <a href="./arduino/" class="btn-secondary">Arduino Simulator</a>
-                <a href="./learn/" class="btn-secondary">96 Visual Labs</a>
-                <a href="./research/" class="btn-secondary">Papers &amp; Patents</a>
-                <a href="#profile" class="btn-secondary">Full CV &#9662;</a>
-                <button type="button" class="btn-secondary" onclick="openQrPass()" style="cursor:pointer;font-family:inherit;">QR Pass</button>
-              </div>
+        <div class="hero-canvas-card">
+          <img class="hero-artwork" src="assets/hero-aerospace-art.jpg" alt="Swept aerospace wing over a twilight coastal horizon with luminous golden amber and cyan laminar airflow and modal vibration lines">
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="hero-content">
+            <div class="hero-badge caption-3">
+              <span class="hero-badge-dot" aria-hidden="true"></span>
+              Aeronautics &middot; Vibrations &middot; Smart Materials
             </div>
 
-            <!-- Closewise / Hallmark Floating Editorial Dossier Card -->
-            <aside class="dossier-card ks-hero-anim" aria-label="Academic Dossier">
-              <div class="dossier-top">
-                <div class="portrait-frame">
+            <h1 class="heading-1 hero-title">
+              Aeronautics, vibrations,<br>and living engineering
+            </h1>
+
+            <p class="body-3 hero-sub">
+              Free browser based 2D and 3D finite element software, 96 visual engineering labs, and a 16 circuit Arduino studio built by Dr. Praveen Shenoy K at SIT Mangaluru.
+            </p>
+
+            <!-- A4: Single Primary CTA above the fold (zero competing CTAs) -->
+            <div class="hero-cta-row">
+              <a href="./fem/" class="cta-primary-hero button-md">
+                <span>Launch 3D FEM Studio</span>
+                <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><polyline points="144 56 216 128 144 200"/></svg>
+              </a>
+              <a href="#spaces" class="button-sm" style="color: #D4D4D8; padding: var(--sp-75) var(--sp-100);">Browse all 8 spaces &darr;</a>
+            </div>
+
+            <!-- Concrete Proof Signal right inside above-the-fold view -->
+            <aside class="hero-proof-bar" aria-label="Dr. Praveen Shenoy K credentials">
+              <div class="hero-proof-top">
+                <div class="hero-avatar">
                   <img src="praveen-shenoy.jpg" alt="Portrait of Dr. Praveen Shenoy K">
                 </div>
-                <div>
-                  <div class="dossier-id">Ph.D. &middot; CSD NITK Surathkal</div>
-                  <div class="dossier-name">Dr. Praveen Shenoy K</div>
-                  <div class="dossier-sub">HoD Aeronautical Engineering &middot; Convenor, Innovation &amp; Design Thinking</div>
+                <div class="hero-author-meta">
+                  <div class="title-4 hero-author-name">Dr. Praveen Shenoy K</div>
+                  <div class="caption-5 hero-author-role">Ph.D. NITK Surathkal &middot; HoD Aeronautical Engineering, SIT</div>
                 </div>
               </div>
-              <ul class="dossier-ledger">
-                <li><span class="dl-k">Interactive Engineering Labs</span><strong class="stat-num">96</strong></li>
-                <li><span class="dl-k">2D &amp; 3D FEA Models + Elements</span><strong class="stat-num">44+</strong></li>
-                <li><span class="dl-k">Journal &amp; Conference Papers</span><strong class="stat-num">26+</strong></li>
-                <li><span class="dl-k">Indian Patents (Granted &amp; Pub.)</span><strong class="stat-num">3</strong></li>
-                <li><span class="dl-k">R&amp;D &amp; Industry Projects</span><strong class="stat-num">19</strong></li>
-                <li><span class="dl-k">Defense Tripartite R&amp;D</span><span class="dl-tag">Assam Rifles</span></li>
-              </ul>
+              <div class="hero-proof-nums">
+                <div class="hpn-item"><strong class="body-4 stat-num">96</strong><span class="caption-5">Visual labs</span></div>
+                <div class="hpn-item"><strong class="body-4 stat-num">44+</strong><span class="caption-5">FEA models</span></div>
+                <div class="hpn-item"><strong class="body-4 stat-num">16</strong><span class="caption-5">Arduino rigs</span></div>
+                <div class="hpn-item"><strong class="body-4 stat-num">26+</strong><span class="caption-5">Papers</span></div>
+                <div class="hpn-item"><strong class="body-4 stat-num">3</strong><span class="caption-5">Patents</span></div>
+              </div>
             </aside>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Hairline Isometric Cursor-Reactive Field (Editorial Interactive Strip) -->
+    <!-- ==================== 2. TACTILE INTERACTIVE PROOF STRIP ==================== -->
+    <section class="section-tight">
+      <div class="container">
         <div class="hairline-strip" id="hairlineFieldCard">
           <div class="hl-stage">
-            <div class="hl-meta">
-              <span>Fig 0.1 &middot; Hairline Isometric Modal Field</span>
-              <span id="hlCellReadout">cell 4 4 &middot; z = 0.00</span>
+            <div class="hl-meta caption-4">
+              <span>Fig 0.1 &middot; Isometric modal lattice</span>
+              <span id="hlCellReadout">cell 4 4 &middot; z = 0.0 mm</span>
             </div>
-            <canvas id="hairlineCanvas" width="600" height="252" aria-label="Interactive isometric spring-pillar modal field reacting to cursor"></canvas>
-            <div class="hl-meta">
-              <span>Move cursor over the field</span>
+            <canvas id="hairlineCanvas" width="600" height="248" aria-label="Interactive isometric spring pillar modal field reacting to cursor"></canvas>
+            <div class="hl-meta caption-4">
+              <span>Move pointer across the field</span>
               <span>81 coupled spring nodes</span>
             </div>
           </div>
           <div class="hl-aside">
             <div>
-              <div style="font-family:'JetBrains Mono',monospace;font-size:0.69rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);">Fluid Physics &middot; Tactile Engineering</div>
-              <h2>Touch the equations before you memorize them.</h2>
-              <p>Every pillar in this 9&times;9 isometric lattice obeys coupled spring-damper dynamics with stationary ground hit-testing—reacting fluidly to your cursor without flicker, just like our 96 Visual Labs and live 2D/3D FEM Workbench.</p>
+              <div class="caption-3 sec-kicker" style="color: var(--teal);">Tactile physics &middot; Real time</div>
+              <h2 class="heading-5">Touch the equations before you memorize them</h2>
+              <p class="body-6" style="color: var(--muted); margin-top: var(--sp-100);">
+                Every pillar in this 9 by 9 isometric lattice obeys coupled spring and damper dynamics with stationary ground plane hit testing. It reacts directly to your pointer, just like our 96 labs and 3D finite element workbench.
+              </p>
             </div>
-            <div>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-200);">
               <div class="hl-modes" role="group" aria-label="Field wave modes">
-                <button type="button" class="hl-pill active" data-hlmode="gaussian" onclick="setHairlineMode('gaussian')">Gaussian Dome</button>
-                <button type="button" class="hl-pill" data-hlmode="ripple" onclick="setHairlineMode('ripple')">Harmonic Ripple</button>
-                <button type="button" class="hl-pill" data-hlmode="aero" onclick="setHairlineMode('aero')">Aero Lift Wave</button>
+                <button type="button" class="hl-pill active" data-hlmode="gaussian" onclick="setHairlineMode('gaussian')">Gaussian dome</button>
+                <button type="button" class="hl-pill" data-hlmode="ripple" onclick="setHairlineMode('ripple')">Harmonic ripple</button>
+                <button type="button" class="hl-pill" data-hlmode="aero" onclick="setHairlineMode('aero')">Aero lift wave</button>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                <a href="./fem/" class="btn-secondary" style="padding:7px 13px;font-size:0.8rem;border-color:rgba(29,78,216,0.28);color:var(--cobalt);">Open 3D FEM Studio &rarr;</a>
-                <a href="./learn/" class="btn-secondary" style="padding:7px 13px;font-size:0.8rem;">Explore 96 Labs &rarr;</a>
+              <div style="display:flex;gap:var(--sp-100);flex-wrap:wrap;">
+                <a href="./fem/" class="btn-secondary button-sm">Open 3D FEM Studio</a>
+                <a href="#profile" class="btn-secondary button-sm">View full CV</a>
               </div>
             </div>
           </div>
@@ -529,141 +693,207 @@
       </div>
     </section>
 
-    <section id="spaces" class="section">
+    <!-- ==================== 3. MANDATORY WORD BY WORD TAGLINE REVEAL (B11) ==================== -->
+    <section class="tagline-section" aria-label="Core engineering philosophy">
+      <div class="container">
+        <div class="tagline-inner">
+          <div class="caption-3 tagline-kicker">Why interactive engineering matters</div>
+          <p class="heading-2 tagline-text" data-tagline-reveal>Engineering becomes unmistakable when you can bend a wing, sweep a frequency, and wire a circuit with your own hands.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HOW IT WORKS — THREE CLEAR STEPS (A2) ==================== -->
+    <section class="section">
       <div class="container">
         <div class="sec-head">
           <div>
-            <div class="sec-kicker">Index &middot; 01 &ndash; 08</div>
-            <h2>Explore Interactive Spaces</h2>
-            <p>Eight focused engineering spaces across live 2D/3D FEA software, Arduino circuit simulation, visual labs, research, games, tools, and mentorship.</p>
+            <div class="caption-3 sec-kicker">How it works &middot; Three steps</div>
+            <h2 class="heading-3 display-grad">From first principles to working hardware</h2>
+            <p class="body-3 sec-sub">Every module pairs clear visual theory with live interactive simulation so students build genuine intuition fast.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M48 216a24 24 0 0 1 24-24H208V32H72a24 24 0 0 0-24 24Z"/><polyline points="48 216 48 224 192 224"/></svg>
+              </div>
+              <span class="caption-3 step-num">Step 01</span>
+            </div>
+            <div>
+              <h3 class="heading-6">Study visual theory</h3>
+              <p class="body-6" style="margin-top: var(--sp-75);">Read six zero prerequisite FEM chapters, inspect 20 rotating finite elements, or browse 18 Arduino driver and sensor wiring sheets.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
+              </div>
+              <span class="caption-3 step-num">Step 02</span>
+            </div>
+            <div>
+              <h3 class="heading-6">Simulate live physics</h3>
+              <p class="body-6" style="margin-top: var(--sp-75);">Mesh 24 engineering CAD parts, adjust parameters across 96 semester labs, or edit live Arduino C++ code right inside your browser.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="48" y="48" width="160" height="160" rx="8"/><rect x="96" y="96" width="64" height="64"/><line x1="104" y1="48" x2="104" y2="24"/><line x1="152" y1="48" x2="152" y2="24"/><line x1="104" y1="232" x2="104" y2="208"/><line x1="152" y1="232" x2="152" y2="208"/><line x1="48" y1="104" x2="24" y2="104"/><line x1="48" y1="152" x2="24" y2="152"/><line x1="232" y1="104" x2="208" y2="104"/><line x1="232" y1="152" x2="208" y2="152"/></svg>
+              </div>
+              <span class="caption-3 step-num">Step 03</span>
+            </div>
+            <div>
+              <h3 class="heading-6">Connect to real R&amp;D</h3>
+              <p class="body-6" style="margin-top: var(--sp-75);">Bridge coursework directly to 26+ published papers, 3 Indian patents, smart MRE vibration dampers, and defense drone field trials.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. EXPLORE ALL 8 INTERACTIVE SPACES ==================== -->
+    <section id="spaces" class="section" style="padding-top: var(--sp-200);">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="caption-3 sec-kicker">Index &middot; 01 to 08</div>
+            <h2 class="heading-3 display-grad">Explore interactive spaces</h2>
+            <p class="body-3 sec-sub">Eight dedicated engineering studios covering finite element software, Arduino circuits, visual physics labs, research, games, tools, and mentorship.</p>
           </div>
         </div>
 
         <div class="bento-grid">
-          <a class="card bento-wide theme-learn" href="./fem/" style="--card-accent:#1D4ED8;--card-soft:#EFF6FF;">
+          <a class="card bento-wide" href="./fem/">
             <div>
               <div class="card-top">
-                <span class="card-idx">01 &middot; FLAGSHIP SOFTWARE</span>
-                <span class="subdomain-url">/fem &middot; 2D &amp; 3D FEA</span>
+                <span class="caption-3 card-idx">01 &middot; Flagship software</span>
+                <span class="caption-3 subdomain-url">/fem &middot; 2D &amp; 3D FEA</span>
               </div>
-              <h3>ANSYS-Style 2D &amp; 3D Solid FEM Workbench &amp; Academy</h3>
-              <p>Run genuine finite-element analysis right in the browser: draw or sculpt 24 engineering CAD parts, switch between HEX8 Bricks &amp; TET4 Tetrahedra with root-biased mesh grading, paint 3D faces with supports/pressures/torques, inspect 20 rotating finite elements, and master 6 chapters of zero-prerequisite FEM math.</p>
+              <h3 class="heading-5">Browser based 2D and 3D solid FEM workbench</h3>
+              <p class="body-6">Run real finite element analysis without desktop licenses. Sculpt 24 engineering CAD parts, switch between HEX8 bricks and TET4 tetrahedra with root biased mesh grading, paint 3D boundary conditions, inspect 20 rotating finite elements, and study six zero prerequisite theory chapters.</p>
               <div class="card-chips">
-                <span class="card-chip">12 2D CAD Parts</span>
-                <span class="card-chip">12 3D HEX8/TET4 Parts</span>
-                <span class="card-chip">20-Element 3D Gallery</span>
-                <span class="card-chip">X-Ray Cut Plane</span>
+                <span class="caption-4 card-chip">12 2D CAD parts</span>
+                <span class="caption-4 card-chip">12 3D HEX8/TET4 parts</span>
+                <span class="caption-4 card-chip">20 element 3D gallery</span>
+                <span class="caption-4 card-chip">X ray cut plane</span>
               </div>
             </div>
-            <span class="card-link">Launch FEM Studio &rarr;</span>
+            <span class="button-sm card-link">Launch FEM Studio &rarr;</span>
           </a>
 
-          <a class="card bento-feature theme-research" href="./learn/" style="--card-accent:#0D9488;--card-soft:#F0FDFA;">
+          <a class="card" href="./arduino/">
             <div>
               <div class="card-top">
-                <span class="card-idx">02 &middot; SIMULATIONS</span>
-                <span class="subdomain-url">/learn</span>
+                <span class="caption-3 card-idx">02 &middot; Embedded academy</span>
+                <span class="caption-3 subdomain-url">/arduino</span>
               </div>
-              <h3>96 Visual Engineering &amp; Vibration Labs</h3>
-              <p>Semester-wise interactive physics simulators with dynamic live plots, industry context, and quiz battle.</p>
+              <h3 class="heading-6">Arduino academy and 16 circuit simulator</h3>
+              <p class="body-6">Six interactive course modules, an 18 module sensors and motor drivers encyclopedia, and a live C++ workbench featuring L298N, A4988, ULN2003, PIR relay, 30A drone ESC, MPU6050, and SSD1306 OLED.</p>
               <div class="card-chips">
-                <span class="card-chip">Vibrations (10)</span>
-                <span class="card-chip">Aero (30)</span>
-                <span class="card-chip">Electronics (36)</span>
-                <span class="card-chip">Mech (20)</span>
+                <span class="caption-4 card-chip">18 hardware sheets</span>
+                <span class="caption-4 card-chip">16 live circuits</span>
               </div>
             </div>
-            <span class="card-link">Open 96 Labs &rarr;</span>
+            <span class="button-sm card-link">Open Arduino studio &rarr;</span>
           </a>
 
-          <a class="card bento-feature theme-research" href="./arduino/" style="--card-accent:#0D9488;--card-soft:#F0FDFA;">
+          <a class="card" href="./learn/">
             <div>
               <div class="card-top">
-                <span class="card-idx">03 &middot; EMBEDDED STUDIO</span>
-                <span class="subdomain-url">/arduino &middot; New</span>
+                <span class="caption-3 card-idx">03 &middot; Semester labs</span>
+                <span class="caption-3 subdomain-url">/learn</span>
               </div>
-              <h3>Arduino Visual Theory &amp; Live Simulator</h3>
-              <p>Part 1: Interactive UNO R3 pinout &amp; illustrated circuit diagrams. Part 2: Cirkit-style live breadboard &amp; C++ runner with 10 projects, Servo, HC-SR04 Sonar, 16&times;2 LCD &amp; Oscilloscope.</p>
+              <h3 class="heading-6">96 visual engineering and vibration labs</h3>
+              <p class="body-6">Semester organized interactive simulators with live dynamic plots and real industry applications across Vibrations, Aeronautics, Electronics, and Mechanical engineering.</p>
               <div class="card-chips">
-                <span class="card-chip">UNO R3 Anatomy</span>
-                <span class="card-chip">10 Live Circuits</span>
-                <span class="card-chip">Live C++ Runner</span>
+                <span class="caption-4 card-chip">Vibrations 10</span>
+                <span class="caption-4 card-chip">Aero 30</span>
+                <span class="caption-4 card-chip">Electronics 36</span>
+                <span class="caption-4 card-chip">Mech 20</span>
               </div>
             </div>
-            <span class="card-link">Open Arduino Studio &rarr;</span>
+            <span class="button-sm card-link">Open 96 labs &rarr;</span>
           </a>
 
-          <a class="card theme-research" href="./research/">
+          <a class="card" href="./research/">
             <div>
               <div class="card-top">
-                <span class="card-idx">04</span>
-                <span class="subdomain-url">/research</span>
+                <span class="caption-3 card-idx">04 &middot; Publications</span>
+                <span class="caption-3 subdomain-url">/research</span>
               </div>
-              <h3>Research &amp; Patents</h3>
-              <p>26+ journal &amp; conference papers, Apache ECharts impact dashboard, 3 Indian patents, CRC chapter, and defense R&amp;D.</p>
+              <h3 class="heading-6">Research, patents, and defense R&amp;D</h3>
+              <p class="body-6">Browse 26+ journal and conference papers, an interactive Apache ECharts impact dashboard, 3 Indian patents, CRC book chapter, and Assam Rifles tripartite R&amp;D.</p>
             </div>
-            <span class="card-link">View Research &rarr;</span>
+            <span class="button-sm card-link">View research &rarr;</span>
           </a>
 
-          <a class="card theme-play" href="./play/">
+          <a class="card" href="./tools/">
             <div>
               <div class="card-top">
-                <span class="card-idx">05</span>
-                <span class="subdomain-url">/play</span>
+                <span class="caption-3 card-idx">05 &middot; Utilities</span>
+                <span class="caption-3 subdomain-url">/tools</span>
               </div>
-              <h3>Classroom Games</h3>
-              <p>5 live 2-team smartboard games for Standard 1 &amp; 2 learners across Math, Phonics, Clock &amp; EVS.</p>
+              <h3 class="heading-6">Engineering calculators</h3>
+              <p class="body-6">Six fast, ad free calculators built for quick lab checks: Airfoil Lift, Reynolds Number, Gear Ratio, Beam Stress, CGPA, and Engineering Units.</p>
             </div>
-            <span class="card-link">Open Arcade &rarr;</span>
+            <span class="button-sm card-link">Open calculators &rarr;</span>
           </a>
 
-          <a class="card theme-tools" href="./tools/">
+          <a class="card" href="./play/">
             <div>
               <div class="card-top">
-                <span class="card-idx">06</span>
-                <span class="subdomain-url">/tools</span>
+                <span class="caption-3 card-idx">06 &middot; Classroom arcade</span>
+                <span class="caption-3 subdomain-url">/play</span>
               </div>
-              <h3>Engineering Calculators</h3>
-              <p>6 fast, ad-free calculators: Airfoil Lift, Reynolds, Gear Ratio, Beam Stress, CGPA &amp; Units.</p>
+              <h3 class="heading-6">Interactive classroom games</h3>
+              <p class="body-6">Five two team smartboard games crafted for young learners across mental math, phonics, analog clock reading, and environmental studies.</p>
             </div>
-            <span class="card-link">Open Tools &rarr;</span>
+            <span class="button-sm card-link">Open arcade &rarr;</span>
           </a>
 
-          <a class="card theme-mentor" href="./mentor/">
+          <a class="card" href="./mentor/">
             <div>
               <div class="card-top">
-                <span class="card-idx">07</span>
-                <span class="subdomain-url">/mentor</span>
+                <span class="caption-3 card-idx">07 &middot; Guidance</span>
+                <span class="caption-3 subdomain-url">/mentor</span>
               </div>
-              <h3>Student &amp; IIC Hub</h3>
-              <p>Project ideas, 1-minute IIC pitch builder, viva simulator, and paper/patent roadmap.</p>
+              <h3 class="heading-6">Student and IIC innovation hub</h3>
+              <p class="body-6">Project ideas, one minute IIC pitch builder, viva preparation simulator, and a structured roadmap from prototype to paper or patent.</p>
             </div>
-            <span class="card-link">Visit Mentor &rarr;</span>
+            <span class="button-sm card-link">Visit mentor hub &rarr;</span>
           </a>
 
-          <a class="card theme-beyond" href="./beyond/">
+          <a class="card" href="./beyond/">
             <div>
               <div class="card-top">
-                <span class="card-idx">08</span>
-                <span class="subdomain-url">/beyond</span>
+                <span class="caption-3 card-idx">08 &middot; Writing</span>
+                <span class="caption-3 subdomain-url">/beyond</span>
               </div>
-              <h3>Beyond the College</h3>
-              <p>Short editorial essays on curiosity, teaching, aviation, and engineering craft—plus a curated reading shelf.</p>
+              <h3 class="heading-6">Beyond the college</h3>
+              <p class="body-6">Short editorial essays on curiosity, engineering craft, aviation, and teaching, paired with a curated reading shelf.</p>
             </div>
-            <span class="card-link">Read Beyond &rarr;</span>
+            <span class="button-sm card-link">Read essays &rarr;</span>
           </a>
         </div>
       </div>
     </section>
 
-    <section id="profile" class="section" style="padding-top: 4px; padding-bottom: 64px;">
+    <!-- ==================== 6. PROFILE & FULL CREDENTIALS ==================== -->
+    <section id="profile" class="section" style="padding-top: var(--sp-200);">
       <div class="container">
         <div class="sec-head">
           <div>
-            <h2>Profile &amp; Full Credentials</h2>
-            <p>Expand any section below for detailed academic history, instrumentation, and governance.</p>
+            <div class="caption-3 sec-kicker">Academic dossier</div>
+            <h2 class="heading-3 display-grad">Profile and full credentials</h2>
+            <p class="body-3 sec-sub">Expand any drawer below for verified academic history, instrumentation, honors, and university governance.</p>
           </div>
-          <button class="toggle-all-btn" id="toggleAllDrawers" onclick="toggleAllDrawers()">Expand All &#9662;</button>
+          <button class="toggle-all-btn button-sm" id="toggleAllDrawers" onclick="toggleAllDrawers()">Expand all &#9662;</button>
         </div>
 
         <div class="accordion-stack">
@@ -671,26 +901,26 @@
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--cobalt);"></span>
-                <span class="drawer-title">About &amp; Research Focus</span>
-                <span class="drawer-hint">HoD Aeronautical &middot; Assam Rifles–Srinivas–Rudram R&amp;D &middot; CSD NITK</span>
+                <span class="title-2">About and research focus</span>
+                <span class="caption-2 drawer-hint">HoD Aeronautical &middot; Assam Rifles Tripartite R&amp;D &middot; CSD NITK</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
             <div class="drawer-body">
               <div class="about-split">
                 <div>
-                  <p>I serve as <strong>Associate Professor &amp; Head of the Department of Aeronautical Engineering</strong> and <strong>Convenor, Innovation and Design Thinking</strong> (former IIC Convenor, 2024–26) at Srinivas Institute of Technology, Mangaluru—bringing 6 years of academic, 1 year of industrial, and 7 years of core R&amp;D experience. I earned my Ph.D. from the <strong>Centre for System Design (CSD), NITK Surathkal</strong>, developing semi-active torsional vibration isolators using Magnetorheological Elastomers and helping establish the Experimental Techniques in Vibration Analysis Lab.</p>
-                  <p>I am also a member of the Research &amp; Innovation Committee and Academic Credit System for the <strong>Military–Institute–Academia Tripartite</strong> between <strong>Assam Rifles, Srinivas University, and Rudram Dynamics</strong> (recognized with a formal <strong>Letter of Appreciation</strong> from the Directorate General, Assam Rifles in Nov 2026). My research spans passive &amp; semi-active vibration control, experimental modal analysis, NI LabVIEW remote labs, GPS-disabled indoor drones, CubeSats, sounding rockets, and open-source biomedical devices.</p>
-                  <p style="margin-bottom: 0;">I serve on university <strong>Boards of Studies &amp; Examiners</strong> (Srinivas University &amp; VTU), peer-review for <strong>14 international journals &amp; proceedings</strong>, and founded the <strong>Srinivas Lakshya Innovation Centre</strong> and <strong>Srinivas Aero Open Source Community</strong>.</p>
+                  <p class="body-6">I serve as <strong>Associate Professor and Head of the Department of Aeronautical Engineering</strong> and <strong>Convenor, Innovation and Design Thinking</strong> (former IIC Convenor, 2024 to 2026) at Srinivas Institute of Technology, Mangaluru, bringing 6 years of academic, 1 year of industrial, and 7 years of core R&amp;D experience. I earned my Ph.D. from the <strong>Centre for System Design (CSD), NITK Surathkal</strong>, developing semi active torsional vibration isolators using Magnetorheological Elastomers and helping establish the Experimental Techniques in Vibration Analysis Lab.</p>
+                  <p class="body-6">I serve on the Research and Innovation Committee and Academic Credit System for the <strong>Military Institute Academia Tripartite</strong> between <strong>Assam Rifles, Srinivas University, and Rudram Dynamics</strong> (recognized with a formal <strong>Letter of Appreciation</strong> from the Directorate General, Assam Rifles in Nov 2026). My research spans passive and semi active vibration control, experimental modal analysis, NI LabVIEW remote labs, indoor drones, CubeSats, sounding rockets, and open source biomedical devices.</p>
+                  <p class="body-6" style="margin-bottom: 0;">I serve on university <strong>Boards of Studies and Examiners</strong> (Srinivas University and VTU), peer review for <strong>14 international journals and proceedings</strong>, and founded the <strong>Srinivas Lakshya Innovation Centre</strong> and <strong>Srinivas Aero Open Source Community</strong>.</p>
                 </div>
                 <ul class="facts-list">
-                  <li><span>Role</span><strong>Associate Prof. &amp; Head (Aero)</strong></li>
-                  <li><span>Ph.D.</span><strong>NITK Surathkal (CSD, 2021)</strong></li>
-                  <li><span>Publications</span><strong>10 Journals &middot; 15 Proc. &middot; 1 Chapter</strong></li>
-                  <li><span>Indian Patents</span><strong>1 Granted (563104) &middot; 2 Published</strong></li>
-                  <li><span>Defense R&amp;D</span><strong>Assam Rifles–Srinivas–Rudram</strong></li>
-                  <li><span>Innovation</span><strong>Convenor, Innovation &amp; Design</strong></li>
-                  <li><span>Membership &amp; IDs</span><strong>IEEE (99480326) &middot; ORCID &middot; WoS</strong></li>
+                  <li class="body-6"><span>Role</span><strong>Associate Prof. &amp; Head (Aero)</strong></li>
+                  <li class="body-6"><span>Ph.D.</span><strong>NITK Surathkal (CSD, 2021)</strong></li>
+                  <li class="body-6"><span>Publications</span><strong>10 Journals &middot; 15 Proc. &middot; 1 Chapter</strong></li>
+                  <li class="body-6"><span>Indian Patents</span><strong>1 Granted (563104) &middot; 2 Published</strong></li>
+                  <li class="body-6"><span>Defense R&amp;D</span><strong>Assam Rifles &middot; Srinivas &middot; Rudram</strong></li>
+                  <li class="body-6"><span>Innovation</span><strong>Convenor, Innovation &amp; Design</strong></li>
+                  <li class="body-6"><span>Membership &amp; IDs</span><strong>IEEE (99480326) &middot; ORCID &middot; WoS</strong></li>
                 </ul>
               </div>
             </div>
@@ -700,49 +930,49 @@
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--teal);"></span>
-                <span class="drawer-title">Experience &amp; Academic Leadership</span>
-                <span class="drawer-hint">14+ yrs &middot; SIT Mangaluru &middot; Assam Rifles Tripartite &middot; NITK CSD</span>
+                <span class="title-2">Experience and academic leadership</span>
+                <span class="caption-2 drawer-hint">14+ years &middot; SIT Mangaluru &middot; Assam Rifles Tripartite &middot; NITK CSD</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
             <div class="drawer-body">
               <div class="detail-grid">
                 <div class="d-card">
-                  <div class="d-date">Oct 2024 – Present</div>
-                  <h4>Associate Professor &amp; Head, Aeronautical Engineering</h4>
-                  <div class="d-org">Srinivas Institute of Technology, Mangaluru</div>
-                  <ul>
-                    <li><strong>Srinivas–Rudram–Assam Rifles R&amp;D Member (Jul 2026 – Present):</strong> Research &amp; Innovation Committee and Academic Credit System of the Military–Institute–Academia Tripartite</li>
-                    <li><strong>Convenor:</strong> Innovation &amp; Design Thinking (Aug 2026 – Present); Institution's Innovation Council (Sep 2024 – Jul 2026)</li>
-                    <li>Founder, Srinivas Lakshya Innovation Centre &amp; Srinivas Aero Open Source Community</li>
-                    <li>NAAC Core Committee Member &amp; Head, Criteria 3; R&amp;D Cell &amp; IQAC Member; Co-Chairperson, RTIMES 2025 &amp; 2026</li>
+                  <div class="caption-3 d-date">Oct 2024 to Present</div>
+                  <h4 class="title-3">Associate Professor and Head, Aeronautical Engineering</h4>
+                  <div class="caption-1 d-org">Srinivas Institute of Technology, Mangaluru</div>
+                  <ul class="body-6">
+                    <li><strong>Srinivas, Rudram &amp; Assam Rifles R&amp;D Member (Jul 2026 to Present):</strong> Research &amp; Innovation Committee and Academic Credit System of the Military Institute Academia Tripartite.</li>
+                    <li><strong>Convenor:</strong> Innovation &amp; Design Thinking (Aug 2026 to Present); Institution's Innovation Council (Sep 2024 to Jul 2026).</li>
+                    <li>Founder, Srinivas Lakshya Innovation Centre and Srinivas Aero Open Source Community.</li>
+                    <li>NAAC Core Committee Member and Head, Criteria 3; R&amp;D Cell and IQAC Member; Co Chairperson, RTIMES 2025 &amp; 2026.</li>
                   </ul>
                 </div>
-                <div class="d-card teal">
-                  <div class="d-date">Oct 2021 – Sep 2024</div>
-                  <h4>Associate Professor, Aeronautical Engineering</h4>
-                  <div class="d-org">Srinivas Institute of Technology, Mangaluru</div>
-                  <ul>
-                    <li>Convenor, 3rd International Conference RTIMES-2024 (AIP Publications) &amp; 5-Day FDP on EV Technology</li>
-                    <li>NAAC Criteria 3 Co-Head, NIRF Committee, Innovation Ambassador, IPR &amp; R&amp;D Centre, RTIMES 2022–23 Editorial Board</li>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Oct 2021 to Sep 2024</div>
+                  <h4 class="title-3">Associate Professor, Aeronautical Engineering</h4>
+                  <div class="caption-1 d-org">Srinivas Institute of Technology, Mangaluru</div>
+                  <ul class="body-6">
+                    <li>Convenor, 3rd International Conference RTIMES 2024 (AIP Publications) and 5 Day FDP on EV Technology.</li>
+                    <li>NAAC Criteria 3 Co Head, NIRF Committee, Innovation Ambassador, IPR &amp; R&amp;D Centre, RTIMES Editorial Board.</li>
                   </ul>
                 </div>
-                <div class="d-card amber">
-                  <div class="d-date">Jul 2014 – Sep 2021</div>
-                  <h4>Research Scholar &amp; Research Volunteer</h4>
-                  <div class="d-org">Centre for System Design (CSD), NITK Surathkal</div>
-                  <ul>
-                    <li>7+ years in passive &amp; semi-active vibration control, NI DAQ, sensor integration, modal analysis, and RT Labs.</li>
-                    <li>Helped set up the Experimental Techniques in Vibration Analysis Lab at CSD.</li>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Jul 2014 to Sep 2021</div>
+                  <h4 class="title-3">Research Scholar and Research Volunteer</h4>
+                  <div class="caption-1 d-org">Centre for System Design (CSD), NITK Surathkal</div>
+                  <ul class="body-6">
+                    <li>7+ years in passive and semi active vibration control, NI DAQ, sensor integration, modal analysis, and remote labs.</li>
+                    <li>Helped establish the Experimental Techniques in Vibration Analysis Lab at CSD.</li>
                   </ul>
                 </div>
-                <div class="d-card violet">
-                  <div class="d-date">2010 – 2014</div>
-                  <h4>Faculty &amp; Industry Roles</h4>
-                  <div class="d-org">SIT Mangaluru &amp; Altair Engineering, Bangalore</div>
-                  <ul>
-                    <li>Assistant Professor (2013–14) &amp; Lecturer (2010–11), Dept. of Mechanical Engineering, SIT</li>
-                    <li>Student Intern, Altair Engineering (2012–13) — Savonius wind turbine CFD/FEM optimization (AcuSolve)</li>
+                <div class="d-card">
+                  <div class="caption-3 d-date">2010 to 2014</div>
+                  <h4 class="title-3">Faculty and industry roles</h4>
+                  <div class="caption-1 d-org">SIT Mangaluru &amp; Altair Engineering, Bangalore</div>
+                  <ul class="body-6">
+                    <li>Assistant Professor (2013 to 2014) and Lecturer (2010 to 2011), Dept. of Mechanical Engineering, SIT.</li>
+                    <li>Student Intern, Altair Engineering (2012 to 2013): Savonius wind turbine CFD and FEM optimization (AcuSolve).</li>
                   </ul>
                 </div>
               </div>
@@ -753,33 +983,33 @@
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--amber);"></span>
-                <span class="drawer-title">Education &amp; Honors</span>
-                <span class="drawer-hint">Ph.D. NITK (2021) &middot; Assam Rifles Appreciation (2026) &middot; Best Paper MSMAT 2025</span>
+                <span class="title-2">Education and honors</span>
+                <span class="caption-2 drawer-hint">Ph.D. NITK (2021) &middot; Assam Rifles Appreciation (2026) &middot; Best Paper MSMAT 2025</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
             <div class="drawer-body">
               <div class="detail-grid">
                 <div class="d-card">
-                  <div class="d-date">Nov 20, 2026 &middot; National Defense Honor</div>
-                  <h4>Letter of Appreciation — Assam Rifles Collaborative Framework</h4>
-                  <div class="d-org">Brigadier Swarn Singh, VSM, Brig (GS), Directorate General, Assam Rifles (Shillong)</div>
-                  <p>Placed on record for valuable contributions with Srinivas University &amp; Rudram Dynamics Foundation during field engagement across Assam Rifles battalions in three North Eastern states (Sep 22 – Oct 4, 2026) on academic progression, field-originated innovations, drone initiatives, and technical workshops.</p>
+                  <div class="caption-3 d-date">Nov 20, 2026 &middot; National Defense Honor</div>
+                  <h4 class="title-3">Letter of Appreciation — Assam Rifles Collaborative Framework</h4>
+                  <div class="caption-1 d-org">Brigadier Swarn Singh, VSM, Brig (GS), Directorate General, Assam Rifles (Shillong)</div>
+                  <p class="body-6">Placed on record for valuable contributions with Srinivas University and Rudram Dynamics Foundation during field engagement across Assam Rifles battalions in three North Eastern states (Sep 22 to Oct 4, 2026) on academic progression, field originated innovations, drone initiatives, and technical workshops.</p>
                 </div>
-                <div class="d-card teal">
-                  <div class="d-date">2021 &middot; 2013 &middot; 2010</div>
-                  <h4>Ph.D., M.Tech. &amp; B.E.</h4>
-                  <div class="d-org">NITK Surathkal &middot; MIT Manipal &middot; SIT Mangaluru</div>
-                  <p><strong>Ph.D. (2021, NITK):</strong> Semi-Active Torsional Vibration Isolation using MRE (Supervisor: Dr. K V Gangadharan).<br><strong>M.Tech. (2013, MIT Manipal):</strong> Computer Aided Mechanical Design &amp; Analysis.<br><strong>B.E. (2010, SIT):</strong> Mechanical Engineering.</p>
+                <div class="d-card">
+                  <div class="caption-3 d-date">2021 &middot; 2013 &middot; 2010</div>
+                  <h4 class="title-3">Ph.D., M.Tech., and B.E.</h4>
+                  <div class="caption-1 d-org">NITK Surathkal &middot; MIT Manipal &middot; SIT Mangaluru</div>
+                  <p class="body-6"><strong>Ph.D. (2021, NITK):</strong> Semi Active Torsional Vibration Isolation using MRE (Supervisor: Dr. K V Gangadharan).<br><strong>M.Tech. (2013, MIT Manipal):</strong> Computer Aided Mechanical Design and Analysis.<br><strong>B.E. (2010, SIT):</strong> Mechanical Engineering.</p>
                 </div>
-                <div class="d-card amber">
-                  <div class="d-date">Awards, Ph.D. Expert &amp; Membership</div>
-                  <h4>Academic Honors &amp; Memberships</h4>
-                  <div class="d-org">MSMAT 2025 &middot; MIT Manipal &middot; IEEE</div>
-                  <ul>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Awards, Ph.D. Expert &amp; Membership</div>
+                  <h4 class="title-3">Academic honors and memberships</h4>
+                  <div class="caption-1 d-org">MSMAT 2025 &middot; MIT Manipal &middot; IEEE</div>
+                  <ul class="body-6">
                     <li><strong>Best Paper Award (MAT 1017)</strong> at MSMAT 2025 (AIP Proceedings) for MRE smart torsional isolator characterization.</li>
-                    <li><strong>External Subject Expert for Ph.D.</strong>, Dept. of Mechanical Engineering, MIT Manipal (Semi-Active MR Seat Damper).</li>
-                    <li><strong>IEEE Annual Member</strong> (ID: 99480326, Jun 2026 – Present; 2023–24) &middot; Languages: English, Kannada, Konkani, Tulu, Hindi.</li>
+                    <li><strong>External Subject Expert for Ph.D.</strong>, Dept. of Mechanical Engineering, MIT Manipal (Semi Active MR Seat Damper).</li>
+                    <li><strong>IEEE Annual Member</strong> (ID: 99480326, Jun 2026 to Present) &middot; Languages: English, Kannada, Konkani, Tulu, Hindi.</li>
                   </ul>
                 </div>
               </div>
@@ -790,32 +1020,32 @@
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--violet);"></span>
-                <span class="drawer-title">Instrumentation, Sensors &amp; Software</span>
-                <span class="drawer-hint">IEPE &middot; Shakers &middot; NI PXI / LabVIEW &middot; MATLAB &middot; ANSYS</span>
+                <span class="title-2">Instrumentation, sensors, and software</span>
+                <span class="caption-2 drawer-hint">NI PXI/LabVIEW &middot; Shakers &amp; Accelerometers &middot; MATLAB &middot; ANSYS &middot; Python</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
             <div class="drawer-body">
               <div class="detail-grid">
                 <div class="d-card">
-                  <div class="d-date">Sensors</div>
-                  <h4>Dynamic Measurement</h4>
+                  <div class="caption-3 d-date">Sensors</div>
+                  <h4 class="title-3">Dynamic measurement</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill">IEPE Accelerometers</span><span class="skill-pill">Force Transducers</span><span class="skill-pill">Laser Pickups</span><span class="skill-pill">Torque Transducers</span><span class="skill-pill">Strain Gauges</span><span class="skill-pill">Encoders</span><span class="skill-pill">Microphones &amp; SLM</span><span class="skill-pill">Pressure Transducers</span>
+                    <span class="caption-4 skill-pill">IEPE Accelerometers</span><span class="caption-4 skill-pill">Force Transducers</span><span class="caption-4 skill-pill">Laser Pickups</span><span class="caption-4 skill-pill">Torque Transducers</span><span class="caption-4 skill-pill">Strain Gauges</span><span class="caption-4 skill-pill">Encoders</span><span class="caption-4 skill-pill">Microphones &amp; SLM</span><span class="caption-4 skill-pill">Pressure Transducers</span>
                   </div>
                 </div>
-                <div class="d-card teal">
-                  <div class="d-date">Actuators &amp; DAQ</div>
-                  <h4>Excitation &amp; Control Hardware</h4>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Actuators &amp; DAQ</div>
+                  <h4 class="title-3">Excitation and control hardware</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill teal">Electrodynamic Shakers</span><span class="skill-pill teal">CEDRAT Piezo Actuators</span><span class="skill-pill teal">NI PXI / PXIe</span><span class="skill-pill teal">NI Standalone USB</span><span class="skill-pill teal">BLDC / Servo / Stepper</span><span class="skill-pill teal">Impact Hammer EMA</span>
+                    <span class="caption-4 skill-pill">Electrodynamic Shakers</span><span class="caption-4 skill-pill">CEDRAT Piezo Actuators</span><span class="caption-4 skill-pill">NI PXI / PXIe</span><span class="caption-4 skill-pill">NI Standalone USB</span><span class="caption-4 skill-pill">BLDC / Servo / Stepper</span><span class="caption-4 skill-pill">Impact Hammer EMA</span>
                   </div>
                 </div>
-                <div class="d-card violet">
-                  <div class="d-date">Software &amp; CAE</div>
-                  <h4>Programming, Analysis &amp; Design</h4>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Software &amp; CAE</div>
+                  <h4 class="title-3">Programming, analysis, and design</h4>
                   <div class="skill-pills">
-                    <span class="skill-pill violet">LabVIEW</span><span class="skill-pill violet">MATLAB &amp; Simulink</span><span class="skill-pill violet">GNU Octave</span><span class="skill-pill violet">Python (NumPy / Pandas)</span><span class="skill-pill violet">ANSYS (APDL)</span><span class="skill-pill violet">HyperMesh</span><span class="skill-pill violet">CATIA</span><span class="skill-pill violet">Creo</span>
+                    <span class="caption-4 skill-pill">LabVIEW</span><span class="caption-4 skill-pill">MATLAB &amp; Simulink</span><span class="caption-4 skill-pill">GNU Octave</span><span class="caption-4 skill-pill">Python (NumPy / Pandas)</span><span class="caption-4 skill-pill">ANSYS (APDL)</span><span class="caption-4 skill-pill">HyperMesh</span><span class="caption-4 skill-pill">CATIA</span><span class="caption-4 skill-pill">Creo</span>
                   </div>
                 </div>
               </div>
@@ -826,39 +1056,133 @@
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--emerald);"></span>
-                <span class="drawer-title">University Governance, Invited Talks &amp; Peer Review</span>
-                <span class="drawer-hint">Srinivas &amp; VTU BoS/BoE &middot; 14 Review Venues &middot; Assam Rifles &middot; CISF &middot; PALS</span>
+                <span class="title-2">University governance, invited talks, and peer review</span>
+                <span class="caption-2 drawer-hint">Srinivas &amp; VTU BoS/BoE &middot; 14 Review Venues &middot; Assam Rifles &middot; CISF &middot; PALS</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
             <div class="drawer-body">
               <div class="detail-grid">
                 <div class="d-card">
-                  <div class="d-date">University Boards</div>
-                  <h4>BoS &amp; BoE Appointments</h4>
-                  <ul>
-                    <li><strong>Srinivas University:</strong> Board of Studies (Sep 2024 – Present) &amp; Board of Examiners (Jan 2026 – Present), Faculty of Engineering &amp; Technology</li>
-                    <li><strong>VTU:</strong> Board of Studies &amp; Board of Examiners, Dept. of Aeronautical Engineering (Nov 2025 – Aug 2026; earlier BoE 2023–24)</li>
+                  <div class="caption-3 d-date">University Boards</div>
+                  <h4 class="title-3">BoS and BoE appointments</h4>
+                  <ul class="body-6">
+                    <li><strong>Srinivas University:</strong> Board of Studies (Sep 2024 to Present) and Board of Examiners (Jan 2026 to Present), Faculty of Engineering and Technology.</li>
+                    <li><strong>VTU:</strong> Board of Studies and Board of Examiners, Dept. of Aeronautical Engineering (Nov 2025 to Aug 2026; earlier BoE 2023 to 2024).</li>
                   </ul>
                 </div>
-                <div class="d-card teal">
-                  <div class="d-date">Peer Review &middot; WoS IZE-4207-2023</div>
-                  <h4>Reviewer for 14 International Venues</h4>
-                  <p><em>Smart Materials &amp; Structures</em> (IoP), <em>Scientific Reports</em> &amp; <em>Archives of Computational Methods in Engineering</em> (Springer Nature), <em>Physics Scripta</em>, <em>Measurement Science &amp; Technology</em>, <em>Materials Research Express</em> (IoP), <em>Smart Structures &amp; Systems</em>, <em>J. Intelligent Material Systems &amp; Structures</em> (SAGE), <em>AIP &amp; IoP Conference Proceedings</em>, and more.</p>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Peer Review &middot; WoS IZE-4207-2023</div>
+                  <h4 class="title-3">Reviewer for 14 international venues</h4>
+                  <p class="body-6">Smart Materials &amp; Structures (IoP), Scientific Reports and Archives of Computational Methods in Engineering (Springer Nature), Physics Scripta, Measurement Science &amp; Technology, Materials Research Express (IoP), Smart Structures &amp; Systems, Journal of Intelligent Material Systems &amp; Structures (SAGE), AIP &amp; IoP Conference Proceedings, and more.</p>
                 </div>
-                <div class="d-card amber">
-                  <div class="d-date">Outreach (11+ Talks &amp; National Visits)</div>
-                  <h4>Invited Talks, Visits &amp; Bootcamps</h4>
-                  <ul>
-                    <li><strong>Assam Rifles Battalions (Sep–Oct 2026):</strong> Academic &amp; R&amp;D field visit across Assam–Nagaland–Manipur–Meghalaya</li>
-                    <li><strong>Session Evaluator &amp; Judge (Oct 2026):</strong> Int'l Conf. on AI, ESG &amp; Sustainable Business (SIT)</li>
-                    <li><strong>CISF, Mangalore Airport (Jan 2026):</strong> Drone Threat Awareness &amp; Countermeasures</li>
-                    <li><strong>MathWorks Systems Engg. (Jul 2026, NMAMIT)</strong> &middot; <strong>IITM PALS (5 Virtual Labs FDPs)</strong> &middot; <strong>MoE IIC Regional Meet (Nov 2025)</strong></li>
+                <div class="d-card">
+                  <div class="caption-3 d-date">Outreach &middot; 11+ Talks &amp; National Visits</div>
+                  <h4 class="title-3">Invited talks, visits, and bootcamps</h4>
+                  <ul class="body-6">
+                    <li><strong>Assam Rifles Battalions (Sep to Oct 2026):</strong> Academic and R&amp;D field visit across Assam, Nagaland, Manipur, and Meghalaya.</li>
+                    <li><strong>Session Evaluator &amp; Judge (Oct 2026):</strong> International Conference on AI, ESG &amp; Sustainable Business (SIT).</li>
+                    <li><strong>CISF, Mangalore Airport (Jan 2026):</strong> Drone Threat Awareness and Countermeasures.</li>
+                    <li><strong>MathWorks Systems Engineering (Jul 2026, NMAMIT)</strong> &middot; <strong>IITM PALS (5 Virtual Labs FDPs)</strong> &middot; <strong>MoE IIC Regional Meet (Nov 2025)</strong>.</li>
                   </ul>
                 </div>
               </div>
             </div>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. PRACTICAL FAQ SECTION (A2 / A7 AEO) ==================== -->
+    <section id="faq" class="section" style="padding-top: var(--sp-200);">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="caption-3 sec-kicker">Questions &middot; Practical details</div>
+            <h2 class="heading-3 display-grad">Frequently asked questions</h2>
+            <p class="body-3 sec-sub">Straight answers for engineering students, faculty members, and research collaborators.</p>
+          </div>
+        </div>
+
+        <div class="accordion-stack">
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">Do I need to install software or create an account?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">No. Every engineering lab, the 2D and 3D finite element workbench, the 16 circuit Arduino simulator, and all calculators run directly in your browser on laptop, tablet, or classroom smartboard with zero installation and no sign up.</p>
+            </div>
+          </details>
+
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">Does the FEM workbench solve real finite element equations?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">Yes. The 2D and 3D workbenches assemble genuine element stiffness matrices for plane stress triangles, 8 node HEX8 bricks, and 4 node TET4 tetrahedra, apply boundary conditions and loads, solve nodal displacements, and plot live von Mises stress contours with an interactive X ray cut plane.</p>
+            </div>
+          </details>
+
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">Which engineering subjects and semesters are covered in the 96 labs?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">The 96 interactive labs are grouped by discipline and semester: 10 Mechanical Vibrations labs, 30 Aeronautical Engineering labs, 36 Electronics and Control labs (including 16 Basic Electronics fundamentals), and 20 Mechanical Engineering labs.</p>
+            </div>
+          </details>
+
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">What motor drivers and sensors can I test in the Arduino studio?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">The Arduino Academy features 6 interactive course lessons with live calculators, an 18 module hardware pinout encyclopedia, and 16 live C++ circuits including L298N H bridge DC motors, A4988 NEMA 17 steppers, ULN2003 28BYJ 48 steppers, HC SR501 PIR with 5V opto relays, 30A brushless drone ESCs, IRFZ44N MOSFETs, MPU6050 IMUs, and 0.96 inch SSD1306 I2C OLED displays.</p>
+            </div>
+          </details>
+
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">Can faculty project these simulators freely in university lectures?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">Yes. All labs, FEA workbenches, and Arduino simulators are open educational resources created for classroom demonstration, lab preparation, and self study, complete with balanced Day and Night display themes for bright projectors or dim auditoriums.</p>
+            </div>
+          </details>
+
+          <details class="drawer">
+            <summary>
+              <div class="drawer-left"><span class="title-2">How can institutions or students collaborate on R&amp;D projects?</span></div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <p class="body-6" style="color: var(--muted);">Reach out directly at <a href="mailto:praveenshenoyk@gmail.com" style="color: var(--cobalt); font-weight: 600;">praveenshenoyk@gmail.com</a> or connect via Google Scholar, LinkedIn, or ORCID in the Profiles menu for research collaborations in smart MRE vibration control, modal testing, indoor UAVs, and innovation mentorship.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. FINAL CTA (MATCHING HERO ACTION + RISK REVERSAL) ==================== -->
+    <section class="section" style="padding-top: var(--sp-200); padding-bottom: var(--sp-800);">
+      <div class="container">
+        <div class="final-cta-box">
+          <div class="caption-3 sec-kicker">Open educational platform</div>
+          <h2 class="heading-3 display-grad">Start exploring interactive engineering right now</h2>
+          <p class="body-3">Free in your browser. Zero installation, no account required, and open for every student, researcher, and classroom.</p>
+          <div class="final-cta-actions">
+            <a href="./fem/" class="btn-primary button-md">
+              <span>Launch 3D FEM Studio</span>
+              <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><polyline points="144 56 216 128 144 200"/></svg>
+            </a>
+            <a href="./arduino/" class="btn-secondary button-sm">Try Arduino Simulator</a>
+            <button type="button" class="btn-secondary button-sm" onclick="openQrPass()">Digital QR pass</button>
+          </div>
         </div>
       </div>
     </section>
@@ -868,22 +1192,22 @@
   <div class="qr-modal" id="qrPassModal" role="dialog" aria-modal="true" aria-labelledby="qrPassHeading" onclick="if(event.target===this) closeQrPass()">
     <div class="qr-pass">
       <div class="qr-head">
-        <button type="button" class="qr-close" onclick="closeQrPass()" aria-label="Close QR Card">&times;</button>
-        <div class="qr-kicker">Academic Digital Pass &middot; Scan to Open</div>
-        <h3 id="qrPassHeading">Dr. Praveen Shenoy K</h3>
-        <p>Assoc. Prof. &amp; Head, Aeronautical Engineering &middot; SIT Mangaluru &middot; Ph.D. (NITK Surathkal)</p>
+        <button type="button" class="qr-close" onclick="closeQrPass()" aria-label="Close QR card">&times;</button>
+        <div class="caption-3 qr-kicker">Academic digital pass &middot; Scan to open</div>
+        <h3 class="heading-6" id="qrPassHeading" style="color: #FFFFFF;">Dr. Praveen Shenoy K</h3>
+        <p class="caption-5">Associate Prof. &amp; Head, Aeronautical Engineering &middot; SIT Mangaluru &middot; Ph.D. NITK</p>
       </div>
       <div class="qr-body">
         <div class="qr-frame" aria-label="QR Code for https://kapushenoy.com">
           <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scan to open https://kapushenoy.com">
             <rect width="29" height="29" fill="#FFFFFF"/>
-            <path fill="#0F172A" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM12,2h1v1h-1zM15,2h1v1h-1zM17,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM12,3h1v1h-1zM15,3h1v1h-1zM17,3h1v1h-1zM18,3h1v1h-1zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM13,4h1v1h-1zM14,4h1v1h-1zM17,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM13,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM17,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM12,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM18,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM22,10h1v1h-1zM25,10h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM26,11h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM24,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM2,13h1v1h-1zM3,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM20,14h1v1h-1zM23,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM13,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM23,15h1v1h-1zM26,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM11,16h1v1h-1zM15,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM9,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM15,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM22,17h1v1h-1zM25,17h1v1h-1zM2,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM17,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM10,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM18,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM24,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM15,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM18,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM25,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1z"/>
+            <path fill="#0A0A0A" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM12,2h1v1h-1zM15,2h1v1h-1zM17,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM12,3h1v1h-1zM15,3h1v1h-1zM17,3h1v1h-1zM18,3h1v1h-1zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM13,4h1v1h-1zM14,4h1v1h-1zM17,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM13,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM17,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM12,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM18,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM22,10h1v1h-1zM25,10h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM26,11h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM24,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM2,13h1v1h-1zM3,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM20,14h1v1h-1zM23,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM13,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM23,15h1v1h-1zM26,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM11,16h1v1h-1zM15,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM3,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM9,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM15,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM22,17h1v1h-1zM25,17h1v1h-1zM2,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM17,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM10,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM18,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM24,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM15,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM18,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM25,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1z"/>
           </svg>
         </div>
-        <div class="qr-url">https://kapushenoy.com</div>
+        <div class="caption-3 qr-url">https://kapushenoy.com</div>
         <div class="qr-actions">
-          <button type="button" class="qr-btn" id="btnCopySiteUrl" onclick="copySiteUrl()">Copy Link</button>
-          <button type="button" class="qr-btn solid" onclick="downloadVCard()">Save Contact (.vcf)</button>
+          <button type="button" class="qr-btn button-sm" id="btnCopySiteUrl" onclick="copySiteUrl()">Copy link</button>
+          <button type="button" class="qr-btn solid button-sm" onclick="downloadVCard()">Save contact</button>
         </div>
       </div>
     </div>
@@ -891,12 +1215,12 @@
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com</p>
-      <div class="site-footer-links">
+      <p class="caption-2">&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; Open Educational Resource &middot; Zero tracking cookies</p>
+      <div class="site-footer-links caption-1">
         <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
         <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener">ORCID</a>
-        <a href="https://vidwan.inflibnet.ac.in/profile/414430" target="_blank" rel="noopener">VIDWAN</a>
+        <a href="#faq">Privacy &amp; Open Access</a>
         <a href="mailto:praveenshenoyk@gmail.com">Email</a>
       </div>
     </div>
@@ -905,60 +1229,42 @@
   <script src="assets/theme.js"></script>
   <script>
     function toggleAllDrawers() {
-      const drawers = Array.from(document.querySelectorAll('details.drawer'));
+      const drawers = Array.from(document.querySelectorAll('#profile details.drawer'));
       const anyClosed = drawers.some(d => !d.open);
       drawers.forEach(d => { d.open = anyClosed; });
-      document.getElementById('toggleAllDrawers').innerHTML = anyClosed ? 'Collapse All &#9652;' : 'Expand All &#9662;';
+      document.getElementById('toggleAllDrawers').innerHTML = anyClosed ? 'Collapse all &#9652;' : 'Expand all &#9662;';
     }
-    document.querySelectorAll('details.drawer').forEach(d => {
+    document.querySelectorAll('#profile details.drawer').forEach(d => {
       d.addEventListener('toggle', () => {
-        const drawers = Array.from(document.querySelectorAll('details.drawer'));
+        const drawers = Array.from(document.querySelectorAll('#profile details.drawer'));
         const allOpen = drawers.every(el => el.open);
-        document.getElementById('toggleAllDrawers').innerHTML = allOpen ? 'Collapse All &#9652;' : 'Expand All &#9662;';
+        document.getElementById('toggleAllDrawers').innerHTML = allOpen ? 'Collapse all &#9652;' : 'Expand all &#9662;';
       });
     });
 
-    function openQrPass() {
-      const m = document.getElementById('qrPassModal');
-      if (m) m.classList.add('open');
-    }
-    function closeQrPass() {
-      const m = document.getElementById('qrPassModal');
-      if (m) m.classList.remove('open');
-    }
+    function openQrPass() { const m = document.getElementById('qrPassModal'); if (m) m.classList.add('open'); }
+    function closeQrPass() { const m = document.getElementById('qrPassModal'); if (m) m.classList.remove('open'); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQrPass(); });
     function copySiteUrl() {
       const btn = document.getElementById('btnCopySiteUrl');
       navigator.clipboard?.writeText('https://kapushenoy.com');
-      if (btn) {
-        btn.textContent = '✓ Copied!';
-        setTimeout(() => { btn.textContent = 'Copy Link'; }, 1600);
-      }
+      if (btn) { btn.textContent = 'Link copied'; setTimeout(() => { btn.textContent = 'Copy link'; }, 1600); }
     }
     function downloadVCard() {
       const vcf = [
-        'BEGIN:VCARD',
-        'VERSION:3.0',
-        'N:Shenoy K;Praveen;;Dr.;',
-        'FN:Dr. Praveen Shenoy K',
-        'ORG:Srinivas Institute of Technology, Mangaluru',
-        'TITLE:Associate Professor & Head, Aeronautical Engineering',
-        'EMAIL;TYPE=INTERNET:praveenshenoyk@gmail.com',
-        'URL:https://kapushenoy.com',
-        'NOTE:Ph.D. (NITK Surathkal) | Vibrations, MRE Smart Materials & Aerospace',
-        'END:VCARD'
+        'BEGIN:VCARD', 'VERSION:3.0', 'N:Shenoy K;Praveen;;Dr.;', 'FN:Dr. Praveen Shenoy K',
+        'ORG:Srinivas Institute of Technology, Mangaluru', 'TITLE:Associate Professor and Head, Aeronautical Engineering',
+        'EMAIL;TYPE=INTERNET:praveenshenoyk@gmail.com', 'URL:https://kapushenoy.com',
+        'NOTE:Ph.D. NITK Surathkal | Vibrations, MRE Smart Materials & Aerospace', 'END:VCARD'
       ].join('\r\n');
       const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Dr_Praveen_Shenoy_K.vcf';
-      document.body.appendChild(a);
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = 'Dr_Praveen_Shenoy_K.vcf';
+      document.body.appendChild(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
     }
 
-    // Hairline-inspired 9x9 Cursor-Reactive Isometric Cylindrical Pillar Field
-    // Follows Hairline Rule 01 (rest ground-plane hit testing) & Rule 02 (radial spring stagger)
+    // 9x9 Cursor-Reactive Isometric Cylindrical Pillar Field (Adapted to B4 Obsidian Palette)
     (function initHairlineField() {
       const canvas = document.getElementById('hairlineCanvas');
       if (!canvas || !canvas.getContext) return;
@@ -972,18 +1278,14 @@
       };
 
       const cells = [];
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          cells.push({ r, c, h: 5, v: 0, target: 5 });
-        }
-      }
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) cells.push({ r, c, h: 5, v: 0 });
       cells.sort((a, b) => (a.r + a.c) - (b.r + b.c));
 
-      let cw = 600, ch = 252, dpr = 1;
+      let cw = 600, ch = 248, dpr = 1;
       function resize() {
         const rect = canvas.getBoundingClientRect();
-        cw = Math.max(300, Math.round(rect.width || 600));
-        ch = 252;
+        cw = Math.max(280, Math.round(rect.width || 600));
+        ch = 248;
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(cw * dpr);
         canvas.height = Math.round(ch * dpr);
@@ -994,91 +1296,49 @@
 
       const hover = { active: false, r: 4, c: 4 };
       let time = 0;
-
-      // Ground-plane isometric projection (Rule 01: rest pose never moves!)
-      function isoMetrics() {
+      const isoMetrics = () => {
         const stepX = Math.min(24.5, cw / 23.5);
-        const stepY = stepX * 0.50;
-        const ox = cw * 0.5;
-        const oy = ch * 0.54;
-        return { stepX, stepY, ox, oy };
-      }
-
-      function groundXY(r, c, m) {
-        const u = c - (N - 1) * 0.5;
-        const v = r - (N - 1) * 0.5;
+        return { stepX, stepY: stepX * 0.50, ox: cw * 0.5, oy: ch * 0.54 };
+      };
+      const groundXY = (r, c, m) => {
+        const u = c - (N - 1) * 0.5, v = r - (N - 1) * 0.5;
         return [m.ox + (u - v) * m.stepX, m.oy + (u + v) * m.stepY];
-      }
+      };
 
       canvas.addEventListener('pointermove', (e) => {
         const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
         const m = isoMetrics();
-        // Exact analytical inverse of isometric ground plane (zero flicker!)
-        const dx = (px - m.ox) / m.stepX;
-        const dy = (py - m.oy) / m.stepY;
-        const u = 0.5 * (dx + dy);
-        const v = 0.5 * (dy - dx);
-        const cIdx = Math.round(u + (N - 1) * 0.5);
-        const rIdx = Math.round(v + (N - 1) * 0.5);
-        if (rIdx >= 0 && rIdx < N && cIdx >= 0 && cIdx < N) {
-          hover.active = true;
-          hover.r = rIdx;
-          hover.c = cIdx;
-        } else {
-          hover.active = false;
-        }
+        const dx = (px - m.ox) / m.stepX, dy = (py - m.oy) / m.stepY;
+        const cIdx = Math.round(0.5 * (dx + dy) + (N - 1) * 0.5);
+        const rIdx = Math.round(0.5 * (dy - dx) + (N - 1) * 0.5);
+        if (rIdx >= 0 && rIdx < N && cIdx >= 0 && cIdx < N) { hover.active = true; hover.r = rIdx; hover.c = cIdx; }
+        else hover.active = false;
       });
       canvas.addEventListener('pointerleave', () => { hover.active = false; });
 
       function drawCylinder(gx, gy, h, rad, activeFrac, isDark) {
-        const rx = rad;
-        const ry = rad * 0.48;
-        const topY = gy - h;
-
+        const rx = rad, ry = rad * 0.48, topY = gy - h;
         const tint = Math.min(1, Math.max(0, activeFrac));
         if (isDark) {
-          ctx.fillStyle = tint > 0.08
-            ? `rgba(${Math.round(18 + tint * 18)}, ${Math.round(33 + tint * 42)}, ${Math.round(62 + tint * 64)}, 0.96)`
-            : '#101B30';
-          ctx.strokeStyle = tint > 0.12
-            ? `rgba(56, 189, 248, ${(0.34 + tint * 0.56).toFixed(2)})`
-            : 'rgba(148, 163, 184, 0.28)';
+          ctx.fillStyle = tint > 0.12 ? `rgb(${Math.round(31 + tint * 28)}, ${Math.round(31 + tint * 34)}, ${Math.round(31 + tint * 44)})` : '#181818';
+          ctx.strokeStyle = tint > 0.15 ? `rgba(245, 245, 245, ${(0.28 + tint * 0.46).toFixed(2)})` : 'rgba(255, 255, 255, 0.14)';
         } else {
-          ctx.fillStyle = tint > 0.08
-            ? `rgba(${Math.round(239 - tint * 24)}, ${Math.round(246 - tint * 12)}, 255, 0.96)`
-            : '#FFFFFF';
-          ctx.strokeStyle = tint > 0.12
-            ? `rgba(29, 78, 216, ${(0.28 + tint * 0.52).toFixed(2)})`
-            : 'rgba(15, 23, 42, 0.24)';
+          ctx.fillStyle = tint > 0.12 ? `rgb(${Math.round(244 - tint * 24)}, ${Math.round(244 - tint * 14)}, ${Math.round(246 - tint * 2)})` : '#FFFFFF';
+          ctx.strokeStyle = tint > 0.15 ? `rgba(29, 78, 216, ${(0.25 + tint * 0.5).toFixed(2)})` : 'rgba(10, 10, 10, 0.22)';
         }
         ctx.lineWidth = tint > 0.25 ? 1.05 : 0.85;
-
         if (h > 1.2) {
           ctx.beginPath();
-          ctx.moveTo(gx - rx, topY);
-          ctx.lineTo(gx - rx, gy);
+          ctx.moveTo(gx - rx, topY); ctx.lineTo(gx - rx, gy);
           ctx.ellipse(gx, gy, rx, ry, 0, Math.PI, 0, true);
-          ctx.lineTo(gx + rx, topY);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.lineTo(gx + rx, topY); ctx.closePath();
+          ctx.fill(); ctx.stroke();
         }
-
-        if (isDark) {
-          ctx.fillStyle = tint > 0.14
-            ? `rgba(${Math.round(24 + tint * 24)}, ${Math.round(48 + tint * 56)}, ${Math.round(88 + tint * 78)}, 0.98)`
-            : '#162440';
-        } else {
-          ctx.fillStyle = tint > 0.14
-            ? `rgba(${Math.round(224 - tint * 18)}, ${Math.round(242 - tint * 8)}, 254, 0.98)`
-            : '#FFFFFF';
-        }
-        ctx.beginPath();
-        ctx.ellipse(gx, topY, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = isDark
+          ? (tint > 0.14 ? `rgb(${Math.round(39 + tint * 34)}, ${Math.round(39 + tint * 40)}, ${Math.round(39 + tint * 52)})` : '#1F1F1F')
+          : (tint > 0.14 ? `rgb(${Math.round(234 - tint * 22)}, ${Math.round(242 - tint * 12)}, 255)` : '#FFFFFF');
+        ctx.beginPath(); ctx.ellipse(gx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
 
       function tick() {
@@ -1088,47 +1348,31 @@
           const isDark = document.documentElement.dataset.theme === 'dark';
           const m = isoMetrics();
           const rad = m.stepX * 0.58;
-
-          // Draw subtle ground bezel diamond (Hairline architectural frame)
           const pad = (N - 1) * 0.5 + 0.85;
-          const pT = [m.ox, m.oy - 2 * pad * m.stepY];
-          const pR = [m.ox + 2 * pad * m.stepX, m.oy];
-          const pB = [m.ox, m.oy + 2 * pad * m.stepY];
-          const pL = [m.ox - 2 * pad * m.stepX, m.oy];
-          ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.82)';
-          ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)';
+          ctx.fillStyle = isDark ? '#181818' : '#FFFFFF';
+          ctx.strokeStyle = isDark ? '#272727' : 'rgba(0, 0, 0, 0.10)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(pT[0], pT[1]); ctx.lineTo(pR[0], pR[1]);
-          ctx.lineTo(pB[0], pB[1]); ctx.lineTo(pL[0], pL[1]);
+          ctx.moveTo(m.ox, m.oy - 2 * pad * m.stepY);
+          ctx.lineTo(m.ox + 2 * pad * m.stepX, m.oy);
+          ctx.lineTo(m.ox, m.oy + 2 * pad * m.stepY);
+          ctx.lineTo(m.ox - 2 * pad * m.stepX, m.oy);
           ctx.closePath(); ctx.fill(); ctx.stroke();
 
-          // Determine focal center (hovered cell or gentle orbiting ambient wave)
           const fr = hover.active ? hover.r : (4 + Math.sin(time * 0.55) * 2.1);
           const fc = hover.active ? hover.c : (4 + Math.cos(time * 0.45) * 2.1);
           let peakH = 0;
 
-          // Update coupled spring-damper heights & draw back-to-front (r + c order!)
           for (let i = 0; i < cells.length; i++) {
             const cell = cells[i];
             const dist = Math.hypot(cell.r - fr, cell.c - fc);
             let tgt = 5;
-            if (mode === 'gaussian') {
-              tgt = 5 + (hover.active ? 44 : 26) * Math.exp(-(dist * dist) / 4.2);
-            } else if (mode === 'ripple') {
-              const wave = Math.cos(dist * 1.35 - time * 2.4) * Math.exp(-dist * 0.24);
-              tgt = 14 + (hover.active ? 26 : 18) * wave;
-            } else {
-              // Aero Lift Wave (cambered spanwise ridge)
-              const ridge = Math.exp(-Math.pow(cell.c - fc, 2) / 3.4) * (0.45 + 0.55 * Math.sin((cell.r / (N - 1)) * Math.PI));
-              tgt = 6 + (hover.active ? 42 : 28) * ridge;
-            }
-            // Smooth spring-damper physics (staggered naturally by radial inertia)
-            const accel = (tgt - cell.h) * 0.14;
-            cell.v = (cell.v + accel) * 0.78;
+            if (mode === 'gaussian') tgt = 5 + (hover.active ? 44 : 26) * Math.exp(-(dist * dist) / 4.2);
+            else if (mode === 'ripple') tgt = 14 + (hover.active ? 26 : 18) * Math.cos(dist * 1.35 - time * 2.4) * Math.exp(-dist * 0.24);
+            else tgt = 6 + (hover.active ? 42 : 28) * Math.exp(-Math.pow(cell.c - fc, 2) / 3.4) * (0.45 + 0.55 * Math.sin((cell.r / (N - 1)) * Math.PI));
+            cell.v = (cell.v + (tgt - cell.h) * 0.14) * 0.78;
             cell.h = Math.max(2, cell.h + cell.v);
             if (cell.h > peakH) peakH = cell.h;
-
             const [gx, gy] = groundXY(cell.r, cell.c, m);
             drawCylinder(gx, gy, cell.h, rad, (cell.h - 6) / 38, isDark);
           }
@@ -1142,118 +1386,6 @@
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
-    })();
-  </script>
-
-  <!-- Open-Source GitHub Studio Engines: GSAP + ScrollTrigger (greensock/GSAP) & Three.js (mrdoob/three.js) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script>
-    // 1. GSAP + ScrollTrigger Fluid Studio Choreography
-    (function initStudioGSAP() {
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce || !window.gsap) return;
-      if (window.ScrollTrigger) {
-        gsap.registerPlugin(ScrollTrigger);
-        if (window.__ksLenis) window.__ksLenis.on('scroll', ScrollTrigger.update);
-      }
-      gsap.from('.ks-hero-anim', {
-        y: 20, opacity: 0, duration: 0.78, stagger: 0.08,
-        ease: 'power3.out', clearProps: 'transform,opacity'
-      });
-      if (window.ScrollTrigger) {
-        gsap.from('.bento-grid > .card', {
-          y: 26, opacity: 0, duration: 0.65, stagger: 0.07,
-          ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.bento-grid', start: 'top 84%', once: true }
-        });
-      }
-    })();
-
-    // 2. Three.js GPU WebGL Interactive 3D Aerodynamic & Modal Mesh Surface inside Hero
-    (function initHeroThreeMesh() {
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canvas = document.getElementById('heroThreeCanvas');
-      const card = document.getElementById('heroStudioCard');
-      if (reduce || !canvas || !card || !window.THREE) return;
-      try {
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 100);
-        camera.position.set(0, 3.6, 8.2);
-        camera.lookAt(0, -0.2, 0);
-
-        const geo = new THREE.PlaneGeometry(18, 9, 44, 22);
-        geo.rotateX(-Math.PI / 2.25);
-        const pos = geo.attributes.position;
-        const baseY = new Float32Array(pos.count);
-        for (let i = 0; i < pos.count; i++) baseY[i] = pos.getY(i);
-
-        const wireMat = new THREE.MeshBasicMaterial({
-          color: 0x1D4ED8, wireframe: true, transparent: true, opacity: 0.13
-        });
-        const mesh = new THREE.Mesh(geo, wireMat);
-        mesh.position.set(0.8, -1.15, -0.8);
-        scene.add(mesh);
-
-        const ptMat = new THREE.PointsMaterial({
-          color: 0x0D9488, size: 0.065, transparent: true, opacity: 0.34
-        });
-        const points = new THREE.Points(geo, ptMat);
-        points.position.copy(mesh.position);
-        scene.add(points);
-
-        const syncThreeTheme = () => {
-          const dark = document.documentElement.dataset.theme === 'dark';
-          wireMat.color.setHex(dark ? 0x38BDF8 : 0x1D4ED8);
-          wireMat.opacity = dark ? 0.22 : 0.13;
-          ptMat.color.setHex(dark ? 0x2DD4BF : 0x0D9488);
-          ptMat.opacity = dark ? 0.52 : 0.34;
-        };
-        syncThreeTheme();
-        window.addEventListener('ks-theme-change', syncThreeTheme);
-
-        function resize() {
-          const r = card.getBoundingClientRect();
-          const w = Math.max(320, Math.round(r.width));
-          const h = Math.max(260, Math.round(r.height));
-          renderer.setSize(w, h, false);
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-        }
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
-
-        let mx = 0, my = 0;
-        card.addEventListener('pointermove', (e) => {
-          const r = card.getBoundingClientRect();
-          mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-          my = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        }, { passive: true });
-
-        let t = 0;
-        function animate() {
-          if (!document.hidden) {
-            t += 0.014;
-            for (let i = 0; i < pos.count; i++) {
-              const x = pos.getX(i), z = pos.getZ(i);
-              const wave = Math.sin(x * 0.42 + t) * 0.34
-                + Math.cos(z * 0.55 - t * 0.8) * 0.24
-                + Math.sin((x + z) * 0.25 + t * 0.5) * 0.16;
-              pos.setY(i, baseY[i] + wave);
-            }
-            pos.needsUpdate = true;
-            mesh.rotation.y += (mx * 0.12 - mesh.rotation.y) * 0.04;
-            mesh.rotation.x += (my * 0.06 - mesh.rotation.x) * 0.04;
-            points.rotation.copy(mesh.rotation);
-            renderer.render(scene, camera);
-          }
-          requestAnimationFrame(animate);
-        }
-        requestAnimationFrame(animate);
-      } catch (_) {}
     })();
   </script>
 </body>
