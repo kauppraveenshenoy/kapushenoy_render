@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Math Studio — Dr. Praveen Shenoy K</title>
+  <meta name="description" content="Explore 12 interactive visual math modules where every color coded formula symbol connects directly to real time 2D geometry, two way canvas dragging, and engineering intuition.">
+  <meta property="og:title" content="Living Math Studio — kapushenoy.com/math">
+  <meta property="og:description" content="See every formula move as living geometry. Derivatives, integrals, Taylor series, matrices, eigenvectors, dot product, Euler, Fourier epicycles, Laplace s plane, ODEs, gradients, and Gaussians.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapushenoy.com/math/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 var(--sp-300); }
+
+    /* ========== HERO (B5: Text-only gradient, 680px cap, single primary CTA) ========== */
+    .math-hero {
+      padding: var(--sp-600) 0 var(--sp-400);
+    }
+    .hero-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: var(--sp-500) var(--sp-500);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--sp-200);
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .hero-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+    .hero-title {
+      max-width: 680px;
+      background: linear-gradient(90deg, #000000 0%, #666666 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html[data-theme="dark"] .hero-title {
+      background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 640px;
+      color: var(--muted);
+    }
+    .hero-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      padding-top: var(--sp-75);
+    }
+    .hero-cta-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-200); }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-300);
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      transition: transform var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .btn-primary:hover { transform: translateY(-1px); background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .hero-proof {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-100);
+      color: var(--subtle);
+    }
+    .proof-chip {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ========== INTERACTIVE STUDIO WORKBENCH ========== */
+    .studio-sec { padding: 0 0 var(--sp-700); scroll-margin-top: 84px; }
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      margin-bottom: var(--sp-200);
+    }
+    .cat-pill {
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .cat-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .cat-pill:active { transform: scale(0.98); }
+    .cat-pill.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 296px 1fr;
+      gap: var(--sp-200);
+      align-items: start;
+    }
+
+    /* Left sidebar module list */
+    .lab-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-100);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      max-height: 820px;
+      overflow-y: auto;
+    }
+    .lab-nav-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      padding: var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: var(--sp-100);
+      align-items: start;
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .lab-nav-btn:hover { background: var(--surface-elevated); }
+    .lab-nav-btn.active {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+    .lab-num {
+      padding: var(--sp-25) 0;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      text-align: center;
+    }
+    .lab-nav-btn.active .lab-num {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .lab-nav-btn strong { display: block; color: var(--ink); }
+    .lab-nav-btn small {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--muted);
+      margin-top: var(--sp-25);
+    }
+
+    /* Right main stage */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      min-width: 0;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-200);
+    }
+    .stage-pager { display: flex; gap: var(--sp-75); }
+    .pager-btn {
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .pager-btn:hover { border-color: var(--border-strong); }
+    .pager-btn:active { transform: scale(0.98); }
+
+    /* Living Color-Coded Scrubbable Formula Bar */
+    .formula-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+    }
+    .formula-bar {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      line-height: 32px;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-50) var(--sp-75);
+      user-select: none;
+    }
+    .f-op { color: var(--muted); font-weight: 500; }
+    .f-tok {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: opacity var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
+      cursor: help;
+    }
+    .f-tok.is-hi { transform: translateY(-1px); border-color: currentColor; }
+    .f-tok.is-dim { opacity: 0.36; }
+    .f-scrub {
+      cursor: ew-resize;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+      touch-action: none;
+    }
+    .formula-tip {
+      color: var(--muted);
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-75);
+    }
+
+    /* Accessible Symbol Colors (Day & B4 Obsidian Night) */
+    .f-col-blue    { color: #1D4ED8; }
+    .f-col-teal    { color: #0D9488; }
+    .f-col-amber   { color: #B45309; }
+    .f-col-coral   { color: #BE123C; }
+    .f-col-violet  { color: #6D28D9; }
+    .f-col-emerald { color: #047857; }
+    html[data-theme="dark"] .f-col-blue    { color: #60A5FA; }
+    html[data-theme="dark"] .f-col-teal    { color: #2DD4BF; }
+    html[data-theme="dark"] .f-col-amber   { color: #FBBF24; }
+    html[data-theme="dark"] .f-col-coral   { color: #FB7185; }
+    html[data-theme="dark"] .f-col-violet  { color: #A78BFA; }
+    html[data-theme="dark"] .f-col-emerald { color: #34D399; }
+
+    /* Interactive Canvas Frame */
+    .canvas-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    #mathCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+    .drag-hint {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-75);
+      color: var(--subtle);
+    }
+
+    /* Controls Dock */
+    .controls-dock {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      padding-top: var(--sp-100);
+      border-top: 1px solid var(--border);
+    }
+    .ctrl-modes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-100);
+    }
+    .ctrl-mode-row { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
+    .mode-chip {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .mode-chip.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+    .ctrl-sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--sp-200);
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      padding: var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-75);
+      color: var(--ink);
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+    .ctrl-actions { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
+    .act-btn {
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .act-btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
+    .act-btn:active { transform: scale(0.98); }
+
+    /* Three Views of One Idea */
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-200);
+    }
+    .view-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .view-head {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-75);
+      color: var(--ink);
+    }
+    .view-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .view-card p { color: var(--muted); }
+
+    /* Discovery Challenge Card (Full Perimeter Border per B4) */
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-200) var(--sp-300);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-100);
+    }
+    .challenge-tag {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+    .challenge-card p { color: var(--ink); flex: 1; min-width: 220px; }
+
+    /* B11 Word-by-Word Tagline Reveal */
+    .tagline-section {
+      padding: var(--sp-800) 0;
+      border-top: 1px solid var(--border);
+    }
+    .tagline-inner { max-width: 680px; margin: 0 auto; }
+    .tagline-text { color: var(--ink); margin-top: var(--sp-100); }
+    .tr-word { display: inline; opacity: 0.26; transition: opacity var(--dur-layout) var(--ease-fluid); }
+    .tr-word.lit { opacity: 1; }
+
+    @media (max-width: 1024px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .lab-sidebar {
+        max-height: none;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+      .views-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 var(--sp-200); }
+      .hero-frame { padding: var(--sp-300); }
+      .hero-title { font-size: 36px; line-height: 40px; }
+      .stage-card { padding: var(--sp-200); }
+      .formula-bar { font-size: 14px; line-height: 24px; }
+      .tagline-text { font-size: 30px; line-height: 36px; }
+      .lab-sidebar { grid-template-columns: 1fr; max-height: 280px; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header floating">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../fem/">FEM Studio</a>
+        <a href="../learn/">Labs</a>
+        <a href="../arduino/">Arduino</a>
+        <a href="./" class="active-teal" aria-current="page">Math</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="math-hero">
+      <div class="container">
+        <div class="hero-frame">
+          <div class="hero-kicker caption-3">
+            <span class="hero-dot" aria-hidden="true"></span>
+            Visual Mathematics Studio &middot; /math
+          </div>
+          <h1 class="heading-1 hero-title">See every formula<br>move as living geometry</h1>
+          <p class="body-3 hero-sub">Instead of separating symbols from static graphs, every term in these 12 interactive labs is color coded and wired directly to live 2D geometry. Hover a symbol to see what it owns, drag underlined numbers inside the equation, or grab the shapes directly.</p>
+          <div class="hero-row">
+            <div class="hero-cta-wrap">
+              <a href="#studio" class="btn-primary button-md">
+                <span>Start exploring live</span>
+                <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="128" y1="40" x2="128" y2="216"/><polyline points="56 144 128 216 200 144"/></svg>
+              </a>
+              <a href="../" class="button-sm" style="color: var(--muted); padding: var(--sp-75) var(--sp-100);">&larr; Back to home</a>
+            </div>
+            <div class="hero-proof">
+              <span class="proof-chip caption-4">12 interactive modules</span>
+              <span class="proof-chip caption-4">Two way drag binding</span>
+              <span class="proof-chip caption-4">Free in browser</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-sec" id="studio" aria-label="Interactive math workbench">
+      <div class="container">
+        <div class="cat-bar" id="mathCatBar" role="tablist" aria-label="Filter mathematics topics"></div>
+
+        <div class="studio-grid">
+          <aside class="lab-sidebar" id="mathLabList" data-lenis-prevent aria-label="Mathematics modules"></aside>
+
+          <div class="stage-col">
+            <div class="stage-card">
+              <div class="stage-head">
+                <div>
+                  <div class="caption-3" id="labNumTag" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: var(--sp-50);">Module 04 of 12</div>
+                  <h2 class="heading-4" id="labTitle">Matrix transform &amp; determinant area</h2>
+                  <p class="body-6" id="labSubtitle" style="color: var(--muted); margin-top: var(--sp-50); max-width: 640px;"></p>
+                </div>
+                <div class="stage-pager">
+                  <button type="button" class="pager-btn button-sm" id="btnPrevLab">&larr; Previous</button>
+                  <button type="button" class="pager-btn button-sm" id="btnNextLab">Next &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Living Color-Coded Formula Bar -->
+              <div class="formula-card">
+                <div class="formula-bar" id="mathFormulaBar" aria-live="polite"></div>
+                <div class="formula-tip caption-2">
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="128" cy="128" r="96"/><line x1="128" y1="120" x2="128" y2="176"/><circle cx="128" cy="84" r="10" fill="currentColor" stroke="none"/></svg>
+                  <span id="formulaTip">Hover or tap any colored symbol to highlight what it controls. Drag underlined numbers left or right to scrub live.</span>
+                </div>
+              </div>
+
+              <!-- High-DPI Two-Way Canvas -->
+              <div class="canvas-wrap">
+                <canvas id="mathCanvas" width="880" height="470" aria-label="Interactive visual mathematics canvas"></canvas>
+              </div>
+              <div class="drag-hint caption-4">
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="80 128 32 128 80 80"/><polyline points="176 128 224 128 176 176"/><line x1="32" y1="128" x2="224" y2="128"/></svg>
+                <span id="labDragHint"></span>
+              </div>
+
+              <!-- Controls Dock -->
+              <div class="controls-dock" id="mathControls"></div>
+            </div>
+
+            <!-- Three Views of One Idea -->
+            <div class="views-grid">
+              <article class="view-card">
+                <div class="view-head">
+                  <div class="view-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="160" y2="192"/></svg>
+                  </div>
+                  <h3 class="title-3">What the formula says</h3>
+                </div>
+                <p class="body-6" id="viewSays"></p>
+              </article>
+
+              <article class="view-card">
+                <div class="view-head">
+                  <div class="view-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z"/><circle cx="128" cy="128" r="32"/></svg>
+                  </div>
+                  <h3 class="title-3">What you are seeing</h3>
+                </div>
+                <p class="body-6" id="viewSees"></p>
+              </article>
+
+              <article class="view-card">
+                <div class="view-head">
+                  <div class="view-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
+                  </div>
+                  <h3 class="title-3">Engineering bridge</h3>
+                </div>
+                <p class="body-6" id="viewBridge"></p>
+              </article>
+            </div>
+
+            <!-- Interactive Mini-Challenge -->
+            <div class="challenge-card">
+              <span class="challenge-tag caption-3">Try this</span>
+              <p class="body-5" id="viewChallenge"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tagline-section" aria-label="Learning philosophy">
+      <div class="container">
+        <div class="tagline-inner">
+          <div class="caption-3" style="color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em;">Intuition first</div>
+          <p class="heading-2 tagline-text" data-tagline-reveal>A formula stops feeling abstract the moment you pull on a symbol and watch space bend in response.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="caption-2">&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/math</p>
+      <div class="site-footer-links caption-1">
+        <a href="../">Home</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="../learn/">96 Labs</a>
+        <a href="../arduino/">Arduino</a>
+        <a href="../tools/">Calculators</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script src="./math-data.js"></script>
+  <script src="./math-engine.js"></script>
+  <script>
+    MathStudio.init();
+    (function bindPager() {
+      const labs = window.MathLabsData.LABS;
+      const step = (dir) => {
+        const active = document.querySelector('.lab-nav-btn.active');
+        const curId = active ? active.dataset.lab : labs[0].id;
+        const idx = labs.findIndex(l => l.id === curId);
+        const next = labs[(idx + dir + labs.length) % labs.length];
+        if (next) MathStudio.selectLab(next.id);
+      };
+      document.getElementById('btnPrevLab')?.addEventListener('click', () => step(-1));
+      document.getElementById('btnNextLab')?.addEventListener('click', () => step(1));
+    })();
+  </script>
+</body>
+</html>
