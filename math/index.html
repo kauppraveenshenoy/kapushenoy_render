@@ -220,6 +220,71 @@
     .pager-btn:hover { border-color: var(--border-strong); }
     .pager-btn:active { transform: scale(0.98); }
 
+    /* Plain-English Concept Primer & 3-Step Guided Story Bar */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: var(--sp-200);
+    }
+    .concept-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .concept-kicker {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .concept-box p { color: var(--ink); }
+
+    .story-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .story-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    .story-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+    }
+    .story-btn {
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .story-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .story-btn:active { transform: scale(0.98); }
+    .story-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .story-narration {
+      color: var(--ink);
+      padding-top: var(--sp-75);
+      border-top: 1px solid var(--border);
+    }
+
     /* Living Color-Coded Scrubbable Formula Bar */
     .formula-card {
       background: var(--surface-elevated);
@@ -442,7 +507,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       }
-      .views-grid { grid-template-columns: 1fr; }
+      .views-grid, .concept-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       .container { padding: 0 var(--sp-200); }
@@ -483,8 +548,8 @@
             <span class="hero-dot" aria-hidden="true"></span>
             Visual Mathematics Studio &middot; /math
           </div>
-          <h1 class="heading-1 hero-title">See every formula<br>move as living geometry</h1>
-          <p class="body-3 hero-sub">Instead of separating symbols from static graphs, every term in these 12 interactive labs is color coded and wired directly to live 2D geometry. Hover a symbol to see what it owns, drag underlined numbers inside the equation, or grab the shapes directly.</p>
+          <h1 class="heading-1 hero-title">Understand what every<br>math formula means in real life</h1>
+          <p class="body-3 hero-sub">Every topic starts in plain English before showing a single symbol — then pairs a live physical system (a swaying 2 story building, a quadcopter drone, a car shock absorber, a fuel tank, or a CNC factory line) directly with its formula and graph.</p>
           <div class="hero-row">
             <div class="hero-cta-wrap">
               <a href="#studio" class="btn-primary button-md">
@@ -494,9 +559,9 @@
               <a href="../" class="button-sm" style="color: var(--muted); padding: var(--sp-75) var(--sp-100);">&larr; Back to home</a>
             </div>
             <div class="hero-proof">
-              <span class="proof-chip caption-4">12 interactive modules</span>
-              <span class="proof-chip caption-4">Two way drag binding</span>
-              <span class="proof-chip caption-4">Free in browser</span>
+              <span class="proof-chip caption-4">Zero prerequisite lessons</span>
+              <span class="proof-chip caption-4">12 real physical twins</span>
+              <span class="proof-chip caption-4">3 step guided stories</span>
             </div>
           </div>
         </div>
@@ -514,14 +579,35 @@
             <div class="stage-card">
               <div class="stage-head">
                 <div>
-                  <div class="caption-3" id="labNumTag" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: var(--sp-50);">Module 04 of 12</div>
-                  <h2 class="heading-4" id="labTitle">Matrix transform &amp; determinant area</h2>
-                  <p class="body-6" id="labSubtitle" style="color: var(--muted); margin-top: var(--sp-50); max-width: 640px;"></p>
+                  <div class="caption-3" id="labNumTag" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: var(--sp-50);">Module 05 of 12</div>
+                  <h2 class="heading-4" id="labTitle">Eigenvalues &amp; Eigenvectors: The natural dance shapes of a building</h2>
+                  <p class="body-6" id="labSubtitle" style="color: var(--muted); margin-top: var(--sp-50); max-width: 660px;"></p>
                 </div>
                 <div class="stage-pager">
                   <button type="button" class="pager-btn button-sm" id="btnPrevLab">&larr; Previous</button>
                   <button type="button" class="pager-btn button-sm" id="btnNextLab">Next &rarr;</button>
                 </div>
+              </div>
+
+              <!-- Zero-Prerequisite Concept Primer: What IS this & Why was it invented? -->
+              <div class="concept-grid">
+                <div class="concept-box">
+                  <span class="caption-3 concept-kicker">1. What is this in plain English?</span>
+                  <p class="body-5" id="conceptWhat"></p>
+                </div>
+                <div class="concept-box">
+                  <span class="caption-3 concept-kicker" style="color: var(--cobalt);">2. Why was this math invented?</span>
+                  <p class="body-6" id="conceptWhy" style="color: var(--muted);"></p>
+                </div>
+              </div>
+
+              <!-- Interactive 3-Step Guided Story Director -->
+              <div class="story-box">
+                <div class="story-top">
+                  <span class="caption-3" style="color: var(--amber); text-transform: uppercase; letter-spacing: 0.06em;">3. Guided real world walkthrough — click each step</span>
+                  <div class="story-tabs" id="storyTabs" role="tablist" aria-label="Guided discovery steps"></div>
+                </div>
+                <p class="body-5 story-narration" id="storyNarration"></p>
               </div>
 
               <!-- Living Color-Coded Formula Bar -->
