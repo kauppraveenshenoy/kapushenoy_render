@@ -220,27 +220,131 @@
     .pager-btn:hover { border-color: var(--border-strong); }
     .pager-btn:active { transform: scale(0.98); }
 
-    /* Plain-English Concept Primer & 3-Step Guided Story Bar */
-    .concept-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: var(--sp-200);
-    }
-    .concept-box {
+    /* 4-Beat Invention Journey ("Before -> Spark -> Thought Process -> Today") */
+    .origin-card {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: var(--sp-200);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-50);
+      gap: var(--sp-100);
     }
-    .concept-kicker {
+    .origin-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    .origin-kicker {
       color: var(--teal);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
-    .concept-box p { color: var(--ink); }
+    .origin-toggle-btn {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .origin-toggle-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .origin-toggle-btn:active { transform: scale(0.98); }
+
+    .origin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+    }
+    .origin-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .origin-tab:hover { border-color: var(--border-strong); color: var(--ink); }
+    .origin-tab:active { transform: scale(0.98); }
+    .origin-tab-num { color: var(--subtle); }
+    .origin-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .origin-tab.active .origin-tab-num { color: inherit; opacity: 0.72; }
+
+    .origin-single {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .origin-single-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+    }
+    .origin-beat-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .origin-text { color: var(--ink); }
+    .origin-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      padding-top: var(--sp-100);
+      border-top: 1px solid var(--border);
+    }
+    .origin-step-btn,
+    .origin-next-btn {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .origin-step-btn:hover { border-color: var(--border-strong); }
+    .origin-next-btn {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .origin-next-btn:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+    .origin-step-btn:active, .origin-next-btn:active { transform: scale(0.98); }
+
+    .origin-all-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-100);
+    }
+    .origin-all-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+    }
+    .origin-all-item p { color: var(--ink); }
 
     .story-box {
       background: var(--surface-elevated);
@@ -432,6 +536,154 @@
     .act-btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
     .act-btn:active { transform: scale(0.98); }
 
+    /* Interactive "Pause & Think" Socratic Checkpoint Card (B4 Flat & Full Perimeter Borders) */
+    .think-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      scroll-margin-top: 88px;
+    }
+    .think-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    .think-kicker {
+      color: var(--cobalt);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .think-hint-btn {
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .think-hint-btn:hover { border-color: var(--border-strong); }
+    .think-hint-btn:active { transform: scale(0.98); }
+    .think-question { color: var(--ink); }
+    .think-hint-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .think-hint-box[hidden] { display: none; }
+    .think-hint-box p { color: var(--muted); }
+    .think-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .think-opt {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-100);
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .think-opt:hover { border-color: var(--border-strong); background: var(--surface); }
+    .think-opt:active { transform: scale(0.99); }
+    .think-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .think-opt-label { flex: 1; color: var(--ink); }
+    .think-status {
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .think-opt.is-correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .think-opt.is-correct .think-letter {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--surface);
+    }
+    .think-opt.is-correct .think-status {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .think-opt.is-nudge {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .think-opt.is-nudge .think-letter {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--surface);
+    }
+    .think-opt.is-nudge .think-status {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .think-feedback {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .think-feedback[hidden] { display: none; }
+    .think-feedback.is-correct { border-color: var(--emerald); background: var(--emerald-soft); }
+    .think-feedback.is-nudge { border-color: var(--amber); background: var(--amber-soft); }
+    .think-fb-kicker { text-transform: uppercase; letter-spacing: 0.06em; }
+    .think-feedback.is-correct .think-fb-kicker { color: var(--emerald); }
+    .think-feedback.is-nudge .think-fb-kicker { color: var(--amber); }
+    .think-feedback p { color: var(--ink); }
+
+    .think-deeper {
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .think-deeper[hidden] { display: none; }
+    .think-deeper-kicker {
+      color: var(--violet);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .think-deeper p { color: var(--ink); }
+
     /* Three Views of One Idea */
     .views-grid {
       display: grid;
@@ -507,13 +759,13 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       }
-      .views-grid, .concept-grid { grid-template-columns: 1fr; }
+      .views-grid, .origin-all-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       .container { padding: 0 var(--sp-200); }
       .hero-frame { padding: var(--sp-300); }
       .hero-title { font-size: 36px; line-height: 40px; }
-      .stage-card { padding: var(--sp-200); }
+      .stage-card, .think-card { padding: var(--sp-200); }
       .formula-bar { font-size: 14px; line-height: 24px; }
       .tagline-text { font-size: 30px; line-height: 36px; }
       .lab-sidebar { grid-template-columns: 1fr; max-height: 280px; overflow-y: auto; }
@@ -548,20 +800,20 @@
             <span class="hero-dot" aria-hidden="true"></span>
             Visual Mathematics Studio &middot; /math
           </div>
-          <h1 class="heading-1 hero-title">Understand what every<br>math formula means in real life</h1>
-          <p class="body-3 hero-sub">Every topic starts in plain English before showing a single symbol — then pairs a live physical system (a swaying 2 story building, a quadcopter drone, a car shock absorber, a fuel tank, or a CNC factory line) directly with its formula and graph.</p>
+          <h1 class="heading-1 hero-title">Follow how math was<br>invented, then test it live</h1>
+          <p class="body-3 hero-sub">Every topic walks through life before the concept existed, the spark that challenged mathematicians, their exact thought process, and how engineers use it today. Test every idea on a live physical twin and solve a prediction puzzle to make it stick.</p>
           <div class="hero-row">
             <div class="hero-cta-wrap">
               <a href="#studio" class="btn-primary button-md">
-                <span>Start exploring live</span>
+                <span>Start thinking live</span>
                 <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="128" y1="40" x2="128" y2="216"/><polyline points="56 144 128 216 200 144"/></svg>
               </a>
               <a href="../" class="button-sm" style="color: var(--muted); padding: var(--sp-75) var(--sp-100);">&larr; Back to home</a>
             </div>
             <div class="hero-proof">
-              <span class="proof-chip caption-4">Zero prerequisite lessons</span>
+              <span class="proof-chip caption-4">4 beat invention stories</span>
               <span class="proof-chip caption-4">12 real physical twins</span>
-              <span class="proof-chip caption-4">3 step guided stories</span>
+              <span class="proof-chip caption-4">Pause &amp; think puzzles</span>
             </div>
           </div>
         </div>
@@ -589,22 +841,20 @@
                 </div>
               </div>
 
-              <!-- Zero-Prerequisite Concept Primer: What IS this & Why was it invented? -->
-              <div class="concept-grid">
-                <div class="concept-box">
-                  <span class="caption-3 concept-kicker">1. What is this in plain English?</span>
-                  <p class="body-5" id="conceptWhat"></p>
+              <!-- 4-Beat Invention Journey: Before -> Spark -> Thought Process -> Used Today -->
+              <section class="origin-card" aria-label="How humanity invented this concept">
+                <div class="origin-head">
+                  <span class="caption-3 origin-kicker">1. How humanity invented this</span>
+                  <button type="button" class="origin-toggle-btn button-xsm" id="btnOriginAll" aria-pressed="false">Read all 4</button>
                 </div>
-                <div class="concept-box">
-                  <span class="caption-3 concept-kicker" style="color: var(--cobalt);">2. Why was this math invented?</span>
-                  <p class="body-6" id="conceptWhy" style="color: var(--muted);"></p>
-                </div>
-              </div>
+                <div class="origin-tabs" id="originTabs" role="tablist" aria-label="Invention story steps"></div>
+                <div id="originBody"></div>
+              </section>
 
               <!-- Interactive 3-Step Guided Story Director -->
-              <div class="story-box">
+              <div class="story-box" id="storyBox">
                 <div class="story-top">
-                  <span class="caption-3" style="color: var(--amber); text-transform: uppercase; letter-spacing: 0.06em;">3. Guided real world walkthrough — click each step</span>
+                  <span class="caption-3" style="color: var(--amber); text-transform: uppercase; letter-spacing: 0.06em;">2. Guided real world walkthrough &middot; click each stage</span>
                   <div class="story-tabs" id="storyTabs" role="tablist" aria-label="Guided discovery steps"></div>
                 </div>
                 <p class="body-5 story-narration" id="storyNarration"></p>
@@ -631,6 +881,22 @@
               <!-- Controls Dock -->
               <div class="controls-dock" id="mathControls"></div>
             </div>
+
+            <!-- Interactive "Pause & Think" Socratic Prediction Checkpoint -->
+            <section class="think-card" id="thinkCard" aria-label="Pause and think prediction checkpoint">
+              <div class="think-head">
+                <span class="caption-3 think-kicker">3. Pause &amp; think &middot; Predict before you check</span>
+                <button type="button" class="think-hint-btn button-xsm" id="btnThinkHint" aria-expanded="false">Need a hint?</button>
+              </div>
+              <h3 class="title-2 think-question" id="thinkQuestion"></h3>
+              <div class="think-hint-box" id="thinkHintBox" hidden>
+                <span class="caption-3" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em;">Nudge</span>
+                <p class="body-5" id="thinkHintText"></p>
+              </div>
+              <div class="think-options" id="thinkOptions" role="group" aria-label="Prediction choices"></div>
+              <div class="think-feedback" id="thinkFeedback" aria-live="polite" hidden></div>
+              <div class="think-deeper" id="thinkDeeper" aria-live="polite" hidden></div>
+            </section>
 
             <!-- Three Views of One Idea -->
             <div class="views-grid">
@@ -678,8 +944,8 @@
     <section class="tagline-section" aria-label="Learning philosophy">
       <div class="container">
         <div class="tagline-inner">
-          <div class="caption-3" style="color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em;">Intuition first</div>
-          <p class="heading-2 tagline-text" data-tagline-reveal>A formula stops feeling abstract the moment you pull on a symbol and watch space bend in response.</p>
+          <div class="caption-3" style="color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em;">Think first</div>
+          <p class="heading-2 tagline-text" data-tagline-reveal>Every great formula began as a human puzzle. Trace the thought process, predict what happens next, and test it live.</p>
         </div>
       </div>
     </section>

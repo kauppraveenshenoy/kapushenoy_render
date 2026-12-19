@@ -1,10 +1,11 @@
 /* ============================================================================
- * kapushenoy.com/math — 12 Real-World Visual Mathematics Studios (v2)
- * Every module teaches FROM SCRATCH:
- *   1. "What is this in plain English?" (zero jargon prerequisite)
- *   2. "Why was this invented?" (the real problem it solves)
- *   3. 3 Interactive Guided Story Steps (auto-configures the live scene & narrates)
- *   4. Dual-Reality Canvas: Real Physical System <-> Live Linked Formula & Graph
+ * kapushenoy.com/math — 12 Real-World Visual Mathematics Studios (v3)
+ * Pedagogical Architecture (Make the Reader THINK):
+ *   1. 4-Beat Invention Journey (Before it existed -> The Spark ->
+ *      The Thought Process -> How It's Used Today)
+ *   2. 3-Step Guided Real-World Walkthrough (auto-directs live physical twin)
+ *   3. Dual-Reality Canvas: Real Engineering System <-> Living Color-Coded Formula
+ *   4. Interactive "Pause & Think" Socratic Checkpoint (predict -> test -> reflect!)
  * ============================================================================ */
 
 window.MathLabsData = (function () {
@@ -29,8 +30,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Car Speedometer & Radar Gun',
       title: 'Derivative: What your speedometer actually measures',
       subtitle: 'Connect a moving car on a highway directly to the distance curve and watch average trip speed shrink into instant speed.',
-      whatIsIt: 'A derivative answers one simple question: "How fast is something changing at THIS exact frozen millisecond?" On a highway, distance tells you where the car is, while the derivative is what the dashboard speedometer needle points to right now.',
-      whyInvented: 'You normally need TWO times to compute speed (distance ÷ time). Newton and Leibniz invented the derivative to measure exact speed at ONE single instant — without dividing zero by zero.',
+      origin: {
+        before: 'Before the 1660s, people could only calculate AVERAGE speed after a journey ended (e.g., 60 km ÷ 1 hour). Nobody knew how to define the exact speed of a falling stone or orbiting planet at ONE frozen instant — because at one frozen moment, distance moved is 0 and time elapsed is 0, giving the forbidden 0 ÷ 0.',
+        spark: 'Galileo and Newton watched falling objects and curving planetary orbits and saw a contradiction: a cannonball clearly has a definite speed at every single instant — yet algebra broke down the moment you froze the clock.',
+        process: 'Newton & Leibniz tried a clever mental pivot: NEVER set the time gap Δt straight to zero! Instead, measure speed over a tiny nonzero gap Δt, simplify the ratio algebraically so Δt cancels cleanly, and ask what single number the slope approaches as Δt shrinks infinitely close to zero.',
+        today: 'That single thought process powers every car speedometer, police Doppler radar gun, aircraft climb-rate meter (dh/dt), structural strain gauge (du/dx), and PID braking controller.'
+      },
+      think: {
+        question: 'Switch the trip profile to "Shuttle back & forth" and picture the car reaching the very highest crest right before reversing backward. At that exact turnaround instant, what MUST the dashboard speedometer read?',
+        hint: 'Look at the slope of the distance curve right at the very top of a hill — is it tilting up, tilting down, or completely flat?',
+        options: [
+          { label: 'Maximum forward speed', ok: false, explain: 'Not quite! Before the crest it moves forward (+), and right after the crest it reverses (−). To switch from positive to negative smoothly, it must pass through something in between — test dragging t to the peak on "Shuttle" above!' },
+          { label: 'Exactly 0.0 m/s (momentarily stopped)', ok: true, explain: 'Spot on! Right at any peak or valley, the tangent line goes perfectly flat (slope = 0). That simple observation is how engineers find maximum lift, minimum drag, and peak stress: set the derivative equal to zero!' },
+          { label: 'Negative speed', ok: false, explain: 'Close — speed becomes negative right AFTER the crest while reversing. Right AT the exact turnaround instant, the car has neither forward nor backward motion yet. Try dragging t onto the crest above!' }
+        ],
+        deeper: 'Think deeper: Since slope = 0 happens at BOTH hilltops AND valley bottoms, how could an engineer tell a maximum apart from a minimum without looking at the graph? (Clue: look at how the slope ITSELF is changing!)'
+      },
       stories: [
         {
           label: '1. Average speed (wide gap)',
@@ -38,17 +53,17 @@ window.MathLabsData = (function () {
           text: 'Between t = 1.2 s and t = 2.6 s (a wide 1.4 s gap), the car accelerates rapidly. The dashed amber secant only gives the coarse AVERAGE speed across that whole window — NOT the true speed at t = 1.2 s.'
         },
         {
-          label: '2. Shrink gap h → 0',
+          label: '2. Shrink gap Δt → 0',
           set: { fn: 'quad', x: 1.2, h: 0.02 },
           text: 'Now the two timing gates sit just 0.02 s apart! The secant snaps cleanly onto the curve as a TANGENT line — its slope now equals the car’s exact live speedometer reading.'
         },
         {
-          label: '3. Braking & reversing (slope < 0)',
+          label: '3. Reversing (slope < 0)',
           set: { fn: 'sin', x: 1.8, h: 0.02 },
-          text: 'Switch to a stop-and-go wave trajectory: whenever the position curve slopes downward, the derivative turns NEGATIVE — telling you the vehicle is reversing backward!'
+          text: 'Switch to a stop-and-go shuttle trajectory: whenever the position curve slopes downward, the derivative turns NEGATIVE — telling you the vehicle is reversing backward!'
         }
       ],
-      dragHint: 'Drag the blue pin t or teal pin t+h directly on the distance graph, or click the 3 story steps above.',
+      dragHint: 'Drag the blue pin t or teal pin t+Δt directly on the distance graph, or click the 3 walkthrough steps above.',
       defaults: { fn: 'quad', x: 1.2, h: 1.2 },
       params: [
         { key: 'x', label: 'Instant time t (s)', min: 0.2, max: 3.6, step: 0.05, col: 'blue' },
@@ -73,7 +88,7 @@ window.MathLabsData = (function () {
         scrub('x', 'x', 'blue', 'Current moment in time along the trip.')
       ],
       views: {
-        says: 'Take how many meters the car moved (Δs) and divide by the elapsed time (Δt). As Δt shrinks toward zero, average speed becomes instantaneous speedometer speed.',
+        says: 'Take how many meters the car moved (Δs) and divide by elapsed time (Δt). As Δt shrinks toward zero, average speed becomes instantaneous speedometer speed.',
         sees: 'Top shows the real car driving past highway mileposts with its live speedometer; bottom shows the exact same moment as the slope of the distance curve.',
         bridge: 'Radar speed guns, aircraft climb-rate indicators (dh/dt), structural strain gauges (du/dx), and PID derivative braking controllers all compute live derivatives.'
       },
@@ -85,8 +100,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Aircraft Wing Fuel Tank Meter',
       title: 'Integral: How flow rate fills a fuel tank',
       subtitle: 'Watch a varying fuel pump fill (or drain) a real aircraft wing tank slice by slice until jagged blocks become exact liters.',
-      whatIsIt: 'An integral is simply "smart total accumulation." If a pump’s flow speed keeps changing every second, you cannot just multiply one speed by total time — you slice time into tiny slivers, find the liters added in each sliver, and add them all up.',
-      whyInvented: 'Real engines, wings, and batteries never stay at one constant rate. Integration lets engineers compute exact total fuel, total aerodynamic lift over a curved wing, or total distance traveled from a continuously changing sensor.',
+      origin: {
+        before: 'For two thousand years, people could only calculate areas and volumes of straight-edged shapes like rectangles, triangles, and boxes. Finding the volume of a curved wine barrel, total aerodynamic lift over a curved wing, or total fuel from a fluctuating valve required clumsy physical weighing or crude guesswork.',
+        spark: 'Archimedes — and later Riemann and Leibniz — asked a bold question: what if EVERY curved shape is secretly just thousands of razor-thin ordinary rectangles standing side by side?',
+        process: 'Slice a varying flow curve into N skinny time slivers Δt. During one tiny sliver, the flow barely changes, so Volume ≈ Flow × Δt. Adding all N slivers and letting N → ∞ eliminated the staircase error completely — and revealed the shock discovery that integration is the exact reverse of the derivative!',
+        today: 'Integrating varying rates powers aircraft fuel totalizers, GPS-denied drone dead-reckoning (integrating acceleration twice into position), wing pressure-to-lift calculators, and EV battery range gauges.'
+      },
+      think: {
+        question: 'On Story 3 ("Fill then drain"), the valve pumps fuel IN during the first 1.6 s, then reverses and pumps fuel OUT (coral area below zero). If you drag stop time b farther right into the coral zone, what happens to the net fuel in the tank?',
+        hint: 'Think physically: if a pump sucks fuel BACK OUT of the wing tank, does total fuel inside increase or decrease?',
+        options: [
+          { label: 'Net fuel keeps increasing because area is always positive', ok: false, explain: 'Careful! In geometry a painted fence has positive area, but in physics a curve BELOW zero means negative flow (draining out!). Click Story 3 and watch the tank level drop as b moves right.' },
+          { label: 'Net fuel drops as the coral negative slices subtract from the earlier blue slices', ok: true, explain: 'Exactly right! An integral tracks SIGNED accumulation. Positive flow fills the tank; negative flow drains it. If the blue and coral areas match in size, net change is literally 0.00 L!' },
+          { label: 'The tank immediately empties to zero the moment flow turns negative', ok: false, explain: 'Not instantaneously — draining takes time! All the fuel pumped in earlier is still in the tank and drains out gradually slice by slice. Watch the live fuel tank on Story 3!' }
+        ],
+        deeper: 'Think deeper: If a car accelerates forward (+v) and then reverses home (−v), the signed integral of velocity gives net displacement (0 m). How would you modify the integrand to measure total odometer distance instead?'
+      },
       stories: [
         {
           label: '1. Coarse estimate (4 slices)',
@@ -99,7 +128,7 @@ window.MathLabsData = (function () {
           text: 'Sampling 60 tiny slices makes every stairstep vanish! The summed rectangle areas now match the exact liters inside the aircraft wing tank to under 0.1% error.'
         },
         {
-          label: '3. Negative flow = draining tank!',
+          label: '3. Negative flow = draining!',
           set: { fnIdx: 2, rule: 'mid', a: 0.0, b: 4.2, n: 28 },
           text: 'When the flow rate drops below zero (coral area), fuel is PUMPING OUT instead of in! An integral automatically subtracts negative slices to give true net volume.'
         }
@@ -135,7 +164,7 @@ window.MathLabsData = (function () {
         sees: 'On the left, the physical fuel tank fills live to match the exact shaded blue area on the right (and drains whenever coral negative flow appears).',
         bridge: 'Integrating accelerometer readings gives velocity & position in GPS-denied drones; integrating pressure around an airfoil gives total lift; integrating battery current tracks state-of-charge (mAh).'
       },
-      challenge: 'Click Story 3 ("Negative flow = draining tank!") and drag stop time b slowly rightward — find the exact time where net tank fuel drops back to zero!'
+      challenge: 'Click Story 3 ("Negative flow = draining!") and drag stop time b slowly rightward — find the exact time where net tank fuel drops back to zero!'
     },
 
     {
@@ -143,13 +172,27 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Pendulum & Flight-Computer Chip',
       title: 'Taylor Series: How computers calculate sin(θ) using only + and ×',
       subtitle: 'See why small-angle physics uses sin(θ) ≈ θ, where that shortcut fails on a real pendulum, and how extra terms rescue accuracy.',
-      whatIsIt: 'Microcontrollers and calculators only know how to add and multiply — they do not have a magical "sin" button built from physics. A Taylor series builds any smooth curve using a stack of simple powers (x, x², x³...) tuned to match height, slope, and bend at one anchor angle.',
-      whyInvented: 'Engineers linearize messy nonlinear equations (like sin(θ) ≈ θ for aircraft pitch or pendulums) so they can solve them by hand — and add higher powers whenever accuracy over big angles matters.',
+      origin: {
+        before: 'Before Taylor and Madhava of Sangamagrama (Kerala, ~1400 CE!), engineers and navigators had NO way to compute sin(37°) or e^0.4 directly — they carried massive printed lookup books painstakingly calculated by hand using geometric chord halving.',
+        spark: 'Madhava and Brook Taylor noticed something astonishing: if you zoom in closely on ANY smooth curve, it looks flat (a constant), then like a tilted line (x), then a gentle parabola (x²), then an S-bend (x³).',
+        process: 'They asked: if we build a polynomial whose height, 1st slope, 2nd bend, and Nth bend at anchor point a all EXACTLY match the target function, how close will the curves stay? Dividing each nth derivative by n! kept earlier derivatives untouched — unlocking an exact recipe using ONLY + and ×!',
+        today: 'Every microcontroller (including Arduino), scientific calculator, GPS orbital propagator, and linearized flight-control law (sin θ ≈ θ) relies on truncated Taylor/Chebyshev polynomials.'
+      },
+      think: {
+        question: 'Look at the two swinging pendulums on Story 1 (N = 1, where the chip replaces sin(θ) with just θ). At wide angles like 75°, why does the teal chip pendulum swing slightly FASTER than the true gray pendulum?',
+        hint: 'Check the graph on the right at θ = 1.3 rad (75°): is the straight teal line y = θ ABOVE or BELOW the true dashed curve sin(θ)?',
+        options: [
+          { label: 'Because θ is LARGER than sin(θ), so the chip overestimates the restoring gravity pull!', ok: true, explain: 'Brilliant reasoning! Since θ > sin(θ) for every nonzero angle, the linear shortcut pretends gravity pulls harder than it really does — making the linear pendulum tick faster than reality!' },
+          { label: 'Because adding more terms slows down the computer CPU', ok: false, explain: 'Good engineering thought, but here both pendulums run in identical physics time — the drift comes strictly from the math error between the straight line θ and curved sin(θ). Compare N = 1 vs N = 7!' },
+          { label: 'Because sin(θ) is always larger than θ', ok: false, explain: 'Check the plot on the right! The straight tangent line y = θ shoots straight UP above the curving sine wave, so θ > sin(θ). Adding −θ³/6 (N = 3) immediately bends it back down!' }
+        ],
+        deeper: 'Think deeper: Why did the degree-2 term (x²) have ZERO effect when approximating sin(x) at a = 0? (Hint: is sin(x) symmetric left-to-right like x², or antisymmetric like x and x³?)'
+      },
       stories: [
         {
           label: '1. Small-angle shortcut (N = 1)',
           set: { fn: 'sin', n: 1, a: 0.0 },
-          text: 'At N = 1, the teal line is literally sin(θ) ≈ θ! Notice it matches the real pendulum closely near 0° (small swing), but drifts wildly away at wide angles like 90° (coral error).'
+          text: 'At N = 1, the teal line is literally sin(θ) ≈ θ! Notice it matches the real pendulum closely near 0° (small swing), but drifts visibly out of sync at wide 75° swings (coral error).'
         },
         {
           label: '2. Cubic correction (N = 3)',
@@ -159,7 +202,7 @@ window.MathLabsData = (function () {
         {
           label: '3. Flight-grade precision (N = 9)',
           set: { fn: 'sin', n: 9, a: 0.0 },
-          text: 'With 5 nonzero terms up to θ⁹/9!, the coral error ribbon disappears across an entire full swing cycle. This is literally how embedded math libraries evaluate sin() on an Arduino!'
+          text: 'With 5 nonzero terms up to θ⁹/9!, the coral error ribbon disappears across an entire full swing cycle. Both pendulums stay locked in unison — just like an onboard flight chip!'
         }
       ],
       dragHint: 'Drag the amber anchor point a along the curve, or step polynomial degree N up and down.',
@@ -197,8 +240,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Aerospace Wing Panel Deformation & CAD',
       title: 'Matrix & Determinant: How space stretches, shears, or collapses',
       subtitle: 'Stop seeing a 2×2 matrix as 4 dry numbers — watch it physically stretch, shear, mirror, or crush a real riveted wing skin panel!',
-      whatIsIt: 'A 2×2 matrix is a machine that reshapes 2D space. Its first column tells you where the horizontal edge (î) lands; its second column tells you where the vertical edge (ĵ) lands. The DETERMINANT det(A) is simply the new area of a 1×1 sheet panel after deformation.',
-      whyInvented: 'In CAD graphics, robotics, and Finite Element Analysis (FEM), we need one compact rule to rotate, shear, or strain thousands of mesh points simultaneously — and one instant check (det(A)) to know whether a shape was inverted or crushed flat.',
+      origin: {
+        before: 'Before matrices, solving systems of 5 or 50 linked engineering equations meant writing huge webs of variables and eliminating them one by one — and nobody realized those numbers were secretly describing geometric motion.',
+        spark: 'Arthur Cayley (1858) and earlier Chinese & Japanese mathematicians (Nine Chapters, Seki Takakazu) noticed that the same pattern of multiplications kept repeating — and that a grid of coefficients actually transforms an entire coordinate sheet in one stroke.',
+        process: 'Instead of tracking millions of individual points on an aluminum panel, simply record where the two unit edges î = (1,0) and ĵ = (0,1) land! Those two landing coordinates become the columns of matrix A, and the parallelogram area ad − bc (the determinant) instantly reveals whether area stretched, flipped backward, or collapsed to zero!',
+        today: 'Every 3D CAD engine, video-game GPU, robot-arm kinematic chain, and Finite Element Jacobian mesh check relies on matrices and determinants.'
+      },
+      think: {
+        question: 'Suppose you rotate the riveted aluminum wing panel by 45° cleanly without stretching or shrinking it. All 4 matrix numbers change from [1, 0 / 0, 1] to [0.71, −0.71 / 0.71, 0.71]. What MUST det(A) equal?',
+        hint: 'Ask yourself what det(A) physically measures: did rotating a metal plate make the plate physically bigger, smaller, or mirror-flipped?',
+        options: [
+          { label: '0.00 (because the numbers cancel out)', ok: false, explain: 'Be careful with the minus sign! ad − bc = (0.71)(0.71) − (−0.71)(0.71) = 0.50 + 0.50! Even better, think physically: did rotating the plate crush its area to zero?' },
+          { label: 'Exactly +1.00 (rotation preserves both area and orientation!)', ok: true, explain: 'Exactly! Rotating a rigid plate changes neither its physical area nor its left/right orientation — so EVERY pure rotation matrix has det(A) = +1.00! Click "Rotate 45°" above to verify!' },
+          { label: '45.00 (the rotation angle)', ok: false, explain: 'Determinant measures the AREA MULTIPLIER, never the angle in degrees. Since a rigid rotation keeps the 1×1 plate at exact 1× area, det(A) stays +1.00!' }
+        ],
+        deeper: 'Think deeper: Why is it mathematically impossible to write an inverse matrix A⁻¹ that "un-crushes" a wing panel once det(A) = 0? (Hint: if 1,000 different points all got squashed onto the same single line, how could you know where each one came from?)'
+      },
       stories: [
         {
           label: '1. Pure shear strain',
@@ -208,7 +265,7 @@ window.MathLabsData = (function () {
         {
           label: '2. Mirror flip (det < 0)',
           set: { a: -1.0, b: 0.2, c: 0.1, d: 1.0 },
-          text: 'Drag ĵ across î and the aluminum panel literally flips inside-out (notice the "R" stencil flips backward!). A NEGATIVE determinant means orientation inverted — an illegal tangled element in FEM!'
+          text: 'Drag ĵ across î and the aluminum panel literally flips inside-out (notice the "F" stencil flips backward!). A NEGATIVE determinant means orientation inverted — an illegal tangled element in FEM!'
         },
         {
           label: '3. Crushed flat (det = 0)',
@@ -257,18 +314,32 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: 2-Story Building Earthquake & Vibration Modes',
       title: 'Eigenvalues & Eigenvectors: The natural dance shapes of a building',
       subtitle: 'Finally understand what eigenvalues ARE — watch a real 2-story building lock into its two clean natural resonance modes!',
-      whatIsIt: 'Push a 2-story building arbitrarily and the floors wobble in messy chaos. An EIGENVECTOR (v) is one of the rare "natural dance shapes" where every floor moves in pure synchronized harmony. Its EIGENVALUE (λ) is the stiffness-to-mass ratio — literally giving the squared natural frequency ω² of that dance!',
-      whyInvented: 'Instead of solving tangled coupled equations for bridges, skyscrapers, and aircraft wings, eigenvectors split complex vibration into clean independent single-frequency modes so engineers can avoid catastrophic resonance.',
+      origin: {
+        before: 'Before Euler and Cauchy, predicting how a multi-story building, spinning planet, or aircraft wing vibrates was an algebra nightmare: Floor 1 pulls on Floor 2 while Floor 2 simultaneously pulls back on Floor 1, creating tangled equations nobody could untangle cleanly.',
+        spark: 'Euler (1750s) and Cauchy (1820s) noticed a surprising physical clue: if you push a coupled system in almost ANY direction it wobbles chaotically — EXCEPT along a few hidden "magic shapes" where every single mass suddenly moves in pure, effortless single-frequency harmony!',
+        process: 'They reversed the question: instead of wrestling with messy motion, ask stiffness matrix K directly — "Which special displacement shapes v produce restoring forces K·v pointing straight back along the EXACT same shape v, merely scaled by one number λ?" Writing K·v = λ·v decoupled the entire building into independent single-frequency modes (v = shape, λ = ω²)!',
+        today: 'Every earthquake-safe skyscraper, aircraft wing flutter test, jet-turbine blade Campbell diagram, quantum orbital, and Google PageRank algorithm runs on eigenvalues and eigenvectors.'
+      },
+      think: {
+        question: 'Compare Mode 1 (both floors swaying together in-phase) vs Mode 2 (floors snapping in opposite directions) on our 2-story building. Why is Mode 2’s natural frequency f₂ ALWAYS much higher than Mode 1’s frequency f₁?',
+        hint: 'Watch the amber upper-floor columns in Mode 1 vs Mode 2! In which mode do those columns bend and shear far more severely for the same floor motion?',
+        options: [
+          { label: 'Because in Mode 2 the upper columns bend violently in opposite directions, creating much higher effective stiffness (larger λ₂)!', ok: true, explain: 'Nailed it! Natural frequency scales with √(stiffness / mass) = √λ. In Mode 1, Floor 2 rides gently along with Floor 1 so the upper columns barely bend (low λ₁, slow sway). In Mode 2, they fight in opposite directions — creating huge restoring stiffness λ₂ and fast snapping!' },
+          { label: 'Because Floor 2 becomes lighter during Mode 2', ok: false, explain: 'Both concrete floors have the exact same constant mass in both modes! The difference is purely how severely the columns deform — switch between Story 2 and Story 3 and watch the amber column bend!' },
+          { label: 'Because earthquakes always shake faster at the top floor', ok: false, explain: 'Natural frequencies f₁ and f₂ are built-in properties of the building itself (determined purely by stiffness K and mass M), completely independent of the earthquake!' }
+        ],
+        deeper: 'Think deeper: If an earthquake shakes the ground at 0.33 Hz (matching f₁) vs 0.84 Hz (matching f₂), which floor’s columns are in greater danger of shearing apart first — and how could you shift f₁ away from the danger zone using k₁ or a Tuned Mass Damper?'
+      },
       stories: [
         {
           label: '1. Random push (messy wobble)',
           set: { k1: 12, k2: 10, mode: 'mix' },
-          text: 'Pull ONLY the top floor and release: this starting shape is NOT an eigenvector! Floor 1 and Floor 2 transfer energy back and forth chaotically, and on the right A·u twists OFF the line of u.'
+          text: 'Pull ONLY the top floor and release: this starting shape is NOT an eigenvector! Floor 1 and Floor 2 transfer energy back and forth chaotically, and on the right K·u twists OFF the line of u.'
         },
         {
           label: '2. Mode 1 (Eigenvector v₁ — In Phase)',
           set: { k1: 12, k2: 10, mode: 'm1' },
-          text: 'THIS is Eigenvector v₁! Both floors sway LEFT and RIGHT together in pure smooth unison at the lowest natural frequency f₁ = √λ₁ / 2π. On the right, A·v₁ locks dead-straight onto v₁!'
+          text: 'THIS is Eigenvector v₁! Both floors sway LEFT and RIGHT together in pure smooth unison at the lowest natural frequency f₁ = √λ₁ / 2π. On the right, K·v₁ locks dead-straight onto v₁!'
         },
         {
           label: '3. Mode 2 (Eigenvector v₂ — Anti Phase)',
@@ -306,7 +377,7 @@ window.MathLabsData = (function () {
       ],
       views: {
         says: 'Multiplying a floor displacement vector by stiffness matrix K computes the spring restoring forces. Only when the floors sit in an EIGENVECTOR shape do those forces pull straight back along the exact same shape (K·v = λ·v).',
-        sees: 'Left: A real 2-story steel frame shaking in real time! Right: The exact same matrix K acting on push vector u — notice A·u locks dead-straight ONLY when you align u with Mode 1 or Mode 2.',
+        sees: 'Left: A real 2-story steel frame shaking in real time! Right: The exact same matrix K acting on push vector u — notice K·u locks dead-straight ONLY when you align u with Mode 1 or Mode 2.',
         bridge: 'Aircraft wing flutter, turbine blade Campbell diagrams, earthquake-safe buildings, and Google PageRank all depend on finding eigenvectors and eigenvalues.'
       },
       challenge: 'Click "Soft ground floor" (low k₁) and switch to Mode 1 — notice almost ALL the bending concentrates on the ground columns while the top story rides rigidly on top!'
@@ -317,8 +388,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Tug Rope Pulling a Cargo Crate (Mechanical Work)',
       title: 'Dot Product: How much of your effort actually helps',
       subtitle: 'Pull a real cargo crate along a track at any angle and see useful forward pull versus wasted sideways force.',
-      whatIsIt: 'The dot product measures TEAMWORK between two directions. If you pull a cargo crate with a rope at an angle, only the forward shadow of your force moves the crate — the sideways pull just grinds against the rails and does zero useful work.',
-      whyInvented: 'Whenever a force, wind gust, or light ray hits a surface at an angle, physics only cares about the aligned component. The dot product computes that exact aligned contribution in one multiplication.',
+      origin: {
+        before: 'In 1800s physics, computing mechanical work, magnetic flux, or the angle between two 3D arrows meant decomposing every vector into messy right triangles and applying the tedious Law of Cosines over and over.',
+        spark: 'Josiah Willard Gibbs and Oliver Heaviside noticed that nature constantly asks ONE question: "How much of vector A actually points along vector B?"',
+        process: 'They defined a direct coordinate product aₓbₓ + aᵧbᵧ + a_zb_z. Because perpendicular axes cancel to zero (î·ĵ = 0) and aligned axes give 1 (î·î = 1), that tiny sum automatically equals |a||b|cos(θ) — giving exact shadow projection with ZERO trigonometry!',
+        today: 'Mechanical work W = F·d, solar panel wattage vs sun angle, 3D video-game shading, aerodynamic drag projection, and AI semantic search embeddings all compute billions of dot products per second.'
+      },
+      think: {
+        question: 'Suppose you pull the heavy cargo crate with maximum 4.0 N rope tension, but your rope points strictly sideways at 90° to the steel rails. How much useful mechanical work moves the crate forward?',
+        hint: 'Drag the blue rope handle straight up to 90° and watch the amber forward shadow arrow and the rail track motion!',
+        options: [
+          { label: '8.0 Joules (4.0 N × 2.0 m)', ok: false, explain: 'That would only happen at 0° when 100% of your tension pulls straight along the rails! At 90°, none of your pull points forward.' },
+          { label: 'Exactly 0.0 Joules — 100% of your effort grinds sideways against the rails!', ok: true, explain: 'Exactly! At 90°, cos(90°) = 0, so the forward shadow vanishes completely. Force without alignment produces ZERO mechanical work — which is also why Earth’s gravity does zero work on a satellite in a circular orbit!' },
+          { label: '−4.0 Joules (negative braking work)', ok: false, explain: 'Negative work only happens PAST 90° (between 91° and 180°), when your rope actually pulls backward against the crate’s travel direction!' }
+        ],
+        deeper: 'Think deeper: If a satellite orbits Earth in a perfect circle, Earth’s gravity pulls strictly at 90° to the satellite’s velocity at every instant. Using the dot product, explain why a satellite needs ZERO fuel to maintain its speed forever!'
+      },
       stories: [
         {
           label: '1. Pulling at 35° (partially aligned)',
@@ -360,7 +445,7 @@ window.MathLabsData = (function () {
       ],
       views: {
         says: 'Drop a perpendicular shadow from Force F onto Track direction d. Multiply that useful forward pull by track length d to get exact Work done.',
-        sees: 'Top shows the real cargo crate sliding along rails (watch its speed drop to dead zero at 90° and reverse past 90°!); bottom splits the rope tension into Useful Pull (amber) vs Wasted Rail Force (coral).',
+        sees: 'Top shows the real cargo crate sliding along rails (watch its speed drop to dead zero at 90° and reverse past 90°!); bottom splits rope tension into Useful Pull (amber) vs Wasted Rail Force (coral).',
         bridge: 'Mechanical work W = F·d, solar panel wattage vs sun angle, aerodynamic lift/drag projection, and cosine similarity in AI search engines are all dot products.'
       },
       challenge: 'Set tension to maximum (4.0 N) and angle to 90° — watch the crate freeze completely because cos(90°) = 0!'
@@ -371,8 +456,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Spinning AC Power Generator & Wall-Socket Wave',
       title: "Euler's Formula: Why spinning rotors create sine waves",
       subtitle: 'Watch a real AC generator magnet spin inside copper coils and generate the exact alternating voltage wave via e^(iθ).',
-      whatIsIt: 'Euler’s formula e^(iθ) = cos(θ) + i·sin(θ) says something magical: raising e to an imaginary angle simply ROTATES an arrow around a circle. Watching that spinning arrow strictly from the side produces a perfect AC sine wave!',
-      whyInvented: 'Multiplying and differentiating sine waves in AC circuits and vibration analysis causes huge trigonometric headaches. Using rotating exponentials e^(iωt) turns calculus into simple multiplication.',
+      origin: {
+        before: 'Before 1748, exponential growth (eˣ) and oscillating waves (cos θ, sin θ) lived in two totally separate worlds — and adding phase-shifted waves in AC circuits or vibrations required monstrous trigonometric sum-to-product identities.',
+        spark: 'Leonhard Euler laid out the infinite Taylor series for eˣ, cos x, and sin x next to each other and noticed a breathtaking coincidence: they contained the EXACT SAME terms, differing only by alternating plus/minus signs!',
+        process: 'He tried substituting an imaginary exponent x = iθ (where i² = −1, i³ = −i, i⁴ = +1). The alternating minus signs fell straight into place, uniting exponentials and circles in one equation: e^(iθ) = cos θ + i sin θ — turning trig calculus into simple rotation!',
+        today: 'Every AC power grid (3-phase phasors), 5G/Wi-Fi radio modulator, radar phased array, and vibration Frequency Response Function (FRF) runs on Euler’s rotating phasors.'
+      },
+      think: {
+        question: 'In AC electronics, multiplying a voltage phasor arrow by i (which equals e^(i·π/2)) shows up inside every inductor and capacitor equation. What does multiplying by i physically DO to the rotating arrow?',
+        hint: 'Look at the generator circle when θ increases by π/2 (90°): does the arrow grow longer, or does it just rotate?',
+        options: [
+          { label: 'It doubles the voltage amplitude', ok: false, explain: 'Notice |e^(iθ)| is ALWAYS equal to 1! An imaginary exponent never stretches an arrow — it strictly rotates it.' },
+          { label: 'It rotates the arrow 90° counterclockwise (a quarter-cycle phase shift!) without changing length', ok: true, explain: 'Spot on! Multiplying by i is pure 90° rotation — which is why inductors (+jωL) shift AC voltage 90° AHEAD of current, and capacitors (1/jωC) shift it 90° BEHIND!' },
+          { label: 'It flips the arrow upside down by 180°', ok: false, explain: 'A 180° flip is multiplying by −1 = i² = e^(iπ)! A single factor of i is HALF of a 180° flip — exactly 90°!' }
+        ],
+        deeper: 'Think deeper: Since multiplying by i rotates 90°, doing it TWICE (i × i = i²) rotates 180° — landing straight on −1! Does i² = −1 suddenly feel completely logical rather than mysterious?'
+      },
       stories: [
         {
           label: '1. Live AC generator spin',
@@ -385,7 +484,7 @@ window.MathLabsData = (function () {
           text: 'When the rotor points straight up (θ = π/2), the imaginary sine component hits maximum +1.20 V and the light bulb glows brightest while cosine is 0.00.'
         },
         {
-          label: '3. Phase inversion — Euler’s Identity (θ = π)',
+          label: '3. Phase flip — Euler’s Identity (θ = π)',
           set: { r: 1.0, theta: 3.1416, playing: false },
           text: 'Spin half a turn (180° = π radians): the rotor points directly to −1 on the real axis! That is why e^(iπ) + 1 = 0 — half a spin flips polarity completely backward.'
         }
@@ -424,8 +523,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Vibration FFT Fault Diagnosis & Audio Synthesis',
       title: 'Fourier Series: Unpacking a complex vibration into pure tones',
       subtitle: 'See how ANY jagged digital clock signal or vibrating turbine waveform is really just a chord of pure spinning sine frequencies.',
-      whatIsIt: 'Just as a musical chord is built by pressing several pure piano keys together, Fourier discovered that ANY repeating signal — a sharp digital square wave, a voice, or a rattling jet engine — is a sum of pure spinning sine waves at 1×, 2×, 3×... frequencies.',
-      whyInvented: 'In raw time plots, a cracked gear tooth or loose bearing hides inside messy noise. Splitting the signal into its Fourier spectrum (FFT) immediately exposes a bright diagnostic spike at the exact faulty RPM multiple!',
+      origin: {
+        before: 'Before 1807, mathematicians firmly believed that sharp-cornered shapes (like a rectangular digital pulse or triangular plucked string) could NEVER be built out of smooth, infinitely curvy sine waves — the Paris Academy even rejected Fourier’s first paper in disbelief!',
+        spark: 'While studying how heat spreads around a cannon barrel and metal ring, Joseph Fourier realized sine waves were the ONLY shapes whose curvature stayed proportional to themselves — meaning heat equations became trivial if you wrote shapes as sums of sines.',
+        process: 'Fourier discovered a "frequency filter" trick: multiply ANY messy repeating signal by a test frequency sin(nωt) and average over one cycle. Every non-matching frequency cancels cleanly to zero, leaving behind the EXACT amplitude Aₙ of harmonic n!',
+        today: 'Fast Fourier Transforms (FFT) diagnose cracked jet-engine bearings before failure, compress MP3 audio and JPEG photos, power noise-canceling headphones, and reconstruct MRI brain scans.'
+      },
+      think: {
+        question: 'Select Story 3 ("Faulty engine shaft"). On the time graph, the vibration just looks like one messy distorted wiggle — so why is the FFT bar chart below the #1 tool for aircraft maintenance engineers?',
+        hint: 'Look at the two distinct bars popping up in the bottom FFT spectrum on Story 3: what hidden secrets do they separate?',
+        options: [
+          { label: 'Because FFT separates tangled vibrations into individual frequency spikes — immediately pinpointing 1ω shaft imbalance vs 3ω bearing/blade defect!', ok: true, explain: 'Exactly! Every rotating part (shaft, gear teeth, bearing balls, blades) knocks at its own exact RPM multiple. In time they mash together; in the Fourier spectrum every faulty part raises its own unmistakable flag!' },
+          { label: 'Because FFT automatically fixes the mechanical vibration', ok: false, explain: 'FFT is a diagnostic X-ray, not a damper — it reveals WHICH exact component is vibrating so technicians balance or replace the right part!' },
+          { label: 'Because time graphs cannot show how loud a vibration is', ok: false, explain: 'Time graphs DO show peak loudness, but they hide which frequency caused it. Knowing whether a knock happens at 1× RPM or 3× RPM tells you WHAT broke!' }
+        ],
+        deeper: 'Think deeper: Switch back to "Digital PWM" (Square wave) and slide K up to 15. Why do sharp digital edges require VERY high frequencies — and why do cheap audio cables or long wires round off sharp square pulses?'
+      },
       stories: [
         {
           label: '1. Pure 1st harmonic (K = 1)',
@@ -479,8 +592,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Quadcopter Drone Flight-Controller Stability',
       title: 'Laplace s-Plane: Where a drone flies smooth vs flips out of control',
       subtitle: 'Drag the pole across the complex s-plane and watch a REAL quadcopter stabilize, wobble forever, or violently crash!',
-      whatIsIt: 'Every feedback controller (like a drone autopilot) has a secret "personality coordinate" called a Laplace pole s = σ + jω. Its LEFT/RIGHT position (σ) decides whether disturbances die out or explode; its UP/DOWN height (ω) decides how fast the drone oscillates.',
-      whyInvented: 'Instead of simulating thousands of test flights hoping a drone won’t crash, control engineers check ONE map (the s-plane): if every pole sits in the emerald LEFT half (σ < 0), the aircraft is mathematically guaranteed to stabilize!',
+      origin: {
+        before: 'Before Laplace and electrical pioneer Oliver Heaviside (1890s), tuning an aircraft autopilot or telephone amplifier meant re-solving painful differential calculus equations from scratch every time you changed a single feedback gain!',
+        spark: 'Heaviside noticed something bold: Fourier’s pure sine waves couldn’t analyze circuits that GROW or DECAY over time — what if we probe systems with damped/growing spirals e^(σ+jω)t instead?',
+        process: 'Multiplying by e^(−st) turned calculus derivatives (d/dt) into plain algebraic multiplication by s! Suddenly, the entire stability of a multi-loop flight controller reduced to checking ONE map: the roots ("poles") of the denominator on the complex s-plane!',
+        today: 'Every quadcopter PID controller, SpaceX landing rocket thrust-vectoring autopilot, fighter-jet fly-by-wire computer, and cruise-control ECU is certified by proving all closed-loop poles sit safely in the Left Half Plane (σ < 0).'
+      },
+      think: {
+        question: 'Suppose a quadcopter’s pole sits safely at σ = −0.8, ω = 2.0. Now you drag the pole straight UPWARD to σ = −0.8, ω = 9.0 (same negative σ, much higher ω). What happens to the flying drone?',
+        hint: 'Remember the two separate jobs of s = σ + jω: horizontal σ controls decay/growth, while vertical ω controls wobble rate. Try dragging × straight up on the left map!',
+        options: [
+          { label: 'It flips upside down and crashes immediately', ok: false, explain: 'No crash! As long as σ stays strictly negative (left of the vertical axis), e^(−0.8t) ALWAYS shrinks gusts down to zero!' },
+          { label: 'It still stabilizes at the exact same settling speed, but wobbles back and forth much faster!', ok: true, explain: 'Spot on! Keeping σ = −0.8 locks the exact same decay envelope e^(−0.8t), while raising ω from 2 to 9 simply speeds up the cos(ωt) ripples inside that shrinking envelope!' },
+          { label: 'It stops oscillating completely and levels out with zero bounce', ok: false, explain: 'Zero oscillation happens when you drag ω DOWN to 0.0 (sitting straight on the horizontal real axis), not upward!' }
+        ],
+        deeper: 'Think deeper: Why do engineers leave a "stability margin" (putting poles well to the left of σ = 0 instead of right at σ = −0.05)? Think about what happens if a real drone carries extra payload or experiences battery sag!'
+      },
       stories: [
         {
           label: '1. Well-tuned drone (Left Half σ < 0)',
@@ -532,16 +659,30 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Car Suspension & Shock Absorber Over a Speed Bump',
       title: 'Differential Equation: Designing a comfortable car shock absorber',
       subtitle: 'Tune real car mass m, shock-absorber oil damping c, and coil spring k to eliminate bounce after hitting a speed bump!',
-      whatIsIt: 'A differential equation is simply Newton’s F = ma written as a live tug-of-war between three forces: the coil spring tries to snap the car back (k·x), the hydraulic shock absorber resists fast motion (c·x′), and the heavy car chassis resists sudden acceleration (m·x″).',
-      whyInvented: 'You cannot guess a car’s future path from one number — you only know the FORCES pushing on it right now. Solving the differential equation reveals the entire future ride comfort curve from those local forces.',
+      origin: {
+        before: 'Early physics could analyze static bridges sitting motionless, or objects rolling at steady velocity — but nobody had a way to predict the future path of a vibrating car wheel when the forces pushing it depend on its OWN changing position and velocity!',
+        spark: 'Isaac Newton discovered that nature never hands us the final formula for x(t) directly — nature only hands us a local rule tying acceleration x″ to current forces (F = ma).',
+        process: 'Balancing spring push (−kx) and shock-absorber oil drag (−cx′) against inertia (mx″) gave mx″ + cx′ + kx = 0. Testing an exponential guess e^(rt) revealed one magic dimensionless ratio ζ = c / (2√mk) that classifies EVERY vibrating system in the universe!',
+        today: 'Automobile suspensions, aircraft landing-gear oleo struts, door closers, earthquake base isolators, and Dr. Praveen’s semi-active MRE vibration dampers all tune ζ directly.'
+      },
+      think: {
+        question: 'Your car suspension is tuned to optimal critical damping (ζ = 1.0) with just the driver inside. Now 4 heavy passengers climb in, raising corner mass m while coil k and shock c stay fixed. What happens to the ride?',
+        hint: 'Look at ζ = c / (2√(m·k)): mass m sits in the DENOMINATOR! Try clicking "Optimal ζ = 1.0" above, then dragging Mass m higher!',
+        options: [
+          { label: 'ζ drops below 1.0 — the car becomes underdamped and starts bouncing after speed bumps!', ok: true, explain: 'Spot on! Heavier mass in the denominator shrinks ζ = c / (2√mk) below 1. That is the exact reason loaded trucks bounce more — and why smart luxury & defense vehicles use semi-active MR/MRE dampers that automatically raise c when load increases!' },
+          { label: 'ζ rises above 1.0 — the suspension locks up stiffly', ok: false, explain: 'Check where m sits in ζ = c / (2√mk)! Because m is on the bottom, raising m makes ζ SMALLER, not larger. Test it right now by sliding Mass m up!' },
+          { label: 'ζ stays 1.0 because damping only depends on shock-absorber oil', ok: false, explain: 'The raw damping constant c stays fixed, but critical damping requires matching c to 2√(mk) — so changing mass m changes ζ!' }
+        ],
+        deeper: 'Think deeper: Why do engineers rarely build car shocks with ζ = 3.0 (heavily overdamped) even though ζ = 3.0 guarantees zero bounce? (Hint: watch Story 3 and imagine hitting TWO speed bumps 1 second apart!)'
+      },
       stories: [
         {
-          label: '1. Broken shock absorber (c = 0.2)',
+          label: '1. Broken shock absorber (c = 0.4)',
           set: { m: 1.2, c: 0.4, k: 16.0 },
-          text: 'Almost no hydraulic damping (ζ ≈ 0.05): after hitting a speed bump, the car bobs up and down sickeningly for 6+ seconds because the spring energy has nowhere to dissipate!'
+          text: 'Almost no hydraulic damping (ζ ≈ 0.05): after hitting a speed bump, the car bobs up and down sickeningly for 6+ seconds because spring energy has nowhere to dissipate!'
         },
         {
-          label: '2. Sports-tuned critical damping (ζ = 1.0)',
+          label: '2. Optimal critical damping (ζ = 1.0)',
           set: { m: 1.2, c: 8.8, k: 16.0 },
           text: 'At exactly c = 2√(mk) (ζ = 1.00), the shock absorber eats the bump in ONE crisp drop and settles dead-flat in under 1 second with ZERO secondary bounce!'
         },
@@ -585,8 +726,22 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: Autonomous Search Drone & AI Gradient Descent',
       title: 'Gradient (∇f): The compass that finds peaks or trains AI',
       subtitle: 'Pilot an autonomous drone searching for the strongest beacon peak — or walk downhill along −∇f to minimize AI error!',
-      whatIsIt: 'Imagine standing blindfolded on a foggy mountain trying to reach the summit (or the lowest valley). Measure the slope purely East (∂f/∂x) and purely North (∂f/∂y): combining them gives the GRADIENT arrow ∇f — a magical compass pointing strictly up the steepest climb!',
-      whyInvented: 'Modern AI models have millions of dials to tune, and aerospace engineers optimize wing shapes across dozens of variables. Following −∇f ("Gradient Descent") automatically walks downhill to the lowest-error solution without guessing blindly.',
+      origin: {
+        before: '1D calculus could optimize ONE knob easily (find where f′(x) = 0), but real mountains, heat fields, wing shapes, and AI networks depend on 2, 20, or billions of knobs simultaneously — leaving infinitely many compass directions to search!',
+        spark: 'William Rowan Hamilton (1840s) and Gibbs realized you do NOT need to test all 360° compass headings on a hillside — measuring just TWO perpendicular slopes (East and North) secretly encodes the slope in EVERY direction!',
+        process: 'Packing the two partial slopes into one vector ∇f = (∂f/∂x, ∂f/∂y) meant any step u changes elevation by the dot product ∇f · u. Since a dot product is maximized when two arrows align, stepping along +∇f is GUARANTEED to climb fastest — and stepping along −∇f descends fastest!',
+        today: 'Every neural network (ChatGPT, vision models) trains by walking downhill along −∇Loss ("Gradient Descent"), while heat conduction (−k∇T), wind pressure (−∇P), and beacon-homing drones all follow gradients.'
+      },
+      think: {
+        question: 'Suppose you stand on the hillside and walk strictly ALONG a single contour ring (staying at the exact same altitude so your height neither rises nor falls). What angle does your walking direction make with the amber gradient arrow ∇f?',
+        hint: 'Remember: elevation change = ∇f · (walking step). If elevation change is ZERO, what angle gives a zero dot product?',
+        options: [
+          { label: '0° (same direction as ∇f)', ok: false, explain: 'Walking along +∇f climbs at the STEEPEST possible rate — your elevation changes fastest instead of staying level!' },
+          { label: 'Exactly 90° perpendicular — zero elevation change means ∇f · step = 0!', ok: true, explain: 'Brilliant connection! Walking along a flat contour means zero altitude change, so ∇f · step = 0, forcing ∇f to always cut strictly at 90° across every contour ring! Check the amber arrow on the map above!' },
+          { label: '180° opposite to ∇f', ok: false, explain: 'Walking 180° opposite (−∇f) drops downhill as steeply as possible (AI Gradient Descent)!' }
+        ],
+        deeper: 'Think deeper: On Story 1 ("Radio Peaks"), notice there are TWO different mountain peaks. If a drone only looks at its local gradient compass ∇f, can it ever guarantee it found the TALLEST peak on the entire map? (This is the famous "local optimum" trap in AI!)'
+      },
       stories: [
         {
           label: '1. Find strongest radio peak (+∇f)',
@@ -596,7 +751,7 @@ window.MathLabsData = (function () {
         {
           label: '2. AI Gradient Descent (−∇f into valley)',
           set: { surf: 'bowl', px: -1.8, py: 1.5, rollDir: -1 },
-          text: 'Reverse the arrow to −∇f (steepest descent): this is literally how ChatGPT, vision models, and optimal flight controllers minimize loss down into the bottom of an error bowl!'
+          text: 'Reverse the arrow to −∇f (steepest descent): this is literally how neural networks and optimal flight controllers minimize error down into the bottom of a loss bowl!'
         },
         {
           label: '3. Trapped at a Saddle Point!',
@@ -640,16 +795,30 @@ window.MathLabsData = (function () {
       realApp: 'Real Application: CNC Factory Bearing Quality Control (Six Sigma)',
       title: 'Gaussian Curve: Why factory tolerances control defect rates',
       subtitle: 'Watch real CNC-machined steel bearings pass through a laser caliper and sort into PASS vs SCRAP bins as you tune precision σ!',
-      whatIsIt: 'No real machine cuts every part to the exact same micron — tiny vibrations, heat, and tool wear add up randomly. Whenever many small random errors combine, measurements naturally pile into the Gaussian Bell Curve: μ is the machine’s target setting, and σ measures how sloppy or precise the machine is.',
-      whyInvented: 'Factory and aerospace engineers cannot inspect every part forever — the Gaussian curve predicts the exact % of parts that will pass quality limits (68% within ±1σ, 95% within ±2σ, 99.7% within ±3σ) before running a million-part production batch!',
+      origin: {
+        before: 'In the 1700s, astronomers measuring the exact orbit of a newly spotted planet or comet got slightly different readings every night — and had no mathematical rule for combining noisy measurements or predicting how rare big errors really were.',
+        spark: 'Abraham de Moivre (1733) and Carl Friedrich Gauss (1809) noticed an eerie pattern: whether you toss 100 coins, measure star angles, or machine steel shafts, adding dozens of tiny independent random nudges ALWAYS builds the exact same smooth bell shape!',
+        process: 'Gauss worked backward: assuming the arithmetic average μ is the single best estimate of truth, he solved for the ONLY probability curve with that property — deriving (1/σ√2π)·e^(−(x−μ)²/2σ²), where total area is locked to 100% and spread σ sets exact defect odds!',
+        today: 'Six Sigma aerospace manufacturing, GPS accuracy circles, sensor Kalman filters, wind-gust turbulence models, and clinical trials all depend on μ and σ.'
+      },
+      think: {
+        question: 'Your CNC factory upgrades its spindle bearings, cutting random tool chatter σ in HALF (from 1.0 down to 0.5) while keeping mean μ centered. Because total probability area under the bell MUST stay 100%, what happens to the height of the center peak?',
+        hint: 'Imagine squeezing a fixed ball of clay to HALF its width — does it get flatter or taller? Test Story 1 vs Story 2 above!',
+        options: [
+          { label: 'The peak drops shorter because errors are smaller', ok: false, explain: 'Remember: the bell height is PROBABILITY DENSITY (how tightly packed bearings are near the exact target 10.00 mm), NOT error size! When parts crowd closer to target, density shoots UP!' },
+          { label: 'The peak DOUBLES in height — packing far more bearings tightly inside the green PASS zone!', ok: true, explain: 'Exactly right! Because Area = width × height must stay locked at 1.000 (100% of produced parts), cutting width σ in half forces peak height 1/(σ√2π) to DOUBLE — slashing factory scrap from 32% down to just 0.3%!' },
+          { label: 'The peak height stays unchanged', ok: false, explain: 'If width halved while height stayed the same, total area would shrink to 50% — impossible because 100% of bearings must have SOME diameter!' }
+        ],
+        deeper: 'Think deeper: Look at Story 3 ("Mis-calibrated tool"). A technician has a super-precise machine (low σ = 0.6), yet scrap rate still explodes! Why must quality engineers monitor BOTH accuracy (mean μ) AND precision (spread σ)?'
+      },
       stories: [
         {
-          label: '1. Standard ±1σ tolerance (68% yield)',
+          label: '1. Standard ±1σ gate (68% yield)',
           set: { mu: 0.0, sigma: 1.0, x1: -1.0, x2: 1.0 },
-          text: 'If your quality gate sits only ±1σ wide around target 10.00 mm, nearly 32% of machined bearings fail inspection (coral tails)! Click "Run +50 parts" to watch rejects pile up.'
+          text: 'If your quality gate sits only ±1σ wide around target 10.00 mm, nearly 32% of machined bearings fail inspection (coral tails)! Click "Run +50 bearings" to watch rejects pile up.'
         },
         {
-          label: '2. Tight CNC precision (low σ = 0.5)',
+          label: '2. Tight CNC precision (σ = 0.5)',
           set: { mu: 0.0, sigma: 0.5, x1: -1.5, x2: 1.5 },
           text: 'Upgrading bearings and cutting vibration halves σ to 0.5! Notice the bell squeezes tall and narrow inside the green quality gates — Pass Yield leaps to 99.7% (Three Sigma)!'
         },

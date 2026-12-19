@@ -1,11 +1,12 @@
 /* ============================================================================
- * kapushenoy.com/math — Dual-Reality Physical + Mathematical Canvas Engine v2
+ * kapushenoy.com/math — Dual-Reality Physical + Mathematical Canvas Engine v3
  * Every single one of the 12 labs renders:
+ *   - 4-Beat Invention Journey (Before -> Spark -> Thought Process -> Today)
  *   - Real-world animated engineering system (2-Story Building, Quadcopter,
  *     Car & Speedometer, Fuel Tank, Pendulum, Wing Panel, Cargo Crate,
  *     AC Generator, FFT Rotor, Car Shock Absorber, Search Drone, CNC QC Line)
  *   - Live linked mathematical geometry + color-coded scrubbable formula
- *   - 3-Step Guided Story auto-director with plain-English live narration
+ *   - 3-Step Guided Story auto-director + Interactive "Pause & Think" Socratic puzzle
  * ============================================================================ */
 
 window.MathStudio = (function () {
@@ -14,10 +15,21 @@ window.MathStudio = (function () {
   const { CATEGORIES, LABS } = window.MathLabsData;
   const W = 880, H = 470;
 
+  const ORIGIN_BEATS = [
+    { key: 'before',  num: '01', short: 'Before it existed', heading: '01 · Life before this concept existed', col: 'var(--muted)' },
+    { key: 'spark',   num: '02', short: 'The spark',         heading: '02 · What sparked mathematicians to think differently', col: 'var(--amber)' },
+    { key: 'process', num: '03', short: 'Thought process',   heading: '03 · How they built the breakthrough idea', col: 'var(--cobalt)' },
+    { key: 'today',   num: '04', short: 'Used today',        heading: '04 · How engineers use it in real life today', col: 'var(--teal)' }
+  ];
+
   const state = {
     cat: 'all',
     labId: 'eigen', // Open immediately on the flagship 2-Story Building Eigenvalues studio!
     storyIdx: 1,    // Default to Story 2 (Mode 1 — Eigenvector v1)
+    originBeat: 'before',
+    originShowAll: false,
+    thinkPicked: null,
+    thinkHintOpen: false,
     params: {},
     highlight: null,
     dragHandle: null,
@@ -1662,19 +1674,186 @@ window.MathStudio = (function () {
     if (id === 'clearSamples') { state.anim.samples = []; return; }
   }
 
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ---------- 4-Beat Invention Journey ("Before -> Spark -> Process -> Today") ---------- */
+  function renderOrigin() {
+    const lab = getLab();
+    const tabsEl = document.getElementById('originTabs');
+    const bodyEl = document.getElementById('originBody');
+    const allBtn = document.getElementById('btnOriginAll');
+    if (!tabsEl || !bodyEl || !lab.origin) return;
+
+    if (allBtn) {
+      allBtn.textContent = state.originShowAll ? 'Step by step' : 'Read all 4';
+      allBtn.setAttribute('aria-pressed', state.originShowAll ? 'true' : 'false');
+    }
+
+    tabsEl.style.display = state.originShowAll ? 'none' : 'flex';
+    tabsEl.innerHTML = ORIGIN_BEATS.map(b => `
+      <button type="button" role="tab" aria-selected="${state.originBeat === b.key ? 'true' : 'false'}" class="origin-tab button-sm ${state.originBeat === b.key ? 'active' : ''}" data-obeat="${b.key}">
+        <span class="caption-3 origin-tab-num">${b.num}</span>
+        <span>${b.short}</span>
+      </button>`).join('');
+    tabsEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => selectOrigin(btn.dataset.obeat));
+    });
+
+    if (state.originShowAll) {
+      bodyEl.innerHTML = `<div class="origin-all-grid">` + ORIGIN_BEATS.map(b => `
+        <div class="origin-all-item">
+          <span class="caption-3 origin-beat-kicker" style="color:${b.col};">${b.heading}</span>
+          <p class="body-5">${escHtml(lab.origin[b.key] || '')}</p>
+        </div>`).join('') + `</div>`;
+      return;
+    }
+
+    const idx = Math.max(0, ORIGIN_BEATS.findIndex(b => b.key === state.originBeat));
+    const beat = ORIGIN_BEATS[idx];
+    const nextBeat = ORIGIN_BEATS[idx + 1];
+    bodyEl.innerHTML = `
+      <div class="origin-single">
+        <div class="origin-single-top">
+          <span class="caption-3 origin-beat-kicker" style="color:${beat.col};">${beat.heading}</span>
+          <span class="caption-4" style="color:var(--subtle);">Beat ${idx + 1} of 4</span>
+        </div>
+        <p class="body-3 origin-text">${escHtml(lab.origin[beat.key] || '')}</p>
+        <div class="origin-foot">
+          ${idx > 0
+            ? `<button type="button" class="origin-step-btn button-xsm" data-onav="${ORIGIN_BEATS[idx - 1].key}">&larr; ${ORIGIN_BEATS[idx - 1].short}</button>`
+            : `<span class="caption-5" style="color:var(--subtle);">Step through how mathematicians discovered this idea</span>`}
+          ${nextBeat
+            ? `<button type="button" class="origin-next-btn button-xsm" data-onav="${nextBeat.key}">Next: ${nextBeat.short} &rarr;</button>`
+            : `<button type="button" class="origin-next-btn button-xsm" data-oact="toThink">Test your intuition below &darr;</button>`}
+        </div>
+      </div>`;
+
+    bodyEl.querySelectorAll('[data-onav]').forEach(btn => {
+      btn.addEventListener('click', () => selectOrigin(btn.dataset.onav));
+    });
+    const toThinkBtn = bodyEl.querySelector('[data-oact="toThink"]');
+    if (toThinkBtn) {
+      toThinkBtn.addEventListener('click', () => {
+        const el = document.getElementById('thinkCard');
+        if (el) el.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      });
+    }
+  }
+
+  function selectOrigin(beatKey) {
+    if (!ORIGIN_BEATS.some(b => b.key === beatKey)) return;
+    state.originBeat = beatKey;
+    state.originShowAll = false;
+    renderOrigin();
+  }
+
+  function toggleOriginAll() {
+    state.originShowAll = !state.originShowAll;
+    renderOrigin();
+  }
+
+  /* ---------- Interactive "Pause & Think" Socratic Checkpoint ---------- */
+  function renderThink() {
+    const lab = getLab();
+    const card = document.getElementById('thinkCard');
+    const qEl = document.getElementById('thinkQuestion');
+    const hintBtn = document.getElementById('btnThinkHint');
+    const hintBox = document.getElementById('thinkHintBox');
+    const hintTxt = document.getElementById('thinkHintText');
+    const optsEl = document.getElementById('thinkOptions');
+    const fbEl = document.getElementById('thinkFeedback');
+    const deepEl = document.getElementById('thinkDeeper');
+    if (!card || !qEl || !optsEl || !lab.think) return;
+
+    const tk = lab.think;
+    qEl.textContent = tk.question;
+
+    if (hintBtn) {
+      hintBtn.textContent = state.thinkHintOpen ? 'Hide hint' : 'Need a hint?';
+      hintBtn.setAttribute('aria-expanded', state.thinkHintOpen ? 'true' : 'false');
+    }
+    if (hintBox && hintTxt) {
+      hintBox.hidden = !state.thinkHintOpen;
+      hintTxt.textContent = tk.hint;
+    }
+
+    const letters = ['A', 'B', 'C', 'D'];
+    optsEl.innerHTML = tk.options.map((opt, idx) => {
+      const picked = state.thinkPicked === idx;
+      const cls = picked ? (opt.ok ? 'is-correct' : 'is-nudge') : '';
+      const badge = picked ? (opt.ok ? '<span class="think-status caption-3">Spot on</span>' : '<span class="think-status caption-3">Test on canvas</span>') : '';
+      return `
+        <button type="button" class="think-opt ${cls}" data-tidx="${idx}" aria-pressed="${picked ? 'true' : 'false'}">
+          <span class="think-letter caption-3">${letters[idx] || idx + 1}</span>
+          <span class="think-opt-label body-5">${escHtml(opt.label)}</span>
+          ${badge}
+        </button>`;
+    }).join('');
+
+    optsEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => pickThink(parseInt(btn.dataset.tidx, 10)));
+    });
+
+    if (fbEl) {
+      if (state.thinkPicked === null || !tk.options[state.thinkPicked]) {
+        fbEl.hidden = true;
+        fbEl.className = 'think-feedback';
+        fbEl.innerHTML = '';
+      } else {
+        const chosen = tk.options[state.thinkPicked];
+        fbEl.hidden = false;
+        fbEl.className = `think-feedback ${chosen.ok ? 'is-correct' : 'is-nudge'}`;
+        fbEl.innerHTML = `
+          <span class="caption-3 think-fb-kicker">${chosen.ok ? 'Reasoning verified' : 'Pause and test your prediction'}</span>
+          <p class="body-5">${escHtml(chosen.explain)}</p>`;
+      }
+    }
+
+    if (deepEl) {
+      const solved = state.thinkPicked !== null && tk.options[state.thinkPicked] && tk.options[state.thinkPicked].ok;
+      deepEl.hidden = !solved;
+      if (solved) {
+        const cleanDeep = String(tk.deeper || '').replace(/^Think deeper:\s*/i, '');
+        deepEl.innerHTML = `
+          <span class="caption-3 think-deeper-kicker">Think even deeper</span>
+          <p class="body-5">${escHtml(cleanDeep)}</p>`;
+      } else {
+        deepEl.innerHTML = '';
+      }
+    }
+  }
+
+  function pickThink(idx) {
+    const lab = getLab();
+    if (!lab.think || !lab.think.options[idx]) return;
+    state.thinkPicked = idx;
+    renderThink();
+  }
+
+  function toggleThinkHint() {
+    state.thinkHintOpen = !state.thinkHintOpen;
+    renderThink();
+  }
+
   function renderViews() {
     const lab = getLab();
     const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
     setT('labNumTag', `Module ${lab.num} of 12 · ${lab.realApp}`);
     setT('labTitle', lab.title);
     setT('labSubtitle', lab.subtitle);
-    setT('conceptWhat', lab.whatIsIt);
-    setT('conceptWhy', lab.whyInvented);
     setT('labDragHint', lab.dragHint);
     setT('viewSays', lab.views.says);
     setT('viewSees', lab.views.sees);
     setT('viewBridge', lab.views.bridge);
     setT('viewChallenge', lab.challenge);
+    renderOrigin();
+    renderThink();
   }
 
   function selectLab(id) {
@@ -1682,6 +1861,10 @@ window.MathStudio = (function () {
     if (!lab) return;
     state.labId = id;
     state.storyIdx = 0;
+    state.originBeat = 'before';
+    state.originShowAll = false;
+    state.thinkPicked = null;
+    state.thinkHintOpen = false;
     state.params = { ...lab.defaults };
     state.highlight = null; state.dragHandle = null;
     state.anim.morph = 1; state.anim.morphing = false;
@@ -1766,6 +1949,8 @@ window.MathStudio = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     bindCanvas(canvas);
+    document.getElementById('btnOriginAll')?.addEventListener('click', toggleOriginAll);
+    document.getElementById('btnThinkHint')?.addEventListener('click', toggleThinkHint);
     renderCategories();
     selectLab('eigen');
     selectStory(1); // Launch directly on "Mode 1 (Eigenvector v1 — In Phase)" on the 2-story building!
@@ -1785,5 +1970,5 @@ window.MathStudio = (function () {
     requestAnimationFrame(frame);
   }
 
-  return { init, selectLab, selectStory, count: LABS.length };
+  return { init, selectLab, selectStory, selectOrigin, toggleOriginAll, pickThink, toggleThinkHint, count: LABS.length };
 })();
