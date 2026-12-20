@@ -4,3 +4,13 @@ services:
     runtime: static
     buildCommand: echo "Static site ready"
     staticPublishPath: .
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json; charset=utf-8
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: public, max-age=3600

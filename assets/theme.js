@@ -625,6 +625,8 @@
       btn.innerHTML = dark ? `${SUN_SVG}<span>Day</span>` : `${MOON_SVG}<span>Night</span>`;
       btn.title = dark ? 'Switch to Day Mode' : 'Switch to Night Mode';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', dark ? '#000000' : '#FAFAFA');
     };
 
     btn.addEventListener('click', () => {
@@ -723,6 +725,183 @@
     });
   }
 
+  // 14. Installable Chrome Web App (PWA): Service Worker + 1-Click Install UI + Offline Status
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('ksInstallBtn');
+    if (btn) {
+      btn.classList.add('is-ready');
+      btn.title = 'Install kapushenoy.com as a Chrome App';
+    }
+    const modalBtn = document.getElementById('ksPwaDirectInstall');
+    if (modalBtn) modalBtn.hidden = false;
+  });
+
+  function initChromeWebApp() {
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+
+    // 14a. Register offline-capable Service Worker at root scope
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
+
+    // 14b. Subtle toast helper (install confirmation + offline indicator)
+    const toast = document.createElement('div');
+    toast.className = 'ks-pwa-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+    let toastTimer = null;
+    const showToast = (msg, ms = 3800) => {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+    };
+
+    window.addEventListener('offline', () => showToast('Offline mode active · Cached studios and labs are ready.', 4500));
+    window.addEventListener('online', () => showToast('Back online · Live updates resumed.', 2600));
+
+    if (isStandalone) {
+      document.documentElement.dataset.displayMode = 'standalone';
+      return;
+    }
+
+    const APP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M12 8v6"/><path d="M9.5 11.5 12 14l2.5-2.5"/><path d="M8 21h8"/></svg>';
+
+    // 14c. Clean flat Install Guide Modal (fallback when Chrome native prompt is not active yet)
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ks-pwa-backdrop';
+    backdrop.id = 'ksAppModal';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'ksPwaTitle');
+    backdrop.innerHTML = `
+      <div class="ks-pwa-dialog">
+        <div class="ks-pwa-top">
+          <div class="ks-pwa-brand">
+            <img class="ks-pwa-icon" src="/assets/icons/icon-192.png" alt="kapushenoy.com app icon" width="48" height="48">
+            <div>
+              <div class="title-3" id="ksPwaTitle">Install kapushenoy.com</div>
+              <div class="caption-4" style="color: var(--teal);">Chrome Web App &middot; Offline Ready</div>
+            </div>
+          </div>
+          <button type="button" class="ks-pwa-close" id="ksPwaClose" aria-label="Close install dialog">&times;</button>
+        </div>
+        <p class="body-5" style="color: var(--muted);">Run the 2D/3D FEM Workbench, Living Math Studio, Arduino Simulator, and 96 Engineering Labs in their own standalone desktop or mobile app window.</p>
+        <div class="ks-pwa-steps">
+          <div class="ks-pwa-step">
+            <strong>Google Chrome (Mac, Windows &amp; Chromebook)</strong>
+            <span>Click the Install App icon in the right end of Chrome's address bar, or open Chrome menu (&vellip;) &rarr; Cast, save, and share &rarr; Install page as app.</span>
+          </div>
+          <div class="ks-pwa-step">
+            <strong>Android Chrome &amp; iPhone / iPad Safari</strong>
+            <span>On Android, tap (&vellip;) &rarr; Install app. On iPhone or iPad, tap Share &rarr; Add to Home Screen.</span>
+          </div>
+        </div>
+        <div class="ks-pwa-perks">
+          <span class="ks-pwa-perk">Standalone app window</span>
+          <span class="ks-pwa-perk">Dock &amp; taskbar shortcuts</span>
+          <span class="ks-pwa-perk">Works offline</span>
+        </div>
+        <div class="ks-pwa-actions">
+          <button type="button" class="ks-pwa-btn-ghost" id="ksPwaDismiss">Got it</button>
+          <button type="button" class="ks-pwa-btn-main" id="ksPwaDirectInstall" hidden>Install now</button>
+        </div>
+      </div>`;
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.classList.remove('open');
+    const openModal = () => {
+      const directBtn = document.getElementById('ksPwaDirectInstall');
+      if (directBtn) directBtn.hidden = !deferredInstallPrompt;
+      backdrop.classList.add('open');
+    };
+
+    const triggerInstall = async () => {
+      if (deferredInstallPrompt) {
+        const promptEv = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          promptEv.prompt();
+          const res = await promptEv.userChoice;
+          if (res && res.outcome === 'accepted') {
+            closeModal();
+            showToast('Installing kapushenoy.com Chrome App…');
+          }
+        } catch (_) {
+          openModal();
+        }
+      } else {
+        openModal();
+      }
+    };
+
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+    document.getElementById('ksPwaClose')?.addEventListener('click', closeModal);
+    document.getElementById('ksPwaDismiss')?.addEventListener('click', closeModal);
+    document.getElementById('ksPwaDirectInstall')?.addEventListener('click', triggerInstall);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // 14d. Inject compact "App" button in header nav (right before Night Mode toggle)
+    const nav = document.querySelector('nav.site-nav');
+    if (nav && !document.getElementById('ksInstallBtn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'ksInstallBtn';
+      btn.className = 'ks-install-btn' + (deferredInstallPrompt ? ' is-ready' : '');
+      btn.innerHTML = `${APP_SVG}<span>App</span>`;
+      btn.title = 'Install kapushenoy.com Chrome App';
+      btn.setAttribute('aria-label', 'Install Chrome App');
+      btn.addEventListener('click', triggerInstall);
+      const themeBtn = document.getElementById('ksThemeToggle');
+      if (themeBtn) nav.insertBefore(btn, themeBtn);
+      else nav.appendChild(btn);
+    }
+
+    // 14e. Add "Install Chrome App" button inside mobile drawer + footer links
+    const mobPanel = document.querySelector('.ks-mob-panel');
+    if (mobPanel && !document.getElementById('ksMobInstall')) {
+      const mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.id = 'ksMobInstall';
+      mBtn.className = 'ks-mob-install';
+      mBtn.innerHTML = `${APP_SVG}<span>Install Chrome App</span>`;
+      mBtn.addEventListener('click', () => {
+        mobPanel.classList.remove('open');
+        const toggle = document.getElementById('ksMobToggle');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        triggerInstall();
+      });
+      mobPanel.appendChild(mBtn);
+    }
+
+    const footerLinks = document.querySelector('.site-footer-links');
+    if (footerLinks && !document.getElementById('ksFooterInstall')) {
+      const fBtn = document.createElement('button');
+      fBtn.type = 'button';
+      fBtn.id = 'ksFooterInstall';
+      fBtn.className = 'ks-footer-install';
+      fBtn.textContent = 'Install App';
+      fBtn.addEventListener('click', triggerInstall);
+      footerLinks.appendChild(fBtn);
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeModal();
+      document.getElementById('ksInstallBtn')?.remove();
+      document.getElementById('ksMobInstall')?.remove();
+      document.getElementById('ksFooterInstall')?.remove();
+      showToast('kapushenoy.com installed! Launch it anytime from your Dock or Chrome Apps.', 5000);
+    });
+  }
+
   function bootAll() {
     animateStatCounters();
     initScrollReveals();
@@ -732,6 +911,7 @@
     initLenisSmoothScroll();
     initNightModeToggle();
     initElayaMobileAndTagline();
+    initChromeWebApp();
   }
 
   if (document.readyState === 'loading') {

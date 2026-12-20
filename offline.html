@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Mode — kapushenoy.com</title>
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/theme.css">
+  <style>
+    .off-wrap {
+      min-height: calc(100vh - 140px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-500) var(--sp-200);
+    }
+    .off-card {
+      max-width: 600px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: var(--sp-400);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .off-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      width: fit-content;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .off-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-100);
+      padding-top: var(--sp-100);
+    }
+    .off-link {
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-25);
+      transition: border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .off-link:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .off-link span { color: var(--muted); }
+    .off-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-100);
+      padding-top: var(--sp-100);
+      border-top: 1px solid var(--border);
+    }
+    .off-btn {
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      cursor: pointer;
+    }
+    .off-btn-sec {
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    @media (max-width: 560px) {
+      .off-links { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="off-wrap">
+    <section class="off-card">
+      <span class="off-kicker caption-3">Offline ready app</span>
+      <h1 class="heading-4">You are offline right now</h1>
+      <p class="body-3" style="color: var(--muted);">This page was not cached yet, or your device lost internet access. Jump straight into any of the offline cached interactive studios below, or retry once you reconnect.</p>
+      <div class="off-links">
+        <a class="off-link" href="./math/">
+          <strong class="title-4">Living Math Studio</strong>
+          <span class="caption-5">12 interactive visual math labs</span>
+        </a>
+        <a class="off-link" href="./fem/">
+          <strong class="title-4">FEM Studio</strong>
+          <span class="caption-5">2D &amp; 3D finite element solver</span>
+        </a>
+        <a class="off-link" href="./arduino/">
+          <strong class="title-4">Arduino Studio</strong>
+          <span class="caption-5">16 circuits &amp; 18 driver sheets</span>
+        </a>
+        <a class="off-link" href="./learn/">
+          <strong class="title-4">96 Engineering Labs</strong>
+          <span class="caption-5">Vibrations, Aero, Mech &amp; Elec</span>
+        </a>
+      </div>
+      <div class="off-actions">
+        <button type="button" class="off-btn button-sm" onclick="window.location.reload()">Try again</button>
+        <a class="off-btn-sec button-sm" href="./">Open Home</a>
+      </div>
+    </section>
+  </main>
+  <script src="./assets/theme.js"></script>
+</body>
+</html>

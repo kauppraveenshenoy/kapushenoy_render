@@ -196,7 +196,7 @@ html[data-theme="dark"] .ks-mob-panel { background: rgba(0, 0, 0, 0.96); }
 }
 .ks-mob-panel.open a { opacity: 1; transform: translateY(0); }
 .ks-mob-panel a:hover { color: var(--cobalt); }
-@media (max-width: 1060px) {
+@media (max-width: 1120px) {
   header.site-header.floating .site-nav-inner { width: 100%; justify-content: space-between; }
   header.site-header.floating nav.site-nav > a,
   header.site-header.floating nav.site-nav > details.nav-dropdown { display: none; }
@@ -767,6 +767,229 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   background: var(--cobalt-soft);
 }
 .ks-theme-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* Chrome Web App (PWA) Install Pill, Modal & Offline Toast */
+.ks-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 4px;
+  position: relative;
+  z-index: 3;
+  white-space: nowrap;
+  transition: border-color var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+}
+.ks-install-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: var(--surface);
+}
+.ks-install-btn:active { transform: scale(0.98); }
+.ks-install-btn.is-ready {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.ks-install-btn.is-ready:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--surface);
+}
+.ks-install-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.ks-mob-install {
+  margin-top: var(--sp-200);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-75);
+  padding: var(--sp-100) var(--sp-200);
+  border-radius: 12px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+.ks-mob-install svg { width: 18px; height: 18px; }
+
+.ks-footer-install {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--teal);
+  cursor: pointer;
+  font-weight: 600;
+}
+.ks-footer-install:hover { text-decoration: underline; }
+
+.ks-pwa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-200);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease-fluid);
+}
+.ks-pwa-backdrop.open { opacity: 1; pointer-events: auto; }
+.ks-pwa-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: var(--sp-300);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-200);
+  transform: translateY(10px);
+  transition: transform var(--dur-hover) var(--ease-fluid);
+}
+.ks-pwa-backdrop.open .ks-pwa-dialog { transform: translateY(0); }
+.ks-pwa-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-100);
+}
+.ks-pwa-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-100);
+}
+.ks-pwa-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ks-pwa-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.ks-pwa-close:hover { border-color: var(--border-strong); }
+.ks-pwa-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-100);
+}
+.ks-pwa-step {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--sp-100) var(--sp-200);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-25);
+}
+.ks-pwa-step strong { color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.ks-pwa-step span { color: var(--muted); font-size: 14px; line-height: 20px; }
+.ks-pwa-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-75);
+}
+.ks-pwa-perk {
+  padding: var(--sp-50) var(--sp-100);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.ks-pwa-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-100);
+}
+.ks-pwa-btn-main {
+  padding: var(--sp-75) var(--sp-200);
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ks-pwa-btn-main:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+.ks-pwa-btn-ghost {
+  padding: var(--sp-75) var(--sp-200);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ks-pwa-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 16px);
+  z-index: 115;
+  padding: var(--sp-100) var(--sp-200);
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.ks-pwa-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 440px) {
+  .ks-install-btn { padding: 5px 8px; }
+  .ks-theme-btn { padding: 5px 8px; font-size: 12px; }
+}
 
 html[data-theme="dark"] {
   color-scheme: dark;

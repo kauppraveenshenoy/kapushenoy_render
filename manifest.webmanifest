@@ -1,0 +1,65 @@
+{
+  "id": "/",
+  "name": "kapushenoy.com — Living Engineering & Math Studio",
+  "short_name": "Kapushenoy",
+  "description": "Free 2D/3D Finite Element Workbench, 12 Living Math visual studios, 16-circuit Arduino simulator, and 96 interactive engineering labs by Dr. Praveen Shenoy K.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "lang": "en",
+  "categories": ["education", "science", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "FEM Studio (2D & 3D)",
+      "short_name": "FEM Studio",
+      "description": "Open the interactive 2D/3D Finite Element Workbench",
+      "url": "/fem/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Living Math Studio",
+      "short_name": "Living Math",
+      "description": "Explore 12 real-world visual mathematics studios",
+      "url": "/math/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Arduino Studio",
+      "short_name": "Arduino",
+      "description": "Simulate 16 Arduino circuits and 18 hardware drivers",
+      "url": "/arduino/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "96 Engineering Labs",
+      "short_name": "96 Labs",
+      "description": "Open Vibrations, Aeronautics, Electronics & Mechanical labs",
+      "url": "/learn/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
