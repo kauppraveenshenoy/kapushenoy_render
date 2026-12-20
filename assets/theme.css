@@ -986,9 +986,41 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 }
 .ks-pwa-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 440px) {
-  .ks-install-btn { padding: 5px 8px; }
-  .ks-theme-btn { padding: 5px 8px; font-size: 12px; }
+@media (max-width: 520px) {
+  header.site-header.floating .site-nav-inner {
+    padding: 8px 10px 8px 14px;
+    gap: 8px;
+    min-height: 52px;
+  }
+  header.site-header.floating .site-brand {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  header.site-header.floating nav.site-nav {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ks-install-btn,
+  .ks-theme-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin-left: 0;
+    gap: 0;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .ks-install-btn span,
+  .ks-theme-btn span {
+    display: none;
+  }
+  .ks-mob-toggle {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
 }
 
 html[data-theme="dark"] {

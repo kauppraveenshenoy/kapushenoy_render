@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Living Math Studio — Dr. Praveen Shenoy K</title>
-  <meta name="description" content="Explore 12 interactive visual math modules where every color coded formula symbol connects directly to real time 2D geometry, two way canvas dragging, and engineering intuition.">
+  <meta name="description" content="Explore 12 interactive visual math modules starting from zero with animated real world stories, live engineering missions, color coded formulas, and hands on geometry.">
   <meta property="og:title" content="Living Math Studio — kapushenoy.com/math">
-  <meta property="og:description" content="See every formula move as living geometry. Derivatives, integrals, Taylor series, matrices, eigenvectors, dot product, Euler, Fourier epicycles, Laplace s plane, ODEs, gradients, and Gaussians.">
+  <meta property="og:description" content="See every formula move as living geometry. Start from zero with animated engineering stories, live real world missions, and interactive curiosity labs.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kapushenoy.com/math/">
   <meta name="theme-color" content="#FAFAFA">
@@ -24,11 +24,13 @@
   <style>
     .container { max-width: 1240px; margin: 0 auto; padding: 0 var(--sp-300); }
 
-    /* ========== HERO (B5: Text-only gradient, 680px cap, single primary CTA) ========== */
+    /* ========== HERO (B5: Text-only gradient, 680px cap, live mathematical canvas backdrop) ========== */
     .math-hero {
       padding: var(--sp-600) 0 var(--sp-400);
     }
     .hero-frame {
+      position: relative;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -37,6 +39,19 @@
       flex-direction: column;
       align-items: flex-start;
       gap: var(--sp-200);
+    }
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .hero-frame > :not(.hero-canvas) {
+      position: relative;
+      z-index: 1;
     }
     .hero-kicker {
       display: inline-flex;
@@ -79,6 +94,7 @@
     }
     .hero-cta-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-200); }
     .btn-primary {
+      font-family: inherit;
       display: inline-flex;
       align-items: center;
       gap: var(--sp-75);
@@ -88,10 +104,17 @@
       color: var(--surface);
       border: 1px solid var(--ink);
       cursor: pointer;
-      transition: transform var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+      transition: transform var(--dur-hover) var(--ease-fluid), background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
     }
-    .btn-primary:hover { transform: translateY(-1px); background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+    .btn-primary:hover { transform: translateY(-1px); background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
     .btn-primary:active { transform: scale(0.98); }
+    .hero-back-link {
+      color: var(--muted);
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      transition: color var(--dur-hover) var(--ease-fluid);
+    }
+    .hero-back-link:hover { color: var(--ink); }
 
     .hero-proof {
       display: flex;
@@ -108,8 +131,219 @@
       color: var(--muted);
     }
 
-    /* ========== INTERACTIVE STUDIO WORKBENCH ========== */
+    /* ========== ZERO TO MASTERY CURIOSITY TRAIL & PROGRESS STRIP ========== */
     .studio-sec { padding: 0 0 var(--sp-700); scroll-margin-top: 84px; }
+
+    .journey-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      margin-bottom: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .journey-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-200);
+    }
+    .journey-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      min-width: 0;
+    }
+    .journey-title { color: var(--ink); }
+    .journey-progress-text { color: var(--teal); }
+
+    .depth-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      padding: var(--sp-50);
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+    .depth-btn {
+      font-family: inherit;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .depth-btn:hover { color: var(--ink); }
+    .depth-btn:active { transform: scale(0.98); }
+    .depth-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .journey-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .journey-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .curiosity-rail {
+      display: flex;
+      gap: var(--sp-100);
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: var(--sp-75);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      min-width: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .curiosity-card,
+    #curiosityRail > button {
+      flex: 0 0 256px;
+      max-width: 256px;
+      scroll-snap-align: start;
+      text-align: left;
+      font-family: inherit;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .curiosity-card:hover,
+    #curiosityRail > button:hover {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .curiosity-card:active,
+    #curiosityRail > button:active { transform: scale(0.98); }
+    .curiosity-card.active,
+    .curiosity-card.is-active,
+    #curiosityRail > button.active,
+    #curiosityRail > button.is-active {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .curiosity-card.is-solved,
+    #curiosityRail > button.is-solved {
+      border-color: var(--emerald);
+    }
+    .curiosity-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      width: 100%;
+    }
+    .curiosity-num {
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+    .curiosity-card.active .curiosity-num,
+    .curiosity-card.is-active .curiosity-num {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .curiosity-level {
+      color: var(--teal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .curiosity-q {
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .curiosity-foot {
+      margin-top: auto;
+      padding-top: var(--sp-50);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      width: 100%;
+    }
+    .curiosity-status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      min-width: 0;
+    }
+    .curiosity-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    .curiosity-dot.is-explored { background: var(--cobalt); }
+    .curiosity-dot.is-solved { background: var(--emerald); }
+    .curiosity-status {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .curiosity-badge {
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .curiosity-badge.is-explored {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .curiosity-badge.is-solved {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--surface);
+    }
+
+    /* ========== INTERACTIVE STUDIO WORKBENCH ========== */
     .cat-bar {
       display: flex;
       flex-wrap: wrap;
@@ -117,13 +351,14 @@
       margin-bottom: var(--sp-200);
     }
     .cat-pill {
+      font-family: inherit;
       padding: var(--sp-75) var(--sp-200);
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .cat-pill:hover { border-color: var(--border-strong); color: var(--ink); }
     .cat-pill:active { transform: scale(0.98); }
@@ -131,9 +366,15 @@
 
     .studio-grid {
       display: grid;
-      grid-template-columns: 296px 1fr;
+      grid-template-columns: 296px minmax(0, 1fr);
       gap: var(--sp-200);
       align-items: start;
+    }
+    .studio-grid:has(.stage-card.is-focused) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .studio-grid:has(.stage-card.is-focused) .lab-sidebar {
+      display: none;
     }
 
     /* Left sidebar module list */
@@ -147,6 +388,7 @@
       gap: var(--sp-50);
       max-height: 820px;
       overflow-y: auto;
+      min-width: 0;
     }
     .lab-nav-btn {
       width: 100%;
@@ -158,10 +400,10 @@
       background: transparent;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 28px 1fr;
+      grid-template-columns: 28px minmax(0, 1fr);
       gap: var(--sp-100);
       align-items: start;
-      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
     }
     .lab-nav-btn:hover { background: var(--surface-elevated); }
     .lab-nav-btn.active {
@@ -179,6 +421,11 @@
     .lab-nav-btn.active .lab-num {
       background: var(--ink);
       border-color: var(--ink);
+      color: var(--surface);
+    }
+    .lab-nav-btn.is-solved .lab-num {
+      background: var(--emerald);
+      border-color: var(--emerald);
       color: var(--surface);
     }
     .lab-nav-btn strong { display: block; color: var(--ink); }
@@ -206,6 +453,15 @@
       display: flex;
       flex-direction: column;
       gap: var(--sp-200);
+      min-width: 0;
+      transition: border-color var(--dur-layout) var(--ease-fluid), box-shadow var(--dur-layout) var(--ease-fluid);
+    }
+    .stage-card.is-focused {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lift);
     }
     .stage-head {
       display: flex;
@@ -214,8 +470,21 @@
       justify-content: space-between;
       gap: var(--sp-200);
     }
-    .stage-pager { display: flex; gap: var(--sp-75); }
+    .stage-head-info { min-width: 0; flex: 1 1 280px; }
+    .stage-kicker {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--sp-50);
+    }
+    .stage-sub {
+      color: var(--muted);
+      margin-top: var(--sp-50);
+      max-width: 660px;
+    }
+    .stage-pager { display: flex; flex-wrap: wrap; gap: var(--sp-75); flex-shrink: 0; }
     .pager-btn {
+      font-family: inherit;
       padding: var(--sp-75) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -227,7 +496,25 @@
     .pager-btn:hover { border-color: var(--border-strong); }
     .pager-btn:active { transform: scale(0.98); }
 
-    /* 4-Beat Invention Journey ("Before -> Spark -> Thought Process -> Today") */
+    /* Real-World Curiosity Hook + Adaptive Depth Summary */
+    .hook-banner {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+    }
+    .hook-kicker {
+      color: var(--cobalt);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .hook-question { color: var(--ink); }
+    .hook-summary { color: var(--muted); }
+
+    /* 4-Beat Invention Journey */
     .origin-card {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -250,6 +537,7 @@
       letter-spacing: 0.06em;
     }
     .origin-toggle-btn {
+      font-family: inherit;
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -267,6 +555,7 @@
       gap: var(--sp-75);
     }
     .origin-tab {
+      font-family: inherit;
       display: inline-flex;
       align-items: center;
       gap: var(--sp-75);
@@ -276,7 +565,7 @@
       background: var(--surface);
       color: var(--muted);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .origin-tab:hover { border-color: var(--border-strong); color: var(--ink); }
     .origin-tab:active { transform: scale(0.98); }
@@ -320,13 +609,14 @@
     }
     .origin-step-btn,
     .origin-next-btn {
+      font-family: inherit;
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--ink);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .origin-step-btn:hover { border-color: var(--border-strong); }
     .origin-next-btn {
@@ -339,7 +629,7 @@
 
     .origin-all-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--sp-100);
     }
     .origin-all-item {
@@ -369,19 +659,25 @@
       justify-content: space-between;
       gap: var(--sp-100);
     }
+    .story-kicker {
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
     .story-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: var(--sp-75);
     }
     .story-btn {
+      font-family: inherit;
       padding: var(--sp-75) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .story-btn:hover { border-color: var(--border-strong); color: var(--ink); }
     .story-btn:active { transform: scale(0.98); }
@@ -396,7 +692,7 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Living Color-Coded Scrubbable Formula Bar */
+    /* Living Color Coded Scrubbable Formula Bar */
     .formula-card {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -409,7 +705,7 @@
     .formula-bar {
       font-family: var(--font-mono);
       font-size: 18px;
-      line-height: 32px;
+      line-height: 28px;
       font-weight: 600;
       display: flex;
       flex-wrap: wrap;
@@ -459,12 +755,141 @@
     html[data-theme="dark"] .f-col-violet  { color: #A78BFA; }
     html[data-theme="dark"] .f-col-emerald { color: #34D399; }
 
+    /* Cinema Director & Live Simulation Toolbar */
+    .stage-toolbar {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-100);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      min-width: 0;
+    }
+    .toolbar-cinema {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-100);
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .cinema-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-75);
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .cinema-btn:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+    .cinema-btn:active { transform: scale(0.98); }
+    .cinema-btn.is-playing,
+    .cinema-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--surface);
+    }
+    .cinema-status-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      flex: 1 1 150px;
+      min-width: 0;
+    }
+    .cinema-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .cinema-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--cobalt);
+    }
+    .cinema-caption {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-75);
+      flex-shrink: 0;
+    }
+    .speed-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-25);
+      padding: var(--sp-25);
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .speed-btn {
+      font-family: inherit;
+      padding: var(--sp-50) var(--sp-75);
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .speed-btn:hover { color: var(--ink); }
+    .speed-btn:active { transform: scale(0.98); }
+    .speed-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .tool-mini-btn {
+      font-family: inherit;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .tool-mini-btn:hover { border-color: var(--border-strong); background: var(--surface-interactive); }
+    .tool-mini-btn:active { transform: scale(0.98); }
+    .tool-mini-btn.active,
+    .tool-mini-btn.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
     /* Interactive Canvas Frame */
     .canvas-wrap {
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--surface);
+      transition: border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .canvas-wrap.is-flash {
+      border-color: var(--cobalt);
     }
     #mathCanvas {
       width: 100%;
@@ -477,6 +902,85 @@
       align-items: center;
       gap: var(--sp-75);
       color: var(--subtle);
+    }
+
+    /* Live Real-World Mission Strip */
+    .mission-strip {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .mission-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    .mission-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-25);
+      min-width: 0;
+    }
+    .mission-kicker {
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mission-title { color: var(--ink); }
+    .mission-goal { color: var(--muted); }
+    .mission-hint-text {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      color: var(--muted);
+    }
+    .mission-hint-text[hidden] { display: none; }
+    .mission-progress-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-100);
+    }
+    .mission-track {
+      flex: 1 1 180px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .mission-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--cobalt);
+    }
+    .mission-status {
+      padding: var(--sp-25) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      max-width: 100%;
+    }
+    .mission-strip.is-solved {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .mission-strip.is-solved .mission-kicker { color: var(--emerald); }
+    .mission-strip.is-solved .mission-fill { background: var(--emerald); }
+    .mission-strip.is-solved .mission-status {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--surface);
     }
 
     /* Controls Dock */
@@ -495,18 +999,20 @@
     }
     .ctrl-mode-row { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
     .mode-chip {
+      font-family: inherit;
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid);
     }
+    .mode-chip:hover { border-color: var(--border-strong); color: var(--ink); }
     .mode-chip.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
     .ctrl-sliders {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
       gap: var(--sp-200);
     }
     .slider-item {
@@ -517,6 +1023,7 @@
       border-radius: 8px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
+      min-width: 0;
     }
     .slider-top {
       display: flex;
@@ -532,13 +1039,14 @@
     }
     .ctrl-actions { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
     .act-btn {
+      font-family: inherit;
       padding: var(--sp-75) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
-      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .act-btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
     .act-btn:active { transform: scale(0.98); }
@@ -567,6 +1075,7 @@
       letter-spacing: 0.06em;
     }
     .think-hint-btn {
+      font-family: inherit;
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -607,7 +1116,7 @@
       display: flex;
       align-items: center;
       gap: var(--sp-100);
-      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
     .think-opt:hover { border-color: var(--border-strong); background: var(--surface); }
     .think-opt:active { transform: scale(0.99); }
@@ -623,7 +1132,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .think-opt-label { flex: 1; color: var(--ink); }
+    .think-opt-label { flex: 1; color: var(--ink); min-width: 0; }
     .think-status {
       padding: var(--sp-25) var(--sp-75);
       border-radius: 8px;
@@ -691,10 +1200,163 @@
     }
     .think-deeper p { color: var(--ink); }
 
+    /* Real-World Use Cases Showcase */
+    .cases-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .cases-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .cases-kicker {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .cases-heading { color: var(--ink); }
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-200);
+    }
+    .case-card,
+    #realCasesGrid > article {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      min-width: 0;
+      transition: border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .case-card:hover,
+    #realCasesGrid > article:hover {
+      border-color: var(--border-strong);
+    }
+    .case-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .case-title { color: var(--ink); }
+    .case-place { color: var(--subtle); }
+    .case-detail { color: var(--muted); }
+
+    /* Inquisitive Learner "Wait... why?" Rabbit Holes Section */
+    .rabbit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .rabbit-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+    }
+    .rabbit-kicker {
+      color: var(--violet);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .rabbit-heading { color: var(--ink); }
+    .rabbit-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .rabbit-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .rabbit-item:hover,
+    .rabbit-item[open],
+    .rabbit-item.is-open {
+      border-color: var(--border-strong);
+    }
+    .rabbit-item > summary,
+    .rabbit-q-btn {
+      width: 100%;
+      list-style: none;
+      text-align: left;
+      font-family: inherit;
+      background: transparent;
+      border: none;
+      padding: var(--sp-200);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      color: var(--ink);
+    }
+    .rabbit-item > summary::-webkit-details-marker { display: none; }
+    .rabbit-chev {
+      color: var(--subtle);
+      flex-shrink: 0;
+      transition: transform var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .rabbit-item[open] .rabbit-chev,
+    .rabbit-item.is-open .rabbit-chev {
+      transform: rotate(180deg);
+      color: var(--ink);
+    }
+    .rabbit-body {
+      padding: var(--sp-200);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .rabbit-body[hidden] { display: none; }
+    .rabbit-answer { color: var(--muted); }
+    .rabbit-try-btn {
+      font-family: inherit;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .rabbit-try-btn:hover {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .rabbit-try-btn:active { transform: scale(0.98); }
+
     /* Three Views of One Idea */
     .views-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--sp-200);
     }
     .view-card {
@@ -705,6 +1367,7 @@
       display: flex;
       flex-direction: column;
       gap: var(--sp-100);
+      min-width: 0;
     }
     .view-head {
       display: flex;
@@ -747,9 +1410,9 @@
       letter-spacing: 0.06em;
       flex-shrink: 0;
     }
-    .challenge-card p { color: var(--ink); flex: 1; min-width: 220px; }
+    .challenge-card p { color: var(--ink); flex: 1 1 200px; min-width: 0; }
 
-    /* B11 Word-by-Word Tagline Reveal */
+    /* B11 Word by Word Tagline Reveal */
     .tagline-section {
       padding: var(--sp-800) 0;
       border-top: 1px solid var(--border);
@@ -759,23 +1422,38 @@
     .tr-word { display: inline; opacity: 0.26; transition: opacity var(--dur-layout) var(--ease-fluid); }
     .tr-word.lit { opacity: 1; }
 
+    @media (prefers-reduced-motion: reduce) {
+      .tr-word { opacity: 1; transition: none; }
+      .btn-primary, .curiosity-card, .cinema-btn, .rabbit-try-btn, .rabbit-chev, .stage-card { transition: none; }
+      .curiosity-card:hover, .btn-primary:hover { transform: none; }
+    }
+
     @media (max-width: 1024px) {
-      .studio-grid { grid-template-columns: 1fr; }
+      .studio-grid { grid-template-columns: minmax(0, 1fr); }
       .lab-sidebar {
         max-height: none;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
       }
-      .views-grid, .origin-all-grid { grid-template-columns: 1fr; }
+      .views-grid, .origin-all-grid, .cases-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
       .container { padding: 0 var(--sp-200); }
       .hero-frame { padding: var(--sp-300); }
       .hero-title { font-size: 36px; line-height: 40px; }
-      .stage-card, .think-card { padding: var(--sp-200); }
-      .formula-bar { font-size: 14px; line-height: 24px; }
+      .journey-bar, .stage-card, .think-card, .cases-card, .rabbit-card, .view-card { padding: var(--sp-200); }
+      .challenge-card { padding: var(--sp-200); }
+      .stage-title { font-size: 24px; line-height: 32px; }
+      .formula-bar { font-size: 14px; line-height: 20px; }
       .tagline-text { font-size: 30px; line-height: 36px; }
-      .lab-sidebar { grid-template-columns: 1fr; max-height: 280px; overflow-y: auto; }
+      .lab-sidebar { grid-template-columns: minmax(0, 1fr); max-height: 280px; overflow-y: auto; }
+      .curiosity-card, #curiosityRail > button { flex: 0 0 232px; max-width: 232px; padding: var(--sp-100) var(--sp-200); }
+      .depth-toggle { width: 100%; justify-content: space-between; }
+      .depth-btn { flex: 1; text-align: center; }
+      .toolbar-cinema { flex: 1 1 100%; }
+      .toolbar-controls { width: 100%; justify-content: space-between; }
+      .cinema-caption { white-space: normal; }
+      .mission-status { white-space: normal; }
     }
   </style>
 </head>
@@ -803,24 +1481,25 @@
     <section class="math-hero">
       <div class="container">
         <div class="hero-frame">
+          <canvas id="mathHeroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
           <div class="hero-kicker caption-3">
             <span class="hero-dot" aria-hidden="true"></span>
-            Visual Mathematics Studio &middot; /math
+            Living Math Studio &middot; /math
           </div>
-          <h1 class="heading-1 hero-title">Follow how math was<br>invented, then test it live</h1>
-          <p class="body-3 hero-sub">Every topic walks through life before the concept existed, the spark that challenged mathematicians, their exact thought process, and how engineers use it today. Test every idea on a live physical twin and solve a prediction puzzle to make it stick.</p>
+          <h1 class="heading-1 hero-title">See how real math works,<br>starting from zero</h1>
+          <p class="body-3 hero-sub">Start with everyday mysteries, watch animated engineering stories play out live, and test every idea with your own hands. No math background needed, with deep engineering notes one click away.</p>
           <div class="hero-row">
             <div class="hero-cta-wrap">
-              <a href="#studio" class="btn-primary button-md">
-                <span>Start thinking live</span>
-                <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="128" y1="40" x2="128" y2="216"/><polyline points="56 144 128 216 200 144"/></svg>
-              </a>
-              <a href="../" class="button-sm" style="color: var(--muted); padding: var(--sp-75) var(--sp-100);">&larr; Back to home</a>
+              <button type="button" id="btnStartZero" class="btn-primary button-md">
+                <span>Start from Zero &middot; Live</span>
+                <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="72 40 216 128 72 216 72 40"/></svg>
+              </button>
+              <a href="../" class="button-sm hero-back-link">&larr; Back to home</a>
             </div>
             <div class="hero-proof">
-              <span class="proof-chip caption-4">4 beat invention stories</span>
-              <span class="proof-chip caption-4">12 real physical twins</span>
-              <span class="proof-chip caption-4">Pause &amp; think puzzles</span>
+              <span class="proof-chip caption-4">Start from Zero path</span>
+              <span class="proof-chip caption-4">Auto play animated stories</span>
+              <span class="proof-chip caption-4">12 real world missions</span>
             </div>
           </div>
         </div>
@@ -829,6 +1508,24 @@
 
     <section class="studio-sec" id="studio" aria-label="Interactive math workbench">
       <div class="container">
+        <!-- Zero to Mastery Curiosity Trail & Progress Strip -->
+        <section class="journey-bar" aria-label="Curiosity trail and progress">
+          <div class="journey-top">
+            <div class="journey-meta">
+              <h2 class="title-2 journey-title">Start from what makes you curious</h2>
+              <span id="journeyProgressText" class="caption-3 journey-progress-text">0 of 12 explored &middot; 0 missions solved</span>
+            </div>
+            <div id="depthToggle" class="depth-toggle" role="group" aria-label="Explanation depth">
+              <button type="button" class="depth-btn button-xsm active" data-depth="zero" aria-pressed="true">Start from Zero</button>
+              <button type="button" class="depth-btn button-xsm" data-depth="pro" aria-pressed="false">Engineer Depth</button>
+            </div>
+          </div>
+          <div class="journey-track" aria-hidden="true">
+            <div id="journeyProgressFill" class="journey-fill"></div>
+          </div>
+          <div id="curiosityRail" class="curiosity-rail" data-lenis-prevent aria-label="Curiosity trail modules"></div>
+        </section>
+
         <div class="cat-bar" id="mathCatBar" role="tablist" aria-label="Filter mathematics topics"></div>
 
         <div class="studio-grid">
@@ -837,10 +1534,10 @@
           <div class="stage-col">
             <div class="stage-card">
               <div class="stage-head">
-                <div>
-                  <div class="caption-3" id="labNumTag" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: var(--sp-50);">Module 05 of 12</div>
-                  <h2 class="heading-4" id="labTitle">Eigenvalues &amp; Eigenvectors: The natural dance shapes of a building</h2>
-                  <p class="body-6" id="labSubtitle" style="color: var(--muted); margin-top: var(--sp-50); max-width: 660px;"></p>
+                <div class="stage-head-info">
+                  <div class="caption-3 stage-kicker" id="labNumTag">Module 05 of 12</div>
+                  <h2 class="heading-4 stage-title" id="labTitle">Eigenvalues &amp; Eigenvectors: The natural dance shapes of a building</h2>
+                  <p class="body-6 stage-sub" id="labSubtitle"></p>
                 </div>
                 <div class="stage-pager">
                   <button type="button" class="pager-btn button-sm" id="btnPrevLab">&larr; Previous</button>
@@ -848,7 +1545,14 @@
                 </div>
               </div>
 
-              <!-- 4-Beat Invention Journey: Before -> Spark -> Thought Process -> Used Today -->
+              <!-- Real World Curiosity Hook + Adaptive Depth Summary -->
+              <div class="hook-banner" aria-live="polite">
+                <span class="caption-3 hook-kicker">Real world mystery</span>
+                <div id="labHookBanner" class="title-2 hook-question"></div>
+                <p id="labDepthSummary" class="body-5 hook-summary"></p>
+              </div>
+
+              <!-- 4 Beat Invention Journey -->
               <section class="origin-card" aria-label="How humanity invented this concept">
                 <div class="origin-head">
                   <span class="caption-3 origin-kicker">1. How humanity invented this</span>
@@ -858,16 +1562,16 @@
                 <div id="originBody"></div>
               </section>
 
-              <!-- Interactive 3-Step Guided Story Director -->
+              <!-- Interactive 3 Step Guided Story Director -->
               <div class="story-box" id="storyBox">
                 <div class="story-top">
-                  <span class="caption-3" style="color: var(--amber); text-transform: uppercase; letter-spacing: 0.06em;">2. Guided real world walkthrough &middot; click each stage</span>
+                  <span class="caption-3 story-kicker">2. Guided real world walkthrough &middot; click each stage</span>
                   <div class="story-tabs" id="storyTabs" role="tablist" aria-label="Guided discovery steps"></div>
                 </div>
                 <p class="body-5 story-narration" id="storyNarration"></p>
               </div>
 
-              <!-- Living Color-Coded Formula Bar -->
+              <!-- Living Color Coded Formula Bar -->
               <div class="formula-card">
                 <div class="formula-bar" id="mathFormulaBar" aria-live="polite"></div>
                 <div class="formula-tip caption-2">
@@ -876,7 +1580,29 @@
                 </div>
               </div>
 
-              <!-- High-DPI Two-Way Canvas -->
+              <!-- Cinema Director & Live Simulation Toolbar -->
+              <div class="stage-toolbar" role="toolbar" aria-label="Simulation playback controls">
+                <div class="toolbar-cinema">
+                  <button type="button" id="btnCinemaPlay" class="cinema-btn button-sm">Play Animated Story</button>
+                  <div class="cinema-status-wrap">
+                    <div class="cinema-track" aria-hidden="true">
+                      <div id="cinemaProgressFill" class="cinema-fill"></div>
+                    </div>
+                    <span id="cinemaCaptionPill" class="caption-4 cinema-caption">Watch 3 guided live stages play automatically</span>
+                  </div>
+                </div>
+                <div class="toolbar-controls">
+                  <div id="speedToggle" class="speed-toggle" role="group" aria-label="Simulation speed">
+                    <button type="button" class="speed-btn button-xsm" data-speed="0.5">0.5x</button>
+                    <button type="button" class="speed-btn button-xsm active" data-speed="1">1x</button>
+                    <button type="button" class="speed-btn button-xsm" data-speed="1.5">1.5x</button>
+                  </div>
+                  <button type="button" id="btnCanvasPause" class="tool-mini-btn button-xsm">Pause</button>
+                  <button type="button" id="btnFocusStage" class="tool-mini-btn button-xsm">Focus view</button>
+                </div>
+              </div>
+
+              <!-- High DPI Two Way Canvas -->
               <div class="canvas-wrap">
                 <canvas id="mathCanvas" width="880" height="470" aria-label="Interactive visual mathematics canvas"></canvas>
               </div>
@@ -884,6 +1610,25 @@
                 <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="80 128 32 128 80 80"/><polyline points="176 128 224 128 176 176"/><line x1="32" y1="128" x2="224" y2="128"/></svg>
                 <span id="labDragHint"></span>
               </div>
+
+              <!-- Live Real World Mission Strip -->
+              <section id="missionBar" class="mission-strip" aria-label="Live real world mission">
+                <div class="mission-top">
+                  <div class="mission-head-left">
+                    <span class="caption-3 mission-kicker">Live real world mission</span>
+                    <strong id="missionTitle" class="title-4 mission-title"></strong>
+                  </div>
+                  <button type="button" id="btnMissionHint" class="think-hint-btn button-xsm" aria-expanded="false">Mission hint</button>
+                </div>
+                <p id="missionGoal" class="body-5 mission-goal"></p>
+                <p id="missionHintText" class="body-6 mission-hint-text" hidden></p>
+                <div class="mission-progress-row">
+                  <div class="mission-track" aria-hidden="true">
+                    <div id="missionFill" class="mission-fill"></div>
+                  </div>
+                  <span id="missionStatus" class="caption-3 mission-status">0%</span>
+                </div>
+              </section>
 
               <!-- Controls Dock -->
               <div class="controls-dock" id="mathControls"></div>
@@ -903,6 +1648,24 @@
               <div class="think-options" id="thinkOptions" role="group" aria-label="Prediction choices"></div>
               <div class="think-feedback" id="thinkFeedback" aria-live="polite" hidden></div>
               <div class="think-deeper" id="thinkDeeper" aria-live="polite" hidden></div>
+            </section>
+
+            <!-- Real World Use Cases Showcase -->
+            <section class="cases-card" aria-label="Real world engineering use cases">
+              <div class="cases-head">
+                <span class="caption-3 cases-kicker">4. Real world impact</span>
+                <h3 class="heading-6 cases-heading">Where engineers actually use this</h3>
+              </div>
+              <div id="realCasesGrid" class="cases-grid"></div>
+            </section>
+
+            <!-- Inquisitive Learner "Wait... why?" Rabbit Holes -->
+            <section class="rabbit-card" aria-label="Curiosity questions and live demonstrations">
+              <div class="rabbit-head">
+                <span class="caption-3 rabbit-kicker">5. Ask why</span>
+                <h3 class="heading-6 rabbit-heading">Still curious? Follow the why</h3>
+              </div>
+              <div id="rabbitHolesList" class="rabbit-list"></div>
             </section>
 
             <!-- Three Views of One Idea -->
@@ -938,7 +1701,7 @@
               </article>
             </div>
 
-            <!-- Interactive Mini-Challenge -->
+            <!-- Interactive Mini Challenge -->
             <div class="challenge-card">
               <span class="challenge-tag caption-3">Try this</span>
               <p class="body-5" id="viewChallenge"></p>
@@ -973,6 +1736,8 @@
 
   <script src="../assets/theme.js"></script>
   <script src="./math-data.js"></script>
+  <script src="./math-curiosity.js"></script>
+  <script src="./math-fx.js"></script>
   <script src="./math-engine.js"></script>
   <script>
     MathStudio.init();

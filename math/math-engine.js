@@ -1,12 +1,18 @@
 /* ============================================================================
- * kapushenoy.com/math — Dual-Reality Physical + Mathematical Canvas Engine v3
- * Every single one of the 12 labs renders:
- *   - 4-Beat Invention Journey (Before -> Spark -> Thought Process -> Today)
- *   - Real-world animated engineering system (2-Story Building, Quadcopter,
- *     Car & Speedometer, Fuel Tank, Pendulum, Wing Panel, Cargo Crate,
- *     AC Generator, FFT Rotor, Car Shock Absorber, Search Drone, CNC QC Line)
- *   - Live linked mathematical geometry + color-coded scrubbable formula
- *   - 3-Step Guided Story auto-director + Interactive "Pause & Think" Socratic puzzle
+ * kapushenoy.com/math — Living Math Studio v4 Dual-Reality Canvas Engine
+ * Integrates:
+ *   - window.MathLabsData (math-data.js)
+ *   - window.MathCuriosityData (math-curiosity.js)
+ *   - window.MathFX (math-fx.js)
+ * Features:
+ *   - Smooth cubic tweening across story beats, presets & rabbit-hole demos
+ *   - Auto-Play "Live Cinema" Story Director with canvas overlay & subtitles
+ *   - Global playback speed (0.5x/1x/1.5x), Pause/Resume & Focus Theater Mode
+ *   - Zero-to-Mastery Curiosity Trail, Level + Domain filters, Depth Toggle &
+ *     localStorage progress persistence ('ks_math_progress_v4')
+ *   - Live per-frame Real-World Mission engine with celebratory bursts
+ *   - Real-World Use Cases & expandable "Wait... why?" Rabbit Holes
+ *   - Enhanced 60fps flow dots, hover telemetry pulses & Hero canvas FX
  * ============================================================================ */
 
 window.MathStudio = (function () {
@@ -14,6 +20,7 @@ window.MathStudio = (function () {
 
   const { CATEGORIES, LABS } = window.MathLabsData;
   const W = 880, H = 470;
+  const PROGRESS_STORAGE_KEY = 'ks_math_progress_v4';
 
   const ORIGIN_BEATS = [
     { key: 'before',  num: '01', short: 'Before it existed', heading: '01 · Life before this concept existed', col: 'var(--muted)' },
@@ -22,14 +29,117 @@ window.MathStudio = (function () {
     { key: 'today',   num: '04', short: 'Used today',        heading: '04 · How engineers use it in real life today', col: 'var(--teal)' }
   ];
 
+  /* ---------- Optional v4 Modules (Defensive Guards) ---------- */
+  function getCuriosity() {
+    return window.MathCuriosityData || null;
+  }
+
+  function getLabCuriosity(labId) {
+    const C = getCuriosity();
+    return C && C.BY_ID && C.BY_ID[labId] ? C.BY_ID[labId] : null;
+  }
+
+  function createFallbackTweener() {
+    return {
+      tweenTo(targetObj, destMap, durationMs, onStep, onDone) {
+        if (targetObj && destMap) Object.assign(targetObj, destMap);
+        if (typeof onStep === 'function') onStep(1);
+        if (typeof onDone === 'function') onDone();
+      },
+      cancel() {},
+      isActive() { return false; }
+    };
+  }
+
+  function createFallbackStageFX() {
+    return {
+      triggerBurst() {},
+      updateAndDraw() {},
+      drawHoverPulse() {},
+      drawFlowDots() {},
+      drawCinemaOverlay() {},
+      drawMissionHud() {}
+    };
+  }
+
+  const FX = window.MathFX || null;
+  const tweener = FX && typeof FX.createTweener === 'function' ? FX.createTweener() : createFallbackTweener();
+  const stageFX = FX && typeof FX.createStageFX === 'function' ? FX.createStageFX() : createFallbackStageFX();
+  let heroFX = null;
+  let flashTimer = 0;
+
+  /* ---------- Progress Persistence ---------- */
+  const VALID_LAB_IDS = new Set(LABS.map(l => l.id));
+
+  function loadProgress() {
+    const empty = { explored: [], missions: [], puzzles: [] };
+    try {
+      const raw = window.localStorage ? window.localStorage.getItem(PROGRESS_STORAGE_KEY) : null;
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return empty;
+      const clean = (arr) => Array.isArray(arr)
+        ? Array.from(new Set(arr.filter(id => typeof id === 'string' && VALID_LAB_IDS.has(id))))
+        : [];
+      return {
+        explored: clean(parsed.explored),
+        missions: clean(parsed.missions),
+        puzzles: clean(parsed.puzzles)
+      };
+    } catch (_) {
+      return empty;
+    }
+  }
+
+  function saveProgress() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(state.progress));
+      }
+    } catch (_) {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  function markProgress(bucket, labId) {
+    if (!state.progress[bucket] || !VALID_LAB_IDS.has(labId)) return false;
+    if (state.progress[bucket].includes(labId)) return false;
+    state.progress[bucket].push(labId);
+    saveProgress();
+    return true;
+  }
+
+  /* ---------- Core State ---------- */
   const state = {
     cat: 'all',
     labId: 'eigen', // Open immediately on the flagship 2-Story Building Eigenvalues studio!
+    depth: 'zero',  // 'zero' | 'pro'
+    speed: 1,       // 0.5 | 1 | 1.5
+    paused: false,
+    focused: false,
     storyIdx: 1,    // Default to Story 2 (Mode 1 — Eigenvector v1)
     originBeat: 'before',
     originShowAll: false,
     thinkPicked: null,
     thinkHintOpen: false,
+    missionHintOpen: false,
+    missionSolvedCurrent: null,
+    missionDom: { pct: -1, status: null, solved: null },
+    progress: loadProgress(),
+    cinema: {
+      active: false,
+      beats: [],
+      beatIdx: 0,
+      total: 3,
+      totalBeats: 3,
+      beatElapsedMs: 0,
+      beatDurationMs: 5200,
+      totalDurationMs: 15600,
+      elapsedBeforeBeatMs: 0,
+      progress: 0,
+      badge: '',
+      caption: ''
+    },
     params: {},
     highlight: null,
     dragHandle: null,
@@ -54,7 +164,7 @@ window.MathStudio = (function () {
     },
     gradCache: { key: '', canvas: null },
     computed: {},
-    reduceMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    reduceMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   };
 
   /* ---------- Accessible Palette (Day Mode & B4 Obsidian Night Mode) ---------- */
@@ -101,6 +211,55 @@ window.MathStudio = (function () {
   function hexA(hex, a) {
     const m = hex.replace('#', '');
     return `rgba(${parseInt(m.slice(0, 2), 16)},${parseInt(m.slice(2, 4), 16)},${parseInt(m.slice(4, 6), 16)},${a})`;
+  }
+  function isMotionLive() {
+    return !state.reduceMotion && !state.paused;
+  }
+
+  /* ---------- Smooth Parameter Tweening & User Override ---------- */
+  function cancelMotionForUserInput() {
+    tweener.cancel();
+    if (state.cinema.active) {
+      stopCinema({ reason: 'manual' });
+    }
+  }
+
+  function tweenParams(destMap, durationMs = 650, opts = {}) {
+    if (!destMap || typeof destMap !== 'object') {
+      if (typeof opts.onDone === 'function') opts.onDone();
+      return;
+    }
+    const cleanDest = {};
+    let modeChanged = false;
+    const lab = getLab();
+    const modeKey = lab.modes ? lab.modes.key : null;
+
+    Object.keys(destMap).forEach(k => {
+      if (k === 'fnIdx') {
+        state.anim.intFnIdx = destMap[k];
+      } else {
+        cleanDest[k] = destMap[k];
+        if (k === modeKey && state.params[k] !== destMap[k]) modeChanged = true;
+      }
+    });
+
+    const dur = opts.instant ? 0 : durationMs;
+    tweener.tweenTo(
+      state.params,
+      cleanDest,
+      dur,
+      () => {
+        syncControlValues();
+      },
+      () => {
+        syncControlValues();
+        if (typeof opts.onDone === 'function') opts.onDone();
+      }
+    );
+    if (modeChanged || opts.refreshControls) {
+      renderControls();
+    }
+    syncControlValues();
   }
 
   /* ---------- Drawing Primitives ---------- */
@@ -271,14 +430,14 @@ window.MathStudio = (function () {
   let activeMap = {};
 
   /* ============================================================================
-   * 12 DUAL-REALITY PHYSICAL + MATH SCENES
+   * 12 DUAL-REALITY PHYSICAL + MATH SCENES (Enhanced with MathFX)
    * ============================================================================ */
 
   // 01. DERIVATIVE: LIVE HIGHWAY CAR + SPEEDOMETER <-> DISTANCE CURVE
   function drawDeriv(ctx, P) {
     const p = state.params;
-    if (state.anim.shrinkH) {
-      p.h += (0.02 - p.h) * 0.09;
+    if (state.anim.shrinkH && !state.paused) {
+      p.h += (0.02 - p.h) * Math.min(0.4, 0.09 * state.speed);
       if (p.h <= 0.025) { p.h = 0.02; state.anim.shrinkH = false; }
       syncControlValues();
     }
@@ -328,8 +487,19 @@ window.MathStudio = (function () {
     ctx.fillStyle = P.dark ? '#F5F5F5' : '#0A0A0A';
     ctx.beginPath(); ctx.arc(-13, 3, 5.5, 0, Math.PI * 2); ctx.arc(13, 3, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // Live velocity arrow off car nose
-    if (Math.abs(c1.v) > 0.2) drawArrow(ctx, carX1, roadY - 36, carX1 + clamp(c1.v * 7, -65, 65), roadY - 36, P.amber, 3, 8);
+    // Live velocity arrow + flowing speed beads off car nose
+    if (Math.abs(c1.v) > 0.2) {
+      const arrowEnd = carX1 + clamp(c1.v * 7, -65, 65);
+      drawArrow(ctx, carX1, roadY - 36, arrowEnd, roadY - 36, P.amber, 3, 8);
+      stageFX.drawFlowDots(
+        ctx,
+        [{ x: carX1, y: roadY - 36 }, { x: arrowEnd, y: roadY - 36 }],
+        isTan ? P.emerald : P.amber,
+        state.anim.t,
+        clamp(Math.abs(c1.v) * 0.45, 0.6, 2.6),
+        3
+      );
+    }
 
     // Dashboard Speedometer Dial (Top Right)
     const gx = rRoad.x + rRoad.w - 92, gy = rRoad.y + 76, gr = 46;
@@ -379,6 +549,10 @@ window.MathStudio = (function () {
     }
     ctx.restore();
 
+    // Telemetry hover pulses when formula tokens are hovered
+    if (isHi('x') || isHi('slope')) stageFX.drawHoverPulse(ctx, px1, py1, isHi('slope') ? P.amber : P.blue, state.anim.t);
+    if ((isHi('h') || isHi('dy')) && !isTan) stageFX.drawHoverPulse(ctx, px2, py2, isHi('dy') ? P.violet : P.teal, state.anim.t);
+
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rRoad.x, rRoad.y, rRoad.w, rRoad.h, 12); ctx.stroke();
     roundRect(ctx, rPlot.x, rPlot.y, rPlot.w, rPlot.h, 12); ctx.stroke();
@@ -394,8 +568,8 @@ window.MathStudio = (function () {
   // 02. INTEGRAL: LIVE AIRCRAFT WING FUEL TANK <-> FLOW-RATE SLICES
   function drawIntegral(ctx, P) {
     const p = state.params;
-    if (state.anim.refineN) {
-      p.n = Math.min(70, Math.round(p.n + 2));
+    if (state.anim.refineN && !state.paused) {
+      p.n = Math.min(70, Math.round(p.n + Math.max(1, Math.round(2 * state.speed))));
       if (p.n >= 70) state.anim.refineN = false;
       syncControlValues();
     }
@@ -477,6 +651,19 @@ window.MathStudio = (function () {
     ctx.stroke();
     ctx.restore();
 
+    // Animated fuel flow beads travelling in the nozzle stream
+    const surfaceY = ty + th - fh;
+    if (Math.abs(flowEnd) > 0.12 && surfaceY > rTank.y + 102) {
+      stageFX.drawFlowDots(
+        ctx,
+        [{ x: tx + tw / 2, y: rTank.y + 94 }, { x: tx + tw / 2, y: surfaceY }],
+        streamCol,
+        state.anim.t,
+        flowEnd >= 0 ? clamp(flowEnd * 0.75, 0.7, 2.2) : -clamp(Math.abs(flowEnd) * 0.75, 0.7, 2.2),
+        4
+      );
+    }
+
     // Tank ticks & digital gauge
     ctx.font = '600 10px "Geist Mono", monospace'; ctx.fillStyle = P.subtle; ctx.textAlign = 'right';
     for (let l = 0; l <= 12; l += 3) {
@@ -499,6 +686,16 @@ window.MathStudio = (function () {
     ctx.textAlign = 'right'; ctx.fillStyle = errPct < 1.5 ? P.emerald : P.amber;
     ctx.fillText(`ERROR: ${fmt(errPct, 2)}%`, bx + bw, rErr.y + 24);
 
+    // Telemetry hover pulse
+    if (isHi('fx') || isHi('sum')) {
+      const midT = (a + b) * 0.5;
+      stageFX.drawHoverPulse(ctx, g.toX(midT), g.toY(fnObj.f(midT)), isHi('fx') ? P.blue : P.amber, state.anim.t);
+    } else if (isHi('dx')) {
+      stageFX.drawHoverPulse(ctx, g.toX(b), y0, P.teal, state.anim.t);
+    } else if (isHi('exact')) {
+      stageFX.drawHoverPulse(ctx, tx + tw / 2, surfaceY, P.emerald, state.anim.t);
+    }
+
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rTank.x, rTank.y, rTank.w, rTank.h, 12); ctx.stroke();
     roundRect(ctx, rPlot.x, rPlot.y, rPlot.w, rPlot.h, 12); ctx.stroke();
@@ -516,17 +713,18 @@ window.MathStudio = (function () {
   function drawTaylor(ctx, P) {
     const p = state.params;
     const N = Math.round(p.n);
-    if (state.anim.buildTaylor) {
-      state.anim.taylorTimer++;
-      if (state.anim.taylorTimer % 28 === 0) {
-        p.n = p.n + 1;
+    if (state.anim.buildTaylor && !state.paused) {
+      state.anim.taylorTimer += state.speed;
+      if (state.anim.taylorTimer >= 28) {
+        state.anim.taylorTimer = 0;
+        p.n = Math.min(11, Math.round(p.n) + 1);
         if (p.n >= 11) state.anim.buildTaylor = false;
         syncControlValues();
       }
     }
     // Step twin pendulums (exact sin vs Taylor polynomial of sin!)
-    if (!state.reduceMotion) {
-      const dt = 0.028;
+    if (isMotionLive()) {
+      const dt = 0.028 * state.speed;
       for (let s = 0; s < 2; s++) {
         const aA = -4.0 * Math.sin(state.anim.pendA.th);
         state.anim.pendA.w += aA * dt; state.anim.pendA.th += state.anim.pendA.w * dt;
@@ -543,6 +741,11 @@ window.MathStudio = (function () {
     ctx.fillStyle = P.bgAlt; roundRect(ctx, rPend.x, rPend.y, rPend.w, rPend.h, 12); ctx.fill();
     const px0 = rPend.x + rPend.w / 2, py0 = rPend.y + 110, L = 148;
     ctx.fillStyle = P.axis; ctx.fillRect(px0 - 44, py0 - 8, 88, 8);
+
+    // Subtle swing arc guide
+    ctx.strokeStyle = hexA(P.teal, 0.18); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(px0, py0, L, Math.PI * 0.5 - 1.32, Math.PI * 0.5 + 1.32); ctx.stroke(); ctx.setLineDash([]);
+
     // Exact pendulum (muted dashed)
     const ax = px0 + Math.sin(state.anim.pendA.th) * L, ay = py0 + Math.cos(state.anim.pendA.th) * L;
     ctx.strokeStyle = P.muted; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
@@ -590,19 +793,29 @@ window.MathStudio = (function () {
     ctx.stroke(); ctx.setLineDash([]);
 
     ctx.globalAlpha = alphaFor('poly'); ctx.strokeStyle = P.teal; ctx.lineWidth = 3.2;
+    const polyPts = [];
     ctx.beginPath();
     for (let i = 0; i <= 220; i++) {
       const vx = -4.4 + (i / 220) * 8.8;
       const vy = clamp(evalTaylorPoly(p.fn, N, p.a, vx), -5, 5);
-      if (i === 0) ctx.moveTo(g.toX(vx), g.toY(vy)); else ctx.lineTo(g.toX(vx), g.toY(vy));
+      const sx = g.toX(vx), sy = g.toY(vy);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      if (i % 5 === 0 && vy >= -1.95 && vy <= 1.95) polyPts.push({ x: sx, y: sy });
     }
     ctx.stroke();
+    if (polyPts.length >= 2) {
+      stageFX.drawFlowDots(ctx, polyPts, P.teal, state.anim.t, 0.65, 5);
+    }
     ctx.restore();
+
+    const anchorX = g.toX(p.a), anchorY = g.toY(evalExact(p.a));
+    if (isHi('a') || isHi('poly')) stageFX.drawHoverPulse(ctx, anchorX, anchorY, isHi('a') ? P.amber : P.teal, state.anim.t);
+    if (isHi('err')) stageFX.drawHoverPulse(ctx, g.toX(Math.PI / 2), g.toY(clamp(evalTaylorPoly(p.fn, N, p.a, Math.PI / 2), -1.8, 1.8)), P.coral, state.anim.t);
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rPend.x, rPend.y, rPend.w, rPend.h, 12); ctx.stroke();
     roundRect(ctx, rPlot.x, rPlot.y, rPlot.w, rPlot.h, 12); ctx.stroke();
-    drawHandle(ctx, 'tay_a', g.toX(p.a), g.toY(evalExact(p.a)), P.amber, `anchor a=${fmt(p.a, 1)}`, P, 8);
+    drawHandle(ctx, 'tay_a', anchorX, anchorY, P.amber, `anchor a=${fmt(p.a, 1)}`, P, 8);
     drawPill(ctx, rPend.x + 12, rPend.y + 20, 'WIDE-ANGLE PENDULUM', P.teal, P);
     drawPill(ctx, rPlot.x + 12, rPlot.y + 20, `Exact ${p.fn}(x) vs Degree ${N} Chip Polynomial`, P.ink, P);
 
@@ -613,8 +826,8 @@ window.MathStudio = (function () {
   // 04. MATRIX & DETERMINANT: RIVETED AEROSPACE SKIN PANEL WITH STENCILED "F"
   function drawMatrix(ctx, P) {
     const p = state.params;
-    if (state.anim.morphing) {
-      state.anim.morph += 0.022;
+    if (state.anim.morphing && !state.paused) {
+      state.anim.morph += 0.022 * state.speed;
       if (state.anim.morph >= 1) { state.anim.morph = 1; state.anim.morphing = false; }
     }
     const ease = 1 - Math.pow(1 - state.anim.morph, 3);
@@ -658,6 +871,14 @@ window.MathStudio = (function () {
     ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(pi[0], pi[1]); ctx.lineTo(pij[0], pij[1]); ctx.lineTo(pj[0], pj[1]); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = alphaFor('det'); ctx.strokeStyle = detCol; ctx.lineWidth = 2.2; ctx.stroke();
 
+    // Subtle airflow / deformation force beads along wing panel edges
+    if (Math.hypot(pi[0] - o[0], pi[1] - o[1]) > 16) {
+      stageFX.drawFlowDots(ctx, [{ x: o[0], y: o[1] }, { x: pi[0], y: pi[1] }], P.teal, state.anim.t, 0.9, 3);
+    }
+    if (Math.hypot(pj[0] - o[0], pj[1] - o[1]) > 16) {
+      stageFX.drawFlowDots(ctx, [{ x: o[0], y: o[1] }, { x: pj[0], y: pj[1] }], P.coral, state.anim.t, 0.9, 3);
+    }
+
     // 4 Corner Rivets + Stenciled Asymmetric Letter "F" transformed cleanly by Matrix A!
     [[0.12, 0.12], [0.88, 0.12], [0.88, 0.88], [0.12, 0.88]].forEach(([rx, ry]) => {
       const [sx, sy] = toS(...mapT(rx, ry));
@@ -675,6 +896,13 @@ window.MathStudio = (function () {
     ctx.globalAlpha = alphaFor('ihat'); drawArrow(ctx, o[0], o[1], pi[0], pi[1], P.teal, isHi('ihat') ? 4.8 : 3.4, 12);
     ctx.globalAlpha = alphaFor('jhat'); drawArrow(ctx, o[0], o[1], pj[0], pj[1], P.coral, isHi('jhat') ? 4.8 : 3.4, 12);
     ctx.restore();
+
+    if (isHi('ihat')) stageFX.drawHoverPulse(ctx, pi[0], pi[1], P.teal, state.anim.t);
+    if (isHi('jhat')) stageFX.drawHoverPulse(ctx, pj[0], pj[1], P.coral, state.anim.t);
+    if (isHi('det')) {
+      const pc = toS(...mapT(0.5, 0.5));
+      stageFX.drawHoverPulse(ctx, pc[0], pc[1], detCol, state.anim.t);
+    }
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 12); ctx.stroke();
@@ -809,7 +1037,7 @@ window.MathStudio = (function () {
       drawPill(ctx, lp[0], lp[1], lbl, col, P, 'center');
     });
 
-    // Current push vector u & scaled force vector K·u (proportional to stiffness, clearly visible for both Mode 1 & Mode 2)
+    // Current push vector u & scaled force vector K·u
     const fvx = A11 * ux + A12 * uy, fvy = A21 * ux + A22 * uy;
     const fMag = Math.hypot(fvx, fvy) || 1;
     const fVisLen = 0.55 + 1.15 * Math.min(1, fMag / Math.max(1, lam2));
@@ -817,9 +1045,15 @@ window.MathStudio = (function () {
     const cross = Math.abs(ux * fvy - uy * fvx) / (Math.hypot(fvx, fvy) || 1);
     const locked = cross < 0.06;
 
+    // Subtle restoring force flow beads along K·u
+    stageFX.drawFlowDots(ctx, [{ x: cx, y: cy }, { x: skx, y: sky }], locked ? P.emerald : P.coral, state.anim.t, 1.1, 4);
     drawArrow(ctx, cx, cy, skx, sky, locked ? P.emerald : P.coral, 3.8, 12);
     drawArrow(ctx, cx, cy, sux, suy, P.ink, 3.0, 10);
     ctx.restore();
+
+    if (isHi('v') || isHi('lam') || isHi('mat')) {
+      stageFX.drawHoverPulse(ctx, isHi('v') ? sux : skx, isHi('v') ? suy : sky, isHi('v') ? P.teal : P.amber, state.anim.t);
+    }
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rBldg.x, rBldg.y, rBldg.w, rBldg.h, 12); ctx.stroke();
@@ -837,7 +1071,7 @@ window.MathStudio = (function () {
     const rad = (p.deg * Math.PI) / 180;
     const fx = p.fMag * Math.cos(rad), fy = p.fMag * Math.sin(rad);
     const work = fx * 2.0; // track distance d = 2.0 m
-    if (!state.reduceMotion) state.anim.crateX = (state.anim.crateX + fx * 0.85 + 600) % 600;
+    if (isMotionLive()) state.anim.crateX = (state.anim.crateX + fx * 0.85 * state.speed + 600) % 600;
 
     const rTrack = { x: 24, y: 18, w: W - 48, h: 306 };
     const rWork  = { x: 24, y: 340, w: W - 48, h: 112 };
@@ -883,14 +1117,22 @@ window.MathStudio = (function () {
 
     // Wasted vertical force F_perp (coral)
     if (Math.abs(fy) > 0.1) drawArrow(ctx, hx, hy, hx, tipY, P.coral, 2.8, 9);
-    // Useful forward shadow force F_parallel (amber/coral)
+    // Useful forward shadow force F_parallel (amber/coral) + flowing force particles!
     const uCol = Math.abs(fx) < 0.08 ? P.amber : (fx > 0 ? P.amber : P.coral);
     ctx.globalAlpha = alphaFor('proj');
-    if (Math.abs(fx) > 0.05) drawArrow(ctx, hx, hy, tipX, hy, uCol, 5.2, 12);
-    // Total Rope Tension F (blue)
+    if (Math.abs(fx) > 0.05) {
+      drawArrow(ctx, hx, hy, tipX, hy, uCol, 5.2, 12);
+      stageFX.drawFlowDots(ctx, [{ x: hx, y: hy }, { x: tipX, y: hy }], uCol, state.anim.t, clamp(Math.abs(fx) * 0.7, 0.5, 2.2), 4);
+    }
+    // Total Rope Tension F (blue) + animated tension beads along rope
     ctx.globalAlpha = alphaFor('a');
     drawArrow(ctx, hx, hy, tipX, tipY, P.blue, 3.6, 12);
+    stageFX.drawFlowDots(ctx, [{ x: hx, y: hy }, { x: tipX, y: tipY }], P.blue, state.anim.t, 1.0, 4);
     ctx.restore();
+
+    if (isHi('a')) stageFX.drawHoverPulse(ctx, tipX, tipY, P.blue, state.anim.t);
+    if (isHi('proj')) stageFX.drawHoverPulse(ctx, tipX, hy, uCol, state.anim.t);
+    if (isHi('theta')) stageFX.drawHoverPulse(ctx, hx, hy, P.violet, state.anim.t);
 
     // Bottom Work & Force Split Panel
     ctx.fillStyle = P.bgAlt; roundRect(ctx, rWork.x, rWork.y, rWork.w, rWork.h, 12); ctx.fill();
@@ -918,8 +1160,8 @@ window.MathStudio = (function () {
   // 07. EULER'S FORMULA: SPINNING AC POWER GENERATOR + GLOWING LIGHT BULB
   function drawEuler(ctx, P) {
     const p = state.params;
-    if (p.playing && state.dragHandle !== 'eul_pt' && !state.reduceMotion) {
-      p.theta = (p.theta + 0.026) % (Math.PI * 2);
+    if (p.playing && state.dragHandle !== 'eul_pt' && isMotionLive() && !tweener.isActive()) {
+      p.theta = (p.theta + 0.026 * state.speed) % (Math.PI * 2);
       syncControlValues();
     }
     const rGen = { x: 24, y: 18, w: 376, h: H - 36 };
@@ -956,20 +1198,25 @@ window.MathStudio = (function () {
     drawGrid(ctx, rWave, 0, 6.28, -1.95, 1.95, P, 1);
     ctx.save(); ctx.beginPath(); ctx.rect(rWave.x, rWave.y, rWave.w, rWave.h); ctx.clip();
     ctx.strokeStyle = P.amber; ctx.lineWidth = 2.8; ctx.globalAlpha = alphaFor('sin');
+    const wavePts = [];
     ctx.beginPath();
     for (let i = 0; i <= 220; i++) {
       const u = i / 220;
       const sx = rWave.x + 28 + u * (rWave.w - 44);
       const sy = cy - p.r * Math.sin(p.theta - u * Math.PI * 2.5) * sc;
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      if (i % 6 === 0) wavePts.push({ x: sx, y: sy });
     }
     ctx.stroke();
+    // Flowing AC voltage beads propagating down the oscilloscope trace
+    stageFX.drawFlowDots(ctx, wavePts, P.amber, state.anim.t, 1.15, 7);
     ctx.fillStyle = P.amber; ctx.beginPath(); ctx.arc(rWave.x + 28, py, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Connecting beam
+    // Connecting beam + signal beads
     ctx.strokeStyle = hexA(P.amber, 0.55); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rWave.x + 28, py); ctx.stroke(); ctx.setLineDash([]);
+    stageFX.drawFlowDots(ctx, [{ x: px, y: py }, { x: rWave.x + 28, y: py }], P.amber, state.anim.t, 1.3, 3);
 
     // Live AC Bulb pulsing with |sin(theta)|!
     const bx = rWave.x + rWave.w - 52, by = rWave.y + 62;
@@ -981,6 +1228,10 @@ window.MathStudio = (function () {
     ctx.fillStyle = P.axis; ctx.fillRect(bx - 7, by + 14, 14, 8);
     ctx.font = '600 10px "Geist Mono", monospace'; ctx.fillStyle = P.amber; ctx.textAlign = 'center';
     ctx.fillText(`${fmt(sinV, 2)} V`, bx, by + 35);
+
+    if (isHi('theta') || isHi('r')) stageFX.drawHoverPulse(ctx, px, py, isHi('r') ? P.blue : P.violet, state.anim.t);
+    if (isHi('cos')) stageFX.drawHoverPulse(ctx, px, cy, P.teal, state.anim.t);
+    if (isHi('sin')) stageFX.drawHoverPulse(ctx, bx, by, P.amber, state.anim.t);
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rGen.x, rGen.y, rGen.w, rGen.h, 12); ctx.stroke();
@@ -1012,8 +1263,8 @@ window.MathStudio = (function () {
 
   function drawFourier(ctx, P) {
     const p = state.params;
-    if (p.playing && !state.reduceMotion) state.anim.fourierT += 0.032 * p.speed;
-    const K = Math.round(p.k), terms = getFourierTerms(p.wave, K);
+    if (p.playing && isMotionLive()) state.anim.fourierT += 0.032 * p.speed * state.speed;
+    const K = Math.max(1, Math.round(p.k)), terms = getFourierTerms(p.wave, K);
     const rTop = { x: 24, y: 18, w: W - 48, h: 312 };
     const rBot = { x: 24, y: 346, w: W - 48, h: 106 };
     ctx.fillStyle = P.bgAlt; roundRect(ctx, rBot.x, rBot.y, rBot.w, rBot.h, 12); ctx.fill();
@@ -1037,11 +1288,13 @@ window.MathStudio = (function () {
     const waveX0 = rTop.x + 356, waveW = rTop.w - 376;
     ctx.strokeStyle = hexA(P.amber, 0.55); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(waveX0, y); ctx.stroke(); ctx.setLineDash([]);
+    stageFX.drawFlowDots(ctx, [{ x, y }, { x: waveX0, y }], P.amber, state.anim.t, 1.25, 3);
 
     ctx.save(); ctx.beginPath(); ctx.rect(waveX0 - 4, rTop.y, waveW + 8, rTop.h); ctx.clip();
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(waveX0, cy); ctx.lineTo(waveX0 + waveW, cy); ctx.stroke();
     ctx.strokeStyle = P.amber; ctx.lineWidth = 2.6; ctx.globalAlpha = alphaFor('sum');
+    const fWavePts = [];
     ctx.beginPath();
     for (let i = 0; i <= 260; i++) {
       const u = i / 260, tau = state.anim.fourierT - u * Math.PI * 3.2;
@@ -1049,8 +1302,11 @@ window.MathStudio = (function () {
       for (let j = 0; j < terms.length; j++) val += terms[j].amp * Math.sin(terms[j].n * tau);
       const sx = waveX0 + u * waveW, sy = cy - val * sc;
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      if (i % 7 === 0) fWavePts.push({ x: sx, y: sy });
     }
     ctx.stroke();
+    // Flowing harmonic energy beads travelling down the synthesized wave
+    stageFX.drawFlowDots(ctx, fWavePts, P.teal, state.anim.t, 1.15 * p.speed, 7);
     ctx.fillStyle = P.amber; ctx.beginPath(); ctx.arc(waveX0, y, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
@@ -1059,15 +1315,21 @@ window.MathStudio = (function () {
     ctx.font = '600 11px "Geist Mono", monospace'; ctx.fillStyle = P.subtle; ctx.textAlign = 'left';
     ctx.fillText(p.wave === 'dual' ? 'FFT DIAGNOSTIC SPECTRUM · Notice 1ω Shaft Imbalance + 3ω Bearing Fault Spike!' : 'LIVE FFT SPECTRUM · Pure sine ingredients building the wave above', bx0, rBot.y + 20);
     const barGap = bwTot / 15;
+    let firstBarCenter = null;
     terms.forEach((tr, idx) => {
       const col = cols[idx % cols.length];
       const bh = clamp(Math.abs(tr.amp) / 1.3, 0.04, 1) * maxH;
       const bx = bx0 + idx * barGap + 4;
+      const bw = Math.max(8, barGap - 10);
+      if (idx === 0) firstBarCenter = { x: bx + bw / 2, y: baseY - bh };
       ctx.fillStyle = hexA(col, alphaFor('amp'));
-      roundRect(ctx, bx, baseY - bh, Math.max(8, barGap - 10), bh, 4); ctx.fill();
+      roundRect(ctx, bx, baseY - bh, bw, bh, 4); ctx.fill();
       ctx.fillStyle = P.muted; ctx.textAlign = 'center';
-      ctx.fillText(`${tr.n}ω`, bx + Math.max(4, (barGap - 10) / 2), baseY + 14);
+      ctx.fillText(`${tr.n}ω`, bx + bw / 2, baseY + 14);
     });
+
+    if (isHi('sum') || isHi('freq')) stageFX.drawHoverPulse(ctx, x, y, isHi('freq') ? P.violet : P.amber, state.anim.t);
+    if (isHi('amp') && firstBarCenter) stageFX.drawHoverPulse(ctx, firstBarCenter.x, firstBarCenter.y, P.blue, state.anim.t);
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rTop.x, rTop.y, rTop.w, rTop.h, 12); ctx.stroke();
@@ -1078,7 +1340,7 @@ window.MathStudio = (function () {
   // 09. LAPLACE s-PLANE: INTERACTIVE STABILITY MAP <-> LIVE FLYING QUADCOPTER DRONE!
   function drawLaplace(ctx, P) {
     const p = state.params;
-    if (!state.reduceMotion) state.anim.lapT = (state.anim.lapT + 0.025) % 5.0;
+    if (isMotionLive()) state.anim.lapT = (state.anim.lapT + 0.025 * state.speed) % 5.0;
     const tNow = state.anim.lapT;
 
     const rS = { x: 24, y: 18, w: 348, h: H - 36 };
@@ -1108,6 +1370,7 @@ window.MathStudio = (function () {
     const px = gs.toX(p.sigma), pyTop = gs.toY(p.omega), pyBot = gs.toY(-p.omega);
     drawCross(px, pyTop, stCol);
     if (p.omega > 0.1) drawCross(px, pyBot, stCol);
+    if (isHi('sigma') || isHi('omega')) stageFX.drawHoverPulse(ctx, px, pyTop, isHi('sigma') ? stCol : P.blue, state.anim.t);
     drawHandle(ctx, 'lap_pole', px, pyTop, stCol, `s=${fmt(p.sigma, 1)}+j${fmt(p.omega, 1)}`, P, 8);
 
     // --- TOP-RIGHT: LIVE FLYING QUADCOPTER DRONE ---
@@ -1121,10 +1384,15 @@ window.MathStudio = (function () {
     ctx.strokeStyle = P.gridBold; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(rDrone.x + 40, dcy); ctx.lineTo(rDrone.x + rDrone.w - 40, dcy); ctx.stroke(); ctx.setLineDash([]);
 
-    // Draw tilting quadcopter
+    // Draw tilting quadcopter + rotor downwash particles
+    const droneY = dcy + clamp(rawResp * 8, -26, 26);
     ctx.save();
-    ctx.translate(dcx, dcy + clamp(rawResp * 8, -26, 26));
+    ctx.translate(dcx, droneY);
     ctx.rotate(tiltRad);
+    // Subtle downward rotor airflow streams under each prop
+    [-86, 86].forEach(rx => {
+      stageFX.drawFlowDots(ctx, [{ x: rx, y: -10 }, { x: rx, y: 42 }], P.blue, state.anim.t, 1.8, 3);
+    });
     // Carbon arms
     ctx.strokeStyle = P.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-88, 0); ctx.lineTo(88, 0); ctx.stroke();
@@ -1162,15 +1430,22 @@ window.MathStudio = (function () {
     });
     ctx.setLineDash([]);
     ctx.strokeStyle = P.amber; ctx.lineWidth = 2.6;
+    const lapPts = [];
     ctx.beginPath();
     for (let i = 0; i <= 260; i++) {
       const t = (i / 260) * 5;
       const v = clamp(Math.exp(p.sigma * t) * Math.cos(p.omega * t), -5, 5);
-      if (i === 0) ctx.moveTo(gw.toX(t), gw.toY(v)); else ctx.lineTo(gw.toX(t), gw.toY(v));
+      const sx = gw.toX(t), sy = gw.toY(v);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      if (i % 8 === 0) lapPts.push({ x: sx, y: sy });
     }
     ctx.stroke();
-    ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(gw.toX(tNow), gw.toY(clamp(rawResp, -3, 3)), 6, 0, Math.PI * 2); ctx.fill();
+    stageFX.drawFlowDots(ctx, lapPts, stCol, state.anim.t, 0.9, 5);
+    const curLapX = gw.toX(tNow), curLapY = gw.toY(clamp(rawResp, -3, 3));
+    ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(curLapX, curLapY, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
+    if (isHi('wave')) stageFX.drawHoverPulse(ctx, curLapX, curLapY, P.amber, state.anim.t);
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rS.x, rS.y, rS.w, rS.h, 12); ctx.stroke();
@@ -1185,7 +1460,7 @@ window.MathStudio = (function () {
   // 10. ODE: CAR CHASSIS, WHEEL & SHOCK ABSORBER OVER SPEED BUMP
   function drawOde(ctx, P) {
     const p = state.params;
-    if (!state.reduceMotion) state.anim.odeT = (state.anim.odeT + 0.022) % 6.0;
+    if (isMotionLive()) state.anim.odeT = (state.anim.odeT + 0.022 * state.speed) % 6.0;
     const tNow = state.anim.odeT, cur = evalOde(tNow, p.m, p.c, p.k);
 
     const rCar = { x: 24, y: 18, w: 356, h: H - 36 };
@@ -1234,6 +1509,10 @@ window.MathStudio = (function () {
     ctx.fillText(`CHASSIS ${fmt(p.m, 1)} kg`, cx, bodyY + 6);
     ctx.globalAlpha = 1;
 
+    if (isHi('k')) stageFX.drawHoverPulse(ctx, sx, midY, P.teal, state.anim.t);
+    if (isHi('c')) stageFX.drawHoverPulse(ctx, dx, midY, P.amber, state.anim.t);
+    if (isHi('m')) stageFX.drawHoverPulse(ctx, cx, bodyY, P.blue, state.anim.t);
+
     // 3 Live Force Balance Bars at bottom of rig
     const fS = -p.k * cur.x, fD = -p.c * cur.v, fI = -p.m * cur.a;
     ctx.font = '600 11px "Geist Mono", monospace'; ctx.textAlign = 'center';
@@ -1246,24 +1525,31 @@ window.MathStudio = (function () {
     // Right: Cabin Bounce Curve & Phase Portrait
     const gr = drawGrid(ctx, rResp, 0, 6, -1.25, 1.25, P, 1);
     ctx.strokeStyle = P.teal; ctx.lineWidth = 2.5;
+    const respPts = [];
     ctx.beginPath();
     for (let i = 0; i <= 220; i++) {
       const t = (i / 220) * 6;
-      if (i === 0) ctx.moveTo(gr.toX(t), gr.toY(evalOde(t, p.m, p.c, p.k).x));
-      else ctx.lineTo(gr.toX(t), gr.toY(evalOde(t, p.m, p.c, p.k).x));
+      const rx = gr.toX(t), ry = gr.toY(evalOde(t, p.m, p.c, p.k).x);
+      if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      if (i % 7 === 0) respPts.push({ x: rx, y: ry });
     }
     ctx.stroke();
+    stageFX.drawFlowDots(ctx, respPts, P.teal, state.anim.t, 0.8, 5);
     ctx.fillStyle = P.amber; ctx.beginPath(); ctx.arc(gr.toX(tNow), gr.toY(cur.x), 5.5, 0, Math.PI * 2); ctx.fill();
 
     const gp = drawGrid(ctx, rPhase, -1.35, 1.35, -4.5, 4.5, P, 1);
     ctx.save(); ctx.beginPath(); ctx.rect(rPhase.x, rPhase.y, rPhase.w, rPhase.h); ctx.clip();
     ctx.strokeStyle = P.violet; ctx.lineWidth = 2;
+    const phasePts = [];
     ctx.beginPath();
     for (let i = 0; i <= 240; i++) {
       const s = evalOde((i / 240) * 6, p.m, p.c, p.k);
-      if (i === 0) ctx.moveTo(gp.toX(s.x), gp.toY(s.v)); else ctx.lineTo(gp.toX(s.x), gp.toY(s.v));
+      const pxS = gp.toX(s.x), pyS = gp.toY(s.v);
+      if (i === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
+      if (i % 8 === 0) phasePts.push({ x: pxS, y: pyS });
     }
     ctx.stroke();
+    stageFX.drawFlowDots(ctx, phasePts, P.violet, state.anim.t, 0.85, 5);
     ctx.fillStyle = P.amber; ctx.beginPath(); ctx.arc(gp.toX(cur.x), gp.toY(cur.v), 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
@@ -1304,10 +1590,10 @@ window.MathStudio = (function () {
 
   function drawGradient(ctx, P) {
     const p = state.params;
-    if (p.rollDir !== 0 && !state.reduceMotion) {
+    if (p.rollDir !== 0 && isMotionLive() && !tweener.isActive()) {
       const s = evalSurf(p.surf, p.px, p.py);
-      p.px = clamp(p.px + p.rollDir * s.gx * 0.035, -2.3, 2.3);
-      p.py = clamp(p.py + p.rollDir * s.gy * 0.035, -2.3, 2.3);
+      p.px = clamp(p.px + p.rollDir * s.gx * 0.035 * state.speed, -2.3, 2.3);
+      p.py = clamp(p.py + p.rollDir * s.gy * 0.035 * state.speed, -2.3, 2.3);
       state.anim.gradTrail.push([p.px, p.py]);
       if (state.anim.gradTrail.length > 140) state.anim.gradTrail.shift();
       if (Math.hypot(s.gx, s.gy) < 0.03) p.rollDir = 0;
@@ -1341,9 +1627,17 @@ window.MathStudio = (function () {
 
     if (state.anim.gradTrail.length > 1) {
       ctx.strokeStyle = hexA(P.amber, 0.8); ctx.lineWidth = 2.2;
+      const trailPts = [];
       ctx.beginPath();
-      state.anim.gradTrail.forEach(([tx, ty], i) => { if (i === 0) ctx.moveTo(toX(tx), toY(ty)); else ctx.lineTo(toX(tx), toY(ty)); });
+      state.anim.gradTrail.forEach(([tx, ty], i) => {
+        const ptX = toX(tx), ptY = toY(ty);
+        if (i === 0) ctx.moveTo(ptX, ptY); else ctx.lineTo(ptX, ptY);
+        if (i % 3 === 0 || i === state.anim.gradTrail.length - 1) trailPts.push({ x: ptX, y: ptY });
+      });
       ctx.stroke();
+      if (trailPts.length >= 2) {
+        stageFX.drawFlowDots(ctx, trailPts, P.amber, state.anim.t, 1.0, 4);
+      }
     }
 
     const cur = evalSurf(p.surf, p.px, p.py);
@@ -1351,19 +1645,25 @@ window.MathStudio = (function () {
     ctx.globalAlpha = alphaFor('dx'); drawArrow(ctx, sx, sy, sx + cur.gx * aSc, sy, P.coral, 2.8, 9);
     ctx.globalAlpha = alphaFor('dy'); drawArrow(ctx, sx, sy, sx, sy - cur.gy * aSc, P.teal, 2.8, 9);
     ctx.globalAlpha = alphaFor('grad'); drawArrow(ctx, sx, sy, sx + cur.gx * aSc, sy - cur.gy * aSc, P.amber, 4.2, 12);
+    if (Math.hypot(cur.gx, cur.gy) * aSc > 14) {
+      stageFX.drawFlowDots(ctx, [{ x: sx, y: sy }, { x: sx + cur.gx * aSc, y: sy - cur.gy * aSc }], P.amber, state.anim.t, 1.1, 3);
+    }
     ctx.restore();
 
+    if (isHi('grad')) stageFX.drawHoverPulse(ctx, sx, sy, P.amber, state.anim.t);
     drawHandle(ctx, 'grad_pt', sx, sy, P.ink, 'drone', P, 8, true);
 
     const gxPlot = drawGrid(ctx, rSx, -2.5, 2.5, -1.6, 2.0, P, 1);
     ctx.strokeStyle = P.coral; ctx.lineWidth = 2.4; ctx.beginPath();
     for (let i = 0; i <= 150; i++) { const vx = -2.5 + (i / 150) * 5; const vz = evalSurf(p.surf, vx, p.py).z; if (i === 0) ctx.moveTo(gxPlot.toX(vx), gxPlot.toY(vz)); else ctx.lineTo(gxPlot.toX(vx), gxPlot.toY(vz)); }
     ctx.stroke(); ctx.fillStyle = P.coral; ctx.beginPath(); ctx.arc(gxPlot.toX(p.px), gxPlot.toY(cur.z), 5, 0, Math.PI * 2); ctx.fill();
+    if (isHi('dx')) stageFX.drawHoverPulse(ctx, gxPlot.toX(p.px), gxPlot.toY(cur.z), P.coral, state.anim.t);
 
     const gyPlot = drawGrid(ctx, rSy, -2.5, 2.5, -1.6, 2.0, P, 1);
     ctx.strokeStyle = P.teal; ctx.lineWidth = 2.4; ctx.beginPath();
     for (let i = 0; i <= 150; i++) { const vy = -2.5 + (i / 150) * 5; const vz = evalSurf(p.surf, p.px, vy).z; if (i === 0) ctx.moveTo(gyPlot.toX(vy), gyPlot.toY(vz)); else ctx.lineTo(gyPlot.toX(vy), gyPlot.toY(vz)); }
     ctx.stroke(); ctx.fillStyle = P.teal; ctx.beginPath(); ctx.arc(gyPlot.toX(p.py), gyPlot.toY(cur.z), 5, 0, Math.PI * 2); ctx.fill();
+    if (isHi('dy')) stageFX.drawHoverPulse(ctx, gyPlot.toX(p.py), gyPlot.toY(cur.z), P.teal, state.anim.t);
 
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rMap.x, rMap.y, rMap.w, rMap.h, 12); ctx.stroke();
@@ -1387,11 +1687,13 @@ window.MathStudio = (function () {
     ctx.fillStyle = P.bgAlt; roundRect(ctx, rQC.x, rQC.y, rQC.w, rQC.h, 12); ctx.fill();
     const beltY = rQC.y + 76;
     ctx.fillStyle = P.gridBold; roundRect(ctx, rQC.x + 24, beltY, 440, 14, 7); ctx.fill();
-    // Laser Scanner arch
+    // Laser Scanner arch + laser beads
     const scanX = rQC.x + 244;
     ctx.fillStyle = P.axis; ctx.fillRect(scanX - 18, rQC.y + 18, 36, 16);
     ctx.strokeStyle = P.coral; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(scanX, rQC.y + 34); ctx.lineTo(scanX, beltY); ctx.stroke(); ctx.setLineDash([]);
+    stageFX.drawFlowDots(ctx, [{ x: scanX, y: rQC.y + 34 }, { x: scanX, y: beltY }], P.coral, state.anim.t, 1.5, 2);
+
     // Animated rolling steel bearings on conveyor
     for (let k = 0; k < 5; k++) {
       const bx = rQC.x + 48 + ((k * 86 + state.anim.t * 44) % 390);
@@ -1451,6 +1753,14 @@ window.MathStudio = (function () {
     ctx.stroke();
     ctx.restore();
 
+    if (isHi('mu') || isHi('sigma')) {
+      stageFX.drawHoverPulse(ctx, g.toX(p.mu), clamp(g.toY(pdf(p.mu)), rCurve.y + 18, y0 - 12), isHi('mu') ? P.blue : P.amber, state.anim.t);
+    }
+    if (isHi('prob')) {
+      stageFX.drawHoverPulse(ctx, g.toX(x1), y0, P.teal, state.anim.t);
+      stageFX.drawHoverPulse(ctx, g.toX(x2), y0, P.teal, state.anim.t);
+    }
+
     ctx.strokeStyle = P.gridBold; ctx.lineWidth = 1;
     roundRect(ctx, rQC.x, rQC.y, rQC.w, rQC.h, 12); ctx.stroke();
     roundRect(ctx, rCurve.x, rCurve.y, rCurve.w, rCurve.h, 12); ctx.stroke();
@@ -1469,65 +1779,613 @@ window.MathStudio = (function () {
     ode: drawOde, gradient: drawGradient, gaussian: drawGaussian
   };
 
-  /* ---------- UI Rendering + 3-Step Guided Story Director ---------- */
+  /* ---------- HTML Escaping ---------- */
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ---------- Zero-to-Mastery Curiosity Trail, Progress & Depth Toggle ---------- */
+  function renderJourneyProgress() {
+    const txtEl = document.getElementById('journeyProgressText');
+    const fillEl = document.getElementById('journeyProgressFill');
+    const total = LABS.length;
+    const exp = state.progress.explored.length;
+    const mis = state.progress.missions.length;
+    const puz = state.progress.puzzles.length;
+
+    if (txtEl) {
+      const puzPart = puz > 0 ? ` · ${puz} puzzle${puz === 1 ? '' : 's'} solved` : '';
+      txtEl.textContent = `${exp} of ${total} explored · ${mis} mission${mis === 1 ? '' : 's'} solved${puzPart}`;
+    }
+    if (fillEl) {
+      const pct = clamp(Math.round(((exp * 0.45 + mis * 0.40 + puz * 0.15) / total) * 100), 0, 100);
+      fillEl.style.width = `${pct}%`;
+    }
+  }
+
+  function renderCuriosityRail() {
+    const rail = document.getElementById('curiosityRail');
+    if (!rail) return;
+    const C = getCuriosity();
+    const order = C && Array.isArray(C.ZERO_ORDER) && C.ZERO_ORDER.length
+      ? C.ZERO_ORDER
+      : LABS.map(l => l.id);
+
+    rail.innerHTML = order.map(id => {
+      const lab = LABS.find(l => l.id === id);
+      if (!lab) return '';
+      const cData = getLabCuriosity(id) || {};
+      const isActive = lab.id === state.labId;
+      const isExplored = state.progress.explored.includes(lab.id);
+      const isMission = state.progress.missions.includes(lab.id);
+      const isPuzzle = state.progress.puzzles.includes(lab.id);
+
+      let dotCls = '';
+      let statusLabel = 'Ready to explore';
+      let badgeCls = '';
+      let badgeLabel = 'Explore';
+
+      if (isMission && isPuzzle) {
+        dotCls = 'is-solved';
+        statusLabel = 'Mastered';
+        badgeCls = 'is-solved';
+        badgeLabel = 'Solved';
+      } else if (isMission) {
+        dotCls = 'is-solved';
+        statusLabel = 'Mission solved';
+        badgeCls = 'is-solved';
+        badgeLabel = 'Mission';
+      } else if (isPuzzle) {
+        dotCls = 'is-solved';
+        statusLabel = 'Puzzle solved';
+        badgeCls = 'is-explored';
+        badgeLabel = 'Puzzle';
+      } else if (isExplored) {
+        dotCls = 'is-explored';
+        statusLabel = 'Explored';
+        badgeCls = 'is-explored';
+        badgeLabel = 'Visited';
+      }
+
+      return `
+        <button type="button" class="curiosity-card ${isActive ? 'active is-active' : ''} ${isMission ? 'is-solved' : ''}" data-rail-lab="${lab.id}" aria-pressed="${isActive ? 'true' : 'false'}">
+          <div class="curiosity-top">
+            <span class="curiosity-num caption-3">${escHtml(lab.num)}</span>
+            <span class="curiosity-level caption-5">${escHtml(cData.levelTag || lab.cat)}</span>
+          </div>
+          <div class="curiosity-q title-4">${escHtml(cData.hookQuestion || lab.title)}</div>
+          <div class="curiosity-foot">
+            <span class="curiosity-status-wrap">
+              <span class="curiosity-dot ${dotCls}" aria-hidden="true"></span>
+              <span class="curiosity-status caption-5">${escHtml(statusLabel)}</span>
+            </span>
+            <span class="curiosity-badge caption-5 ${badgeCls}">${escHtml(badgeLabel)}</span>
+          </div>
+        </button>`;
+    }).join('');
+
+    rail.querySelectorAll('[data-rail-lab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.railLab;
+        selectLab(id);
+        const stage = document.querySelector('.stage-card');
+        if (stage) {
+          const rect = stage.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.72 || rect.top < 0) {
+            stage.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
+      });
+    });
+  }
+
+  function setDepth(depth) {
+    const next = depth === 'pro' ? 'pro' : 'zero';
+    state.depth = next;
+    const toggle = document.getElementById('depthToggle');
+    if (toggle) {
+      toggle.querySelectorAll('[data-depth]').forEach(btn => {
+        const active = btn.dataset.depth === next;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+    renderDepthBanner();
+  }
+
+  function renderDepthBanner() {
+    const lab = getLab();
+    const cData = getLabCuriosity(lab.id);
+    const hookEl = document.getElementById('labHookBanner');
+    const sumEl = document.getElementById('labDepthSummary');
+    if (hookEl) {
+      hookEl.textContent = (cData && cData.hookQuestion) ? cData.hookQuestion : lab.title;
+    }
+    if (sumEl) {
+      if (cData) {
+        sumEl.textContent = state.depth === 'pro'
+          ? (cData.proSummary || cData.zeroSummary || lab.subtitle)
+          : (cData.zeroSummary || cData.proSummary || lab.subtitle);
+      } else {
+        sumEl.textContent = lab.subtitle || '';
+      }
+    }
+  }
+
+  /* ---------- Category & Level Filters + Sidebar ---------- */
+  function getFilterItems() {
+    const C = getCuriosity();
+    const levels = C && Array.isArray(C.LEVELS) && C.LEVELS.length ? C.LEVELS : [{ id: 'all', label: 'All 12 real world labs' }];
+    const domains = (CATEGORIES || []).filter(c => c.id !== 'all');
+    const seen = new Set();
+    const merged = [];
+    levels.concat(domains).forEach(item => {
+      if (item && item.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    });
+    return merged;
+  }
+
+  function labMatchesFilter(lab, filterId) {
+    if (!filterId || filterId === 'all') return true;
+    const cData = getLabCuriosity(lab.id);
+    if (filterId === 'zero') return cData ? cData.level === 1 : lab.cat === 'calc';
+    if (filterId === 'mid')  return cData ? cData.level === 2 : lab.cat === 'linalg';
+    if (filterId === 'pro')  return cData ? cData.level === 3 : (lab.cat === 'waves' || lab.cat === 'vectors');
+    return lab.cat === filterId;
+  }
+
   function renderCategories() {
     const el = document.getElementById('mathCatBar');
     if (!el) return;
-    el.innerHTML = CATEGORIES.map(c =>
-      `<button type="button" class="cat-pill caption-3 ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+    const items = getFilterItems();
+    el.innerHTML = items.map(c =>
+      `<button type="button" role="tab" aria-selected="${state.cat === c.id ? 'true' : 'false'}" class="cat-pill caption-3 ${state.cat === c.id ? 'active' : ''}" data-cat="${escHtml(c.id)}">${escHtml(c.label)}</button>`
     ).join('');
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.cat = b.dataset.cat; renderCategories(); renderSidebar();
+      state.cat = b.dataset.cat;
+      renderCategories();
+      renderSidebar();
     }));
   }
 
   function renderSidebar() {
     const el = document.getElementById('mathLabList');
     if (!el) return;
-    const items = LABS.filter(l => state.cat === 'all' || l.cat === state.cat);
-    el.innerHTML = items.map(l => `
-      <button type="button" class="lab-nav-btn ${l.id === state.labId ? 'active' : ''}" data-lab="${l.id}">
+    const items = LABS.filter(l => labMatchesFilter(l, state.cat));
+    el.innerHTML = items.map(l => {
+      const solved = state.progress.missions.includes(l.id);
+      return `
+      <button type="button" class="lab-nav-btn ${l.id === state.labId ? 'active' : ''} ${solved ? 'is-solved' : ''}" data-lab="${l.id}">
         <span class="lab-num caption-3">${l.num}</span>
         <span>
-          <strong class="title-4">${l.title}</strong>
-          <small class="caption-5">${l.realApp}</small>
+          <strong class="title-4">${escHtml(l.title)}</strong>
+          <small class="caption-5">${escHtml(l.realApp)}</small>
         </span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectLab(b.dataset.lab)));
   }
 
+  /* ---------- Guided 3-Step Story & Cinema Auto-Director ---------- */
   function renderStories() {
     const lab = getLab();
     const bar = document.getElementById('storyTabs');
     const txt = document.getElementById('storyNarration');
     if (!bar || !txt || !lab.stories) return;
     bar.innerHTML = lab.stories.map((st, idx) =>
-      `<button type="button" class="story-btn button-sm ${state.storyIdx === idx ? 'active' : ''}" data-sidx="${idx}">${st.label}</button>`
+      `<button type="button" role="tab" aria-selected="${state.storyIdx === idx ? 'true' : 'false'}" class="story-btn button-sm ${state.storyIdx === idx ? 'active' : ''}" data-sidx="${idx}">${escHtml(st.label)}</button>`
     ).join('');
-    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectStory(parseInt(b.dataset.sidx, 10))));
+    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (state.cinema.active) stopCinema({ reason: 'manual' });
+      selectStory(parseInt(b.dataset.sidx, 10));
+    }));
     const cur = lab.stories[state.storyIdx] || lab.stories[0];
     txt.textContent = cur ? cur.text : '';
   }
 
-  function selectStory(idx) {
+  function selectStory(idx, opts = {}) {
     const lab = getLab();
     if (!lab.stories || !lab.stories[idx]) return;
+    if (!opts.fromCinema && state.cinema.active) {
+      stopCinema({ reason: 'manual' });
+    }
     state.storyIdx = idx;
     const cfg = lab.stories[idx].set || {};
-    Object.keys(cfg).forEach(k => {
-      if (k === 'fnIdx') state.anim.intFnIdx = cfg[k];
-      else state.params[k] = cfg[k];
-    });
-    if (lab.id === 'matrix') { state.anim.morph = 0; state.anim.morphing = true; }
+
+    if (lab.id === 'matrix') {
+      state.anim.morph = 1;
+      state.anim.morphing = false;
+    }
     if (lab.id === 'ode') state.anim.odeT = 0;
     if (lab.id === 'laplace') state.anim.lapT = 0;
     if (lab.id === 'taylor') { state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 }; }
     if (lab.id === 'gradient') state.anim.gradTrail = [];
+
+    tweenParams(cfg, 650, {
+      instant: Boolean(opts.instant),
+      refreshControls: true,
+      onDone: () => {
+        if (lab.id === 'taylor') {
+          state.anim.pendA = { th: 1.28, w: 0 };
+          state.anim.pendB = { th: 1.28, w: 0 };
+        }
+        if (lab.id === 'gradient') {
+          state.anim.gradTrail = [];
+        }
+      }
+    });
     renderStories();
-    renderControls();
-    syncControlValues();
   }
 
+  function getCinemaBeats(lab) {
+    const cData = getLabCuriosity(lab.id);
+    if (cData && Array.isArray(cData.cinema) && cData.cinema.length) {
+      return cData.cinema;
+    }
+    return (lab.stories || []).map((st, idx) => ({
+      storyIdx: idx,
+      durationMs: 5200,
+      badge: st.label,
+      caption: st.text
+    }));
+  }
+
+  function syncCinemaToolbar(captionText) {
+    const btn = document.getElementById('btnCinemaPlay');
+    const fill = document.getElementById('cinemaProgressFill');
+    const cap = document.getElementById('cinemaCaptionPill');
+    if (btn) {
+      btn.classList.toggle('is-playing', state.cinema.active);
+      btn.classList.toggle('active', state.cinema.active);
+      btn.textContent = state.cinema.active ? 'Stop Animated Story' : 'Play Animated Story';
+      btn.setAttribute('aria-pressed', state.cinema.active ? 'true' : 'false');
+    }
+    if (fill) {
+      fill.style.width = `${(clamp(state.cinema.progress, 0, 1) * 100).toFixed(1)}%`;
+    }
+    if (cap && typeof captionText === 'string') {
+      cap.textContent = captionText;
+      cap.title = captionText;
+    }
+  }
+
+  function enterCinemaBeat(idx) {
+    const beats = state.cinema.beats;
+    if (!beats || !beats[idx]) return;
+    const beat = beats[idx];
+    state.cinema.beatIdx = idx;
+    state.cinema.beatElapsedMs = 0;
+    state.cinema.beatDurationMs = Number(beat.durationMs) > 800 ? Number(beat.durationMs) : 5200;
+    state.cinema.elapsedBeforeBeatMs = beats.slice(0, idx).reduce((acc, b) => acc + (Number(b.durationMs) > 800 ? Number(b.durationMs) : 5200), 0);
+    state.cinema.badge = beat.badge || `Stage ${idx + 1}`;
+    state.cinema.caption = beat.caption || '';
+
+    const sIdx = typeof beat.storyIdx === 'number' ? beat.storyIdx : idx;
+    selectStory(sIdx, { fromCinema: true });
+
+    const pillTxt = beat.badge && beat.caption
+      ? `${beat.badge} · ${beat.caption}`
+      : (beat.caption || beat.badge || `Stage ${idx + 1} of ${beats.length}`);
+    syncCinemaToolbar(pillTxt);
+  }
+
+  function startCinema() {
+    const lab = getLab();
+    const beats = getCinemaBeats(lab);
+    if (!beats.length) return;
+    if (state.paused) setPaused(false);
+    tweener.cancel();
+
+    const totalDur = beats.reduce((acc, b) => acc + (Number(b.durationMs) > 800 ? Number(b.durationMs) : 5200), 0);
+    state.cinema.active = true;
+    state.cinema.beats = beats;
+    state.cinema.total = beats.length;
+    state.cinema.totalBeats = beats.length;
+    state.cinema.totalDurationMs = Math.max(1000, totalDur);
+    state.cinema.progress = 0;
+
+    enterCinemaBeat(0);
+  }
+
+  function stopCinema(opts = {}) {
+    const wasActive = state.cinema.active;
+    state.cinema.active = false;
+    if (opts.completed) {
+      state.cinema.progress = 1;
+      syncCinemaToolbar('Story complete · Replay anytime or drag the canvas');
+    } else if (opts.reset) {
+      state.cinema.progress = 0;
+      syncCinemaToolbar('Watch 3 guided live stages play automatically');
+    } else if (wasActive) {
+      state.cinema.progress = 0;
+      syncCinemaToolbar('Manual control active · Replay animated story anytime');
+    } else {
+      syncCinemaToolbar();
+    }
+  }
+
+  function stepCinema(dtMs) {
+    if (!state.cinema.active) return;
+    state.cinema.beatElapsedMs += dtMs * state.speed;
+    const clampedBeat = Math.min(state.cinema.beatElapsedMs, state.cinema.beatDurationMs);
+    state.cinema.progress = clamp(
+      (state.cinema.elapsedBeforeBeatMs + clampedBeat) / Math.max(1, state.cinema.totalDurationMs),
+      0,
+      1
+    );
+    const fill = document.getElementById('cinemaProgressFill');
+    if (fill) fill.style.width = `${(state.cinema.progress * 100).toFixed(1)}%`;
+
+    if (state.cinema.beatElapsedMs >= state.cinema.beatDurationMs) {
+      if (state.cinema.beatIdx + 1 < state.cinema.beats.length) {
+        enterCinemaBeat(state.cinema.beatIdx + 1);
+      } else {
+        stopCinema({ completed: true });
+      }
+    }
+  }
+
+  /* ---------- Playback Speed, Pause & Focus Theater Mode ---------- */
+  function setSpeed(spd) {
+    const val = parseFloat(spd);
+    state.speed = isFinite(val) && val > 0 ? clamp(val, 0.25, 3) : 1;
+    const box = document.getElementById('speedToggle');
+    if (box) {
+      box.querySelectorAll('[data-speed]').forEach(btn => {
+        const active = Math.abs(parseFloat(btn.dataset.speed) - state.speed) < 0.01;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+  }
+
+  function setPaused(paused) {
+    state.paused = Boolean(paused);
+    if (state.paused && state.cinema.active) {
+      stopCinema({ reason: 'paused' });
+    }
+    const btn = document.getElementById('btnCanvasPause');
+    if (btn) {
+      btn.classList.toggle('active', state.paused);
+      btn.classList.toggle('is-active', state.paused);
+      btn.textContent = state.paused ? 'Resume' : 'Pause';
+      btn.setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+    }
+  }
+
+  function setFocusMode(focused) {
+    state.focused = Boolean(focused);
+    const stageCard = document.querySelector('.stage-card');
+    if (stageCard) {
+      stageCard.classList.toggle('is-focused', state.focused);
+      if (state.focused) {
+        stageCard.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+    const btn = document.getElementById('btnFocusStage');
+    if (btn) {
+      btn.classList.toggle('active', state.focused);
+      btn.classList.toggle('is-active', state.focused);
+      btn.textContent = state.focused ? 'Exit focus' : 'Focus view';
+      btn.setAttribute('aria-pressed', state.focused ? 'true' : 'false');
+    }
+  }
+
+  /* ---------- Live Real-World Mission Engine ---------- */
+  function renderMissionShell() {
+    const lab = getLab();
+    const cData = getLabCuriosity(lab.id);
+    const bar = document.getElementById('missionBar');
+    if (!bar) return;
+
+    if (!cData || !cData.mission) {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    bar.classList.remove('is-solved');
+
+    const m = cData.mission;
+    const titleEl = document.getElementById('missionTitle');
+    const goalEl = document.getElementById('missionGoal');
+    const hintBtn = document.getElementById('btnMissionHint');
+    const hintTxt = document.getElementById('missionHintText');
+    const fillEl = document.getElementById('missionFill');
+    const statusEl = document.getElementById('missionStatus');
+
+    if (titleEl) titleEl.textContent = m.title || '';
+    if (goalEl) goalEl.textContent = m.goal || '';
+    if (hintTxt) {
+      hintTxt.textContent = m.hint || '';
+      hintTxt.hidden = !state.missionHintOpen;
+    }
+    if (hintBtn) {
+      hintBtn.textContent = state.missionHintOpen ? 'Hide hint' : 'Mission hint';
+      hintBtn.setAttribute('aria-expanded', state.missionHintOpen ? 'true' : 'false');
+    }
+    if (fillEl) fillEl.style.width = '0%';
+    if (statusEl) statusEl.textContent = '0%';
+
+    state.missionDom = { pct: -1, status: null, solved: null };
+  }
+
+  function toggleMissionHint() {
+    state.missionHintOpen = !state.missionHintOpen;
+    const hintBtn = document.getElementById('btnMissionHint');
+    const hintTxt = document.getElementById('missionHintText');
+    if (hintTxt) hintTxt.hidden = !state.missionHintOpen;
+    if (hintBtn) {
+      hintBtn.textContent = state.missionHintOpen ? 'Hide hint' : 'Mission hint';
+      hintBtn.setAttribute('aria-expanded', state.missionHintOpen ? 'true' : 'false');
+    }
+  }
+
+  function evaluateAndSyncMission(P) {
+    const C = getCuriosity();
+    if (!C || typeof C.evaluateMission !== 'function') return null;
+
+    let raw = null;
+    try {
+      raw = C.evaluateMission(state.labId, state.params, state.computed, state.anim);
+    } catch (_) {
+      return null;
+    }
+    if (!raw || typeof raw !== 'object') return null;
+
+    const pct = clamp(Math.round(Number(raw.pct) || 0), 0, 100);
+    const solved = Boolean(raw.solved);
+    const status = String(raw.status || (solved ? 'Mission solved!' : `${pct}%`));
+
+    // Only touch DOM when values actually change
+    if (state.missionDom.pct !== pct) {
+      const fillEl = document.getElementById('missionFill');
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      state.missionDom.pct = pct;
+    }
+    if (state.missionDom.status !== status) {
+      const statusEl = document.getElementById('missionStatus');
+      if (statusEl) statusEl.textContent = status;
+      state.missionDom.status = status;
+    }
+    if (state.missionDom.solved !== solved) {
+      const bar = document.getElementById('missionBar');
+      if (bar) bar.classList.toggle('is-solved', solved);
+      state.missionDom.solved = solved;
+    }
+
+    // Celebrate live transition false -> true
+    if (state.missionSolvedCurrent === false && solved === true) {
+      stageFX.triggerBurst(W * 0.5, H * 0.42, P.emerald);
+      if (markProgress('missions', state.labId)) {
+        renderJourneyProgress();
+        renderCuriosityRail();
+        renderSidebar();
+      }
+    } else if (state.missionSolvedCurrent === null && solved === true) {
+      if (markProgress('missions', state.labId)) {
+        renderJourneyProgress();
+        renderCuriosityRail();
+        renderSidebar();
+      }
+    }
+    state.missionSolvedCurrent = solved;
+
+    return { pct, status, solved };
+  }
+
+  /* ---------- Real-World Use Cases & "Wait... why?" Rabbit Holes ---------- */
+  function renderRealCases() {
+    const grid = document.getElementById('realCasesGrid');
+    if (!grid) return;
+    const cData = getLabCuriosity(state.labId);
+    const cases = cData && Array.isArray(cData.realCases) ? cData.realCases : [];
+    grid.innerHTML = cases.map(rc => `
+      <article class="case-card">
+        <span class="case-tag caption-4">${escHtml(rc.tag || '')}</span>
+        <h4 class="case-title title-3">${escHtml(rc.title || '')}</h4>
+        <div class="case-place caption-3">${escHtml(rc.place || '')}</div>
+        <p class="case-detail body-6">${escHtml(rc.detail || '')}</p>
+      </article>`).join('');
+  }
+
+  function flashCanvasFrame() {
+    const wrap = document.querySelector('.canvas-wrap');
+    if (!wrap) return;
+    wrap.classList.add('is-flash');
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      wrap.classList.remove('is-flash');
+      flashTimer = 0;
+    }, 950);
+  }
+
+  function renderRabbitHoles() {
+    const list = document.getElementById('rabbitHolesList');
+    if (!list) return;
+    const cData = getLabCuriosity(state.labId);
+    const holes = cData && Array.isArray(cData.rabbitHoles) ? cData.rabbitHoles : [];
+
+    list.innerHTML = holes.map((rh, idx) => `
+      <details class="rabbit-item">
+        <summary class="title-4">
+          <span>${escHtml(rh.q || '')}</span>
+          <svg class="rabbit-chev" width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="64 96 128 160 192 96"/></svg>
+        </summary>
+        <div class="rabbit-body">
+          <p class="rabbit-answer body-5">${escHtml(rh.a || '')}</p>
+          <button type="button" class="rabbit-try-btn button-sm" data-rh-idx="${idx}">
+            <span>${escHtml(rh.tryLabel || 'Watch this happen live')}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </details>`).join('');
+
+    list.querySelectorAll('[data-rh-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rh = holes[parseInt(btn.dataset.rhIdx, 10)];
+        if (!rh) return;
+        runRabbitHole(rh);
+      });
+    });
+  }
+
+  function runRabbitHole(rh) {
+    if (state.cinema.active) stopCinema({ reason: 'manual' });
+    if (state.paused) setPaused(false);
+
+    const wrap = document.querySelector('.canvas-wrap');
+    if (wrap) {
+      wrap.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    }
+    flashCanvasFrame();
+
+    const labId = state.labId;
+    if (labId === 'matrix') { state.anim.morph = 1; state.anim.morphing = false; }
+    if (labId === 'ode') state.anim.odeT = 0;
+    if (labId === 'laplace') state.anim.lapT = 0;
+    if (labId === 'gradient') {
+      state.anim.gradTrail = [];
+      if (!rh.setParams || rh.setParams.rollDir === undefined) state.params.rollDir = 0;
+    }
+    if (labId === 'taylor') { state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 }; }
+    if (labId === 'gaussian' && rh.actionId === 'dropSamples') state.anim.samples = [];
+
+    const hasParams = rh.setParams && typeof rh.setParams === 'object' && Object.keys(rh.setParams).length > 0;
+    const hasAction = typeof rh.actionId === 'string' && rh.actionId.length > 0;
+
+    // Immediate non-destructive profile switch before tweening parameters
+    if (hasAction && rh.actionId === 'cycleFn') {
+      runAction('cycleFn');
+    }
+
+    if (hasParams) {
+      tweenParams(rh.setParams, 650, {
+        refreshControls: true,
+        onDone: () => {
+          if (labId === 'taylor') {
+            state.anim.pendA = { th: 1.28, w: 0 };
+            state.anim.pendB = { th: 1.28, w: 0 };
+          }
+          if (labId === 'gradient') state.anim.gradTrail = [];
+          // Avoid double-morph snap on matrix since tweenParams already smoothly morphed the wing panel
+          if (hasAction && rh.actionId !== 'morphMatrix' && rh.actionId !== 'cycleFn') {
+            runAction(rh.actionId);
+          }
+        }
+      });
+    } else if (hasAction && rh.actionId !== 'cycleFn') {
+      runAction(rh.actionId);
+    }
+  }
+
+  /* ---------- Formula Bar & Controls Dock ---------- */
   function setHighlight(hl, tip) {
     state.highlight = hl;
     document.querySelectorAll('.f-tok').forEach(el => {
@@ -1563,6 +2421,7 @@ window.MathStudio = (function () {
     box.querySelectorAll('.f-scrub').forEach(el => {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault(); el.setPointerCapture(e.pointerId);
+        cancelMotionForUserInput();
         const key = el.dataset.key, spec = (lab.params || []).find(p => p.key === key);
         if (!spec) return;
         const startX = e.clientX, startVal = state.params[key], span = spec.max - spec.min;
@@ -1586,22 +2445,23 @@ window.MathStudio = (function () {
     if (!box) return;
     let html = '';
     if (lab.modes) {
-      html += `<div class="ctrl-modes"><span class="caption-3" style="color:var(--subtle);text-transform:uppercase;">${lab.modes.label}</span><div class="ctrl-mode-row">` +
-        lab.modes.items.map(it => `<button type="button" class="mode-chip caption-3 ${state.params[lab.modes.key] === it.v ? 'active' : ''}" data-mkey="${lab.modes.key}" data-mval="${it.v}">${it.l}</button>`).join('') +
+      html += `<div class="ctrl-modes"><span class="caption-3" style="color:var(--subtle);text-transform:uppercase;">${escHtml(lab.modes.label)}</span><div class="ctrl-mode-row">` +
+        lab.modes.items.map(it => `<button type="button" class="mode-chip caption-3 ${state.params[lab.modes.key] === it.v ? 'active' : ''}" data-mkey="${lab.modes.key}" data-mval="${it.v}">${escHtml(it.l)}</button>`).join('') +
         `</div></div>`;
     }
     html += `<div class="ctrl-sliders">` + (lab.params || []).map(sp => `
       <label class="slider-item">
-        <span class="slider-top"><span class="body-5">${sp.label}</span><code class="caption-3 f-col-${sp.col}" data-val-key="${sp.key}">${fmtParam(sp.key, state.params[sp.key])}</code></span>
+        <span class="slider-top"><span class="body-5">${escHtml(sp.label)}</span><code class="caption-3 f-col-${sp.col}" data-val-key="${sp.key}">${fmtParam(sp.key, state.params[sp.key])}</code></span>
         <input type="range" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${state.params[sp.key]}" data-slider-key="${sp.key}">
       </label>`).join('') + `</div>`;
     if (lab.actions && lab.actions.length) {
-      html += `<div class="ctrl-actions">` + lab.actions.map(a => `<button type="button" class="act-btn button-sm" data-act="${a.id}">${a.label}</button>`).join('') + `</div>`;
+      html += `<div class="ctrl-actions">` + lab.actions.map(a => `<button type="button" class="act-btn button-sm" data-act="${a.id}">${escHtml(a.label)}</button>`).join('') + `</div>`;
     }
     box.innerHTML = html;
 
     box.querySelectorAll('[data-slider-key]').forEach(inp => {
       inp.addEventListener('input', () => {
+        cancelMotionForUserInput();
         const k = inp.dataset.sliderKey;
         state.params[k] = parseFloat(inp.value);
         if (state.labId === 'euler' && k === 'theta') state.params.playing = false;
@@ -1611,18 +2471,24 @@ window.MathStudio = (function () {
     });
     box.querySelectorAll('[data-mkey]').forEach(btn => {
       btn.addEventListener('click', () => {
+        cancelMotionForUserInput();
         state.params[btn.dataset.mkey] = btn.dataset.mval;
         if (state.labId === 'gradient') state.anim.gradTrail = [];
         renderControls();
       });
     });
-    box.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => runAction(btn.dataset.act)));
+    box.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+      if (state.cinema.active) stopCinema({ reason: 'manual' });
+      runAction(btn.dataset.act);
+    }));
   }
 
   function syncControlValues() {
     Object.keys(state.params).forEach(k => {
       const txt = fmtParam(k, state.params[k]);
-      document.querySelectorAll(`[data-val-key="${k}"]`).forEach(el => { el.textContent = txt; });
+      document.querySelectorAll(`[data-val-key="${k}"]`).forEach(el => {
+        if (el.textContent !== txt) el.textContent = txt;
+      });
       const sl = document.querySelector(`[data-slider-key="${k}"]`);
       if (sl && Math.abs(parseFloat(sl.value) - state.params[k]) > 1e-6) sl.value = state.params[k];
     });
@@ -1642,24 +2508,24 @@ window.MathStudio = (function () {
     if (id === 'cycleFn') { state.anim.intFnIdx = (state.anim.intFnIdx + 1) % INT_FNS.length; return; }
     if (id === 'refineN') { p.n = 2; state.anim.refineN = true; syncControlValues(); return; }
     if (id === 'buildTaylor') { p.n = 0; state.anim.buildTaylor = true; state.anim.taylorTimer = 0; state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 }; syncControlValues(); return; }
-    if (id === 'presetRot') { p.a = 0.71; p.b = -0.71; p.c = 0.71; p.d = 0.71; state.anim.morph = 0; state.anim.morphing = true; syncControlValues(); return; }
-    if (id === 'presetShear') { p.a = 1.0; p.b = 1.1; p.c = 0.0; p.d = 1.0; state.anim.morph = 0; state.anim.morphing = true; syncControlValues(); return; }
-    if (id === 'presetFlip') { p.a = -1.0; p.b = 0.2; p.c = 0.1; p.d = 1.0; state.anim.morph = 0; state.anim.morphing = true; syncControlValues(); return; }
-    if (id === 'presetZero') { p.a = 1.4; p.b = 0.7; p.c = 0.8; p.d = 0.4; state.anim.morph = 0; state.anim.morphing = true; syncControlValues(); return; }
+    if (id === 'presetRot') { state.anim.morph = 1; state.anim.morphing = false; tweenParams({ a: 0.71, b: -0.71, c: 0.71, d: 0.71 }, 650); return; }
+    if (id === 'presetShear') { state.anim.morph = 1; state.anim.morphing = false; tweenParams({ a: 1.0, b: 1.1, c: 0.0, d: 1.0 }, 650); return; }
+    if (id === 'presetFlip') { state.anim.morph = 1; state.anim.morphing = false; tweenParams({ a: -1.0, b: 0.2, c: 0.1, d: 1.0 }, 650); return; }
+    if (id === 'presetZero') { state.anim.morph = 1; state.anim.morphing = false; tweenParams({ a: 1.4, b: 0.7, c: 0.8, d: 0.4 }, 650); return; }
     if (id === 'morphMatrix') { state.anim.morph = 0; state.anim.morphing = true; return; }
-    if (id === 'eigSoft') { p.k1 = 5; p.k2 = 18; p.mode = 'm1'; renderControls(); syncControlValues(); return; }
-    if (id === 'eigStiff') { p.k1 = 22; p.k2 = 16; p.mode = 'm2'; renderControls(); syncControlValues(); return; }
-    if (id === 'dotPerp') { p.deg = 90; syncControlValues(); return; }
-    if (id === 'dotOpp') { p.deg = 180; syncControlValues(); return; }
+    if (id === 'eigSoft') { tweenParams({ k1: 5, k2: 18, mode: 'm1' }, 650, { refreshControls: true }); return; }
+    if (id === 'eigStiff') { tweenParams({ k1: 22, k2: 16, mode: 'm2' }, 650, { refreshControls: true }); return; }
+    if (id === 'dotPerp') { tweenParams({ deg: 90 }, 650); return; }
+    if (id === 'dotOpp') { tweenParams({ deg: 180 }, 650); return; }
     if (id === 'togglePlay') { p.playing = !p.playing; return; }
-    if (id === 'eulerPi') { p.playing = false; p.r = 1.0; p.theta = Math.PI; syncControlValues(); return; }
-    if (id === 'lapStable') { p.sigma = -0.8; p.omega = 4.2; state.anim.lapT = 0; syncControlValues(); return; }
-    if (id === 'lapCrit') { p.sigma = -1.0; p.omega = 0.0; state.anim.lapT = 0; syncControlValues(); return; }
-    if (id === 'lapMargin') { p.sigma = 0.0; p.omega = 5.0; state.anim.lapT = 0; syncControlValues(); return; }
-    if (id === 'lapUnstable') { p.sigma = 0.45; p.omega = 5.0; state.anim.lapT = 0; syncControlValues(); return; }
+    if (id === 'eulerPi') { tweenParams({ playing: false, r: 1.0, theta: Math.PI }, 650); return; }
+    if (id === 'lapStable') { state.anim.lapT = 0; tweenParams({ sigma: -0.8, omega: 4.2 }, 650); return; }
+    if (id === 'lapCrit') { state.anim.lapT = 0; tweenParams({ sigma: -1.0, omega: 0.0 }, 650); return; }
+    if (id === 'lapMargin') { state.anim.lapT = 0; tweenParams({ sigma: 0.0, omega: 5.0 }, 650); return; }
+    if (id === 'lapUnstable') { state.anim.lapT = 0; tweenParams({ sigma: 0.45, omega: 5.0 }, 650); return; }
     if (id === 'pluck') { state.anim.odeT = 0; return; }
-    if (id === 'odeCrit') { p.c = parseFloat((2 * Math.sqrt(p.m * p.k)).toFixed(1)); state.anim.odeT = 0; syncControlValues(); return; }
-    if (id === 'odeZero') { p.c = 0; state.anim.odeT = 0; syncControlValues(); return; }
+    if (id === 'odeCrit') { state.anim.odeT = 0; tweenParams({ c: clamp(parseFloat((2 * Math.sqrt(p.m * p.k)).toFixed(1)), 0, 18) }, 650); return; }
+    if (id === 'odeZero') { state.anim.odeT = 0; tweenParams({ c: 0 }, 650); return; }
     if (id === 'rollUp') { p.rollDir = 1; return; }
     if (id === 'rollDown') { p.rollDir = -1; return; }
     if (id === 'rollStop') { p.rollDir = 0; return; }
@@ -1672,14 +2538,6 @@ window.MathStudio = (function () {
       return;
     }
     if (id === 'clearSamples') { state.anim.samples = []; return; }
-  }
-
-  function escHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   /* ---------- 4-Beat Invention Journey ("Before -> Spark -> Process -> Today") ---------- */
@@ -1832,8 +2690,18 @@ window.MathStudio = (function () {
   function pickThink(idx) {
     const lab = getLab();
     if (!lab.think || !lab.think.options[idx]) return;
+    const prevPicked = state.thinkPicked;
     state.thinkPicked = idx;
     renderThink();
+
+    const chosen = lab.think.options[idx];
+    if (chosen && chosen.ok && prevPicked !== idx) {
+      stageFX.triggerBurst(W * 0.5, H * 0.46, pal().emerald);
+      if (markProgress('puzzles', lab.id)) {
+        renderJourneyProgress();
+        renderCuriosityRail();
+      }
+    }
   }
 
   function toggleThinkHint() {
@@ -1852,25 +2720,46 @@ window.MathStudio = (function () {
     setT('viewSees', lab.views.sees);
     setT('viewBridge', lab.views.bridge);
     setT('viewChallenge', lab.challenge);
+    renderDepthBanner();
+    renderMissionShell();
     renderOrigin();
     renderThink();
+    renderRealCases();
+    renderRabbitHoles();
   }
 
   function selectLab(id) {
     const lab = LABS.find(l => l.id === id);
     if (!lab) return;
+
+    tweener.cancel();
+    stopCinema({ reset: true });
+    stageFX.drawMissionHud(null, 0, 0, null, null);
+
     state.labId = id;
+    if (!labMatchesFilter(lab, state.cat)) {
+      state.cat = 'all';
+      renderCategories();
+    }
     state.storyIdx = 0;
     state.originBeat = 'before';
     state.originShowAll = false;
     state.thinkPicked = null;
     state.thinkHintOpen = false;
+    state.missionHintOpen = false;
+    state.missionSolvedCurrent = null;
     state.params = { ...lab.defaults };
+    state.computed = {};
     state.highlight = null; state.dragHandle = null;
     state.anim.morph = 1; state.anim.morphing = false;
     state.anim.shrinkH = false; state.anim.refineN = false; state.anim.buildTaylor = false;
     state.anim.odeT = 0; state.anim.lapT = 0; state.anim.gradTrail = []; state.anim.samples = [];
+    state.anim.intFnIdx = 0;
     state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 };
+
+    markProgress('explored', lab.id);
+    renderJourneyProgress();
+    renderCuriosityRail();
     renderSidebar();
     renderViews();
     renderStories();
@@ -1891,7 +2780,12 @@ window.MathStudio = (function () {
         const d = Math.hypot(lx - h.x, ly - h.y);
         if (d <= h.r && d < bestD) { best = h; bestD = d; }
       }
-      if (best) { state.dragHandle = best.id; canvas.setPointerCapture(e.pointerId); e.preventDefault(); }
+      if (best) {
+        cancelMotionForUserInput();
+        state.dragHandle = best.id;
+        canvas.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      }
     });
 
     canvas.addEventListener('pointermove', (e) => {
@@ -1940,7 +2834,83 @@ window.MathStudio = (function () {
     canvas.addEventListener('pointercancel', endDrag);
   }
 
+  /* ---------- Global v4 Control Bindings ---------- */
+  function bindV4Controls() {
+    // Hero "Start from Zero · Live" onboarding CTA
+    document.getElementById('btnStartZero')?.addEventListener('click', () => {
+      const C = getCuriosity();
+      const firstId = C && Array.isArray(C.ZERO_ORDER) && C.ZERO_ORDER[0] ? C.ZERO_ORDER[0] : 'deriv';
+      setDepth('zero');
+      selectLab(firstId);
+      const studio = document.getElementById('studio');
+      if (studio) {
+        studio.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+      startCinema();
+    });
+
+    // Depth Mode segmented toggle ("Start from Zero" vs "Engineer Depth")
+    const depthBox = document.getElementById('depthToggle');
+    if (depthBox) {
+      depthBox.querySelectorAll('[data-depth]').forEach(btn => {
+        btn.addEventListener('click', () => setDepth(btn.dataset.depth));
+      });
+    }
+
+    // Cinema Auto-Play Story Director button
+    document.getElementById('btnCinemaPlay')?.addEventListener('click', () => {
+      if (state.cinema.active) stopCinema({ reason: 'manual' });
+      else startCinema();
+    });
+
+    // Playback Speed segmented toggle (0.5x / 1x / 1.5x)
+    const speedBox = document.getElementById('speedToggle');
+    if (speedBox) {
+      speedBox.querySelectorAll('[data-speed]').forEach(btn => {
+        btn.addEventListener('click', () => setSpeed(btn.dataset.speed));
+      });
+    }
+
+    // Pause / Resume physics motion
+    document.getElementById('btnCanvasPause')?.addEventListener('click', () => {
+      setPaused(!state.paused);
+    });
+
+    // Focus theater mode toggle + Escape exit
+    document.getElementById('btnFocusStage')?.addEventListener('click', () => {
+      setFocusMode(!state.focused);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.focused) {
+        setFocusMode(false);
+      }
+    });
+
+    // Mission hint toggle
+    document.getElementById('btnMissionHint')?.addEventListener('click', toggleMissionHint);
+
+    // Existing v3 controls
+    document.getElementById('btnOriginAll')?.addEventListener('click', toggleOriginAll);
+    document.getElementById('btnThinkHint')?.addEventListener('click', toggleThinkHint);
+
+    // Sync prefers-reduced-motion dynamically if user toggles OS setting
+    if (window.matchMedia) {
+      const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const onChange = (ev) => { state.reduceMotion = Boolean(ev.matches); };
+      if (mql.addEventListener) mql.addEventListener('change', onChange);
+      else if (mql.addListener) mql.addListener(onChange);
+    }
+  }
+
+  /* ---------- Bootstrap & 60fps Render Loop ---------- */
   function init() {
+    // Initialize Hero Mathematical Canvas Backdrop (defensive guard if absent)
+    const heroCanvas = document.getElementById('mathHeroCanvas');
+    if (heroCanvas && FX && typeof FX.initHeroCanvas === 'function') {
+      if (heroFX && typeof heroFX.destroy === 'function') heroFX.destroy();
+      heroFX = FX.initHeroCanvas(heroCanvas);
+    }
+
     const canvas = document.getElementById('mathCanvas');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
@@ -1949,26 +2919,62 @@ window.MathStudio = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     bindCanvas(canvas);
-    document.getElementById('btnOriginAll')?.addEventListener('click', toggleOriginAll);
-    document.getElementById('btnThinkHint')?.addEventListener('click', toggleThinkHint);
+    bindV4Controls();
     renderCategories();
-    selectLab('eigen');
-    selectStory(1); // Launch directly on "Mode 1 (Eigenvector v1 — In Phase)" on the 2-story building!
+    setDepth('zero');
+    setSpeed(1);
+    setPaused(false);
+    setFocusMode(false);
 
-    function frame() {
+    selectLab('eigen');
+    selectStory(1, { instant: true }); // Launch directly on "Mode 1 (Eigenvector v1 — In Phase)" on the 2-story building!
+
+    let lastFrameTs = 0;
+
+    function frame(ts) {
+      const now = typeof ts === 'number' && isFinite(ts) ? ts : (performance.now ? performance.now() : Date.now());
+      const dtMs = lastFrameTs ? clamp(now - lastFrameTs, 0, 80) : 16.67;
+      lastFrameTs = now;
+
       if (!document.hidden) {
-        if (!state.reduceMotion) state.anim.t += 0.032;
+        if (isMotionLive()) state.anim.t += 0.032 * state.speed;
+        if (state.cinema.active) stepCinema(dtMs);
+
         const P = pal();
         state.handles = [];
         ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
         const fn = DRAWERS[state.labId];
         if (fn) fn(ctx, P);
         syncComputed();
+
+        const missionEval = evaluateAndSyncMission(P);
+        stageFX.updateAndDraw(ctx, W, H, P);
+        if (state.cinema.active) {
+          stageFX.drawCinemaOverlay(ctx, W, H, state.cinema, P);
+        }
+        if (missionEval) {
+          stageFX.drawMissionHud(ctx, W, H, missionEval, P);
+        }
       }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
 
-  return { init, selectLab, selectStory, selectOrigin, toggleOriginAll, pickThink, toggleThinkHint, count: LABS.length };
+  return {
+    init,
+    selectLab,
+    selectStory,
+    selectOrigin,
+    toggleOriginAll,
+    pickThink,
+    toggleThinkHint,
+    startCinema,
+    stopCinema,
+    setDepth,
+    setSpeed,
+    setPaused,
+    setFocusMode,
+    count: LABS.length
+  };
 })();
