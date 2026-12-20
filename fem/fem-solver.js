@@ -1045,16 +1045,23 @@ window.FEMSolver = (function () {
     };
   }
 
-  /* ---------- 9. ARBITRARY CUSTOM 2D CAD MESH PLANE-STRESS SOLVER ---------- */
-  function solveCustom2DMesh(mesh, matObj, thicknessMm) {
+  /* ---------- 9. ARBITRARY CUSTOM 2D CAD MESH PLANE-STRESS / PLANE-STRAIN SOLVER ---------- */
+  function solveCustom2DMesh(mesh, matObj, thicknessMm, opts) {
     // mesh: { nodes: [{x,y,fixX,fixY,fx,fy}] in mm, tris: [[i,j,m], ...] }
+    // opts: { analysisMode?: 'plane_stress'|'plane_strain', gravity?: boolean, rho?: number, g?: number }
     const t0 = performance.now();
+    const o = opts || {};
+    const analysisMode = o.analysisMode === 'plane_strain' ? 'plane_strain' : 'plane_stress';
+    const gravityOn = !!o.gravity;
+    const rho = Number.isFinite(o.rho) ? o.rho : (matObj.rho || 7850);
+    const gAccel = Number.isFinite(o.g) ? o.g : 9.81;
+
     const nodes = mesh.nodes;
     const tris = mesh.tris;
     const nNodes = nodes.length;
     const ndof = 2 * nNodes;
     const E = matObj.E;
-    const nu = matObj.nu;
+    const nu = Math.min(0.495, Math.max(0.0, matObj.nu));
     const SyMPa = matObj.Sy / 1e6;
     const t = thicknessMm * 1e-3; // m
 
@@ -1076,15 +1083,30 @@ window.FEMSolver = (function () {
       return { singular: true, reason: 'Under-constrained CAD part! Place Fixed Support (Ux=Uy=0) on at least one edge (need >= 3 constrained DOFs to prevent rigid-body motion).' };
     }
 
-    const dCoef = E / (1 - nu * nu);
-    const D = [
-      [dCoef, dCoef * nu, 0],
-      [dCoef * nu, dCoef, 0],
-      [0, 0, dCoef * (1 - nu) / 2]
-    ];
+    let D;
+    if (analysisMode === 'plane_strain') {
+      // Exact 2D Plane Strain constitutive matrix (epsilon_z = 0)
+      const dCoef = E / ((1 + nu) * (1 - 2 * nu));
+      D = [
+        [dCoef * (1 - nu), dCoef * nu, 0],
+        [dCoef * nu, dCoef * (1 - nu), 0],
+        [0, 0, dCoef * (1 - 2 * nu) / 2]
+      ];
+    } else {
+      // Exact 2D Plane Stress constitutive matrix (sigma_z = 0)
+      const dCoef = E / (1 - nu * nu);
+      D = [
+        [dCoef, dCoef * nu, 0],
+        [dCoef * nu, dCoef, 0],
+        [0, 0, dCoef * (1 - nu) / 2]
+      ];
+    }
 
     const triMeta = [];
+    const elemAreas = [];
     let sumAR = 0, maxAR = 1;
+    let gravityLoadN = 0;
+
     for (let e = 0; e < tris.length; e++) {
       const [i, j, m] = tris[e];
       const xi = nodes[i].x * 1e-3, yi = nodes[i].y * 1e-3;
@@ -1128,7 +1150,18 @@ window.FEMSolver = (function () {
           K[dofs[r]][dofs[col]] += v;
         }
       }
-      triMeta.push({ id: e + 1, nodes: [i, j, m], area, DB, ke });
+
+      // Consistent self-weight body force (-rho * g * Area * t / 3 in Y at each corner node)
+      if (gravityOn) {
+        const wEach = -(rho * gAccel * area * t) / 3;
+        F[2 * i + 1] += wEach;
+        F[2 * j + 1] += wEach;
+        F[2 * m + 1] += wEach;
+        gravityLoadN += 3 * wEach;
+      }
+
+      elemAreas.push(area);
+      triMeta.push({ id: e + 1, nodes: [i, j, m], area, ar, B, DB, ke });
     }
 
     const sol = solveConstrained(K, F, fixed);
@@ -1140,11 +1173,14 @@ window.FEMSolver = (function () {
     const nVM = new Float64Array(nNodes);
     const nSxx = new Float64Array(nNodes);
     const nSyy = new Float64Array(nNodes);
+    const nSzz = new Float64Array(nNodes);
     const nTxy = new Float64Array(nNodes);
     const nSig1 = new Float64Array(nNodes);
     const elemStress = [];
+    const elemStrains = [];
 
-    let maxVM = 0, maxVMIdx = 0, maxSxx = 0, maxSyy = 0, maxTxy = 0, maxSig1 = 0;
+    let maxVM = 0, maxVMIdx = 0, minVM = Infinity, minElemIdx = 0;
+    let maxSxx = 0, maxSyy = 0, maxTxy = 0, maxSig1 = 0;
     let totalMassKg = 0;
 
     for (let e = 0; e < triMeta.length; e++) {
@@ -1155,32 +1191,49 @@ window.FEMSolver = (function () {
         sol.u[2 * j], sol.u[2 * j + 1],
         sol.u[2 * m], sol.u[2 * m + 1]
       ];
+      let ex = 0, ey = 0, gxy = 0;
       let sxx = 0, syy = 0, txy = 0;
       for (let k = 0; k < 6; k++) {
+        ex += tm.B[0][k] * ue[k];
+        ey += tm.B[1][k] * ue[k];
+        gxy += tm.B[2][k] * ue[k];
         sxx += tm.DB[0][k] * ue[k];
         syy += tm.DB[1][k] * ue[k];
         txy += tm.DB[2][k] * ue[k];
       }
       sxx /= 1e6; syy /= 1e6; txy /= 1e6; // MPa
-      const vm = Math.sqrt(Math.max(0, sxx * sxx - sxx * syy + syy * syy + 3 * txy * txy));
+      const szz = analysisMode === 'plane_strain' ? nu * (sxx + syy) : 0; // MPa
+      // Full 3D Von Mises invariant (reduces identically to 2D formula when szz = 0)
+      const vm = Math.sqrt(Math.max(
+        0,
+        0.5 * ((sxx - syy) * (sxx - syy) + (syy - szz) * (syy - szz) + (szz - sxx) * (szz - sxx)) + 3 * txy * txy
+      ));
       const avg = 0.5 * (sxx + syy);
       const rad = Math.hypot(0.5 * (sxx - syy), txy);
       const sig1 = avg + rad;
       const sig2 = avg - rad;
       const fos = vm > 1e-3 ? Math.min(99, SyMPa / vm) : 99;
 
-      totalMassKg += matObj.rho * t * tm.area;
+      totalMassKg += rho * t * tm.area;
       if (vm > maxVM) { maxVM = vm; maxVMIdx = e; }
+      if (vm < minVM) { minVM = vm; minElemIdx = e; }
       if (Math.abs(sxx) > maxSxx) maxSxx = Math.abs(sxx);
       if (Math.abs(syy) > maxSyy) maxSyy = Math.abs(syy);
       if (Math.abs(txy) > maxTxy) maxTxy = Math.abs(txy);
       if (sig1 > maxSig1) maxSig1 = sig1;
 
-      elemStress.push({ id: tm.id, nodes: tm.nodes, sxx, syy, txy, vm, sig1, sig2, fos, area: tm.area });
+      elemStrains.push([ex, ey, gxy]);
+      elemStress.push({
+        id: tm.id, nodes: tm.nodes,
+        sxx, syy, szz, txy, vm, sig1, sig2, fos,
+        area: tm.area, ar: tm.ar,
+        ex, ey, gxy
+      });
       tm.nodes.forEach(ni => {
         nVM[ni] += vm * tm.area;
         nSxx[ni] += sxx * tm.area;
         nSyy[ni] += syy * tm.area;
+        nSzz[ni] += szz * tm.area;
         nTxy[ni] += txy * tm.area;
         nSig1[ni] += sig1 * tm.area;
         nArea[ni] += tm.area;
@@ -1195,7 +1248,7 @@ window.FEMSolver = (function () {
     for (let i = 0; i < nNodes; i++) {
       if (nArea[i] > 0) {
         nVM[i] /= nArea[i]; nSxx[i] /= nArea[i]; nSyy[i] /= nArea[i];
-        nTxy[i] /= nArea[i]; nSig1[i] /= nArea[i];
+        nSzz[i] /= nArea[i]; nTxy[i] /= nArea[i]; nSig1[i] /= nArea[i];
       }
       const d = Math.hypot(sol.u[2 * i], sol.u[2 * i + 1]) * 1000;
       nodalDispMm[i] = d;
@@ -1207,33 +1260,51 @@ window.FEMSolver = (function () {
       if (f < minFoS) minFoS = f;
     }
 
-    // Total reaction force check
-    let sumRx = 0, sumRy = 0;
+    // Total applied force, reaction force & equilibrium residual check + strain energy U = 0.5 * u^T * F
+    let sumFx = 0, sumFy = 0, sumRx = 0, sumRy = 0;
+    let uDotF = 0;
     for (let i = 0; i < nNodes; i++) {
+      const fx = F[2 * i], fy = F[2 * i + 1];
+      sumFx += fx;
+      sumFy += fy;
+      uDotF += sol.u[2 * i] * fx + sol.u[2 * i + 1] * fy;
       if (nodes[i].fixX) sumRx += sol.R[2 * i];
       if (nodes[i].fixY) sumRy += sol.R[2 * i + 1];
     }
+    const strainEnergyJ = Math.max(0, 0.5 * uDotF);
+    const eqResidualN = Math.hypot(sumFx + sumRx, sumFy + sumRy);
+    const solveTimeMs = performance.now() - t0;
 
     return {
       singular: false,
-      solveMs: performance.now() - t0,
+      analysisMode,
+      gravity: gravityOn,
+      gravityLoadN,
+      solveMs: solveTimeMs,
+      solveTimeMs,
       nNodes, nElem: triMeta.length, ndof,
       avgAR: triMeta.length ? sumAR / triMeta.length : 1,
       maxAR,
-      K, F, fixed, u: sol.u, R: sol.R,
+      D, K, F, fixed, u: sol.u, R: sol.R,
       sampleKe: triMeta[0] ? triMeta[0].ke : null,
       elemStress,
+      elemStrains,
+      elemAreas,
       nodalVM: Array.from(nVM),
       nodalSxx: Array.from(nSxx),
       nodalSyy: Array.from(nSyy),
+      nodalSzz: Array.from(nSzz),
       nodalTxy: Array.from(nTxy),
       nodalSig1: Array.from(nSig1),
       nodalDispMm,
       nodalFoS,
-      maxVM, maxVMIdx, maxVMNode, minVMNode,
+      maxVM, maxVMIdx, maxElemIdx: maxVMIdx, minElemIdx,
+      maxVMNode, minVMNode,
       maxSxx, maxSyy, maxTxy, maxSig1,
-      maxDispMm, maxDispNode, minFoS,
-      totalMassKg, sumRx, sumRy, SyMPa
+      maxDispMm, maxDispNode, maxNodeIdx: maxDispNode, minFoS,
+      totalMassKg,
+      sumFx, sumFy, sumRx, sumRy, eqResidualN, strainEnergyJ,
+      SyMPa
     };
   }
 

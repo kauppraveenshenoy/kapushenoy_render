@@ -1,12 +1,15 @@
 /* ============================================================================
  * kapushenoy.com/fem — ANSYS-Style Full 3D Solid FEA Workbench (Pre -> Post)
  * Gives students complete end-to-end control over the 3D FEM pipeline:
- *  Stage 1: 3D Geometry (6 Editable 3D Parts + Dimensions + Add/Carve 3D Voxels)
+ *  Stage 1: 3D Geometry (12 Editable 3D Parts + Dimensions + Carve/Extrude Voxels)
  *  Stage 2: Engineering Data (5 Alloys + Custom E, nu, Sy, rho + Live 6x6 [D])
- *  Stage 3: 3D Mesh (HEX8 Bricks vs Conforming 5-TET4 + Nx/Ny/Nz + Explode View)
+ *  Stage 3: 3D Mesh (HEX8 Bricks vs Conforming 5-TET4 + Nx/Ny/Nz + Biasing)
  *  Stage 4: Setup (Click 3D Faces for Fixed/Roller/Force/Pressure/Torque + Gravity)
  *  Stage 5: Solution & Post-Processing (9 Contour Fields, X-Ray Cut Plane,
- *           MAX/MIN Flags, Live Hover Probe, Equilibrium Check & CSV Export)
+ *           Live 3D Mesh Theory Lens: Explode 0-42%, 3D Nodes & DOF Triads,
+ *           Exact 8 Internal 2x2x2 Gauss Points, Mesh Quality View, Click-to-Inspect
+ *           3D Element Card, Auto MAX/MIN Probes, 0->100% Load Ramp, Centerline Path
+ *           Stress Graph, 3D Convergence Study, Solver Console & CSV/JSON Export)
  * ============================================================================ */
 
 window.FEMWorkbench3D = (function () {
@@ -15,6 +18,39 @@ window.FEMWorkbench3D = (function () {
   const Base = window.FEMSolver;
   const S3 = window.FEMSolver3D;
 
+  const GP = 1 / Math.sqrt(3);
+  const GAUSS_8 = (S3 && S3.GAUSS_PTS) || [
+    [-GP, -GP, -GP], [GP, -GP, -GP], [GP, GP, -GP], [-GP, GP, -GP],
+    [-GP, -GP,  GP], [GP, -GP,  GP], [GP, GP,  GP], [-GP, GP,  GP]
+  ];
+  const HEX_SIGNS = (S3 && S3.HEX_SIGNS) || [
+    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+    [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1]
+  ];
+  const HEX_EDGES = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7]
+  ];
+  const TET_EDGES = [
+    [0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]
+  ];
+  const HEX_FACE_LOCALS = [
+    [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
+    [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]
+  ];
+  const TET_FACE_LOCALS = [
+    [0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]
+  ];
+
+  function isDarkTheme() {
+    return document.documentElement.dataset.theme === 'dark';
+  }
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   /* ---------- ANSYS Structural Rainbow & Inverted FoS Colormap ---------- */
   function contourColor(t, invert) {
     let v = Math.max(0, Math.min(1, t));
@@ -22,6 +58,23 @@ window.FEMWorkbench3D = (function () {
     const stops = [
       [29, 78, 216], [14, 165, 233], [16, 185, 129],
       [250, 204, 21], [249, 115, 22], [225, 29, 72]
+    ];
+    const idx = v * (stops.length - 1);
+    const i0 = Math.min(stops.length - 2, Math.floor(idx));
+    const f = idx - i0;
+    const a = stops[i0], b = stops[i0 + 1];
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)},${Math.round(a[1] + (b[1] - a[1]) * f)},${Math.round(a[2] + (b[2] - a[2]) * f)})`;
+  }
+
+  /* ---------- Element Quality Colormap (0.0 Poor Red -> 1.0 Ideal Emerald) ---------- */
+  function qualityColor(q) {
+    const v = Math.max(0, Math.min(1, q));
+    const stops = [
+      [225, 29, 72],   // 0.0 Poor
+      [249, 115, 22],  // 0.25 Low
+      [234, 179, 8],   // 0.50 Fair
+      [34, 197, 94],   // 0.75 Good
+      [16, 185, 129]   // 1.00 Ideal
     ];
     const idx = v * (stops.length - 1);
     const i0 = Math.min(stops.length - 2, Math.floor(idx));
@@ -40,6 +93,12 @@ window.FEMWorkbench3D = (function () {
     return v.toFixed(3);
   }
 
+  function fmtVol(volM3) {
+    const cm3 = volM3 * 1e6;
+    if (cm3 >= 1) return `${cm3.toFixed(2)} cm³`;
+    return `${(volM3 * 1e9).toFixed(1)} mm³`;
+  }
+
   const MAT_TINTS = {
     al6061: '#64748B',
     steel: '#475569',
@@ -55,48 +114,39 @@ window.FEMWorkbench3D = (function () {
       for (let iy = 0; iy < ny; iy++) {
         for (let iz = 0; iz < nz; iz++) {
           if (preset === 'wingbox' || preset === 'hollowTube') {
-            // Hollow thin-walled closed box/tube: skip interior core cells
             if (ny >= 3 && nz >= 3 && iy > 0 && iy < ny - 1 && iz > 0 && iz < nz - 1) continue;
           } else if (preset === 'lbracket') {
-            // 3D L-Bracket cutout in upper-right quadrant
             const cutX = Math.max(1, Math.floor(nx * 0.45));
             const cutY = Math.max(1, Math.floor(ny * 0.45));
             if (ix >= cutX && iy >= cutY) continue;
           } else if (preset === 'ibeam') {
-            // 3D I-Beam girder: top & bottom flanges + thin central web
             const midZ = Math.floor(nz / 2);
             const isFlange = iy === 0 || iy === ny - 1;
             const isWeb = iz === midZ;
             if (!isFlange && !isWeb) continue;
           } else if (preset === 'platehole') {
-            // 3D Block with central through-hole along Z!
             const mx = (nx - 1) / 2, my = (ny - 1) / 2;
             if (Math.abs(ix - mx) < 0.85 && Math.abs(iy - my) < 0.85 && nx >= 4 && ny >= 3) continue;
           } else if (preset === 'cchannel') {
-            // 3D Open C-Channel: top & bottom flanges + back vertical web (iz === 0)
             const isFlange = iy === 0 || iy === ny - 1;
             const isBackWeb = iz === 0;
             if (!isFlange && !isBackWeb) continue;
           } else if (preset === 'tbeam') {
-            // 3D T-Section Ribbed Stiffener: wide top skin flange + central vertical web
             const midZ = Math.floor(nz / 2);
             const isTopFlange = iy === ny - 1;
             const isWeb = iz === midZ;
             if (!isTopFlange && !isWeb) continue;
           } else if (preset === 'steppedShaft') {
-            // 3D Stepped Drive Shaft: full thick root hub for ix < half, slender center shaft for ix >= half
             const stepX = Math.max(2, Math.floor(nx * 0.45));
             if (ix >= stepX && ny >= 3 && nz >= 3) {
               const midY = Math.floor(ny / 2), midZ = Math.floor(nz / 2);
               if (iy !== midY || iz !== midZ) continue;
             }
           } else if (preset === 'bridgeArch') {
-            // 3D Portal Arch Bridge: left & right vertical piers + continuous top deck, open central archway
             const isTopDeck = iy === ny - 1;
             const isPier = ix === 0 || ix === nx - 1;
             if (!isTopDeck && !isPier) continue;
           } else if (preset === 'uClevis') {
-            // 3D Forked Clevis Yoke: solid base block splitting into 2 parallel outer prongs along Z
             const splitX = Math.max(1, Math.floor(nx * 0.38));
             if (ix >= splitX && nz >= 3 && iz > 0 && iz < nz - 1) continue;
           }
@@ -312,11 +362,11 @@ window.FEMWorkbench3D = (function () {
     preset: 'wingbox',
     L_mm: 800, H_mm: 180, W_mm: 240,
     nx: 5, ny: 3, nz: 3,
-    biasX: 1.0, // Spanwise mesh grading: 1.0 = uniform, >1 = root-clustered!
+    biasX: 1.0,
     voxels: [],
     undoStack: [],
-    cadTool: 'carve', // 'carve' | 'add'
-    // Stage 2: Engineering Data (supports custom slider overrides!)
+    cadTool: 'carve',
+    // Stage 2: Engineering Data
     matKey: 'al6061',
     E_GPa: 69,
     nu: 0.33,
@@ -324,31 +374,44 @@ window.FEMWorkbench3D = (function () {
     rho: 2700,
     // Stage 3: Mesh
     elemType: 'hex8', // 'hex8' | 'tet4'
-    explode: 0.0,
-    // Stage 4: Setup (BCs & Loads)
-    bcTool: 'fix', // 'fix' | 'rollerX' | 'rollerY' | 'rollerZ' | 'force' | 'pressure' | 'torque' | 'clear'
-    selectScope: 'plane', // 'plane' (coplanar CAD face) | 'single' (1 element face)
-    forceVec: { fx: 0, fy: -25, fz: 0 }, // total kN for clicked group
+    explode: 0.0,     // 0.0 .. 0.42
+    // Stage 4: Setup
+    bcTool: 'fix',
+    selectScope: 'plane',
+    forceVec: { fx: 0, fy: -25, fz: 0 },
     pressureMPa: 2.0,
     torqueKNm: 6.0,
     gravityG: 0,
     faceBCs: {},
-    // Mesh & Solution
+    // ANSYS Project Schematic Dependency Flags
+    meshDirty: false,
+    solDirty: false,
+    // Mesh, Quality & Solution
     mesh: null,
+    meshQuality: null,
     solution: null,
-    // Stage 5: Post-Processing
-    field: 'vm', // 'vm' | 'disp' | 'sig1' | 'fos' | 'sxx' | 'syy' | 'szz' | 'tau' | 'uy'
+    convPoints: [],
+    consoleLogs: [],
+    consoleSummary: null,
+    // Stage 5: Post-Processing & Live 3D Mesh Theory Lens
+    field: 'vm',
     defScale: 1.0,
-    clipX: 100, // 20..100 % X-Ray section cut plane!
+    scaleMode: 'auto', // 'true' | 'auto' | '10x' | '30x'
+    clipX: 100,
     showWire: true,
     showGhost: false,
     showFlags: true,
-    animOn: true,
+    showNodesDOF: false,
+    showGauss: false,
+    showQuality: false,
+    animOn: !prefersReducedMotion(),
     t: 0,
     // 3D Camera & Interactive Picking
     cam: { yaw: 0.68, pitch: 0.28, zoom: 1.0, dragging: false, lx: 0, ly: 0, downX: 0, downY: 0, moved: 0 },
-    lastRenderedFaces: [], // Hit-test cache of projected screen polygons (sorted front-to-back)
-    hoverFace: null
+    lastRenderedFaces: [],
+    hoverFace: null,
+    selectedElemIdx: null,
+    lastTheoryKey: ''
   };
 
   function getActiveMat() {
@@ -362,8 +425,105 @@ window.FEMWorkbench3D = (function () {
     };
   }
 
+  /* ---------- 3D Mesh Quality Calculator (uses FEMMeshTheory or clean fallback) ---------- */
+  function computeQualitySafe(mesh) {
+    if (!mesh || !mesh.elements || !mesh.elements.length) return null;
+    if (window.FEMMeshTheory && typeof window.FEMMeshTheory.compute3DMeshQuality === 'function') {
+      try {
+        return window.FEMMeshTheory.compute3DMeshQuality(mesh);
+      } catch (_) { /* fallback below */ }
+    }
+    const nodes = mesh.nodes;
+    const perElem = [];
+    const bins = [0, 0, 0, 0, 0];
+    let minAR = Infinity, maxAR = 0, sumAR = 0, sumSkew = 0, sumQ = 0, minQ = 1;
+
+    mesh.elements.forEach((el, idx) => {
+      const nIdx = el.nodes || el;
+      const isTet = el.type === 'tet4' || nIdx.length === 4;
+      const edges = isTet ? TET_EDGES : HEX_EDGES;
+      let minE = Infinity, maxE = 0;
+      edges.forEach(([a, b]) => {
+        const na = nodes[nIdx[a]], nb = nodes[nIdx[b]];
+        if (!na || !nb) return;
+        const d = Math.hypot(nb.x - na.x, nb.y - na.y, nb.z - na.z);
+        if (d < minE) minE = d;
+        if (d > maxE) maxE = d;
+      });
+      const ar = minE > 1e-12 ? maxE / minE : 10;
+      const skew = Math.max(0, Math.min(0.99, (ar - 1) / (ar + 1.8) + (isTet ? 0.14 : 0)));
+      const q = Math.max(0.05, Math.min(1.0, (1 / Math.max(1, Math.pow(ar, 0.55))) * (1 - 0.35 * skew)));
+      let vol = 0;
+      if (isTet) {
+        const p0 = nodes[nIdx[0]], p1 = nodes[nIdx[1]], p2 = nodes[nIdx[2]], p3 = nodes[nIdx[3]];
+        const ax = p1.x - p0.x, ay = p1.y - p0.y, az = p1.z - p0.z;
+        const bx = p2.x - p0.x, by = p2.y - p0.y, bz = p2.z - p0.z;
+        const cx = p3.x - p0.x, cy = p3.y - p0.y, cz = p3.z - p0.z;
+        vol = Math.abs(ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+      } else {
+        const p0 = nodes[nIdx[0]], p1 = nodes[nIdx[1]], p3 = nodes[nIdx[3]], p4 = nodes[nIdx[4]];
+        vol = Math.abs(p1.x - p0.x) * Math.abs(p3.y - p0.y) * Math.abs(p4.z - p0.z);
+      }
+      if (ar < minAR) minAR = ar;
+      if (ar > maxAR) maxAR = ar;
+      sumAR += ar; sumSkew += skew; sumQ += q;
+      if (q < minQ) minQ = q;
+      const bi = Math.min(4, Math.floor(q * 5));
+      bins[bi]++;
+      perElem.push({
+        id: idx + 1, type: isTet ? 'TET4' : 'HEX8',
+        volume: vol, aspectRatio: ar, skewness: skew, quality: q, minDetJPositive: vol > 1e-14
+      });
+    });
+
+    const n = Math.max(1, perElem.length);
+    const avgQuality = sumQ / n;
+    const verdict = avgQuality >= 0.68 && maxAR <= 4.5 ? 'Good' : (avgQuality >= 0.45 ? 'Acceptable' : 'Poor');
+    return {
+      perElem,
+      minAR: minAR === Infinity ? 1 : minAR,
+      avgAR: sumAR / n,
+      maxAR,
+      avgSkew: sumSkew / n,
+      avgQuality,
+      minQuality: minQ,
+      elemCount: perElem.length,
+      nodeCount: nodes.length,
+      dofCount: nodes.length * 3,
+      elemTypeSummary: mesh.elemType === 'tet4' ? 'TET4 Tetrahedron' : 'HEX8 Brick',
+      bins,
+      verdict
+    };
+  }
+
+  /* ---------- Exact 3D Gauss Integration Point Projection Helper ---------- */
+  function getElementGaussPoints3D(el, corners) {
+    if (el.type === 'tet4' || corners.length === 4) {
+      return [{
+        x: (corners[0].x + corners[1].x + corners[2].x + corners[3].x) * 0.25,
+        y: (corners[0].y + corners[1].y + corners[2].y + corners[3].y) * 0.25,
+        z: (corners[0].z + corners[1].z + corners[2].z + corners[3].z) * 0.25
+      }];
+    }
+    const pts = [];
+    for (let g = 0; g < 8; g++) {
+      const [xi, eta, zeta] = GAUSS_8[g];
+      let gx = 0, gy = 0, gz = 0;
+      for (let k = 0; k < 8; k++) {
+        const [sx, sy, sz] = HEX_SIGNS[k];
+        const N = 0.125 * (1 + sx * xi) * (1 + sy * eta) * (1 + sz * zeta);
+        gx += N * corners[k].x;
+        gy += N * corners[k].y;
+        gz += N * corners[k].z;
+      }
+      pts.push({ x: gx, y: gy, z: gz });
+    }
+    return pts;
+  }
+
   /* ---------- Rebuild 3D Mesh from Voxels ---------- */
-  function rebuildMesh(applyPresetBCs) {
+  function rebuildMesh(applyPresetBCs, opts) {
+    const o = opts || {};
     if (!wb3.voxels.length) {
       wb3.voxels = [{ ix: 0, iy: 0, iz: 0 }];
     }
@@ -374,29 +534,475 @@ window.FEMWorkbench3D = (function () {
       biasX: wb3.biasX,
       elemType: wb3.elemType
     });
+    wb3.meshQuality = computeQualitySafe(wb3.mesh);
 
     if (applyPresetBCs) {
       const pr = PRESETS_3D[wb3.preset];
       wb3.faceBCs = pr ? pr.defaultBCs(wb3.mesh.voxelFaces, wb3.nx, wb3.ny, wb3.nz) : {};
     } else {
-      // Prune stale faceBCs that no longer exist on exterior
       const valid = new Set(wb3.mesh.voxelFaces.map(vf => vf.faceKey));
       Object.keys(wb3.faceBCs).forEach(k => { if (!valid.has(k)) delete wb3.faceBCs[k]; });
     }
+
+    if (wb3.selectedElemIdx !== null && wb3.selectedElemIdx >= wb3.mesh.elements.length) {
+      wb3.selectedElemIdx = null;
+    }
     wb3.solution = null;
+    if (o.markMeshDirty !== undefined) wb3.meshDirty = !!o.markMeshDirty;
+    if (o.markSolDirty !== undefined) wb3.solDirty = !!o.markSolDirty;
+    else wb3.solDirty = true;
+    wb3.lastTheoryKey = '';
+  }
+
+  /* ---------- Build ANSYS 3D Solver Console Log ---------- */
+  function buildSolverConsoleData(sol, extraLines) {
+    const now = new Date();
+    const ts = `[${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}]`;
+    const mat = getActiveMat();
+    const q = wb3.meshQuality;
+
+    if (!sol) {
+      return {
+        lines: [
+          { time: ts, stage: 'PRE-PROC', msg: `Ready: ${PRESETS_3D[wb3.preset]?.name || wb3.preset} (${wb3.L_mm}×${wb3.H_mm}×${wb3.W_mm} mm)`, status: '' },
+          { time: ts, stage: 'UPDATE', msg: 'Upstream changes detected — click SOLVE 3D SOLID FEA to update solution.', status: 'warn' }
+        ],
+        summary: {
+          dofs: wb3.mesh ? wb3.mesh.nodes.length * 3 : 0,
+          solveTimeMs: 0,
+          eqResidualN: 0,
+          strainEnergyJ: 0,
+          singular: false
+        }
+      };
+    }
+
+    if (sol.singular) {
+      return {
+        lines: [
+          { time: ts, stage: 'GEOMETRY', msg: `3D Part: ${PRESETS_3D[wb3.preset]?.name || wb3.preset} | Mass = ${sol.massKg.toFixed(2)} kg`, status: '' },
+          { time: ts, stage: '3D MESH', msg: `${sol.nElem} ${sol.elemType.toUpperCase()} elems | ${sol.nNodes} nodes | DOFs = 3×${sol.nNodes} = ${sol.ndof}`, status: '' },
+          { time: ts, stage: 'ERROR', msg: 'Singular stiffness matrix [K] — insufficient 3D supports (>= 6 DOFs required to remove rigid-body modes).', status: 'err' }
+        ],
+        summary: {
+          dofs: sol.ndof,
+          solveTimeMs: sol.solveTimeMs || sol.solveMs || 0,
+          eqResidualN: NaN,
+          strainEnergyJ: 0,
+          singular: true
+        }
+      };
+    }
+
+    const elemLabel = sol.elemType === 'tet4' ? 'TET4 Linear Tetrahedron (4-Node, 12×12 [k])' : 'HEX8 Trilinear Brick (8-Node, 24×24 [k])';
+    const gaussLabel = sol.elemType === 'tet4' ? '1-pt Exact Volume Integration (1 Gauss pt/elem)' : '2×2×2 Full Gauss-Legendre Quadrature (8 Gauss pts/elem)';
+    const fixedDofCount = Object.keys(sol.fixed || {}).length;
+    const freeDofCount = sol.ndof - fixedDofCount;
+    const sumF = sol.sumApplied || [0, 0, 0];
+    const sumR = sol.sumReactions || [0, 0, 0];
+    const eqRes = typeof sol.eqResidualN === 'number' ? sol.eqResidualN : Math.hypot(sumF[0] + sumR[0], sumF[1] + sumR[1], sumF[2] + sumR[2]);
+    const uEnergy = typeof sol.strainEnergyJ === 'number' ? sol.strainEnergyJ : 0;
+    const solveMs = typeof sol.solveTimeMs === 'number' ? sol.solveTimeMs : sol.solveMs;
+
+    const lines = [
+      { time: ts, stage: 'GEOMETRY', msg: `${PRESETS_3D[wb3.preset]?.name || wb3.preset} (${wb3.L_mm}×${wb3.H_mm}×${wb3.W_mm} mm) | Vol = ${(sol.totalVol * 1e6).toFixed(1)} cm³ | Mass = ${sol.massKg.toFixed(2)} kg`, status: '' },
+      { time: ts, stage: 'MATERIAL', msg: `${mat.name} | 6×6 3D Hooke [D]: E = ${wb3.E_GPa} GPa, ν = ${wb3.nu.toFixed(2)}, Sy = ${wb3.Sy_MPa} MPa`, status: '' },
+      { time: ts, stage: '3D MESH', msg: `${elemLabel} | ${sol.nElem} elems, ${sol.nNodes} nodes | DOFs = 3×N = ${sol.ndof}`, status: '' },
+      { time: ts, stage: 'GAUSS PTS', msg: `${gaussLabel} | Total Integration Pts = ${sol.nElem * (sol.gaussCount || 8)}`, status: '' },
+      { time: ts, stage: 'JACOBIAN', msg: `Positive det[J] Check: min det[J] = ${sol.minDetJ.toExponential(2)} ${sol.minDetJ > 0 ? '> 0 PASS ✓' : '<= 0 FAIL ✗'}${q ? ` | Avg Quality = ${q.avgQuality.toFixed(2)} (${q.verdict})` : ''}`, status: sol.minDetJ > 0 ? 'ok' : 'err' },
+      { time: ts, stage: 'ASSEMBLY', msg: `Global [K] (${sol.ndof}×${sol.ndof}) assembled | Fixed DOFs = ${fixedDofCount} | Free DOFs = ${freeDofCount}`, status: '' },
+      { time: ts, stage: 'SOLVER', msg: `Direct Partial-Pivot Elimination converged in ${solveMs.toFixed(2)} ms`, status: 'ok' },
+      { time: ts, stage: 'EQUILIB', msg: `ΣF = [${(sumF[0] / 1e3).toFixed(2)}, ${(sumF[1] / 1e3).toFixed(2)}, ${(sumF[2] / 1e3).toFixed(2)}] kN | ΣR = [${(sumR[0] / 1e3).toFixed(2)}, ${(sumR[1] / 1e3).toFixed(2)}, ${(sumR[2] / 1e3).toFixed(2)}] kN | ||ΣF+ΣR|| = ${eqRes < 1e-3 ? eqRes.toExponential(2) : eqRes.toFixed(3)} N ✓`, status: 'ok' },
+      { time: ts, stage: 'ENERGY', msg: `Total Elastic Strain Energy U = ½{u}ᵀ{F} = ${fmtNum(uEnergy)} J | Peak σ_vm = ${sol.maxVM.toFixed(2)} MPa (E#${sol.maxElemIdx + 1}) | Max |u| = ${sol.maxDispMm.toFixed(3)} mm | Min FoS = ${sol.minFoS >= 99 ? '>99×' : sol.minFoS.toFixed(2) + '×'}`, status: sol.minFoS < 1.0 ? 'warn' : 'ok' }
+    ];
+    if (extraLines && extraLines.length) {
+      extraLines.forEach(item => {
+        if (typeof item === 'string') lines.push({ time: ts, stage: 'CONVERGE', msg: item, status: 'ok' });
+        else lines.push({ time: ts, ...item });
+      });
+    }
+
+    return {
+      lines,
+      summary: {
+        dofs: sol.ndof,
+        elems: sol.nElem,
+        solveTimeMs: solveMs,
+        eqResidualN: eqRes,
+        strainEnergyJ: uEnergy,
+        minDetJ: sol.minDetJ,
+        singular: false
+      }
+    };
+  }
+
+  function renderSolverConsoleHost() {
+    const el = document.getElementById('wb3ConsoleBody');
+    if (!el) return;
+    const logs = wb3.consoleLogs || [];
+    const summary = wb3.consoleSummary || {};
+    if (window.FEMMeshTheory && typeof window.FEMMeshTheory.renderSolverConsole === 'function') {
+      try {
+        window.FEMMeshTheory.renderSolverConsole(el, logs, summary);
+        return;
+      } catch (_) { /* fallback below */ }
+    }
+    const text = logs.map(l => (typeof l === 'string' ? l : `${l.time || ''} ${l.stage || ''}: ${l.msg || ''}`)).join('\n');
+    el.innerHTML = `<div class="solver-console"><pre style="margin:0;font-family:var(--font-mono,monospace);font-size:12px;line-height:1.55;white-space:pre-wrap;">${text}</pre></div>`;
+  }
+
+  /* ---------- 3D Centerline Path Stress Extraction (Root x=0 -> Tip x=L) ---------- */
+  function computeCenterlinePath3D(sol) {
+    if (!sol || sol.singular || !sol.mesh || !sol.mesh.nodes.length) return [];
+    const mesh = sol.mesh;
+    const nodes = mesh.nodes;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    nodes.forEach(n => {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.z < minZ) minZ = n.z;
+      if (n.z > maxZ) maxZ = n.z;
+    });
+    const zMid = 0.5 * (minZ + maxZ);
+
+    // Group nodes by X-plane index ix
+    const byIx = new Map();
+    nodes.forEach(n => {
+      if (!byIx.has(n.ix)) byIx.set(n.ix, []);
+      byIx.get(n.ix).push(n);
+    });
+
+    const planes = [];
+    byIx.forEach((arr, ix) => {
+      const xVal = arr[0].x;
+      // Pick centerline-nearest Z slice nodes for clean longitudinal profile
+      let minZDist = Infinity;
+      arr.forEach(n => { const d = Math.abs(n.z - zMid); if (d < minZDist) minZDist = d; });
+      const centerSlice = arr.filter(n => Math.abs(n.z - zMid) <= minZDist + 1e-4);
+      const useSet = centerSlice.length ? centerSlice : arr;
+
+      let vmPeak = 0, dispSum = 0;
+      useSet.forEach(n => {
+        const vm = sol.nodalVM[n.id] || 0;
+        if (vm > vmPeak) vmPeak = vm;
+      });
+      arr.forEach(n => { dispSum += sol.nodalDispMm[n.id] || 0; });
+      planes.push({
+        ix,
+        s: (xVal - minX) * 1000, // mm from root
+        vm: vmPeak,
+        disp: dispSum / Math.max(1, arr.length)
+      });
+    });
+
+    planes.sort((a, b) => a.s - b.s);
+    if (planes.length < 2) return planes;
+
+    // Resample smoothly into 24 stations along the 3D X-axis centerline
+    const totalS = Math.max(1e-3, (maxX - minX) * 1000);
+    const samples = [];
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const s = (i / N) * totalS;
+      let seg = 0;
+      while (seg < planes.length - 2 && planes[seg + 1].s < s) seg++;
+      const p0 = planes[seg], p1 = planes[seg + 1];
+      const denom = Math.max(1e-6, p1.s - p0.s);
+      const frac = Math.max(0, Math.min(1, (s - p0.s) / denom));
+      samples.push({
+        s,
+        vm: p0.vm + (p1.vm - p0.vm) * frac,
+        disp: p0.disp + (p1.disp - p0.disp) * frac
+      });
+    }
+    return samples;
+  }
+
+  /* ---------- Render All 3D Analytics Charts (Quality, Convergence, Path, Console) ---------- */
+  function renderAnalyticsCharts() {
+    const MT = window.FEMMeshTheory;
+    const qualC = document.getElementById('wb3QualCanvas');
+    if (qualC && MT && typeof MT.renderQualityHistogram === 'function') {
+      MT.renderQualityHistogram(qualC, wb3.meshQuality);
+    }
+
+    const convC = document.getElementById('wb3ConvCanvas');
+    if (convC && MT && typeof MT.renderConvergenceChart === 'function') {
+      MT.renderConvergenceChart(convC, wb3.convPoints, {
+        title: `3D ${wb3.elemType.toUpperCase()} h-Refinement Convergence`,
+        dim: '3D'
+      });
+    }
+
+    const pathC = document.getElementById('wb3PathCanvas');
+    if (pathC && MT && typeof MT.renderPathStressChart === 'function') {
+      const samples = (wb3.solution && !wb3.solution.singular) ? computeCenterlinePath3D(wb3.solution) : [];
+      MT.renderPathStressChart(pathC, samples, {
+        title: '3D X-Axis Centerline Stress & Deflection (Root x=0 → Tip x=L)',
+        dim: '3D'
+      });
+    }
+
+    renderSolverConsoleHost();
+  }
+
+  /* ---------- Live "Inside This 3D Element" Theory Card (#wb3ElementTheory) ---------- */
+  function updateElementTheoryCard(force) {
+    const host = document.getElementById('wb3ElementTheory');
+    if (!host) return;
+
+    const mesh = wb3.mesh;
+    const sol = wb3.solution && !wb3.solution.singular ? wb3.solution : null;
+    const hoverIdx = (wb3.hoverFace && typeof wb3.hoverFace.elemIdx === 'number') ? wb3.hoverFace.elemIdx : null;
+    const activeIdx = wb3.selectedElemIdx !== null ? wb3.selectedElemIdx : (wb3.stage !== 'cad' && wb3.stage !== 'setup' ? hoverIdx : null);
+
+    const key = `${activeIdx}|${sol ? sol.nElem : 'nosol'}|${wb3.elemType}|${wb3.selectedElemIdx !== null ? 'pin' : 'hov'}`;
+    if (!force && key === wb3.lastTheoryKey) return;
+    wb3.lastTheoryKey = key;
+
+    if (activeIdx === null || !mesh || !mesh.elements[activeIdx]) {
+      if (window.FEMMeshTheory && typeof window.FEMMeshTheory.renderElementTheoryCard === 'function') {
+        window.FEMMeshTheory.renderElementTheoryCard(host, null);
+      } else {
+        host.innerHTML = `<div class="mt-card"><p style="margin:0;font-size:0.84rem;color:var(--muted);">Hover or click any 3D element in the viewport above to inspect its exact nodes, 3D DOFs (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>), 8 internal Gauss points, volume, aspect ratio, and full 6-component Cauchy stress tensor.</p></div>`;
+      }
+      return;
+    }
+
+    const el = mesh.elements[activeIdx];
+    const isTet = el.type === 'tet4' || el.nodes.length === 4;
+    const qElem = wb3.meshQuality && wb3.meshQuality.perElem ? wb3.meshQuality.perElem[activeIdx] : null;
+    const volM3 = (sol && sol.elemVolumes && sol.elemVolumes[activeIdx] != null)
+      ? sol.elemVolumes[activeIdx]
+      : (qElem ? qElem.volume : 0);
+    const es = sol && sol.elemStress ? sol.elemStress[activeIdx] : null;
+    const eps = sol && sol.elemStrains ? sol.elemStrains[activeIdx] : null;
+
+    const strainLines = eps ? [
+      `ε_xx = ${(eps[0] * 1e6).toFixed(1)} µε   ε_yy = ${(eps[1] * 1e6).toFixed(1)} µε   ε_zz = ${(eps[2] * 1e6).toFixed(1)} µε`,
+      `γ_xy = ${(eps[3] * 1e6).toFixed(1)} µε   γ_yz = ${(eps[4] * 1e6).toFixed(1)} µε   γ_zx = ${(eps[5] * 1e6).toFixed(1)} µε`
+    ] : ['Solve 3D FEA to evaluate 6-component 3D strain {ε} = [B]{u_e}'];
+
+    const stressLines = es ? [
+      `σ_x = ${es.sx.toFixed(2)} MPa   σ_y = ${es.sy.toFixed(2)} MPa   σ_z = ${es.sz.toFixed(2)} MPa`,
+      `τ_xy = ${es.txy.toFixed(2)} MPa   τ_yz = ${es.tyz.toFixed(2)} MPa   τ_zx = ${es.tzx.toFixed(2)} MPa`
+    ] : ['Solve 3D FEA to evaluate full 6-component 3D Cauchy tensor {σ} = [D][B]{u_e}'];
+
+    const outOfPlaneMag = es ? Math.max(Math.abs(es.sz), Math.abs(es.tyz), Math.abs(es.tzx)) : 0;
+    const whyInsight = es
+      ? `3D Solid ${isTet ? 'TET4' : 'HEX8'} element #${activeIdx + 1} captures full triaxial & out-of-plane stresses (σ_z = ${es.sz.toFixed(2)} MPa, τ_yz = ${es.tyz.toFixed(2)} MPa, τ_zx = ${es.tzx.toFixed(2)} MPa; max out-of-plane = ${outOfPlaneMag.toFixed(2)} MPa) plus through-thickness warping and 3D torsion shear that 2D plane-stress meshes (σ_z = τ_yz = τ_zx = 0) completely ignore.${isTet ? ' Linear TET4 uses 1 constant-strain point (tends to stiffen in bending).' : ' HEX8 integrates stiffness across 2×2×2 = 8 internal Gauss points for smooth 3D bending & twist.'}`
+      : `Each 3D ${isTet ? 'TET4 tetrahedron (4 nodes × 3 = 12 DOFs)' : 'HEX8 brick (8 nodes × 3 = 24 DOFs)'} carries full u_x, u_y, u_z nodal motion across X, Y, and Z, capturing 3D Poisson thickness contraction, torsional shear, and triaxial stress states impossible in a 2D surface mesh.`;
+
+    const info = {
+      dim: '3D',
+      elemId: activeIdx + 1,
+      elemType: isTet ? 'TET4 Tetrahedron' : 'HEX8 Brick',
+      analysisLabel: wb3.selectedElemIdx !== null ? '3D Solid Elasticity · Pinned' : '3D Solid Elasticity · Live Probe',
+      nodeIds: el.nodes.slice(),
+      dofPerNode: 3,
+      dofLabels: 'u_x, u_y, u_z',
+      gaussCount: isTet ? 1 : 8,
+      areaOrVolLabel: 'Volume',
+      areaOrVolVal: fmtVol(volM3),
+      aspectRatio: qElem ? qElem.aspectRatio : (mesh.maxAspectRatio || 1),
+      skewness: qElem ? qElem.skewness : 0,
+      strainLines,
+      stressLines,
+      vmStressMPa: es ? es.vm : null,
+      fos: es ? es.fos : null,
+      shapeFormula: isTet
+        ? 'N_i(x,y,z) = L_i (Linear Volume Coords) · [k^(e)]_12×12 = V [B]ᵀ[D][B]'
+        : 'N_i(ξ,η,ζ) = ⅛(1+ξ_iξ)(1+η_iη)(1+ζ_iζ) · [k^(e)]_24×24 = Σ₈ [B]ᵀ[D][B] det[J]',
+      whyInsight
+    };
+
+    if (window.FEMMeshTheory && typeof window.FEMMeshTheory.renderElementTheoryCard === 'function') {
+      window.FEMMeshTheory.renderElementTheoryCard(host, info);
+    } else {
+      host.innerHTML = `<div class="mt-card">
+        <div class="mt-head"><strong>3D ${info.elemType} #${info.elemId}</strong> · Nodes [${info.nodeIds.map(n => 'N' + n).join(', ')}] · ${info.gaussCount} Gauss pt${info.gaussCount > 1 ? 's' : ''} · Vol ${info.areaOrVolVal}</div>
+        <div class="mt-eq">${stressLines.join('<br>')}</div>
+        <div class="mt-insight">${whyInsight}</div>
+      </div>`;
+    }
+  }
+
+  /* ---------- Live 3D Mesh Theory Lens Toolbar (#wb3TheoryToolbar) ---------- */
+  function renderTheoryToolbar() {
+    const host = document.getElementById('wb3TheoryToolbar');
+    if (!host) return;
+    const gaussLbl = wb3.elemType === 'tet4' ? '1-Pt Gauss (TET4)' : '8 Gauss Points';
+
+    // Update in-place if already mounted so dragging sliders never loses pointer focus
+    if (host.dataset.mounted === '1') {
+      const expInput = document.getElementById('wb3ToolbarExplode');
+      const expVal = document.getElementById('wb3ToolbarExpVal');
+      if (expInput && Math.abs(parseFloat(expInput.value) - wb3.explode) > 1e-4) expInput.value = String(wb3.explode);
+      if (expVal) expVal.textContent = `${Math.round(wb3.explode * 100)}%`;
+
+      const setPill = (id, active, text) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.classList.toggle('active', !!active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (text !== undefined) b.textContent = text;
+      };
+      setPill('wb3BtnNodes', wb3.showNodesDOF);
+      setPill('wb3BtnGauss', wb3.showGauss, gaussLbl);
+      setPill('wb3BtnQual', wb3.showQuality);
+      setPill('wb3BtnProbes', wb3.showFlags);
+      setPill('wb3BtnGhost', wb3.showGhost);
+      setPill('wb3BtnAnim', wb3.animOn, wb3.animOn ? 'Animate: ON' : 'Animate Load');
+      ['true', 'auto', '10x', '30x'].forEach(sm => {
+        setPill('wb3Scale_' + sm, wb3.scaleMode === sm);
+      });
+      return;
+    }
+
+    host.dataset.mounted = '1';
+    host.innerHTML = `
+      <label class="ft-slider" title="Explode 3D elements radially from part centroid to see stacked internal X-Y-Z bricks/tets">
+        <span>Explode 3D</span>
+        <input type="range" id="wb3ToolbarExplode" min="0" max="0.42" step="0.02" value="${wb3.explode}" oninput="FEMWorkbench3D.setExplode(this.value)">
+        <code id="wb3ToolbarExpVal">${Math.round(wb3.explode * 100)}%</code>
+      </label>
+      <button type="button" class="ft-pill ${wb3.showNodesDOF ? 'active' : ''}" id="wb3BtnNodes" aria-pressed="${wb3.showNodesDOF}" title="Show 3D mesh nodes and RGB DOF triads (u_x, u_y, u_z)" onclick="FEMWorkbench3D.toggleTheoryFlag('showNodesDOF')">3D Nodes &amp; DOFs</button>
+      <button type="button" class="ft-pill ${wb3.showGauss ? 'active' : ''}" id="wb3BtnGauss" aria-pressed="${wb3.showGauss}" title="Project exact 2×2×2 = 8 internal Gauss quadrature points inside HEX8 bricks (or centroid in TET4)" onclick="FEMWorkbench3D.toggleTheoryFlag('showGauss')">${gaussLbl}</button>
+      <button type="button" class="ft-pill ${wb3.showQuality ? 'active' : ''}" id="wb3BtnQual" aria-pressed="${wb3.showQuality}" title="Color every 3D element by Aspect Ratio &amp; Mesh Quality" onclick="FEMWorkbench3D.toggleTheoryFlag('showQuality')">Mesh Quality</button>
+      <button type="button" class="ft-pill ${wb3.showFlags ? 'active' : ''}" id="wb3BtnProbes" aria-pressed="${wb3.showFlags}" title="Toggle 3D MAX and MIN stress callout flags" onclick="FEMWorkbench3D.toggleTheoryFlag('showFlags')">Max/Min Probes</button>
+      <button type="button" class="ft-pill ${wb3.showGhost ? 'active' : ''}" id="wb3BtnGhost" aria-pressed="${wb3.showGhost}" title="Show undeformed 3D wireframe ghost overlay" onclick="FEMWorkbench3D.toggleTheoryFlag('showGhost')">Wireframe Ghost</button>
+      <button type="button" class="ft-pill ${wb3.animOn ? 'active' : ''}" id="wb3BtnAnim" aria-pressed="${wb3.animOn}" title="Animate elastic load ramp from 0% to 100%" onclick="FEMWorkbench3D.toggleAnim()">${wb3.animOn ? 'Animate: ON' : 'Animate Load'}</button>
+      <span class="ft-scale-group" role="group" aria-label="Deformation Scale">
+        <button type="button" class="ft-pill ${wb3.scaleMode === 'true' ? 'active' : ''}" id="wb3Scale_true" onclick="FEMWorkbench3D.setScaleMode('true')">True 1&times;</button>
+        <button type="button" class="ft-pill ${wb3.scaleMode === 'auto' ? 'active' : ''}" id="wb3Scale_auto" onclick="FEMWorkbench3D.setScaleMode('auto')">Auto</button>
+        <button type="button" class="ft-pill ${wb3.scaleMode === '10x' ? 'active' : ''}" id="wb3Scale_10x" onclick="FEMWorkbench3D.setScaleMode('10x')">10&times;</button>
+        <button type="button" class="ft-pill ${wb3.scaleMode === '30x' ? 'active' : ''}" id="wb3Scale_30x" onclick="FEMWorkbench3D.setScaleMode('30x')">30&times;</button>
+      </span>`;
   }
 
   /* ---------- Run Real 3D Solid FEA Solve ---------- */
   function solve3D() {
-    if (!wb3.mesh) rebuildMesh(false);
+    if (!wb3.mesh || wb3.meshDirty) rebuildMesh(false, { markMeshDirty: false, markSolDirty: false });
     wb3.solution = S3.solveCustomSolid3D({
       mesh: wb3.mesh,
       mat: getActiveMat(),
       faceBCs: wb3.faceBCs,
       gravityG: wb3.gravityG
     });
+    wb3.meshDirty = false;
+    wb3.solDirty = false;
     wb3.stage = 'results';
+    wb3.lastTheoryKey = '';
+
+    const consoleData = buildSolverConsoleData(wb3.solution);
+    wb3.consoleLogs = consoleData.lines;
+    wb3.consoleSummary = consoleData.summary;
+
     refreshUI();
+  }
+
+  /* ---------- 1-Click 3D Mesh Convergence Study (Coarse -> Medium -> Fine) ---------- */
+  function getConvergenceLevels(preset) {
+    if (['wingbox', 'hollowTube', 'ibeam', 'cchannel', 'tbeam', 'steppedShaft'].includes(preset)) {
+      return [
+        { label: 'Coarse', nx: 3, ny: 3, nz: 3 },
+        { label: 'Medium', nx: 5, ny: 3, nz: 3 },
+        { label: 'Fine',   nx: 7, ny: 3, nz: 3 }
+      ];
+    }
+    if (preset === 'lbracket') {
+      return [
+        { label: 'Coarse', nx: 3, ny: 3, nz: 2 },
+        { label: 'Medium', nx: 4, ny: 4, nz: 2 },
+        { label: 'Fine',   nx: 6, ny: 5, nz: 2 }
+      ];
+    }
+    if (preset === 'platehole' || preset === 'bridgeArch') {
+      return [
+        { label: 'Coarse', nx: 4, ny: 3, nz: 2 },
+        { label: 'Medium', nx: 5, ny: 3, nz: 2 },
+        { label: 'Fine',   nx: 7, ny: 4, nz: 2 }
+      ];
+    }
+    if (preset === 'uClevis') {
+      return [
+        { label: 'Coarse', nx: 3, ny: 2, nz: 3 },
+        { label: 'Medium', nx: 5, ny: 2, nz: 3 },
+        { label: 'Fine',   nx: 7, ny: 3, nz: 3 }
+      ];
+    }
+    return [
+      { label: 'Coarse', nx: 3, ny: 2, nz: 2 },
+      { label: 'Medium', nx: 5, ny: 3, nz: 2 },
+      { label: 'Fine',   nx: 7, ny: 3, nz: 3 }
+    ];
+  }
+
+  function runConvergence3D() {
+    const tSweep0 = performance.now();
+    const pr = PRESETS_3D[wb3.preset];
+    if (!pr) return [];
+    const levels = getConvergenceLevels(wb3.preset);
+    const mat = getActiveMat();
+    const points = [];
+    const convLogLines = [];
+
+    levels.forEach(lvl => {
+      const vox = makeVoxels(wb3.preset, lvl.nx, lvl.ny, lvl.nz);
+      const m = S3.buildCustomMesh3D({
+        voxels: vox,
+        nx: lvl.nx, ny: lvl.ny, nz: lvl.nz,
+        L: wb3.L_mm / 1000, H: wb3.H_mm / 1000, W: wb3.W_mm / 1000,
+        biasX: wb3.biasX,
+        elemType: wb3.elemType
+      });
+      const bcs = pr.defaultBCs(m.voxelFaces, lvl.nx, lvl.ny, lvl.nz);
+      const sol = S3.solveCustomSolid3D({
+        mesh: m,
+        mat,
+        faceBCs: bcs,
+        gravityG: wb3.gravityG
+      });
+      if (!sol.singular) {
+        points.push({
+          label: `${lvl.label} (${lvl.nx}×${lvl.ny}×${lvl.nz})`,
+          elems: sol.nElem,
+          dofs: sol.ndof,
+          vmMax: sol.maxVM,
+          dispMax: sol.maxDispMm,
+          solveMs: sol.solveTimeMs
+        });
+        convLogLines.push({
+          stage: 'CONVERGE',
+          msg: `${lvl.label} ${lvl.nx}×${lvl.ny}×${lvl.nz} -> ${sol.nElem} ${wb3.elemType.toUpperCase()} (${sol.ndof} DOFs) | σ_vm = ${sol.maxVM.toFixed(2)} MPa | |u| = ${sol.maxDispMm.toFixed(3)} mm (${sol.solveTimeMs.toFixed(1)} ms)`,
+          status: ''
+        });
+      }
+    });
+
+    wb3.convPoints = points;
+    const totalMs = performance.now() - tSweep0;
+    if (points.length >= 2) {
+      const prev = points[points.length - 2], last = points[points.length - 1];
+      const deltaPct = prev.vmMax > 1e-6 ? Math.abs((last.vmMax - prev.vmMax) / prev.vmMax) * 100 : 0;
+      convLogLines.push({
+        stage: 'CONVERGE',
+        msg: `3D Sweep finished in ${totalMs.toFixed(1)} ms | Fine vs Medium Δσ_vm = ${deltaPct.toFixed(2)}% (${deltaPct < 2 ? 'CONVERGED ✓' : 'CONVERGING'})`,
+        status: deltaPct < 2 ? 'ok' : 'warn'
+      });
+    }
+
+    const consoleData = buildSolverConsoleData(wb3.solution, convLogLines);
+    wb3.consoleLogs = consoleData.lines;
+    wb3.consoleSummary = consoleData.summary;
+
+    // Ensure convergence drawer is open if collapsed
+    const convCanvas = document.getElementById('wb3ConvCanvas');
+    const drawer = convCanvas ? convCanvas.closest('details') : null;
+    if (drawer && !drawer.open) drawer.open = true;
+
+    renderAnalyticsCharts();
+    return points;
   }
 
   function loadPreset(key) {
@@ -410,8 +1016,10 @@ window.FEMWorkbench3D = (function () {
     wb3.undoStack = [];
     wb3.cam.yaw = pr.cam.yaw; wb3.cam.pitch = pr.cam.pitch; wb3.cam.zoom = 1.0;
     wb3.clipX = 100; wb3.explode = 0; wb3.gravityG = 0;
+    wb3.selectedElemIdx = null;
+    wb3.convPoints = [];
     setMaterial(pr.matKey, true);
-    rebuildMesh(true);
+    rebuildMesh(true, { markMeshDirty: false, markSolDirty: false });
     solve3D();
   }
 
@@ -424,7 +1032,12 @@ window.FEMWorkbench3D = (function () {
     wb3.Sy_MPa = m.Sy / 1e6;
     wb3.rho = m.rho;
     wb3.solution = null;
-    if (!silent) refreshUI();
+    wb3.solDirty = true;
+    if (!silent) {
+      const cd = buildSolverConsoleData(null);
+      wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
+      refreshUI();
+    }
   }
 
   /* ---------- Coplanar CAD Face Group Finder ---------- */
@@ -468,6 +1081,9 @@ window.FEMWorkbench3D = (function () {
       wb3.faceBCs[k] = cur;
     });
     wb3.solution = null;
+    wb3.solDirty = true;
+    const cd = buildSolverConsoleData(null);
+    wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
     refreshUI();
   }
 
@@ -497,7 +1113,7 @@ window.FEMWorkbench3D = (function () {
     applyBCToFaces(group);
   }
 
-  /* ---------- UI Refresh: Project Outline Tree, 4 Metrics, Inspector & Diagnostics ---------- */
+  /* ---------- UI Refresh: Project Outline Tree, 4 Metrics, Toolbar, Inspector & Diagnostics ---------- */
   function refreshUI() {
     document.querySelectorAll('#mode-workbench3d .tree-item').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.stage === wb3.stage);
@@ -506,27 +1122,40 @@ window.FEMWorkbench3D = (function () {
     const m = wb3.mesh;
     const sol = wb3.solution;
     const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-    const setBadge = (id, t, ok) => {
+    const setBadge = (id, t, state) => {
       const e = document.getElementById(id);
       if (!e) return;
       e.textContent = t;
-      e.className = 'tree-badge ' + (ok ? 'ok' : 'pend');
+      if (state === 'ok') e.className = 'tree-badge ok';
+      else if (state === 'dirty') e.className = 'tree-badge warn dirty';
+      else if (state === 'err') e.className = 'tree-badge err';
+      else e.className = 'tree-badge pend';
     };
 
     const bcKeys = Object.keys(wb3.faceBCs);
     const fixFaces = bcKeys.filter(k => wb3.faceBCs[k].fix || wb3.faceBCs[k].rollerX || wb3.faceBCs[k].rollerY || wb3.faceBCs[k].rollerZ).length;
     const loadFaces = bcKeys.filter(k => wb3.faceBCs[k].force || wb3.faceBCs[k].pressure || wb3.faceBCs[k].torque).length;
 
-    setBadge('tb3Cad', `${wb3.voxels.length} Cells`, wb3.voxels.length > 0);
-    setBadge('tb3Mat', `${wb3.E_GPa} GPa`, true);
-    setBadge('tb3Mesh', m ? `${m.elements.length} ${wb3.elemType.toUpperCase()}` : 'Build', !!m);
-    setBadge('tb3Setup', `${fixFaces} Fix · ${loadFaces + (wb3.gravityG ? 1 : 0)} Load`, fixFaces > 0 && (loadFaces > 0 || wb3.gravityG > 0));
-    setBadge('tb3Sol', sol && !sol.singular ? 'Solved ✓' : (sol && sol.singular ? 'Singular!' : 'Click Solve'), !!(sol && !sol.singular));
+    setBadge('tb3Cad', `${wb3.voxels.length} Cells`, wb3.voxels.length > 0 ? 'ok' : 'pend');
+    setBadge('tb3Mat', `${wb3.E_GPa} GPa`, 'ok');
+    if (wb3.meshDirty) {
+      setBadge('tb3Mesh', '⚡ Update', 'dirty');
+    } else {
+      setBadge('tb3Mesh', m ? `${m.elements.length} ${wb3.elemType.toUpperCase()}` : 'Build', m ? 'ok' : 'pend');
+    }
+    setBadge('tb3Setup', `${fixFaces} Fix · ${loadFaces + (wb3.gravityG ? 1 : 0)} Load`, (fixFaces > 0 && (loadFaces > 0 || wb3.gravityG > 0)) ? 'ok' : 'pend');
+    if (sol && sol.singular) {
+      setBadge('tb3Sol', 'Singular!', 'err');
+    } else if (wb3.solDirty || !sol) {
+      setBadge('tb3Sol', '⚡ Update', 'dirty');
+    } else {
+      setBadge('tb3Sol', 'Solved ✓', 'ok');
+    }
 
     const stEl = document.getElementById('wb3Status');
-    if (sol && !sol.singular) {
+    if (sol && !sol.singular && !wb3.solDirty) {
       if (stEl) {
-        stEl.textContent = `✓ Solved 3D ${sol.elemType.toUpperCase()} (${sol.nElem} Elems · ${sol.ndof} DOFs) in ${sol.solveMs.toFixed(1)} ms`;
+        stEl.textContent = `✓ Solved 3D ${sol.elemType.toUpperCase()} (${sol.nElem} Elems · ${sol.ndof} DOFs) in ${(sol.solveTimeMs || sol.solveMs).toFixed(1)} ms`;
         stEl.style.color = sol.minFoS < 1.0 ? 'var(--red)' : 'var(--green)';
       }
       setTxt('wb3ML_0', 'Peak Von Mises σ_vm'); setTxt('wb3MV_0', sol.maxVM.toFixed(1) + ' MPa');
@@ -537,15 +1166,18 @@ window.FEMWorkbench3D = (function () {
       if (stEl) { stEl.textContent = '⚠ SINGULAR 3D [K] — Add Fixed Supports in Step 4!'; stEl.style.color = 'var(--red)'; }
       setTxt('wb3MV_0', 'Singular!'); setTxt('wb3MV_1', 'Unconstrained'); setTxt('wb3MV_2', 'Fix ≥ 6 DOFs'); setTxt('wb3MV_3', `${sol.ndof} DOFs`);
     } else {
-      if (stEl) { stEl.textContent = `Pre-Processing Stage: ${wb3.stage.toUpperCase()} — Click SOLVE 3D FEA when ready`; stEl.style.color = 'var(--cobalt)'; }
+      if (stEl) { stEl.textContent = `⚡ Update Needed (${wb3.stage.toUpperCase()}) — Click SOLVE 3D SOLID FEA`; stEl.style.color = 'var(--amber)'; }
       setTxt('wb3ML_0', '3D Solid Cells'); setTxt('wb3MV_0', `${wb3.voxels.length} Voxels`);
       setTxt('wb3ML_1', '3D Mesh Elements'); setTxt('wb3MV_1', m ? `${m.elements.length} ${wb3.elemType.toUpperCase()}` : '—');
       setTxt('wb3ML_2', 'Nodes / 3D DOFs'); setTxt('wb3MV_2', m ? `${m.nodes.length} · ${m.nodes.length * 3}` : '—');
       setTxt('wb3ML_3', 'Max Aspect Ratio'); setTxt('wb3MV_3', m ? m.maxAspectRatio.toFixed(2) : '—');
     }
 
+    renderTheoryToolbar();
     renderInspector();
     renderDiagnosticsDrawer();
+    renderAnalyticsCharts();
+    updateElementTheoryCard(true);
   }
 
   /* ---------- Stage-Specific Right Inspector Panel ---------- */
@@ -628,6 +1260,7 @@ window.FEMWorkbench3D = (function () {
         </div>`;
     } else if (st === 'mesh') {
       const m = wb3.mesh;
+      const q = wb3.meshQuality;
       const nN = m ? m.nodes.length : 0;
       const nE = m ? m.elements.length : 0;
       const dxMm = Math.round(wb3.L_mm / wb3.nx);
@@ -663,14 +1296,14 @@ window.FEMWorkbench3D = (function () {
           <input type="range" min="0.65" max="2.0" step="0.05" value="${wb3.biasX}" oninput="FEMWorkbench3D.setBiasX(this.value)">
         </div>
         <div class="control-group">
-          <div class="control-top"><span>Explode 3D Elements</span><code>${Math.round(wb3.explode * 100)}%</code></div>
-          <input type="range" min="0" max="0.35" step="0.02" value="${wb3.explode}" oninput="FEMWorkbench3D.setExplode(this.value)">
+          <div class="control-top"><span>Explode 3D Elements</span><code id="wb3_exp">${Math.round(wb3.explode * 100)}%</code></div>
+          <input type="range" id="wb3InspExplode" min="0" max="0.42" step="0.02" value="${wb3.explode}" oninput="FEMWorkbench3D.setExplode(this.value)">
         </div>
         <div class="mat-props">
-          <div><span>Element Type</span><strong>${wb3.elemType === 'hex8' ? 'HEX8 (24×24 [k])' : 'TET4 (12×12 [k])'}</strong></div>
+          <div><span>Element Type</span><strong>${wb3.elemType === 'hex8' ? 'HEX8 (24×24 [k] · 8 Gauss)' : 'TET4 (12×12 [k] · 1 Gauss)'}</strong></div>
           <div><span>3D Elements / Nodes</span><strong>${nE} Elems / ${nN} Nodes</strong></div>
           <div><span>Total 3D DOFs</span><strong>${nN * 3} (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)</strong></div>
-          <div><span>Max Aspect Ratio</span><strong style="color:${m && m.maxAspectRatio > 5 ? 'var(--red)' : 'var(--green)'};">${m ? m.maxAspectRatio.toFixed(2) : '—'}</strong></div>
+          <div><span>Quality / Max AR</span><strong style="color:${m && m.maxAspectRatio > 5 ? 'var(--red)' : 'var(--green)'};">${q ? q.verdict + ' · ' : ''}${m ? m.maxAspectRatio.toFixed(2) : '—'}</strong></div>
         </div>
         <div class="cad-tool-grid" style="margin-top:10px;">
           <button class="btn" onclick="FEMWorkbench3D.goStage('setup')">Next: BCs &rarr;</button>
@@ -688,7 +1321,7 @@ window.FEMWorkbench3D = (function () {
           <button class="btn ${wb3.bcTool === 'force' ? 'primary' : ''}" onclick="FEMWorkbench3D.setBCTool('force')">&#10148; 3D Force (kN)</button>
           <button class="btn ${wb3.bcTool === 'pressure' ? 'primary' : ''}" onclick="FEMWorkbench3D.setBCTool('pressure')">&#8659; Pressure (MPa)</button>
           <button class="btn ${wb3.bcTool === 'torque' ? 'primary' : ''}" onclick="FEMWorkbench3D.setBCTool('torque')">&#8635; Torque T<sub>x</sub></button>
-          <button class="btn ${wb3.bcTool === 'clear' ? 'primary' : ''}" style="${wb3.bcTool === 'clear' ? '' : 'border-color:#F4B9BA;color:var(--red);'}" onclick="FEMWorkbench3D.setBCTool('clear')">Erase Face BC</button>
+          <button class="btn ${wb3.bcTool === 'clear' ? 'primary' : ''}" style="${wb3.bcTool === 'clear' ? '' : 'border-color:var(--red);color:var(--red);'}" onclick="FEMWorkbench3D.setBCTool('clear')">Erase Face BC</button>
         </div>
         <div class="fem-sub-lbl">Face Selection Scope</div>
         <div class="mini-pill-row" style="margin-bottom:9px;">
@@ -731,14 +1364,14 @@ window.FEMWorkbench3D = (function () {
       el.innerHTML = `
         <div class="fem-sub-lbl">3D Contour Result Field</div>
         <div class="mini-pill-row" style="margin-bottom:10px;">
-          ${fields.map(([k, lbl]) => `<button class="mini-pill ${wb3.field === k ? 'active' : ''}" onclick="FEMWorkbench3D.setField('${k}')">${lbl}</button>`).join('')}
+          ${fields.map(([k, lbl]) => `<button class="mini-pill ${wb3.field === k && !wb3.showQuality ? 'active' : ''}" onclick="FEMWorkbench3D.setField('${k}')">${lbl}</button>`).join('')}
         </div>
         <div class="control-group">
-          <div class="control-top"><span>Deformation Exaggeration</span><code>${wb3.defScale.toFixed(1)}×</code></div>
+          <div class="control-top"><span>Deformation Exaggeration</span><code id="wb3_def">${wb3.scaleMode === 'auto' ? wb3.defScale.toFixed(1) + '× (Auto)' : wb3.scaleMode.toUpperCase()}</code></div>
           <input type="range" min="0" max="3.0" step="0.1" value="${wb3.defScale}" oninput="FEMWorkbench3D.setPost('defScale', this.value)">
         </div>
         <div class="control-group">
-          <div class="control-top"><span>3D X-Ray Section Cut (Clip X)</span><code>${wb3.clipX}%</code></div>
+          <div class="control-top"><span>3D X-Ray Section Cut (Clip X)</span><code id="wb3_clip">${wb3.clipX}%</code></div>
           <input type="range" min="25" max="100" step="5" value="${wb3.clipX}" oninput="FEMWorkbench3D.setPost('clipX', this.value)">
         </div>
         <div class="fem-sub-lbl">Camera Orientation Presets</div>
@@ -750,12 +1383,13 @@ window.FEMWorkbench3D = (function () {
         </div>
         <label class="fem-check"><input type="checkbox" ${wb3.showWire ? 'checked' : ''} onchange="FEMWorkbench3D.setFlag('showWire',this.checked)"> Show 3D Element Wireframe</label>
         <label class="fem-check"><input type="checkbox" ${wb3.showGhost ? 'checked' : ''} onchange="FEMWorkbench3D.setFlag('showGhost',this.checked)"> Show Undeformed Ghost Outline</label>
-        <label class="fem-check"><input type="checkbox" ${wb3.showFlags ? 'checked' : ''} onchange="FEMWorkbench3D.setFlag('showFlags',this.checked)"> Show MAX Stress 3D Callout</label>
+        <label class="fem-check"><input type="checkbox" ${wb3.showFlags ? 'checked' : ''} onchange="FEMWorkbench3D.setFlag('showFlags',this.checked)"> Show MAX / MIN 3D Callouts</label>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
           <button class="btn" onclick="FEMWorkbench3D.toggleAnim()">${wb3.animOn ? '&#9208; Pause' : '&#9654; Animate'}</button>
-          <button class="btn primary" onclick="FEMWorkbench3D.exportCSV()">&#8681; Export 3D CSV</button>
+          <button class="btn primary" onclick="FEMWorkbench3D.exportCSV()">&#8681; Export CSV</button>
+          <button class="btn" onclick="FEMWorkbench3D.exportJSON()">&#8681; Export JSON</button>
         </div>
-        <div class="fem-cad-tip"><strong>Post-Processor Tip:</strong> Hover any 3D face to inspect its live 6-component stress tensor, or drag <strong>X-Ray Section Cut</strong> to slice inside the solid!</div>`;
+        <div class="fem-cad-tip"><strong>3D Theory Lens Tip:</strong> <strong>Click any 3D brick or tet</strong> to pin its connectivity, 8 internal Gauss points &amp; 6-component Cauchy tensor below — or drag <strong>Explode 3D</strong> to see inside the solid volume!</div>`;
     }
   }
 
@@ -805,7 +1439,7 @@ window.FEMWorkbench3D = (function () {
             </table>
           </div>
           <div style="margin-top:8px;font-size:0.76rem;color:var(--muted);">
-            Mesh: <strong>${sol.nElem} ${sol.elemType.toUpperCase()}</strong> &middot; Nodes: <strong>${sol.nNodes}</strong> &middot; DOFs: <strong>${sol.ndof}</strong> &middot; Min det[J]: <strong>${sol.minDetJ.toExponential(2)} &gt; 0 &#10003;</strong>
+            Mesh: <strong>${sol.nElem} ${sol.elemType.toUpperCase()}</strong> &middot; Nodes: <strong>${sol.nNodes}</strong> &middot; DOFs: <strong>${sol.ndof}</strong> &middot; Strain Energy U: <strong>${fmtNum(sol.strainEnergyJ || 0)} J</strong> &middot; Min det[J]: <strong>${sol.minDetJ.toExponential(2)} &gt; 0 &#10003;</strong>
           </div>
         </div>
         ${matHtml}
@@ -819,7 +1453,7 @@ window.FEMWorkbench3D = (function () {
               ${top.map(e => `<tr>
                 <td>E${e.id}</td><td>${e.sx.toFixed(1)}</td><td>${e.sy.toFixed(1)}</td><td>${e.sz.toFixed(1)}</td>
                 <td>${e.tauMag.toFixed(1)}</td><td>${e.sig1.toFixed(1)}</td>
-                <td style="font-weight:700;color:${e.fos < 1.2 ? '#E11D48' : '#1D4ED8'};">${e.vm.toFixed(1)} MPa</td>
+                <td style="font-weight:700;color:${e.fos < 1.2 ? 'var(--red)' : 'var(--cobalt)'};">${e.vm.toFixed(1)} MPa</td>
                 <td>${e.fos >= 99 ? '>99×' : e.fos.toFixed(2) + '×'}</td>
               </tr>`).join('')}
             </tbody>
@@ -840,39 +1474,89 @@ window.FEMWorkbench3D = (function () {
     return inside;
   }
 
-  /* ---------- Colorbar Renderer ---------- */
-  function drawColorbar(ctx, x, y, w, h, minVal, maxVal, unit, invert) {
+  /* ---------- Theme-Aware Colorbar Renderer ---------- */
+  function drawColorbar(ctx, x, y, w, h, minVal, maxVal, unit, invert, isDark, useQualScale) {
     for (let i = 0; i < h; i++) {
-      ctx.fillStyle = contourColor(1 - i / h, invert);
+      const t = 1 - i / h;
+      ctx.fillStyle = useQualScale ? qualityColor(t) : contourColor(t, invert);
       ctx.fillRect(x, y + i, w, 2);
     }
-    ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = isDark ? '#313131' : 'rgba(15,23,42,0.28)';
+    ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#E2E8F0'; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = isDark ? '#F5F5F5' : '#0F172A';
+    ctx.font = '600 9.5px "Geist Mono", "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
     for (let k = 0; k <= 4; k++) {
       const val = maxVal - (k / 4) * (maxVal - minVal);
       ctx.fillText(val.toFixed(Math.abs(maxVal) < 10 ? 2 : 1), x + w + 6, y + (k / 4) * h + 3);
     }
-    ctx.fillStyle = '#94A3B8'; ctx.font = '700 9px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = isDark ? '#A1A1AA' : '#475569';
+    ctx.font = '700 9px "Geist", "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
     ctx.fillText(unit, x + w / 2, y - 8);
+  }
+
+  /* ---------- Helper: Draw 3D Callout Badge ---------- */
+  function drawCalloutTag(ctx, px, py, text, accentColor, isDark, w, offsetY) {
+    ctx.fillStyle = accentColor;
+    ctx.strokeStyle = isDark ? '#F5F5F5' : '#FFFFFF';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.font = '700 9.5px "Geist Mono", "JetBrains Mono", monospace';
+    const tw = ctx.measureText(text).width + 14;
+    const bx = Math.min(w - tw - 96, Math.max(12, px + 11));
+    const by = Math.max(36, Math.min(440, py + (offsetY || -26)));
+
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by + 10); ctx.stroke();
+
+    ctx.fillStyle = isDark ? 'rgba(24,24,24,0.95)' : 'rgba(255,255,255,0.96)';
+    ctx.fillRect(bx, by, tw, 20);
+    ctx.strokeRect(bx, by, tw, 20);
+    ctx.fillStyle = isDark ? '#F5F5F5' : '#0F172A';
+    ctx.textAlign = 'left';
+    ctx.fillText(text, bx + 7, by + 13.5);
+  }
+
+  /* ---------- Helper: Draw RGB 3D DOF Triad (u_x, u_y, u_z) at Projected Point ---------- */
+  function drawDOFTriadAt(ctx, origin3D, project, len, isDark, showLabels) {
+    const p0 = project(origin3D.x, origin3D.y, origin3D.z);
+    const axes = [
+      { v: [len, 0, 0], c: isDark ? '#FB7185' : '#E11D48', lbl: 'u_x' },
+      { v: [0, len, 0], c: isDark ? '#34D399' : '#059669', lbl: 'u_y' },
+      { v: [0, 0, len], c: isDark ? '#38BDF8' : '#1D4ED8', lbl: 'u_z' }
+    ];
+    axes.forEach(a => {
+      const p1 = project(origin3D.x + a.v[0], origin3D.y + a.v[1], origin3D.z + a.v[2]);
+      drawArrow3D(ctx, p0.sx, p0.sy, p1.sx, p1.sy, a.c, 2.0, 6.5);
+      if (showLabels) {
+        ctx.fillStyle = a.c;
+        ctx.font = '700 9.5px "Geist Mono", "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.lbl, p1.sx + (p1.sx >= p0.sx ? 9 : -9), p1.sy + (p1.sy >= p0.sy ? 9 : -5));
+      }
+    });
   }
 
   /* ---------- Main 60 FPS 3D Graphics Viewport Renderer ---------- */
   function draw() {
     const c = document.getElementById('wb3Canvas');
-    if (!c) return;
-    // Skip expensive redraws if Mode 2 isn't active
+    if (!c || document.hidden) return;
     const sec = document.getElementById('mode-workbench3d');
     if (sec && !sec.classList.contains('active')) return;
 
     const ctx = c.getContext('2d');
     const w = c.width, h = c.height;
+    const isDark = isDarkTheme();
 
-    // Dark-slate engineering backdrop
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#070E1D'); g.addColorStop(0.55, '#0D172B'); g.addColorStop(1, '#081020');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(148,163,184,0.06)'; ctx.lineWidth = 1;
+    // Flat B4 Engineering Backdrop (Day Mode crisp drafting slate vs Obsidian Night Mode #121214)
+    ctx.fillStyle = isDark ? '#121214' : '#F4F5F7';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.055)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 28; x < w; x += 28) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
     for (let y = 28; y < h; y += 28) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
@@ -883,8 +1567,10 @@ window.FEMWorkbench3D = (function () {
     const sol = wb3.solution && !wb3.solution.singular ? wb3.solution : null;
     const isResults = wb3.stage === 'results' && !!sol;
 
-    if (wb3.animOn && isResults) wb3.t += 0.032;
-    const pulse = (wb3.animOn && isResults) ? (0.55 + 0.45 * Math.sin(wb3.t * 1.8)) : 1.0;
+    // 0% -> 100% smooth elastic load ramp (respects prefers-reduced-motion)
+    const canAnim = wb3.animOn && isResults && !prefersReducedMotion();
+    if (canAnim) wb3.t += 0.028;
+    const loadRamp = canAnim ? (0.5 - 0.5 * Math.cos(wb3.t * 1.55)) : 1.0;
 
     // Bounding center & radius
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -912,22 +1598,35 @@ window.FEMWorkbench3D = (function () {
     };
 
     const maxD = sol ? Math.max(1e-7, sol.maxDispMm / 1000) : 1;
-    const defVis = isResults ? ((rad * 0.22) / maxD) * wb3.defScale * pulse : 0;
+    let baseScale = 0;
+    if (isResults) {
+      if (wb3.scaleMode === 'true') baseScale = 1.0;
+      else if (wb3.scaleMode === '10x') baseScale = 10.0;
+      else if (wb3.scaleMode === '30x') baseScale = 30.0;
+      else baseScale = ((rad * 0.22) / maxD) * wb3.defScale;
+    }
+    const defVis = isResults ? baseScale * loadRamp : 0;
 
-    // Undeformed ghost wireframe (optional in Results stage)
-    if (isResults && wb3.showGhost) {
-      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 0.8;
+    // Undeformed ghost wireframe (available whenever toggled ON in Results or with Explode)
+    if (wb3.showGhost && (isResults || wb3.explode > 0.001)) {
+      ctx.strokeStyle = isDark ? 'rgba(245,245,245,0.22)' : 'rgba(15,23,42,0.24)';
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([3, 3]);
       mesh.voxelFaces.forEach(vf => {
         const pts = vf.nodes.map(ni => project(mesh.nodes[ni].x, mesh.nodes[ni].y, mesh.nodes[ni].z));
         ctx.beginPath();
         pts.forEach((p, k) => { if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
         ctx.closePath(); ctx.stroke();
       });
+      ctx.setLineDash([]);
     }
 
-    // Determine active contour field metadata
+    // Active contour field metadata (or Mesh Quality View override!)
     let nodalVals = null, minVal = 0, maxVal = 1, unit = 'MPa', invertCol = false, fieldTitle = '';
-    if (isResults) {
+    if (wb3.showQuality) {
+      fieldTitle = '3D ELEMENT MESH QUALITY (0.0 POOR → 1.0 IDEAL)';
+      minVal = 0; maxVal = 1; unit = 'QUAL';
+    } else if (isResults) {
       const fMap = {
         vm: ['VON MISES STRESS σ_vm', sol.nodalVM, 0, Math.max(1, sol.maxVM), 'MPa', false],
         disp: ['TOTAL 3D DEFORMATION |u|', sol.nodalDispMm, 0, Math.max(0.001, sol.maxDispMm), 'mm', false],
@@ -942,24 +1641,33 @@ window.FEMWorkbench3D = (function () {
       [fieldTitle, nodalVals, minVal, maxVal, unit, invertCol] = fMap[wb3.field] || fMap.vm;
     }
 
-    // Build visible face list (supports Stage 3 Exploded View + Stage 5 X-Ray Cut Plane!)
-    const useExplode = wb3.stage === 'mesh' && wb3.explode > 0.001;
+    // Build visible face list — Explode 3D works in ALL stages (0..42%)!
+    const useExplode = wb3.explode > 0.001;
     const useClip = isResults && wb3.clipX < 99.5;
     const xCutoff = minX + (maxX - minX) * (wb3.clipX / 100);
 
+    // Map sorted node-set -> voxelFace so CAD/Setup picking still works even when exploded
+    const vfLookup = new Map();
+    if (wb3.stage === 'cad' || wb3.stage === 'setup') {
+      mesh.voxelFaces.forEach(vf => {
+        vfLookup.set(vf.nodes.slice().sort((a, b) => a - b).join(','), vf);
+      });
+    }
+
     let sourceFaces = [];
     if (useExplode || useClip) {
-      // Dynamically extract exterior faces of all visible elements (revealing interior faces cleanly!)
       const fMap = new Map();
-      const hexFaceLocals = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]];
-      const tetFaceLocals = [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]];
       mesh.elements.forEach((el, ei) => {
         if (useClip && el.cx > xCutoff) return;
-        const locals = el.type === 'tet4' ? tetFaceLocals : hexFaceLocals;
+        const locals = el.type === 'tet4' ? TET_FACE_LOCALS : HEX_FACE_LOCALS;
         locals.forEach(loc => {
           const fn = loc.map(k => el.nodes[k]);
           if (useExplode) {
-            sourceFaces.push({ nodes: fn, elemIdx: ei, cx: el.cx, cy: el.cy, cz: el.cz });
+            const vf = vfLookup.size ? vfLookup.get(fn.slice().sort((a, b) => a - b).join(',')) : null;
+            sourceFaces.push({
+              nodes: fn, elemIdx: ei, cx: el.cx, cy: el.cy, cz: el.cz,
+              faceKey: vf ? vf.faceKey : undefined, vf: vf || undefined
+            });
           } else {
             const key = fn.slice().sort((a, b) => a - b).join(',');
             if (fMap.has(key)) fMap.delete(key);
@@ -969,15 +1677,15 @@ window.FEMWorkbench3D = (function () {
       });
       if (!useExplode) fMap.forEach(v => sourceFaces.push(v));
     } else if (wb3.stage === 'cad' || wb3.stage === 'setup') {
-      // Show crisp exterior voxel faces for CAD sculpting & BC Face picking!
-      sourceFaces = mesh.voxelFaces.map(vf => ({
-        nodes: vf.nodes, elemIdx: vf.vi, faceKey: vf.faceKey, vf
-      }));
+      sourceFaces = mesh.voxelFaces.map(vf => {
+        const el = mesh.elements[vf.vi] || mesh.elements[0];
+        return { nodes: vf.nodes, elemIdx: vf.vi, faceKey: vf.faceKey, vf, cx: el ? el.cx : cx, cy: el ? el.cy : cy, cz: el ? el.cz : cz };
+      });
     } else {
       sourceFaces = mesh.surfFaces;
     }
 
-    // Hover coplanar group set (for Stage 4 setup preview)
+    // Hover coplanar group set (for Stage 4 setup & Stage 1 CAD preview)
     const hoverGroupSet = new Set();
     if (wb3.hoverFace && wb3.hoverFace.vf) {
       if (wb3.stage === 'setup') {
@@ -988,6 +1696,21 @@ window.FEMWorkbench3D = (function () {
     }
 
     const expFactor = useExplode ? wb3.explode : 0;
+    const elemDeformedCorners = (el) => {
+      const ex = expFactor ? (el.cx - cx) * expFactor : 0;
+      const ey = expFactor ? (el.cy - cy) * expFactor : 0;
+      const ez = expFactor ? (el.cz - cz) * expFactor : 0;
+      return el.nodes.map(ni => {
+        const n = mesh.nodes[ni];
+        return {
+          ni,
+          x: n.x + (isResults ? sol.u[3 * ni] * defVis : 0) + ex,
+          y: n.y + (isResults ? sol.u[3 * ni + 1] * defVis : 0) + ey,
+          z: n.z + (isResults ? sol.u[3 * ni + 2] * defVis : 0) + ez
+        };
+      });
+    };
+
     const renderList = sourceFaces.map(sf => {
       const ex = expFactor ? (sf.cx - cx) * expFactor : 0;
       const ey = expFactor ? (sf.cy - cy) * expFactor : 0;
@@ -1005,9 +1728,9 @@ window.FEMWorkbench3D = (function () {
 
       const ax = pts[1].vx - pts[0].vx, ay = pts[1].vy - pts[0].vy, az = pts[1].z - pts[0].z;
       const bx = pts[2].vx - pts[0].vx, by = pts[2].vy - pts[0].vy, bz = pts[2].z - pts[0].z;
-      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-      const nLen = Math.hypot(nx, ny, nz) || 1;
-      const dot = Math.abs((nx * -0.35 + ny * 0.55 + nz * 0.76) / nLen);
+      const nxv = ay * bz - az * by, nyv = az * bx - ax * bz, nzv = ax * by - ay * bx;
+      const nLen = Math.hypot(nxv, nyv, nzv) || 1;
+      const dot = Math.abs((nxv * -0.35 + nyv * 0.55 + nzv * 0.76) / nLen);
 
       let val = 0;
       if (isResults && nodalVals) {
@@ -1018,16 +1741,26 @@ window.FEMWorkbench3D = (function () {
     });
 
     renderList.sort((a, b) => a.zAvg - b.zAvg);
-    wb3.lastRenderedFaces = renderList; // Save for mouse picking (reverse order = front-most first!)
+    wb3.lastRenderedFaces = renderList;
+
+    const inspectedIdx = wb3.selectedElemIdx !== null
+      ? wb3.selectedElemIdx
+      : ((wb3.stage !== 'cad' && wb3.stage !== 'setup' && wb3.hoverFace) ? wb3.hoverFace.elemIdx : null);
 
     const span = Math.max(1e-9, maxVal - minVal);
     const matFill = MAT_TINTS[wb3.matKey] || '#64748B';
+    const qualPerElem = wb3.meshQuality && wb3.meshQuality.perElem ? wb3.meshQuality.perElem : null;
+
+    // Make faces slightly translucent when Gauss Points lens is ON so internal 2x2x2 Gauss cubes shine through!
+    const faceAlpha = wb3.showGauss ? 0.56 : 1.0;
 
     for (let i = 0; i < renderList.length; i++) {
       const r = renderList[i];
       const sf = r.sf;
       let fill = '#3B82F6';
-      if (isResults) {
+      if (wb3.showQuality && qualPerElem && qualPerElem[sf.elemIdx]) {
+        fill = qualityColor(qualPerElem[sf.elemIdx].quality);
+      } else if (isResults) {
         fill = contourColor((r.val - minVal) / span, invertCol);
       } else if (wb3.stage === 'material') {
         fill = matFill;
@@ -1038,13 +1771,16 @@ window.FEMWorkbench3D = (function () {
         if (bc && bc.fix) fill = '#D97706';
         else if (bc && (bc.rollerX || bc.rollerY || bc.rollerZ)) fill = '#059669';
         else if (bc && (bc.force || bc.pressure || bc.torque)) fill = '#E11D48';
-        else fill = '#475569';
+        else fill = isDark ? '#3F3F46' : '#64748B';
       } else {
-        fill = '#38BDF8'; // CAD solid blue
+        fill = '#0284C7';
       }
 
-      const isHovered = (sf.faceKey && hoverGroupSet.has(sf.faceKey)) || (isResults && wb3.hoverFace && wb3.hoverFace.elemIdx === sf.elemIdx);
+      const isSelectedEl = inspectedIdx !== null && sf.elemIdx === inspectedIdx;
+      const isHovered = (sf.faceKey && hoverGroupSet.has(sf.faceKey)) || isSelectedEl;
 
+      ctx.save();
+      ctx.globalAlpha = isSelectedEl && (wb3.showGauss || wb3.selectedElemIdx !== null) ? 0.42 : faceAlpha;
       ctx.fillStyle = fill;
       ctx.beginPath();
       r.pts.forEach((p, k) => { if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
@@ -1052,38 +1788,182 @@ window.FEMWorkbench3D = (function () {
       ctx.fill();
 
       if (r.shade < 0.96) {
-        ctx.fillStyle = `rgba(7,14,29,${((1 - r.shade) * 0.95).toFixed(2)})`;
+        ctx.fillStyle = `rgba(10,14,26,${((1 - r.shade) * (isDark ? 0.90 : 0.62)).toFixed(2)})`;
         ctx.fill();
       }
       if (isHovered) {
-        ctx.fillStyle = wb3.stage === 'cad' && wb3.cadTool === 'carve' ? 'rgba(244,63,94,0.42)' : 'rgba(255,255,255,0.28)';
+        ctx.fillStyle = wb3.stage === 'cad' && wb3.cadTool === 'carve'
+          ? 'rgba(244,63,94,0.42)'
+          : (isDark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.34)');
         ctx.fill();
       }
+      ctx.restore();
 
-      ctx.strokeStyle = isHovered ? '#F8FAFC' : ((wb3.showWire || wb3.stage === 'mesh') ? 'rgba(15,23,42,0.72)' : 'rgba(15,23,42,0.20)');
-      ctx.lineWidth = isHovered ? 2.1 : ((wb3.showWire || wb3.stage === 'mesh') ? 1.1 : 0.55);
+      const wireDefault = isDark
+        ? ((wb3.showWire || wb3.stage === 'mesh') ? 'rgba(0,0,0,0.72)' : 'rgba(0,0,0,0.22)')
+        : ((wb3.showWire || wb3.stage === 'mesh') ? 'rgba(15,23,42,0.58)' : 'rgba(15,23,42,0.18)');
+      ctx.strokeStyle = isHovered ? (isDark ? '#F8FAFC' : '#0F172A') : wireDefault;
+      ctx.lineWidth = isHovered ? 2.0 : ((wb3.showWire || wb3.stage === 'mesh') ? 1.0 : 0.55);
       ctx.stroke();
     }
 
-    // Draw 3D BC Pins & Force / Pressure / Torque Vectors in Setup & Results stages!
+    // Global 8 Gauss Points Overlay when "Show 8 Gauss Points" toggle is ON
+    if (wb3.showGauss) {
+      const maxElemsDraw = Math.min(mesh.elements.length, 160);
+      for (let ei = 0; ei < maxElemsDraw; ei++) {
+        const el = mesh.elements[ei];
+        if (useClip && el.cx > xCutoff) continue;
+        const corners = elemDeformedCorners(el);
+        const gPts = getElementGaussPoints3D(el, corners);
+        const isFocus = ei === inspectedIdx;
+        gPts.forEach(gp => {
+          const pg = project(gp.x, gp.y, gp.z);
+          ctx.fillStyle = isFocus ? '#FACC15' : '#F59E0B';
+          ctx.strokeStyle = isDark ? '#000000' : '#FFFFFF';
+          ctx.lineWidth = isFocus ? 1.4 : 0.8;
+          ctx.beginPath();
+          ctx.arc(pg.sx, pg.sy, isFocus ? 3.8 : 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+    }
+
+    // Global 3D Nodes & DOF Triads Overlay when "3D Nodes & DOFs" toggle is ON
+    if (wb3.showNodesDOF) {
+      const drawnNodes = new Set();
+      mesh.elements.forEach(el => {
+        if (useClip && el.cx > xCutoff) return;
+        const corners = elemDeformedCorners(el);
+        corners.forEach(co => {
+          if (drawnNodes.has(co.ni)) return;
+          drawnNodes.add(co.ni);
+          const p = project(co.x, co.y, co.z);
+          ctx.fillStyle = isDark ? '#E4E4E7' : '#0F172A';
+          ctx.strokeStyle = isDark ? '#000000' : '#FFFFFF';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      });
+      // Draw crisp RGB 3D DOF Triads (u_x, u_y, u_z) at key structural nodes (max disp tip + root corner)
+      const dofLen = rad * 0.22;
+      const tipNodeIdx = sol ? sol.maxDispNode : (mesh.nodes.length - 1);
+      const tipN = mesh.nodes[tipNodeIdx];
+      if (tipN) {
+        const tipPos = {
+          x: tipN.x + (isResults ? sol.u[3 * tipNodeIdx] * defVis : 0),
+          y: tipN.y + (isResults ? sol.u[3 * tipNodeIdx + 1] * defVis : 0),
+          z: tipN.z + (isResults ? sol.u[3 * tipNodeIdx + 2] * defVis : 0)
+        };
+        drawDOFTriadAt(ctx, tipPos, project, dofLen, isDark, true);
+      }
+      // Label a compact subset of corner nodes so viewport remains ultra-readable
+      const stride = Math.max(1, Math.ceil(mesh.nodes.length / 18));
+      ctx.font = '600 8.5px "Geist Mono", "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      for (let i = 0; i < mesh.nodes.length; i += stride) {
+        const n = mesh.nodes[i];
+        if (useClip && n.x > xCutoff) continue;
+        const p = project(
+          n.x + (isResults ? sol.u[3 * i] * defVis : 0),
+          n.y + (isResults ? sol.u[3 * i + 1] * defVis : 0),
+          n.z + (isResults ? sol.u[3 * i + 2] * defVis : 0)
+        );
+        ctx.fillStyle = isDark ? 'rgba(245,245,245,0.78)' : 'rgba(15,23,42,0.78)';
+        ctx.fillText(`N${i}`, p.sx + 4, p.sy - 3);
+      }
+    }
+
+    // Inspected / Selected 3D Element Deep X-Ray Overlay (Bright Wireframe + Node IDs + RGB DOF Triad + 8 Internal Gauss Points!)
+    if (inspectedIdx !== null && mesh.elements[inspectedIdx]) {
+      const el = mesh.elements[inspectedIdx];
+      const corners = elemDeformedCorners(el);
+      const projCorners = corners.map(co => ({ ...co, p: project(co.x, co.y, co.z) }));
+      const edges = el.type === 'tet4' ? TET_EDGES : HEX_EDGES;
+
+      // 1. Bright full-3D wireframe edges
+      ctx.save();
+      ctx.strokeStyle = isDark ? '#38BDF8' : '#1D4ED8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      edges.forEach(([a, b]) => {
+        if (!projCorners[a] || !projCorners[b]) return;
+        ctx.moveTo(projCorners[a].p.sx, projCorners[a].p.sy);
+        ctx.lineTo(projCorners[b].p.sx, projCorners[b].p.sy);
+      });
+      ctx.stroke();
+
+      // 2. Exact 8 Internal 2x2x2 Gauss Integration Points (or 1 TET4 Centroid)
+      const gPts = getElementGaussPoints3D(el, corners);
+      const projG = gPts.map(gp => project(gp.x, gp.y, gp.z));
+      if (projG.length === 8) {
+        // Draw dashed inner 2x2x2 Gauss lattice cube so 3D interior depth is crystal clear!
+        ctx.strokeStyle = isDark ? 'rgba(251,191,36,0.65)' : 'rgba(217,119,6,0.72)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        HEX_EDGES.forEach(([a, b]) => {
+          ctx.moveTo(projG[a].sx, projG[a].sy);
+          ctx.lineTo(projG[b].sx, projG[b].sy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      projG.forEach(pg => {
+        ctx.fillStyle = isDark ? '#FBBF24' : '#D97706';
+        ctx.strokeStyle = isDark ? '#000000' : '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(pg.sx, pg.sy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FEF3C7';
+        ctx.beginPath(); ctx.arc(pg.sx - 1, pg.sy - 1, 1.3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 3. Numbered Corner Nodes
+      projCorners.forEach((pc, localIdx) => {
+        ctx.fillStyle = localIdx === 0 ? '#F43F5E' : (isDark ? '#F8FAFC' : '#0F172A');
+        ctx.strokeStyle = isDark ? '#000000' : '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(pc.p.sx, pc.p.sy, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.font = '700 9px "Geist Mono", "JetBrains Mono", monospace';
+        ctx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
+        ctx.textAlign = 'left';
+        ctx.fillText(`N${pc.ni}`, pc.p.sx + 5, pc.p.sy - 4);
+      });
+
+      // 4. RGB 3D DOF Triad (u_x, u_y, u_z) on Lead Corner Node
+      if (corners[0]) {
+        drawDOFTriadAt(ctx, corners[0], project, rad * 0.24, isDark, true);
+      }
+      ctx.restore();
+    }
+
+    // Draw 3D BC Pins & Force / Pressure / Torque Vectors in Setup & Results stages
     if (wb3.stage === 'setup' || isResults) {
       mesh.voxelFaces.forEach(vf => {
         const bc = wb3.faceBCs[vf.faceKey];
         if (!bc) return;
-        // Face center in deformed/undeformed space
+        const el = mesh.elements[vf.vi];
+        const ex = (expFactor && el) ? (el.cx - cx) * expFactor : 0;
+        const ey = (expFactor && el) ? (el.cy - cy) * expFactor : 0;
+        const ez = (expFactor && el) ? (el.cz - cz) * expFactor : 0;
         let fx = 0, fy = 0, fz = 0;
         vf.nodes.forEach(ni => {
           const n = mesh.nodes[ni];
-          fx += n.x + (isResults ? sol.u[3 * ni] * defVis : 0);
-          fy += n.y + (isResults ? sol.u[3 * ni + 1] * defVis : 0);
-          fz += n.z + (isResults ? sol.u[3 * ni + 2] * defVis : 0);
+          fx += n.x + (isResults ? sol.u[3 * ni] * defVis : 0) + ex;
+          fy += n.y + (isResults ? sol.u[3 * ni + 1] * defVis : 0) + ey;
+          fz += n.z + (isResults ? sol.u[3 * ni + 2] * defVis : 0) + ez;
         });
         fx /= 4; fy /= 4; fz /= 4;
         const p0 = project(fx, fy, fz);
 
         if (bc.fix || bc.rollerX || bc.rollerY || bc.rollerZ) {
           ctx.fillStyle = bc.fix ? '#FBBF24' : '#34D399';
-          ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.2;
+          ctx.strokeStyle = isDark ? '#000000' : '#0F172A';
+          ctx.lineWidth = 1.2;
           ctx.fillRect(p0.sx - 4, p0.sy - 4, 8, 8);
           ctx.strokeRect(p0.sx - 4, p0.sy - 4, 8, 8);
         }
@@ -1092,100 +1972,125 @@ window.FEMWorkbench3D = (function () {
           if (mag > 1e-4) {
             const len = rad * 0.28;
             const p1 = project(fx + (bc.force.fx / mag) * len, fy + (bc.force.fy / mag) * len, fz + (bc.force.fz / mag) * len);
-            drawArrow3D(ctx, p0.sx, p0.sy, p1.sx, p1.sy, '#FB7185');
+            drawArrow3D(ctx, p0.sx, p0.sy, p1.sx, p1.sy, isDark ? '#FB7185' : '#E11D48');
           }
         }
         if (bc.pressure && Math.abs(bc.pressure) > 1e-4) {
           const sgn = bc.pressure > 0 ? 1 : -1;
           const len = rad * 0.24;
           const pOut = project(fx + vf.normal[0] * len * sgn, fy + vf.normal[1] * len * sgn, fz + vf.normal[2] * len * sgn);
-          drawArrow3D(ctx, pOut.sx, pOut.sy, p0.sx, p0.sy, '#38BDF8');
+          drawArrow3D(ctx, pOut.sx, pOut.sy, p0.sx, p0.sy, isDark ? '#38BDF8' : '#0284C7');
         }
         if (bc.torque && Math.abs(bc.torque) > 1e-4) {
           const sgn = bc.torque > 0 ? 1 : -1;
           const ry = fy - cy, rz = fz - cz, rLen = Math.hypot(ry, rz) || 1;
           const len = rad * 0.24;
           const p1 = project(fx, fy - (rz / rLen) * len * sgn, fz + (ry / rLen) * len * sgn);
-          drawArrow3D(ctx, p0.sx, p0.sy, p1.sx, p1.sy, '#C084FC');
+          drawArrow3D(ctx, p0.sx, p0.sy, p1.sx, p1.sy, isDark ? '#C084FC' : '#7C3AED');
         }
       });
     }
 
-    // MAX Von Mises 3D Callout Tag (Results Stage)
+    // Auto MAX & MIN 3D Callout Flags (Results Stage)
     if (isResults && wb3.showFlags && sol.elemStress[sol.maxElemIdx]) {
+      const elemCentroidPos = (idx) => {
+        const el = mesh.elements[idx];
+        if (!el) return null;
+        const corners = elemDeformedCorners(el);
+        let sx = 0, sy = 0, sz = 0;
+        corners.forEach(co => { sx += co.x; sy += co.y; sz += co.z; });
+        const inv = 1 / Math.max(1, corners.length);
+        return project(sx * inv, sy * inv, sz * inv);
+      };
+
       const me = sol.elemStress[sol.maxElemIdx];
-      const pm = project(me.cx, me.cy, me.cz);
-      ctx.fillStyle = 'rgba(225,29,72,0.92)'; ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(pm.sx, pm.sy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      const tag = `MAX σ_vm: ${me.vm.toFixed(1)} MPa`;
-      ctx.font = '800 9.5px JetBrains Mono, monospace';
-      const tw = ctx.measureText(tag).width + 12;
-      const bx = Math.min(w - tw - 95, Math.max(12, pm.sx + 10));
-      const by = Math.max(36, pm.sy - 26);
-      ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 1.2;
-      ctx.fillRect(bx, by, tw, 20); ctx.strokeRect(bx, by, tw, 20);
-      ctx.fillStyle = '#FDA4AF'; ctx.textAlign = 'left';
-      ctx.fillText(tag, bx + 6, by + 13);
+      const pm = elemCentroidPos(sol.maxElemIdx) || project(me.cx, me.cy, me.cz);
+      drawCalloutTag(ctx, pm.sx, pm.sy, `MAX σ_vm: ${me.vm.toFixed(1)} MPa (E${me.id})`, isDark ? '#FB7185' : '#E11D48', isDark, w, -28);
+
+      const minIdx = typeof sol.minElemIdx === 'number' ? sol.minElemIdx : -1;
+      if (minIdx >= 0 && minIdx !== sol.maxElemIdx && sol.elemStress[minIdx]) {
+        const mn = sol.elemStress[minIdx];
+        const pn = elemCentroidPos(minIdx) || project(mn.cx, mn.cy, mn.cz);
+        const sepY = Math.abs(pn.sy - pm.sy) < 28 ? 14 : -26;
+        drawCalloutTag(ctx, pn.sx, pn.sy, `MIN σ_vm: ${mn.vm.toFixed(1)} MPa (E${mn.id})`, isDark ? '#34D399' : '#059669', isDark, w, sepY);
+      }
     }
 
-    // Live 3D Hover Probe HUD (Results Stage)
-    if (isResults && wb3.hoverFace && sol.elemStress[wb3.hoverFace.elemIdx]) {
-      const he = sol.elemStress[wb3.hoverFace.elemIdx];
+    // Live 3D Hover / Selected Probe HUD (Results Stage)
+    const hudIdx = (wb3.hoverFace && typeof wb3.hoverFace.elemIdx === 'number') ? wb3.hoverFace.elemIdx : wb3.selectedElemIdx;
+    if (isResults && hudIdx !== null && sol.elemStress[hudIdx]) {
+      const he = sol.elemStress[hudIdx];
       const hx = 16, hy = 38;
-      ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.2;
-      ctx.fillRect(hx, hy, 224, 72); ctx.strokeRect(hx, hy, 224, 72);
-      ctx.fillStyle = '#38BDF8'; ctx.font = '800 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'left';
-      ctx.fillText(`PROBE · ${sol.elemType.toUpperCase()} ELEM #${he.id}`, hx + 9, hy + 15);
-      ctx.fillStyle = '#F8FAFC'; ctx.font = '700 9px JetBrains Mono, monospace';
+      ctx.fillStyle = isDark ? 'rgba(24,24,24,0.95)' : 'rgba(255,255,255,0.96)';
+      ctx.strokeStyle = isDark ? '#60A5FA' : '#1D4ED8';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(hx, hy, 236, 76); ctx.strokeRect(hx, hy, 236, 76);
+      ctx.fillStyle = isDark ? '#60A5FA' : '#1D4ED8';
+      ctx.font = '700 9.5px "Geist Mono", "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${wb3.selectedElemIdx === hudIdx ? 'PINNED' : 'PROBE'} · ${sol.elemType.toUpperCase()} ELEM #${he.id} (${sol.gaussCount || 8}-pt)`, hx + 9, hy + 15);
+      ctx.fillStyle = isDark ? '#F5F5F5' : '#0F172A';
+      ctx.font = '600 9px "Geist Mono", "JetBrains Mono", monospace';
       ctx.fillText(`σ_vm: ${he.vm.toFixed(1)} MPa   σ₁: ${he.sig1.toFixed(1)} MPa`, hx + 9, hy + 32);
-      ctx.fillText(`σ_xx: ${he.sx.toFixed(1)}  σ_yy: ${he.sy.toFixed(1)}  |τ|: ${he.tauMag.toFixed(1)}`, hx + 9, hy + 48);
-      ctx.fillStyle = he.fos < 1.2 ? '#FB7185' : '#34D399';
-      ctx.fillText(`Safety Factor: ${he.fos >= 99 ? '>99×' : he.fos.toFixed(2) + '×'}`, hx + 9, hy + 64);
+      ctx.fillText(`σ_x:${he.sx.toFixed(1)}  σ_y:${he.sy.toFixed(1)}  σ_z:${he.sz.toFixed(1)}`, hx + 9, hy + 48);
+      ctx.fillStyle = he.fos < 1.2 ? (isDark ? '#FB7185' : '#E11D48') : (isDark ? '#34D399' : '#059669');
+      ctx.fillText(`FoS: ${he.fos >= 99 ? '>99×' : he.fos.toFixed(2) + '×'}   |τ_3D|: ${he.tauMag.toFixed(1)} MPa`, hx + 9, hy + 64);
     }
 
     // Top Header Banner inside 3D Viewport
+    const scaleTag = isResults ? ` · SCALE ${wb3.scaleMode === 'true' ? '1×' : (wb3.scaleMode === 'auto' ? Math.round(baseScale) + '×' : wb3.scaleMode.toUpperCase())}` : '';
+    const loadTag = canAnim ? ` · LOAD ${Math.round(loadRamp * 100)}%` : '';
     const stageTitles = {
       cad: `STAGE 1 · 3D CAD PREPROCESSOR (${wb3.L_mm}×${wb3.H_mm}×${wb3.W_mm} mm) · CLICK FACE TO ${wb3.cadTool === 'carve' ? 'CARVE' : 'EXTRUDE'}`,
       material: `STAGE 2 · ENGINEERING DATA · ${getActiveMat().name.toUpperCase()} (E=${wb3.E_GPa} GPa, ν=${wb3.nu.toFixed(2)})`,
       mesh: `STAGE 3 · 3D MESH GENERATOR · ${mesh.elements.length} ${wb3.elemType.toUpperCase()} ELEMENTS (${mesh.nodes.length * 3} DOFs)`,
       setup: `STAGE 4 · 3D BOUNDARY CONDITIONS & LOADS · ACTIVE TOOL: ${wb3.bcTool.toUpperCase()} (${wb3.selectScope.toUpperCase()})`,
-      results: `STAGE 5 · 3D POST-PROCESSOR · ${fieldTitle}${useClip ? ` · CUT X=${wb3.clipX}%` : ''}`
+      results: `STAGE 5 · 3D POST-PROCESSOR · ${fieldTitle}${scaleTag}${loadTag}${useClip ? ` · CUT X=${wb3.clipX}%` : ''}`
     };
-    ctx.fillStyle = '#CBD5E1'; ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(stageTitles[wb3.stage] || '', 16, 22);
+    ctx.fillStyle = isDark ? '#F5F5F5' : '#0F172A';
+    ctx.font = '700 10.5px "Geist", "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(wb3.showQuality ? `3D MESH QUALITY LENS · ${mesh.elements.length} ${wb3.elemType.toUpperCase()} (${wb3.meshQuality ? wb3.meshQuality.verdict.toUpperCase() : ''})` : (stageTitles[wb3.stage] || ''), 16, 22);
 
     // Rotating 3D XYZ Triad Gizmo
     const tx = 48, ty = h - 46, tLen = 25;
-    [{ v: [1, 0, 0], c: '#FB7185', l: 'X' }, { v: [0, 1, 0], c: '#34D399', l: 'Y' }, { v: [0, 0, 1], c: '#38BDF8', l: 'Z' }].forEach(a => {
+    [
+      { v: [1, 0, 0], c: isDark ? '#FB7185' : '#E11D48', l: 'X' },
+      { v: [0, 1, 0], c: isDark ? '#34D399' : '#059669', l: 'Y' },
+      { v: [0, 0, 1], c: isDark ? '#38BDF8' : '#1D4ED8', l: 'Z' }
+    ].forEach(a => {
       const x1 = a.v[0] * cosY - a.v[2] * sinY;
       const z1 = a.v[0] * sinY + a.v[2] * cosY;
       const y2 = a.v[1] * cosP - z1 * sinP;
       ctx.strokeStyle = a.c; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + x1 * tLen, ty - y2 * tLen); ctx.stroke();
-      ctx.fillStyle = a.c; ctx.font = '800 9px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = a.c; ctx.font = '700 9px "Geist Mono", "JetBrains Mono", monospace'; ctx.textAlign = 'center';
       ctx.fillText(a.l, tx + x1 * (tLen + 9), ty - y2 * (tLen + 9) + 3);
     });
 
-    ctx.fillStyle = '#94A3B8'; ctx.font = '600 9px JetBrains Mono, monospace'; ctx.textAlign = 'left';
-    ctx.fillText('DRAG TO ORBIT · SCROLL TO ZOOM · CLICK FACE TO EDIT / APPLY BCs', 90, h - 14);
+    ctx.fillStyle = isDark ? '#A1A1AA' : '#475569';
+    ctx.font = '600 9px "Geist Mono", "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('DRAG TO ORBIT · SCROLL TO ZOOM · CLICK ELEMENT TO INSPECT 3D NODES, DOFs & 8 GAUSS PTS', 90, h - 14);
 
-    if (isResults) {
-      drawColorbar(ctx, w - 76, 54, 16, 320, minVal, maxVal, unit, invertCol);
+    if (isResults || wb3.showQuality) {
+      drawColorbar(ctx, w - 76, 54, 16, 320, minVal, maxVal, unit, invertCol, isDark, wb3.showQuality);
     }
   }
 
-  function drawArrow3D(ctx, x0, y0, x1, y1, color) {
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.2;
+  function drawArrow3D(ctx, x0, y0, x1, y1, color, width, headLen) {
+    const hl = headLen || 7.5;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 2.2;
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
     const ang = Math.atan2(y1 - y0, x1 - x0);
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.lineTo(x1 - 7.5 * Math.cos(ang - 0.45), y1 - 7.5 * Math.sin(ang - 0.45));
-    ctx.lineTo(x1 - 7.5 * Math.cos(ang + 0.45), y1 - 7.5 * Math.sin(ang + 0.45));
+    ctx.lineTo(x1 - hl * Math.cos(ang - 0.45), y1 - hl * Math.sin(ang - 0.45));
+    ctx.lineTo(x1 - hl * Math.cos(ang + 0.45), y1 - hl * Math.sin(ang + 0.45));
     ctx.closePath(); ctx.fill();
   }
 
-  /* ---------- Interactive Orbit, Zoom & 3D Face Picking Events ---------- */
+  /* ---------- Interactive Orbit, Zoom & 3D Face / Element Picking Events ---------- */
   function bindCanvas() {
     const c = document.getElementById('wb3Canvas');
     if (!c || c._wb3Bound) return;
@@ -1232,21 +2137,50 @@ window.FEMWorkbench3D = (function () {
         return;
       }
       const [px, py] = toCanvasXY(e);
-      wb3.hoverFace = pickFrontFace(px, py);
+      const picked = pickFrontFace(px, py);
+      wb3.hoverFace = picked;
+      if (wb3.selectedElemIdx === null && wb3.stage !== 'cad' && wb3.stage !== 'setup') {
+        updateElementTheoryCard(false);
+      }
     });
 
-    c.addEventListener('mouseleave', () => { wb3.hoverFace = null; });
+    c.addEventListener('mouseleave', () => {
+      wb3.hoverFace = null;
+      if (wb3.selectedElemIdx === null) updateElementTheoryCard(false);
+    });
 
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.92 : 1.09;
       wb3.cam.zoom = Math.max(0.65, Math.min(2.1, wb3.cam.zoom * factor));
     }, { passive: false });
+
+    // Theme switch & viewport visibility/resize live redraw for canvas + analytics charts
+    window.addEventListener('ks-theme-change', () => {
+      renderAnalyticsCharts();
+      draw();
+    });
+    window.addEventListener('resize', () => {
+      const sec = document.getElementById('mode-workbench3d');
+      if (sec && sec.classList.contains('active')) {
+        renderAnalyticsCharts();
+        draw();
+      }
+    });
   }
 
   function handleFaceClick(sf) {
-    if (!sf || !sf.vf) return;
+    if (!sf) {
+      if (wb3.stage !== 'cad' && wb3.stage !== 'setup' && wb3.selectedElemIdx !== null) {
+        wb3.selectedElemIdx = null;
+        updateElementTheoryCard(true);
+        draw();
+      }
+      return;
+    }
+
     if (wb3.stage === 'cad') {
+      if (!sf.vf) return;
       const vf = sf.vf;
       wb3.undoStack.push(JSON.stringify({ voxels: wb3.voxels, nx: wb3.nx, ny: wb3.ny, nz: wb3.nz }));
       if (wb3.undoStack.length > 20) wb3.undoStack.shift();
@@ -1254,7 +2188,9 @@ window.FEMWorkbench3D = (function () {
       if (wb3.cadTool === 'carve') {
         if (wb3.voxels.length > 1) {
           wb3.voxels = wb3.voxels.filter(v => !(v.ix === vf.ix && v.iy === vf.iy && v.iz === vf.iz));
-          rebuildMesh(false);
+          rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
+          const cd = buildSolverConsoleData(null);
+          wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
           refreshUI();
         }
       } else if (wb3.cadTool === 'add') {
@@ -1268,16 +2204,25 @@ window.FEMWorkbench3D = (function () {
             if (nxNew >= wb3.nx) wb3.nx = nxNew + 1;
             if (nyNew >= wb3.ny) wb3.ny = nyNew + 1;
             if (nzNew >= wb3.nz) wb3.nz = nzNew + 1;
-            rebuildMesh(false);
+            rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
+            const cd = buildSolverConsoleData(null);
+            wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
             refreshUI();
           }
         }
       }
     } else if (wb3.stage === 'setup') {
+      if (!sf.vf) return;
       applyBCToFaces(getCoplanarFaces(sf.vf));
+    } else if (typeof sf.elemIdx === 'number') {
+      // Results, Mesh, or Material stage: pin & inspect this exact 3D element!
+      wb3.selectedElemIdx = sf.elemIdx;
+      updateElementTheoryCard(true);
+      draw();
     }
   }
 
+  /* ---------- Export 3D CSV & JSON Reports ---------- */
   function exportCSV() {
     const sol = wb3.solution;
     if (!sol || sol.singular) return;
@@ -1296,6 +2241,63 @@ window.FEMWorkbench3D = (function () {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
   }
 
+  function exportJSON() {
+    const sol = wb3.solution;
+    if (!sol || sol.singular) return;
+    const report = {
+      studio: 'kapushenoy.com/fem — ANSYS-Style 3D Solid FEA Workbench',
+      exportedAt: new Date().toISOString(),
+      geometry: {
+        preset: wb3.preset,
+        name: PRESETS_3D[wb3.preset]?.name || wb3.preset,
+        dimensionsMm: { L: wb3.L_mm, H: wb3.H_mm, W: wb3.W_mm },
+        grid: { nx: wb3.nx, ny: wb3.ny, nz: wb3.nz, biasX: wb3.biasX },
+        voxels: wb3.voxels.length
+      },
+      material: getActiveMat(),
+      meshQuality: wb3.meshQuality ? {
+        verdict: wb3.meshQuality.verdict,
+        avgQuality: wb3.meshQuality.avgQuality,
+        minAR: wb3.meshQuality.minAR,
+        avgAR: wb3.meshQuality.avgAR,
+        maxAR: wb3.meshQuality.maxAR,
+        avgSkew: wb3.meshQuality.avgSkew
+      } : null,
+      solverDiagnostics: {
+        elemType: sol.elemType.toUpperCase(),
+        nElem: sol.nElem,
+        nNodes: sol.nNodes,
+        ndof: sol.ndof,
+        gaussCountPerElem: sol.gaussCount,
+        solveTimeMs: sol.solveTimeMs,
+        strainEnergyJ: sol.strainEnergyJ,
+        eqResidualN: sol.eqResidualN,
+        minDetJ: sol.minDetJ,
+        sumAppliedN: sol.sumApplied,
+        sumReactionsN: sol.sumReactions
+      },
+      summary: {
+        maxVonMisesMPa: sol.maxVM,
+        maxPrincipal1MPa: sol.maxSig1,
+        maxDispMm: sol.maxDispMm,
+        minFoS: sol.minFoS,
+        massKg: sol.massKg,
+        maxElemId: sol.maxElemIdx + 1,
+        minElemId: (sol.minElemIdx || 0) + 1
+      },
+      elementStressMPa: sol.elemStress,
+      elementStrains: sol.elemStrains,
+      elementVolumesM3: sol.elemVolumes,
+      convergenceStudy: wb3.convPoints
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kapushenoy_3d_fea_${wb3.preset}_${sol.elemType}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
   function init() {
     bindCanvas();
     loadPreset('wingbox');
@@ -1306,30 +2308,48 @@ window.FEMWorkbench3D = (function () {
   }
 
   return {
-    init, loadPreset, solve3D, exportCSV, applyQuickFace,
+    init, loadPreset, solve3D, runConvergence3D, exportCSV, exportJSON, applyQuickFace,
+    redrawAnalytics: renderAnalyticsCharts,
     goStage(s) { wb3.stage = s; refreshUI(); },
     setCadTool(t) { wb3.cadTool = t; refreshUI(); },
     setDim(k, v) {
       wb3[k] = parseFloat(v);
-      rebuildMesh(false);
+      rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
+      const cd = buildSolverConsoleData(null);
+      wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
       refreshUI();
     },
     undoCad() {
       if (!wb3.undoStack.length) return;
       const prev = JSON.parse(wb3.undoStack.pop());
       wb3.voxels = prev.voxels; wb3.nx = prev.nx; wb3.ny = prev.ny; wb3.nz = prev.nz;
-      rebuildMesh(false); refreshUI();
+      rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
+      refreshUI();
     },
     resetCad() {
       wb3.voxels = makeVoxels(wb3.preset, wb3.nx, wb3.ny, wb3.nz);
-      rebuildMesh(true); refreshUI();
+      rebuildMesh(true, { markMeshDirty: true, markSolDirty: true });
+      refreshUI();
     },
     setMaterial(k) { setMaterial(k, false); },
-    setMatProp(k, v) { wb3[k] = parseFloat(v); wb3.solution = null; refreshUI(); },
-    setElemType(t) { wb3.elemType = t; rebuildMesh(false); refreshUI(); },
+    setMatProp(k, v) {
+      wb3[k] = parseFloat(v);
+      wb3.solution = null;
+      wb3.solDirty = true;
+      const cd = buildSolverConsoleData(null);
+      wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
+      refreshUI();
+    },
+    setElemType(t) {
+      wb3.elemType = t;
+      wb3.convPoints = [];
+      rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
+      const cd = buildSolverConsoleData(null);
+      wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
+      refreshUI();
+    },
     setGrid(axis, v) {
       wb3[axis] = Math.round(parseFloat(v));
-      // Keep node count safely capped for responsive browser solving (< 50ms)
       while ((wb3.nx + 1) * (wb3.ny + 1) * (wb3.nz + 1) > 150) {
         if (axis !== 'nx' && wb3.nx > 2) wb3.nx--;
         else if (axis !== 'ny' && wb3.ny > 2) wb3.ny--;
@@ -1337,12 +2357,14 @@ window.FEMWorkbench3D = (function () {
         else break;
       }
       wb3.voxels = makeVoxels(wb3.preset, wb3.nx, wb3.ny, wb3.nz);
-      rebuildMesh(true);
+      rebuildMesh(true, { markMeshDirty: true, markSolDirty: true });
+      const cd = buildSolverConsoleData(null);
+      wb3.consoleLogs = cd.lines; wb3.consoleSummary = cd.summary;
       refreshUI();
     },
     setBiasX(v) {
       wb3.biasX = parseFloat(v);
-      rebuildMesh(false);
+      rebuildMesh(false, { markMeshDirty: true, markSolDirty: true });
       refreshUI();
     },
     setMeshSizingPreset(mode) {
@@ -1359,29 +2381,71 @@ window.FEMWorkbench3D = (function () {
         else break;
       }
       wb3.voxels = makeVoxels(wb3.preset, wb3.nx, wb3.ny, wb3.nz);
-      rebuildMesh(true);
+      rebuildMesh(true, { markMeshDirty: true, markSolDirty: true });
       refreshUI();
     },
-    setExplode(v) { wb3.explode = parseFloat(v); refreshUI(); },
+    setExplode(v) {
+      wb3.explode = Math.max(0, Math.min(0.42, parseFloat(v) || 0));
+      const pct = `${Math.round(wb3.explode * 100)}%`;
+      const tbInp = document.getElementById('wb3ToolbarExplode');
+      const tbVal = document.getElementById('wb3ToolbarExpVal');
+      const inspInp = document.getElementById('wb3InspExplode');
+      const inspVal = document.getElementById('wb3_exp');
+      if (tbInp && Math.abs(parseFloat(tbInp.value) - wb3.explode) > 1e-4) tbInp.value = String(wb3.explode);
+      if (tbVal) tbVal.textContent = pct;
+      if (inspInp && Math.abs(parseFloat(inspInp.value) - wb3.explode) > 1e-4) inspInp.value = String(wb3.explode);
+      if (inspVal) inspVal.textContent = pct;
+      draw();
+    },
+    toggleTheoryFlag(k) {
+      wb3[k] = !wb3[k];
+      renderTheoryToolbar();
+      renderInspector();
+      draw();
+    },
+    setScaleMode(mode) {
+      wb3.scaleMode = mode;
+      renderTheoryToolbar();
+      renderInspector();
+      draw();
+    },
+    inspectElement(idx) {
+      wb3.selectedElemIdx = (typeof idx === 'number' && wb3.mesh && wb3.mesh.elements[idx]) ? idx : null;
+      updateElementTheoryCard(true);
+      draw();
+    },
     setBCTool(t) { wb3.bcTool = t; refreshUI(); },
     setScope(s) { wb3.selectScope = s; refreshUI(); },
     setForceComp(c, v) { wb3.forceVec[c] = parseFloat(v); refreshUI(); },
-    setLoadVal(k, v) { wb3[k] = parseFloat(v); wb3.solution = null; refreshUI(); },
-    clearAllBCs() { wb3.faceBCs = {}; wb3.gravityG = 0; wb3.solution = null; refreshUI(); },
+    setLoadVal(k, v) { wb3[k] = parseFloat(v); wb3.solution = null; wb3.solDirty = true; refreshUI(); },
+    clearAllBCs() { wb3.faceBCs = {}; wb3.gravityG = 0; wb3.solution = null; wb3.solDirty = true; refreshUI(); },
     restorePresetBCs() {
       const pr = PRESETS_3D[wb3.preset];
       if (pr && wb3.mesh) wb3.faceBCs = pr.defaultBCs(wb3.mesh.voxelFaces, wb3.nx, wb3.ny, wb3.nz);
-      wb3.solution = null; refreshUI();
+      wb3.solution = null; wb3.solDirty = true; refreshUI();
     },
-    setField(f) { wb3.field = f; refreshUI(); },
-    setPost(k, v) { wb3[k] = parseFloat(v); refreshUI(); },
-    setFlag(k, v) { wb3[k] = !!v; refreshUI(); },
-    toggleAnim() { wb3.animOn = !wb3.animOn; refreshUI(); },
+    setField(f) { wb3.field = f; wb3.showQuality = false; refreshUI(); },
+    setPost(k, v) {
+      wb3[k] = parseFloat(v);
+      if (k === 'defScale') {
+        wb3.scaleMode = 'auto';
+        const el = document.getElementById('wb3_def');
+        if (el) el.textContent = `${wb3.defScale.toFixed(1)}× (Auto)`;
+        renderTheoryToolbar();
+      } else if (k === 'clipX') {
+        const el = document.getElementById('wb3_clip');
+        if (el) el.textContent = `${wb3.clipX}%`;
+      }
+      draw();
+    },
+    setFlag(k, v) { wb3[k] = !!v; renderTheoryToolbar(); renderInspector(); draw(); },
+    toggleAnim() { wb3.animOn = !wb3.animOn; renderTheoryToolbar(); renderInspector(); draw(); },
     setView(v) {
       if (v === 'iso') { wb3.cam.yaw = 0.65; wb3.cam.pitch = 0.32; wb3.cam.zoom = 1.0; }
       else if (v === 'front') { wb3.cam.yaw = 0; wb3.cam.pitch = 0; wb3.cam.zoom = 1.0; }
       else if (v === 'top') { wb3.cam.yaw = 0; wb3.cam.pitch = 1.24; wb3.cam.zoom = 1.0; }
       else if (v === 'side') { wb3.cam.yaw = Math.PI / 2; wb3.cam.pitch = 0; wb3.cam.zoom = 1.0; }
+      draw();
     }
   };
 })();

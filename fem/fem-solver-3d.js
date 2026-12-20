@@ -91,10 +91,11 @@ window.FEMSolver3D = (function () {
     };
   }
 
-  /* Compute 24x24 HEX8 element stiffness matrix [ke] & centroid [B0] */
+  /* Compute 24x24 HEX8 element stiffness matrix [ke] & centroid [B0], [DB0] */
   function hex8Stiffness(coords, D) {
     const ke = zerosMat(24);
     let vol = 0;
+    let minDetJ = Infinity;
     for (let g = 0; g < 8; g++) {
       const [xi, eta, zeta] = GAUSS_PTS[g];
       const dN = hexDerivs(xi, eta, zeta);
@@ -107,7 +108,11 @@ window.FEMSolver3D = (function () {
         }
       }
       const invJ = inv3x3(J);
-      if (!invJ) continue;
+      if (!invJ) {
+        minDetJ = 0;
+        continue;
+      }
+      if (invJ.det < minDetJ) minDetJ = invJ.det;
       const wDet = Math.abs(invJ.det); // Gauss weight = 1.0
       vol += wDet;
 
@@ -181,7 +186,7 @@ window.FEMSolver3D = (function () {
         DB0[r][c] = sum;
       }
     }
-    return { ke, DB0, vol };
+    return { ke, B0, DB0, vol, minDetJ: minDetJ === Infinity ? 0 : minDetJ };
   }
 
   /* Extract ONLY exterior surface quad faces (shared internal faces cancel out!) */
@@ -553,7 +558,7 @@ window.FEMSolver3D = (function () {
       [p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]]
     ];
     const invJ = inv3x3(J);
-    if (!invJ) return { ke: zerosMat(12), DB: zerosMat(6, 12), vol: 0, detJ: 0 };
+    if (!invJ) return { ke: zerosMat(12), B: zerosMat(6, 12), DB: zerosMat(6, 12), vol: 0, detJ: 0 };
     const vol = Math.abs(invJ.det) / 6;
     // Shape function gradients in physical space:
     // N1, N2, N3 correspond to rows of J^-1; N0 = 1 - N1 - N2 - N3
@@ -595,7 +600,7 @@ window.FEMSolver3D = (function () {
         ke[c][r] = v;
       }
     }
-    return { ke, DB, vol, detJ: Math.abs(invJ.det) };
+    return { ke, B, DB, vol, detJ: Math.abs(invJ.det) };
   }
 
   /* Conforming 5-Tet Subdivision Patterns (Parity-Alternating so Shared Diagonals Match!) */
@@ -805,22 +810,25 @@ window.FEMSolver3D = (function () {
     const K = zerosMat(ndof);
     const F = new Array(ndof).fill(0);
     const elemMeta = [];
+    const elemVolumes = new Array(elements.length);
     let totalVol = 0, minDetJ = Infinity, sampleKe = null;
     const gravityG = opts.gravityG || 0;
+    const gaussCount = elemType === 'tet4' ? 1 : 8;
 
     for (let e = 0; e < elements.length; e++) {
       const el = elements[e];
       const coords = el.nodes.map(ni => [nodes[ni].x, nodes[ni].y, nodes[ni].z]);
-      let ke, DB0, vol, detJ;
+      let ke, B0, DB0, vol, detJ;
       if (elemType === 'tet4') {
         const r = tet4Stiffness(coords, D);
-        ke = r.ke; DB0 = r.DB; vol = r.vol; detJ = r.detJ;
+        ke = r.ke; B0 = r.B; DB0 = r.DB; vol = r.vol; detJ = r.detJ;
       } else {
         const r = hex8Stiffness(coords, D);
-        ke = r.ke; DB0 = r.DB0; vol = r.vol; detJ = vol / 8;
+        ke = r.ke; B0 = r.B0; DB0 = r.DB0; vol = r.vol; detJ = r.minDetJ;
       }
       if (e === 0) sampleKe = ke;
       totalVol += vol;
+      elemVolumes[e] = vol;
       if (detJ < minDetJ) minDetJ = detJ;
 
       const nCorner = el.nodes.length;
@@ -840,8 +848,9 @@ window.FEMSolver3D = (function () {
         for (let k = 0; k < nCorner; k++) nodes[el.nodes[k]].fy += fGravEach;
       }
 
-      elemMeta.push({ id: e + 1, nodes: el.nodes, DB0, vol, cx: el.cx, cy: el.cy, cz: el.cz });
+      elemMeta.push({ id: e + 1, nodes: el.nodes, B0, DB0, vol, cx: el.cx, cy: el.cy, cz: el.cz });
     }
+    if (minDetJ === Infinity) minDetJ = 0;
 
     const fixed = {};
     let sumFx = 0, sumFy = 0, sumFz = 0;
@@ -857,19 +866,28 @@ window.FEMSolver3D = (function () {
 
     const sol = Base.solveConstrained(K, F, fixed);
     if (sol.singular) {
+      const solveTimeMs = performance.now() - t0;
       return {
-        singular: true, mesh, mat, D, nNodes, nElem: elements.length, ndof,
-        totalVol, massKg: totalVol * mat.rho, minDetJ, solveMs: performance.now() - t0
+        singular: true, mesh, mat, D, elemType, nNodes, nElem: elements.length, ndof,
+        totalVol, massKg: totalVol * mat.rho, minDetJ, gaussCount,
+        elemVolumes, elemStrains: [], strainEnergyJ: 0, eqResidualN: 0,
+        maxElemIdx: 0, minElemIdx: 0,
+        solveMs: solveTimeMs, solveTimeMs
       };
     }
 
-    // Equilibrium reaction check
+    // Equilibrium reaction check & Total Elastic Strain Energy U = 0.5 * u^T * F
     let sumRx = 0, sumRy = 0, sumRz = 0;
     for (let i = 0; i < nNodes; i++) {
       sumRx += sol.R[3 * i];
       sumRy += sol.R[3 * i + 1];
       sumRz += sol.R[3 * i + 2];
     }
+    const eqResidualN = Math.hypot(sumFx + sumRx, sumFy + sumRy, sumFz + sumRz);
+
+    let uDotF = 0;
+    for (let i = 0; i < ndof; i++) uDotF += sol.u[i] * F[i];
+    const strainEnergyJ = Math.max(0, 0.5 * uDotF);
 
     const SyMPa = mat.Sy / 1e6;
     const nVM = new Float64Array(nNodes);
@@ -880,8 +898,9 @@ window.FEMSolver3D = (function () {
     const nSig1 = new Float64Array(nNodes);
     const nVol = new Float64Array(nNodes);
     const elemStress = [];
-    let maxVM = 0, maxSxx = 0, maxSyy = 0, maxSzz = 0, maxTau = 0, maxSig1 = -1e9, minSig1 = 1e9;
-    let maxElemIdx = 0;
+    const elemStrains = [];
+    let maxVM = 0, minVM = Infinity, maxSxx = 0, maxSyy = 0, maxSzz = 0, maxTau = 0, maxSig1 = -1e9, minSig1 = 1e9;
+    let maxElemIdx = 0, minElemIdx = 0;
 
     for (let e = 0; e < elemMeta.length; e++) {
       const em = elemMeta[e];
@@ -892,12 +911,20 @@ window.FEMSolver3D = (function () {
         ue[3 * k + 1] = sol.u[3 * em.nodes[k] + 1];
         ue[3 * k + 2] = sol.u[3 * em.nodes[k] + 2];
       }
+      const eps = new Float64Array(6);
       const sig = new Float64Array(6);
       for (let r = 0; r < 6; r++) {
-        let sum = 0;
-        for (let c = 0; c < 3 * nC; c++) sum += em.DB0[r][c] * ue[c];
-        sig[r] = sum / 1e6; // MPa
+        let sumE = 0, sumS = 0;
+        for (let c = 0; c < 3 * nC; c++) {
+          sumE += em.B0[r][c] * ue[c];
+          sumS += em.DB0[r][c] * ue[c];
+        }
+        eps[r] = sumE;
+        sig[r] = sumS / 1e6; // MPa
       }
+      const strainVec = [eps[0], eps[1], eps[2], eps[3], eps[4], eps[5]];
+      elemStrains.push(strainVec);
+
       const [sx, sy, sz, txy, tyz, tzx] = sig;
       const vm = Math.sqrt(Math.max(0, 0.5 * ((sx - sy) ** 2 + (sy - sz) ** 2 + (sz - sx) ** 2) + 3 * (txy * txy + tyz * tyz + tzx * tzx)));
       const tauMag = Math.hypot(txy, tyz, tzx);
@@ -905,6 +932,7 @@ window.FEMSolver3D = (function () {
       const fos = vm > 1e-3 ? Math.min(99, SyMPa / vm) : 99;
 
       if (vm > maxVM) { maxVM = vm; maxElemIdx = e; }
+      if (vm < minVM) { minVM = vm; minElemIdx = e; }
       if (Math.abs(sx) > maxSxx) maxSxx = Math.abs(sx);
       if (Math.abs(sy) > maxSyy) maxSyy = Math.abs(sy);
       if (Math.abs(sz) > maxSzz) maxSzz = Math.abs(sz);
@@ -914,7 +942,8 @@ window.FEMSolver3D = (function () {
 
       elemStress.push({
         id: em.id, sx, sy, sz, txy, tyz, tzx, vm, tauMag,
-        sig1: pr.s1, sig3: pr.s3, fos, cx: em.cx, cy: em.cy, cz: em.cz
+        sig1: pr.s1, sig3: pr.s3, fos, cx: em.cx, cy: em.cy, cz: em.cz,
+        vol: em.vol, strain: strainVec
       });
       em.nodes.forEach(ni => {
         nVM[ni] += vm * em.vol;
@@ -926,6 +955,7 @@ window.FEMSolver3D = (function () {
         nVol[ni] += em.vol;
       });
     }
+    if (minVM === Infinity) minVM = 0;
 
     const nodalDispMm = new Array(nNodes);
     const nodalUyMm = new Array(nNodes);
@@ -948,24 +978,29 @@ window.FEMSolver3D = (function () {
 
     const minFoS = maxVM > 1e-3 ? Math.min(99, SyMPa / maxVM) : 99;
     const massKg = totalVol * mat.rho;
+    const solveTimeMs = performance.now() - t0;
 
     return {
       singular: false,
-      solveMs: performance.now() - t0,
+      solveMs: solveTimeMs,
+      solveTimeMs,
+      gaussCount,
+      strainEnergyJ,
+      eqResidualN,
       mat, D, mesh, nodes, elements, voxelFaces, surfFaces, elemType,
       nNodes, nElem: elements.length, ndof,
       K, F, fixed, u: sol.u, R: sol.R, sampleKe,
-      elemStress,
+      elemStress, elemVolumes, elemStrains,
       nodalVM: Array.from(nVM), nodalSxx: Array.from(nSxx), nodalSyy: Array.from(nSyy),
       nodalSzz: Array.from(nSzz), nodalTau: Array.from(nTau), nodalSig1: Array.from(nSig1),
       nodalDispMm, nodalUyMm, nodalFoS,
-      maxVM, maxSxx, maxSyy, maxSzz, maxTau, maxSig1, minSig1,
+      maxVM, minVM, maxSxx, maxSyy, maxSzz, maxTau, maxSig1, minSig1,
       maxDispMm, maxAbsUyMm, minFoS, massKg, totalVol, minDetJ,
-      maxElemIdx, maxDispNode,
+      maxElemIdx, minElemIdx, maxDispNode,
       sumApplied: [sumFx, sumFy, sumFz],
       sumReactions: [sumRx, sumRy, sumRz]
     };
   }
 
-  return { solveSolid3D, solveFrame2D, buildD3D, buildCustomMesh3D, solveCustomSolid3D };
+  return { solveSolid3D, solveFrame2D, buildD3D, buildCustomMesh3D, solveCustomSolid3D, GAUSS_PTS, HEX_SIGNS };
 })();

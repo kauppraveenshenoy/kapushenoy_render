@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FEM Workbench &amp; 1D/2D/3D Academy — ANSYS-Style Browser FEA | kapushenoy.com/fem</title>
-  <meta name="description" content="ANSYS-style browser-based 2D CAD-to-FEM software workbench and interactive 1D/2D/3D Finite Element Academy by Dr. Praveen Shenoy K: draw custom 2D CAD parts or upload SVG sketches, generate meshes, paint supports and forces, solve Von Mises / Principal Stress / Safety Factor, explore rotating 1D/2D/3D elements, and master FEM matrices.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>FEM Workbench &amp; 1D/2D/3D Academy — ANSYS Style Browser FEA | kapushenoy.com/fem</title>
+  <meta name="description" content="ANSYS style browser based 2D and 3D CAD to FEM software workbench and interactive 1D/2D/3D Finite Element Academy by Dr. Praveen Shenoy K: draw custom 2D/3D parts or upload SVG sketches, inspect live meshes, Gauss points, and DOFs, run mesh convergence and path linearization, and master FEM matrices.">
+  <meta property="og:title" content="FEM Workbench &amp; 1D/2D/3D Academy — kapushenoy.com/fem">
+  <meta property="og:description" content="Browser based 2D and 3D ANSYS style Static Structural FEA workbench with live in simulation mesh theory, element dissection, convergence studies, and 12 guided labs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapushenoy.com/fem/">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +17,9 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
@@ -25,404 +29,1984 @@
       --red-soft: #FFF1F2;
       --green: #059669;
       --green-soft: #ECFDF5;
+      --amber-strong: #B45309;
     }
 
-    /* Top 3-Mode Studio Switcher */
+    html[data-theme="dark"] {
+      --amber-strong: #FBBF24;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Enforce B1 Geist + Zero Italics across FEM Studio */
+    em, i { font-style: normal; }
+    .drawer-title,
+    #egInfo h3 {
+      font-family: var(--font-sans) !important;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-style: normal !important;
+      text-wrap: balance;
+    }
+    #egInfo h3 {
+      font-size: 20px !important;
+      line-height: 28px !important;
+      margin-bottom: var(--sp-100) !important;
+    }
+
+    /* ========== TOP 4-MODE STUDIO SWITCHER (B4 FLAT + FULL PERIMETER BORDER) ========== */
     .mode-bar-wrap {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
       position: relative;
       z-index: 22;
+      background: transparent !important;
+      border: none !important;
+      padding: var(--sp-300) var(--sp-300) 0;
+    }
+    html[data-theme="dark"] .mode-bar-wrap {
+      background: transparent !important;
+      border-color: transparent !important;
     }
     .mode-bar {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 10px 24px;
+      padding: var(--sp-100) var(--sp-200);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: var(--sp-100);
     }
-    .mode-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      min-width: 0;
+    }
     .mode-tab {
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 700;
-      padding: 8px 16px;
-      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      padding: var(--sp-75) var(--sp-200);
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       color: var(--muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.16s ease;
+      gap: var(--sp-75);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
-    .mode-tab:hover { border-color: var(--cobalt); color: var(--cobalt); }
-    .mode-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); box-shadow: 0 6px 16px rgba(15,23,42,0.16); }
-    .mode-tab[data-mode="workbench"].active { background: var(--cobalt); border-color: var(--cobalt); }
-    .mode-tab[data-mode="workbench3d"].active { background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%); border-color: #0284C7; }
-    .mode-tab[data-mode="guide"].active { background: var(--teal); border-color: var(--teal); }
-    .mode-tab[data-mode="labs"].active { background: var(--violet); border-color: var(--violet); }
+    .mode-tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .mode-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .mode-tab:active { transform: scale(0.98); }
+    .mode-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .mode-tab[data-mode="workbench"].active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .mode-tab[data-mode="workbench3d"].active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .mode-tab[data-mode="guide"].active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--surface);
+    }
+    .mode-tab[data-mode="labs"].active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mode-tab {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .mode-tab:hover {
+      background: #272727;
+      border-color: #313131;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .mode-tab[data-mode="workbench"].active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mode-tab[data-mode="workbench3d"].active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mode-tab[data-mode="guide"].active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mode-tab[data-mode="labs"].active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    .mode-bar-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--subtle);
+    }
 
     .studio-mode { display: none; position: relative; z-index: 2; }
     .studio-mode.active { display: block; }
 
-    .container-wide { max-width: 1360px; margin: 0 auto; padding: 20px 24px 56px; }
-    .container { max-width: 1260px; margin: 0 auto; padding: 20px 24px 56px; }
+    .container-wide { max-width: 1360px; margin: 0 auto; padding: var(--sp-300) var(--sp-300) var(--sp-700); }
+    .container { max-width: 1240px; margin: 0 auto; padding: var(--sp-300) var(--sp-300) var(--sp-700); }
 
+    /* ========== MODE HEADERS (B1 + B5) ========== */
+    .wb-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      margin-bottom: var(--sp-300);
+    }
+    .wb-head-copy {
+      max-width: 680px;
+      min-width: 0;
+    }
+    .wb-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      align-items: center;
+    }
     .eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.73rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--cobalt);
-      margin-bottom: 5px;
-    }
-    h1.page-h1 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.65rem, 3vw, 2.2rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-    }
-    .page-sub { color: var(--muted); font-size: 0.91rem; margin-top: 4px; max-width: 820px; }
-
-    /* Shared Buttons & Controls */
-    .btn {
-      font-family: inherit;
-      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
       font-weight: 600;
-      padding: 7px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cobalt);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      margin-bottom: var(--sp-100);
+    }
+    .eyebrow.accent-teal { color: var(--teal); }
+    .eyebrow.accent-amber { color: var(--amber); }
+    .eyebrow.accent-violet { color: var(--violet); }
+    html[data-theme="dark"] .eyebrow {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: var(--cobalt);
+    }
+    html[data-theme="dark"] .eyebrow.accent-teal { color: var(--teal); }
+    html[data-theme="dark"] .eyebrow.accent-amber { color: var(--amber); }
+    html[data-theme="dark"] .eyebrow.accent-violet { color: var(--violet); }
+
+    h1.page-h1 {
+      font-family: var(--font-sans);
+      font-size: 36px;
+      line-height: 40px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      max-width: 680px;
+      text-wrap: balance;
+      background: linear-gradient(90deg, #000000 0%, #666666 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html[data-theme="dark"] h1.page-h1 {
+      background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .page-sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      margin-top: var(--sp-75);
+      max-width: 680px;
+      text-wrap: pretty;
+    }
+    .page-sub strong { color: var(--ink); font-weight: 600; }
+
+    /* ========== SHARED BUTTONS & FLAT PANELS (B2, B3, B4, B9) ========== */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      padding: var(--sp-75) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface);
       color: var(--ink);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      justify-content: center;
+      gap: var(--sp-75);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
-    .btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-    .btn.primary { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
-    .btn.primary:hover { background: #1E40AF; color: #FFFFFF; }
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--ink);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .btn.primary:hover {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .btn.btn-sm {
+      font-size: 12px;
+      line-height: 16px;
+      padding: var(--sp-50) var(--sp-100);
+    }
+    html[data-theme="dark"] .btn {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .btn:hover {
+      background: #272727;
+      border-color: #313131;
+      color: #FFFFFF;
+    }
+    html[data-theme="dark"] .btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .btn.primary:hover {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
 
     .panel {
       background: var(--surface);
-      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 16px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
+      border-radius: 16px;
+      padding: var(--sp-200);
+      min-width: 0;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .panel {
+      background: #181818;
+      border-color: #272727;
     }
     .panel-title {
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--subtle);
-      margin-bottom: 11px;
+      margin-bottom: var(--sp-100);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: var(--sp-75);
     }
 
-    /* ========== MODE 1: ANSYS-STYLE 3-PANE 2D CAD -> FEM WORKBENCH ========== */
-    .wb-head {
-      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-      gap: 12px; margin-bottom: 16px;
-    }
+    /* ========== MODE 1 & 2: ANSYS 3-PANE WORKBENCH ========== */
     .wb-ide {
       display: grid;
-      grid-template-columns: 230px 1fr 295px;
-      gap: 14px;
+      grid-template-columns: 248px minmax(0, 1fr) 304px;
+      gap: var(--sp-200);
       align-items: start;
     }
-    .tree-panel { padding: 14px 12px; }
-    .tree-list { display: flex; flex-direction: column; gap: 6px; }
+    .wb-ide > * { min-width: 0; max-width: 100%; }
+
+    .tree-panel { padding: var(--sp-200); }
+    .tree-list { display: flex; flex-direction: column; gap: var(--sp-75); }
     .tree-item {
       width: 100%;
       text-align: left;
-      font-family: inherit;
-      padding: 10px 11px;
-      border-radius: 10px;
+      font-family: var(--font-sans);
+      padding: var(--sp-100);
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface-elevated);
+      color: var(--ink);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      transition: all 0.15s ease;
+      gap: var(--sp-50);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
-    .tree-item:hover { border-color: var(--cobalt); background: #F8FBFF; }
+    .tree-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .tree-item:active { transform: scale(0.98); }
     .tree-item.active {
       border-color: var(--cobalt);
       background: var(--cobalt-soft);
-      box-shadow: inset 3px 0 0 var(--cobalt);
     }
-    .tree-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .tree-name { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
-    .tree-sub { font-size: 0.72rem; color: var(--muted); }
+    html[data-theme="dark"] .tree-item {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .tree-item:hover {
+      background: #272727;
+      border-color: #313131;
+    }
+    html[data-theme="dark"] .tree-item.active {
+      background: #272727;
+      border-color: var(--cobalt);
+    }
+    .tree-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+    }
+    .tree-name {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .tree-sub {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--muted);
+    }
     .tree-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-25) var(--sp-75);
       border-radius: 999px;
+      border: 1px solid var(--border);
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .tree-badge.ok { background: var(--green-soft); color: var(--green); }
-    .tree-badge.pend { background: #FEF3C7; color: #92400E; }
+    .tree-badge.ok {
+      background: var(--emerald-soft);
+      border-color: rgba(5, 150, 105, 0.25);
+      color: var(--emerald);
+    }
+    html[data-theme="dark"] .tree-badge.ok {
+      background: #181818;
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+    }
+    .tree-badge.pend {
+      background: var(--amber-soft);
+      border-color: rgba(180, 83, 9, 0.28);
+      color: #92400E;
+    }
+    html[data-theme="dark"] .tree-badge.pend {
+      background: #181818;
+      border-color: rgba(251, 191, 36, 0.38);
+      color: var(--amber);
+    }
+    .tree-badge.warn,
+    .tree-badge.dirty {
+      background: var(--amber-strong);
+      border-color: var(--amber-strong);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .tree-badge.warn,
+    html[data-theme="dark"] .tree-badge.dirty {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--surface);
+    }
+    .tree-badge.err,
+    .tree-badge.error {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: var(--surface);
+    }
 
     .wb-solve-big {
       width: 100%;
-      margin-top: 10px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #1D4ED8 0%, #0D9488 100%);
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
+      margin-top: var(--sp-100);
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      border: 1px solid var(--cobalt);
+      background: var(--cobalt);
+      color: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.24);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-75);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
     }
-    .wb-solve-big:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.30); }
+    .wb-solve-big:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+      transform: translateY(-1px);
+    }
+    .wb-solve-big:active { transform: scale(0.98); }
+    html[data-theme="dark"] .wb-solve-big {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .wb-solve-big:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
 
-    canvas.wb-canvas, canvas.fem-canvas, canvas.eg-canvas {
+    /* ========== LIVE IN-SIMULATION MESH THEORY TOOLBAR (.fem-theory-toolbar) ========== */
+    .fem-theory-toolbar {
+      margin-bottom: var(--sp-100);
+      padding: var(--sp-100);
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-75);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .fem-theory-toolbar:empty { display: none; }
+    html[data-theme="dark"] .fem-theory-toolbar {
+      background: #1F1F1F;
+      border-color: #272727;
+    }
+    .ft-group,
+    .ft-scale-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-50);
+      min-width: 0;
+    }
+    .ft-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .ft-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      white-space: nowrap;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .ft-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface-interactive);
+    }
+    .ft-pill:active { transform: scale(0.98); }
+    .ft-pill.active,
+    .ft-pill[aria-pressed="true"] {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .ft-pill {
+      background: #181818;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .ft-pill:hover {
+      background: #272727;
+      border-color: #313131;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .ft-pill.active,
+    html[data-theme="dark"] .ft-pill[aria-pressed="true"] {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    .ft-slider {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .ft-slider {
+      background: #181818;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    .ft-slider span,
+    .ft-slider label {
+      white-space: nowrap;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ft-slider code,
+    .ft-slider output,
+    .ft-slider strong {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--cobalt);
+      min-width: 34px;
+      text-align: right;
+    }
+    .ft-slider input[type="range"] {
+      width: 96px;
+      min-width: 68px;
+      height: 6px;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+    .fem-theory-toolbar select,
+    .ft-select {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-75);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .fem-theory-toolbar select,
+    html[data-theme="dark"] .ft-select {
+      background: #181818;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+
+    /* ========== VIEWPORT CANVASES ========== */
+    canvas.wb-canvas,
+    canvas.fem-canvas,
+    canvas.eg-canvas {
       width: 100%;
+      max-width: 100%;
       height: auto;
       display: block;
       border-radius: 12px;
-      background: #0B1222;
-      border: 1px solid #1E293B;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      background: #0A0A0A;
+      border: 1px solid var(--border-strong);
       cursor: crosshair;
     }
-
-    .cad-tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .cad-tool-grid .btn { justify-content: center; font-size: 0.77rem; padding: 7px 8px; }
-
-    .mat-props {
-      display: flex; flex-direction: column; gap: 6px; margin-top: 10px;
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    html[data-theme="dark"] canvas.wb-canvas,
+    html[data-theme="dark"] canvas.fem-canvas,
+    html[data-theme="dark"] canvas.eg-canvas {
+      background: #000000;
+      border-color: #272727;
     }
-    .mat-props > div { display: flex; justify-content: space-between; font-size: 0.79rem; }
-    .mat-props span { color: var(--subtle); font-weight: 600; }
-    .mat-props strong { font-family: 'JetBrains Mono', monospace; color: var(--ink); font-size: 0.78rem; }
 
     .metrics-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-100);
+      margin-top: var(--sp-200);
     }
     .metric {
-      background: #F8FAFC;
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: var(--sp-100);
+      min-width: 0;
     }
-    .metric-label { font-size: 0.69rem; color: var(--subtle); font-weight: 600; }
-    .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.0rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .metric-label {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--subtle);
+      font-weight: 500;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: var(--sp-25);
+      overflow-wrap: anywhere;
+    }
 
-    /* ========== MODE 2: 1D / 2D / 3D ELEMENT & MESH ACADEMY ========== */
-    .eg-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; margin-top: 16px; }
-    .eg-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; padding-right: 3px; }
+    /* ========== LIVE "INSIDE THIS ELEMENT" THEORY LENS (.mt-*) ========== */
+    .fem-elem-theory-host {
+      margin-top: var(--sp-200);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .fem-elem-theory-host:empty { display: none; }
+
+    .mt-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      color: var(--ink);
+      min-width: 0;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .mt-card {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    .mt-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      padding-bottom: var(--sp-100);
+      border-bottom: 1px solid var(--border);
+    }
+    .mt-head-title,
+    .mt-head h4,
+    .mt-head strong {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .mt-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-50);
+    }
+    .mt-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .mt-badge.cobalt,
+    .mt-badge.is-cobalt { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+    .mt-badge.teal,
+    .mt-badge.is-teal { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+    .mt-badge.emerald,
+    .mt-badge.is-emerald { background: var(--emerald); border-color: var(--emerald); color: var(--surface); }
+    .mt-badge.amber,
+    .mt-badge.is-amber { background: var(--amber-strong); border-color: var(--amber-strong); color: var(--surface); }
+    .mt-badge.coral,
+    .mt-badge.is-coral { background: var(--coral); border-color: var(--coral); color: var(--surface); }
+    html[data-theme="dark"] .mt-badge {
+      background: #181818;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .mt-badge.cobalt,
+    html[data-theme="dark"] .mt-badge.is-cobalt { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+    html[data-theme="dark"] .mt-badge.teal,
+    html[data-theme="dark"] .mt-badge.is-teal { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+    html[data-theme="dark"] .mt-badge.emerald,
+    html[data-theme="dark"] .mt-badge.is-emerald { background: var(--emerald); border-color: var(--emerald); color: var(--surface); }
+    html[data-theme="dark"] .mt-badge.amber,
+    html[data-theme="dark"] .mt-badge.is-amber { background: var(--amber); border-color: var(--amber); color: var(--surface); }
+    html[data-theme="dark"] .mt-badge.coral,
+    html[data-theme="dark"] .mt-badge.is-coral { background: var(--coral); border-color: var(--coral); color: var(--surface); }
+
+    .mt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-100);
+    }
+    .mt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      min-width: 0;
+    }
+    html[data-theme="dark"] .mt-box {
+      background: #181818;
+      border-color: #272727;
+    }
+    .mt-box-label,
+    .mt-box-title,
+    .mt-box .mt-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--subtle);
+      margin: 0;
+    }
+    .mt-box-val,
+    .mt-box p,
+    .mt-box div {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .mt-box code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--cobalt);
+    }
+    .mt-eq {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      color: var(--ink);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .mt-eq {
+      background: #000000;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    .mt-insight {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+    .mt-insight strong { color: var(--ink); font-weight: 600; }
+    html[data-theme="dark"] .mt-insight {
+      background: #181818;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .mt-insight strong { color: #F5F5F5; }
+
+    /* ========== ANSYS DIAGNOSTICS DRAWERS, CHARTS & SOLVER CONSOLE ========== */
+    .drawer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      margin-top: var(--sp-300);
+    }
+    .drawer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      margin-bottom: var(--sp-200);
+    }
+    .drawer-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-75);
+    }
+    .drawer-caption {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      margin-top: var(--sp-100);
+      text-wrap: pretty;
+    }
+    .ansys-chart-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+      gap: var(--sp-200);
+      align-items: start;
+    }
+    .ansys-chart-grid > * { min-width: 0; max-width: 100%; }
+    .diag-chart-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      min-width: 0;
+    }
+    html[data-theme="dark"] .diag-chart-box {
+      background: #181818;
+      border-color: #272727;
+    }
+    .diag-chart-title {
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    canvas.diag-canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 220px;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    html[data-theme="dark"] canvas.diag-canvas {
+      background: #000000;
+      border-color: #272727;
+    }
+    .solver-console-host {
+      margin-top: var(--sp-100);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .solver-console {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .solver-console {
+      background: #181818;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    .sc-kpi-row,
+    .solver-console .sc-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--sp-75);
+    }
+    .sc-kpi {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-75) var(--sp-100);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-25);
+    }
+    html[data-theme="dark"] .sc-kpi {
+      background: #1F1F1F;
+      border-color: #272727;
+    }
+    .sc-kpi-label { font-size: 12px; line-height: 16px; color: var(--subtle); }
+    .sc-kpi-val { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+    .sc-lines {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      max-height: 224px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    html[data-theme="dark"] .sc-lines {
+      background: #000000;
+      border-color: #272727;
+    }
+    .solver-console pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-25);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .sc-line {
+      display: flex;
+      gap: var(--sp-75);
+      align-items: baseline;
+      color: var(--ink);
+    }
+    .sc-ts { color: var(--subtle); flex-shrink: 0; }
+    .sc-stage { color: var(--cobalt); font-weight: 600; flex-shrink: 0; }
+    .sc-ok,
+    .sc-line.is-ok .sc-stage { color: var(--emerald); font-weight: 600; }
+    .sc-warn,
+    .sc-line.is-warn .sc-stage { color: var(--amber); font-weight: 600; }
+    .sc-line.is-err .sc-stage { color: var(--coral); font-weight: 600; }
+
+    /* ========== MODE 3: INTERACTIVE 2D vs 3D MESH DISSECTOR (#femMeshCompareHost) ========== */
+    .mesh-compare-host {
+      margin-bottom: var(--sp-300);
+      scroll-margin-top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .mc-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-100);
+    }
+    .mc-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      padding: var(--sp-200);
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .mc-controls {
+      background: #1F1F1F;
+      border-color: #272727;
+    }
+    .mc-seg {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .mc-seg {
+      background: #181818;
+      border-color: #272727;
+    }
+    .mc-seg-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .mc-seg-btn:hover { background: var(--surface-elevated); color: var(--ink); }
+    .mc-seg-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mc-seg-btn { color: #A1A1AA; }
+    html[data-theme="dark"] .mc-seg-btn:hover { background: #272727; color: #F5F5F5; }
+    html[data-theme="dark"] .mc-seg-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .mc-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .mc-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .mc-pill.active,
+    .mc-pill[aria-pressed="true"] {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mc-pill {
+      background: #181818;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .mc-pill:hover {
+      background: #272727;
+      border-color: #313131;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .mc-pill.active,
+    html[data-theme="dark"] .mc-pill[aria-pressed="true"] {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-200);
+      align-items: stretch;
+    }
+    .mc-grid > * { min-width: 0; max-width: 100%; }
+    .mc-pane {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      min-width: 0;
+    }
+    html[data-theme="dark"] .mc-pane {
+      background: #1F1F1F;
+      border-color: #272727;
+    }
+    .mc-canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 310px;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    html[data-theme="dark"] .mc-canvas {
+      background: #000000;
+      border-color: #272727;
+    }
+    .mc-verdict {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+    .mc-verdict.is-2d-ok { border-color: var(--emerald); }
+    .mc-verdict.is-3d-warn { border-color: var(--amber); }
+    .mc-verdict.is-3d-req { border-color: var(--coral); }
+    .mc-verdict strong { color: var(--ink); font-weight: 600; }
+    html[data-theme="dark"] .mc-verdict {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .mc-verdict.is-2d-ok { border-color: var(--emerald); }
+    html[data-theme="dark"] .mc-verdict.is-3d-warn { border-color: var(--amber); }
+    html[data-theme="dark"] .mc-verdict.is-3d-req { border-color: var(--coral); }
+    html[data-theme="dark"] .mc-verdict strong { color: #F5F5F5; }
+    .mc-stat {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--sp-100);
+      min-width: 0;
+    }
+    html[data-theme="dark"] .mc-stat {
+      background: #1F1F1F;
+      border-color: #272727;
+    }
+    .mc-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--sp-25) var(--sp-100);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      background: var(--cobalt);
+      color: var(--surface);
+    }
+    .mc-badge.is-2d,
+    .mc-badge.ok { background: var(--emerald); color: var(--surface); }
+    .mc-badge.is-3d,
+    .mc-badge.warn { background: var(--amber-strong); color: var(--surface); }
+    html[data-theme="dark"] .mc-badge.is-3d,
+    html[data-theme="dark"] .mc-badge.warn { background: var(--amber); color: var(--surface); }
+
+    /* ========== INSPECTOR CONTROLS & FORM WIDGETS ========== */
+    .cad-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-75);
+    }
+    .cad-tool-grid .btn {
+      justify-content: center;
+      font-size: 12px;
+      line-height: 16px;
+      padding: var(--sp-75) var(--sp-75);
+    }
+
+    .mat-props {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      margin-top: var(--sp-100);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-100);
+    }
+    .mat-props > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-75);
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .mat-props span { color: var(--subtle); font-weight: 500; }
+    .mat-props strong { font-family: var(--font-mono); color: var(--ink); font-size: 12px; line-height: 16px; font-weight: 600; }
+
+    /* ========== MODE 3: 1D / 2D / 3D ELEMENT & MESH ACADEMY ========== */
+    .eg-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--sp-300);
+      align-items: start;
+      margin-top: var(--sp-200);
+    }
+    .eg-split > * { min-width: 0; max-width: 100%; }
+    .eg-selector {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-75);
+      margin-bottom: var(--sp-100);
+      max-height: 224px;
+      overflow-y: auto;
+      padding-right: var(--sp-50);
+    }
     .eg-btn {
-      font-family: inherit; font-size: 0.72rem; font-weight: 700; padding: 7px 8px;
-      border-radius: 9px; border: 1px solid var(--border); background: #FFFFFF;
-      color: var(--ink); cursor: pointer; text-align: left; transition: all 0.14s ease;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-75);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
     }
-    .eg-btn small { display: block; font-size: 0.64rem; font-weight: 600; color: var(--subtle); margin-top: 2px; }
-    .eg-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .eg-btn.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
-    .eg-btn.active small { color: #CCFBF1; }
-    .extra-mode-panel {
-      margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
-      border-top: 3.5px solid var(--amber); border-radius: 15px; padding: 18px 20px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
+    .eg-btn small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--subtle);
+      margin-top: var(--sp-25);
     }
-    .extra-mode-panel h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.32rem; margin: 2px 0 6px; }
-    .extra-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-    .em-card { background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; padding: 13px 15px; }
-    .em-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.02rem; margin: 0 0 5px; color: var(--ink); }
-    .em-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.54; margin: 0; }
+    .eg-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--surface); }
+    .eg-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--surface);
+    }
+    .eg-btn.active small { color: var(--surface); opacity: 0.88; }
+    html[data-theme="dark"] .eg-btn {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .eg-btn:hover {
+      background: #272727;
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    html[data-theme="dark"] .eg-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .eg-btn.active small { color: var(--surface); opacity: 0.85; }
 
-    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
-    .concept-card {
-      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--cobalt);
-      border-radius: 13px; padding: 16px 18px;
+    .extra-mode-panel {
+      margin-top: var(--sp-300);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
     }
-    .concept-card.teal { border-top-color: var(--teal); }
-    .concept-card.amber { border-top-color: var(--amber); }
-    .concept-card.violet { border-top-color: var(--violet); }
-    .concept-card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.15rem; margin-bottom: 6px; }
-    .concept-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.55; margin: 0; }
+    .extra-mode-panel h3 {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin: var(--sp-50) 0 var(--sp-75);
+      text-wrap: balance;
+    }
+    .extra-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--sp-200);
+      margin-top: var(--sp-200);
+    }
+    .em-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+    }
+    .em-card h4 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      margin: 0 0 var(--sp-75);
+      color: var(--ink);
+    }
+    .em-card p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--sp-200);
+      margin-top: var(--sp-300);
+    }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-200);
+    }
+    .concept-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cobalt);
+      margin-bottom: var(--sp-75);
+    }
+    .concept-card.teal .concept-kicker { color: var(--teal); }
+    .concept-card.amber .concept-kicker { color: var(--amber); }
+    .concept-card.violet .concept-kicker { color: var(--violet); }
+    .concept-card h3 {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      line-height: 28px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: var(--sp-75);
+    }
+    .concept-card p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      margin: 0;
+      text-wrap: pretty;
+    }
 
     .workflow-strip {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--sp-100);
+      margin-top: var(--sp-300);
     }
     .wf-step {
-      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
     }
     .wf-num {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
-      color: var(--cobalt); background: var(--cobalt-soft); padding: 2px 7px; border-radius: 999px;
-      display: inline-block; margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--surface);
+      background: var(--cobalt);
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: var(--sp-75);
     }
-    .wf-step h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1rem; margin-bottom: 4px; }
-    .wf-step p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0; }
+    .wf-step h4 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: var(--sp-50);
+    }
+    .wf-step p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      margin: 0;
+    }
 
-    /* ========== MODE 3: 7-LEVEL THEORY & MATRIX LABS ========== */
-    .fem-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    /* ========== MODE 4: 12 GUIDED & 3D MESH LABS ========== */
+    .fem-tabs {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      margin-bottom: var(--sp-200);
+    }
     .fem-glide {
-      position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px;
-      background: var(--violet); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.22);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.26s ease, opacity 0.2s ease;
-      pointer-events: none; z-index: 1; opacity: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-radius: 999px;
+      background: var(--violet);
+      transition: transform var(--dur-layout) var(--ease-fluid), width var(--dur-layout) var(--ease-fluid), height var(--dur-hover) var(--ease-fluid), opacity var(--dur-hover) var(--ease-fluid);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
     }
     .fem-tab {
-      position: relative; z-index: 2; font-family: inherit; font-size: 0.78rem; font-weight: 700;
-      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.88); color: var(--muted); cursor: pointer;
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
     }
     .fem-tab:hover { border-color: var(--violet); color: var(--violet); }
-    .fem-tab.active { background: var(--violet); color: #FFFFFF; border-color: var(--violet); }
-    .fem-tabs.glide-on .fem-tab.active { background: transparent !important; border-color: transparent !important; color: #FFFFFF; }
+    .fem-tab.active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    .fem-tabs.glide-on .fem-tab.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: var(--surface) !important;
+    }
+    html[data-theme="dark"] .fem-tab {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .fem-tab:hover {
+      border-color: var(--violet);
+      color: var(--violet);
+    }
+    html[data-theme="dark"] .fem-tab.active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    .fem-tab.tab-3d {
+      border-color: rgba(29, 78, 216, 0.28);
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+    }
+    .fem-tab.tab-3d:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    html[data-theme="dark"] .fem-tab.tab-3d {
+      background: #1F1F1F;
+      border-color: #313131;
+      color: var(--cobalt);
+    }
 
-    .fem-split { display: grid; grid-template-columns: 1.48fr 1fr; gap: 18px; align-items: start; }
-    .toolbar-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 14px; align-items: center; }
+    .fem-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      gap: var(--sp-300);
+      align-items: start;
+    }
+    .fem-split > * { min-width: 0; max-width: 100%; }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      margin: var(--sp-100) 0 var(--sp-200);
+      align-items: center;
+    }
 
-    .control-group { margin-bottom: 12px; }
-    .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .control-group { margin-bottom: var(--sp-100); }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-75);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      margin-bottom: var(--sp-50);
+    }
     .control-top code {
-      font-family: 'JetBrains Mono', monospace; background: var(--blue-soft); color: var(--blue);
-      padding: 2px 7px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
+      font-family: var(--font-mono);
+      background: var(--cobalt-soft);
+      border: 1px solid var(--border);
+      color: var(--cobalt);
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
     }
-    input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; height: 6px; }
-    .fem-sub-lbl { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); margin-bottom: 6px; }
-    .mini-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    html[data-theme="dark"] .control-top code {
+      background: #1F1F1F;
+      border-color: #313131;
+      color: var(--cobalt);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+      height: 6px;
+    }
+    .fem-sub-lbl {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--subtle);
+      margin-bottom: var(--sp-75);
+    }
+    .mini-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-50);
+    }
     .mini-pill {
-      font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 5px 9px;
-      border-radius: 999px; border: 1px solid var(--border); background: #FFFFFF; color: var(--muted); cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
     }
-    .mini-pill.active, .mini-pill:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .mini-pill:hover,
+    .mini-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mini-pill {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .mini-pill:hover,
+    html[data-theme="dark"] .mini-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
     .fem-select {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: #FFFFFF; font-family: inherit; font-size: 0.81rem; font-weight: 600; color: var(--ink);
+      width: 100%;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--ink);
     }
-    .fem-check { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--ink); cursor: pointer; margin-top: 5px; }
+    .fem-check {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-75);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      margin-top: var(--sp-75);
+    }
     .fem-cad-tip {
-      margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--cobalt-soft);
-      border: 1px solid #BFDBFE; font-size: 0.78rem; color: #1E3A8A; font-weight: 600; line-height: 1.45;
+      margin-top: var(--sp-100);
+      padding: var(--sp-100);
+      border-radius: 8px;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(29, 78, 216, 0.24);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    html[data-theme="dark"] .fem-cad-tip {
+      background: #1F1F1F !important;
+      border-color: #313131 !important;
+      color: #F5F5F5 !important;
     }
 
     .formula-bar {
-      margin-top: 12px; background: #0F172A; color: #E2E8F0; border-radius: 10px;
-      padding: 10px 13px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.5;
+      margin-top: var(--sp-100);
+      background: #0A0A0A;
+      color: #F5F5F5;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: var(--sp-100) var(--sp-200);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      overflow-x: auto;
+      max-width: 100%;
     }
-    .formula-live { color: #38BDF8; display: block; margin-top: 4px; font-weight: 600; }
-    .callout {
-      margin-top: 11px; padding: 10px 12px; border-radius: 10px; font-size: 0.83rem; line-height: 1.5;
-      background: var(--blue-soft); border-left: 3.5px solid var(--blue); color: #1E3A8A;
+    html[data-theme="dark"] .formula-bar {
+      background: #000000;
+      border-color: #272727;
     }
-    .callout.good { background: var(--green-soft); border-left-color: var(--green); color: #065F46; }
-    .callout.warn { background: var(--red-soft); border-left-color: var(--red); color: #9F1239; }
+    .formula-live {
+      color: #60A5FA;
+      display: block;
+      margin-top: var(--sp-50);
+      font-weight: 600;
+    }
 
-    .drawer-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
-    .mat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-    .mat-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
-    .mat-title { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cobalt); margin-bottom: 8px; }
-    .mat-scroll { overflow-x: auto; }
-    .mat-tbl { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; }
-    .mat-tbl th, .mat-tbl td { border: 1px solid #E2EBF5; padding: 5px 7px; text-align: right; white-space: nowrap; }
-    .mat-tbl th { background: #F8FAFC; color: var(--subtle); font-weight: 700; text-align: center; }
-    .mat-tbl th.dof-fix { background: #FEF3C7; color: #92400E; }
+    /* Callouts — Full Perimeter Borders Only (B4) */
+    .callout {
+      margin-top: var(--sp-100);
+      padding: var(--sp-100) var(--sp-200);
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 20px;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(29, 78, 216, 0.24) !important;
+      color: #1E3A8A;
+    }
+    .callout.good {
+      background: var(--emerald-soft);
+      border-color: rgba(5, 150, 105, 0.26) !important;
+      color: #065F46;
+    }
+    .callout.warn {
+      background: var(--amber-soft) !important;
+      border-color: rgba(180, 83, 9, 0.28) !important;
+      color: #78350F !important;
+    }
+    html[data-theme="dark"] .callout {
+      background: #1F1F1F !important;
+      border-color: #313131 !important;
+      color: #E4E4E7 !important;
+    }
+    html[data-theme="dark"] .callout.good {
+      background: #181818 !important;
+      border-color: rgba(52, 211, 153, 0.35) !important;
+      color: #D1FAE5 !important;
+    }
+    html[data-theme="dark"] .callout.warn {
+      background: #1F1F1F !important;
+      border-color: rgba(251, 191, 36, 0.38) !important;
+      color: #FEF3C7 !important;
+    }
+
+    /* Matrices & Tables */
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--sp-200);
+    }
+    .mat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      min-width: 0;
+    }
+    .mat-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cobalt);
+      margin-bottom: var(--sp-100);
+    }
+    .mat-scroll { overflow-x: auto; max-width: 100%; }
+    .mat-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .mat-tbl th,
+    .mat-tbl td {
+      border: 1px solid var(--border);
+      padding: var(--sp-50) var(--sp-75);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .mat-tbl th {
+      background: var(--surface-elevated);
+      color: var(--subtle);
+      font-weight: 600;
+      text-align: center;
+    }
+    .mat-tbl th.dof-fix {
+      background: var(--amber-soft);
+      color: #92400E;
+    }
+    html[data-theme="dark"] .mat-tbl th.dof-fix {
+      background: #272727;
+      color: var(--amber);
+    }
     .mat-tbl.res-tbl td { text-align: center; }
 
-    .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .theory-card { background: #FFFFFF; border: 1px solid var(--border); border-top: 3px solid var(--cobalt); border-radius: 11px; padding: 15px 16px; }
-    .theory-card.ind { border-top-color: var(--teal); }
-    .theory-card.rule { border-top-color: var(--amber); }
-    .theory-kicker { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); margin-bottom: 5px; }
-    .theory-card h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; color: var(--ink); margin-bottom: 6px; }
-    .theory-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin: 0; }
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--sp-200);
+    }
+    .theory-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+    }
+    .theory-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cobalt);
+      margin-bottom: var(--sp-50);
+    }
+    .theory-card.ind .theory-kicker { color: var(--teal); }
+    .theory-card.rule .theory-kicker { color: var(--amber); }
+    .theory-card h4 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: var(--sp-75);
+    }
+    .theory-card p {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+      margin: 0;
+    }
 
-    /* ========== COMPLETE BEGINNER-FRIENDLY FEM THEORY & MATH TEXTBOOK (MODE 2) ========== */
-    .theory-book { margin-top: 28px; }
+    /* ========== COMPLETE BEGINNER FEM THEORY & MATH TEXTBOOK (MODE 3) ========== */
+    .theory-book { margin-top: var(--sp-500); }
     .theory-book-head {
-      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-      gap: 12px; margin-bottom: 14px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      margin-bottom: var(--sp-200);
+      padding-top: var(--sp-300);
+      border-top: 1px solid var(--border);
     }
     .theory-book-head h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.38rem, 2.4vw, 1.85rem);
-      line-height: 1.18; letter-spacing: -0.02em; margin: 2px 0 4px;
+      font-family: var(--font-sans);
+      font-size: 30px;
+      line-height: 36px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: var(--sp-50) 0 var(--sp-75);
+      max-width: 680px;
+      text-wrap: balance;
     }
-    .theory-book-head p { color: var(--muted); font-size: 0.88rem; max-width: 780px; margin: 0; }
-    .chapter-body { display: flex; flex-direction: column; gap: 12px; font-size: 0.86rem; color: var(--muted); line-height: 1.62; }
-    .chapter-body h4 { font-family: 'Newsreader', Georgia, serif; font-size: 1.06rem; color: var(--ink); margin: 4px 0 2px; }
-    .chapter-body p { margin: 0; }
-    .chapter-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .theory-book-head p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 20px;
+      max-width: 680px;
+      margin: 0;
+      text-wrap: pretty;
+    }
+    .chapter-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+    .chapter-body h4 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: var(--sp-50) 0 var(--sp-25);
+    }
+    .chapter-body p { margin: 0; text-wrap: pretty; }
+    .chapter-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--sp-200);
+    }
     .analogy-box {
-      background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 4px solid var(--teal);
-      border-radius: 10px; padding: 12px 14px; color: #065F46; font-size: 0.85rem; line-height: 1.56;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      color: #065F46;
+      font-size: 14px;
+      line-height: 20px;
     }
-    .analogy-box strong { color: #064E3B; }
+    .analogy-box strong { color: #064E3B; font-weight: 600; }
     .math-eq-box {
-      background: #0B1222; color: #E2E8F0; border: 1px solid #1E293B;
-      border-radius: 11px; padding: 13px 16px;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.68;
+      background: #0A0A0A;
+      color: #E4E4E7;
+      border: 1px solid #272727;
+      border-radius: 12px;
+      padding: var(--sp-200);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 20px;
       overflow-x: auto;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .math-eq-box {
+      background: #000000;
+      border-color: #272727;
     }
     .math-eq-box .eq-tag {
-      display: inline-block; font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.07em; color: #38BDF8; margin-bottom: 4px;
+      display: inline-block;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #60A5FA;
+      margin-bottom: var(--sp-50);
     }
-    .math-eq-box .eq-main { color: #F8FAFC; font-size: 0.86rem; font-weight: 700; display: block; margin: 2px 0; }
-    .math-eq-box .eq-note { color: #94A3B8; font-size: 0.74rem; display: block; margin-top: 4px; }
+    .math-eq-box .eq-main {
+      color: #F5F5F5;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      display: block;
+      margin: var(--sp-50) 0;
+    }
+    .math-eq-box .eq-note {
+      color: #A1A1AA;
+      font-size: 12px;
+      line-height: 16px;
+      display: block;
+      margin-top: var(--sp-75);
+    }
     .worked-box {
-      background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid var(--cobalt);
-      border-radius: 10px; padding: 12px 14px; color: #1E3A8A; font-size: 0.84rem; line-height: 1.56;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(29, 78, 216, 0.24);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      color: #1E3A8A;
+      font-size: 14px;
+      line-height: 20px;
     }
     .ansys-rule {
-      background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid var(--amber);
-      border-radius: 10px; padding: 11px 14px; color: #78350F; font-size: 0.83rem; line-height: 1.54;
+      background: var(--amber-soft);
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      color: #78350F;
+      font-size: 14px;
+      line-height: 20px;
     }
-    .compare-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #FFFFFF; border-radius: 10px; overflow: hidden; }
-    .compare-tbl th, .compare-tbl td { border: 1px solid #E2EBF5; padding: 8px 10px; text-align: left; vertical-align: top; }
-    .compare-tbl th { background: #F8FAFC; color: var(--ink); font-weight: 700; }
-    .compare-tbl td code { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: #EFF6FF; color: var(--cobalt); padding: 1px 5px; border-radius: 4px; }
-    .fem-tab.tab-3d { border-color: #BAE6FD; color: #0369A1; background: rgba(240, 249, 255, 0.94); }
-    .fem-tab.tab-3d:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .compare-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 20px;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .compare-tbl th,
+    .compare-tbl td {
+      border: 1px solid var(--border);
+      padding: var(--sp-75) var(--sp-100);
+      text-align: left;
+      vertical-align: top;
+    }
+    .compare-tbl th {
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .compare-tbl td code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      padding: var(--sp-25) var(--sp-50);
+      border-radius: 6px;
+    }
+    html[data-theme="dark"] .compare-tbl td code {
+      background: #1F1F1F;
+      color: var(--cobalt);
+    }
 
+    /* ========== RESPONSIVE BREAKPOINTS (ZERO OVERFLOW AT 390PX MOBILE) ========== */
     @media (max-width: 1120px) {
-      .wb-ide { grid-template-columns: 1fr; }
-      .workflow-strip { grid-template-columns: repeat(2, 1fr); }
+      .wb-ide { grid-template-columns: minmax(0, 1fr); }
+      .workflow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 960px) {
-      .fem-split, .eg-split { grid-template-columns: 1fr; }
-      .metrics-row { grid-template-columns: repeat(2, 1fr); }
-      .eg-selector { grid-template-columns: repeat(2, 1fr); }
+      .fem-split,
+      .eg-split,
+      .mt-grid,
+      .mc-grid,
+      .ansys-chart-grid { grid-template-columns: minmax(0, 1fr); }
+      .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .eg-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .mode-bar-wrap { padding: var(--sp-200) var(--sp-200) 0; }
+      .mode-bar { padding: var(--sp-100); }
+      .mode-tabs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-75); }
+      .mode-tab { width: 100%; justify-content: flex-start; padding: var(--sp-75) var(--sp-100); font-size: 14px; line-height: 20px; }
+      .container-wide,
+      .container { padding: var(--sp-200) var(--sp-200) var(--sp-600); }
+      h1.page-h1 { font-size: 24px; line-height: 32px; }
+      .theory-book-head h2 { font-size: 24px; line-height: 32px; }
+      .wb-head-actions { width: 100%; }
+      .wb-head-actions .btn { width: 100%; }
+      .panel,
+      .extra-mode-panel { padding: var(--sp-200); }
+      .workflow-strip { grid-template-columns: minmax(0, 1fr); }
+      .ft-slider { width: 100%; justify-content: space-between; }
+      .ft-slider input[type="range"] { flex: 1 1 100px; width: auto; }
+      .drawer-toolbar { flex-direction: column; align-items: stretch; }
+      .drawer-toolbar-actions .btn { width: 100%; }
+      details.drawer summary { padding: var(--sp-200); }
+      .drawer-body { padding: var(--sp-200); }
+      canvas.diag-canvas { height: 200px; }
+      .mc-canvas { height: 256px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mode-tab, .btn, .tree-item, .wb-solve-big, .ft-pill, .fem-glide, .eg-btn, .mini-pill {
+        transition: none !important;
+      }
+      .wb-solve-big:hover { transform: none !important; }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-nav-inner wide">
-      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header floating">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="../learn/">Labs</a>
-        <a href="./" class="active-cobalt">FEM Studio</a>
+        <a href="./" class="active-cobalt" aria-current="page">FEM Studio</a>
         <a href="../arduino/">Arduino</a>
         <a href="../math/">Math</a>
         <a href="../research/">Research</a>
@@ -434,597 +2018,747 @@
     </div>
   </header>
 
-  <!-- 4-Mode FEM Platform Bar -->
-  <div class="mode-bar-wrap">
-    <div class="mode-bar">
-      <div class="mode-tabs" role="tablist" aria-label="FEM Studio Modes">
-        <button class="mode-tab active" data-mode="workbench" onclick="switchFemMode('workbench')">&#128208; 2D CAD &rarr; FEM Workbench</button>
-        <button class="mode-tab" data-mode="workbench3d" onclick="switchFemMode('workbench3d')">&#129482; 3D Solid FEA Workbench (Full Pipeline)</button>
-        <button class="mode-tab" data-mode="guide" onclick="switchFemMode('guide')">&#128214; Elements, Mesh &amp; Theory</button>
-        <button class="mode-tab" data-mode="labs" onclick="switchFemMode('labs')">&#129518; Guided &amp; 3D Mesh Labs (12)</button>
-      </div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--subtle);">
-        100% Browser 2D &amp; 3D FEA Engine &middot; Zero License Required
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODE 1: ANSYS-STYLE 2D CAD -> FEM WORKBENCH ==================== -->
-  <section id="mode-workbench" class="studio-mode active">
-    <div class="container-wide">
-      <div class="wb-head">
-        <div>
-          <div class="eyebrow">ANSYS-Style 2D Static Structural Software &middot; Draw CAD &rarr; Mesh &rarr; Constrain &rarr; Solve</div>
-          <h1 class="page-h1">2D CAD-to-FEM Interactive Workbench</h1>
-          <p class="page-sub">Draw your own 2D mechanical part (rectangles, polygons, bolt holes, slots) or upload an <strong>.SVG CAD drawing</strong>, generate a 2D triangular mesh, click/drag edges to place Fixed Supports &amp; Force Vectors, and run a real Plane-Stress FEA solve with Von Mises, Principal Stress &amp; Safety Factor contours.</p>
+  <main id="main-content">
+    <!-- 4-Mode FEM Platform Switcher -->
+    <div class="mode-bar-wrap">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="tablist" aria-label="FEM Studio Modes">
+          <button type="button" class="mode-tab active" data-mode="workbench" role="tab" aria-selected="true" onclick="switchFemMode('workbench')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="32" y="32" width="192" height="192" rx="16"/><line x1="32" y1="128" x2="224" y2="128"/><line x1="128" y1="32" x2="128" y2="224"/><line x1="32" y1="128" x2="128" y2="32"/></svg>
+            <span>2D CAD &rarr; FEM Workbench</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="workbench3d" role="tab" aria-selected="false" onclick="switchFemMode('workbench3d')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
+            <span>3D Solid FEA Workbench (HEX8/TET4)</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="guide" role="tab" aria-selected="false" onclick="switchFemMode('guide')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 48h64a32 32 0 0 1 32 32v136a24 24 0 0 0-24-24H48Z"/><path d="M208 48h-64a32 32 0 0 0-32 32v136a24 24 0 0 1 24-24h72Z"/></svg>
+            <span>2D vs 3D Mesh &amp; Theory</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="labs" role="tab" aria-selected="false" onclick="switchFemMode('labs')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="16"/><line x1="80" y1="96" x2="176" y2="96"/><line x1="80" y1="136" x2="144" y2="136"/><line x1="80" y1="176" x2="176" y2="176"/></svg>
+            <span>Guided &amp; 3D Mesh Labs (12)</span>
+          </button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" onclick="switchFemMode('workbench3d')">Switch to 3D Solid FEA Workbench &rarr;</button>
-          <button class="btn" onclick="switchFemMode('guide')">FEM Theory &amp; Math &rarr;</button>
-        </div>
-      </div>
-
-      <div class="wb-ide">
-        <!-- Left Pane: ANSYS Project Outline Tree -->
-        <aside class="panel tree-panel" aria-label="ANSYS Project Outline Tree">
-          <div class="panel-title"><span>Project Outline Tree</span></div>
-          <div class="tree-list">
-            <button class="tree-item" data-stage="cad" onclick="FEMWorkbench.goStage('cad')">
-              <div class="tree-top"><span class="tree-name">1. Geometry (2D CAD)</span><span class="tree-badge ok" id="tbCad">4 Shapes</span></div>
-              <span class="tree-sub">12 2D parts, draw shapes/holes or SVG</span>
-            </button>
-            <button class="tree-item" data-stage="material" onclick="FEMWorkbench.goStage('material')">
-              <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tbMat">Al-6061</span></div>
-              <span class="tree-sub">Young's E, Poisson ν, Yield Sy, thickness</span>
-            </button>
-            <button class="tree-item" data-stage="mesh" onclick="FEMWorkbench.goStage('mesh')">
-              <div class="tree-top"><span class="tree-name">3. Mesh (CST Tris)</span><span class="tree-badge ok" id="tbMesh">Mesh</span></div>
-              <span class="tree-sub">Discretize CAD into Nodes &amp; 2D Elements</span>
-            </button>
-            <button class="tree-item" data-stage="setup" onclick="FEMWorkbench.goStage('setup')">
-              <div class="tree-top"><span class="tree-name">4. Setup (BCs &amp; Loads)</span><span class="tree-badge ok" id="tbSetup">Ready</span></div>
-              <span class="tree-sub">Paint Fixed Supports, Rollers &amp; Forces</span>
-            </button>
-            <button class="tree-item active" data-stage="results" onclick="FEMWorkbench.goStage('results')">
-              <div class="tree-top"><span class="tree-name">5. Solution &amp; Contours</span><span class="tree-badge ok" id="tbSol">Solved &#10003;</span></div>
-              <span class="tree-sub">Von Mises, Deformation, Principal, FoS</span>
-            </button>
-          </div>
-          <button class="wb-solve-big" onclick="FEMWorkbench.solveWorkbench()">&#9889; SOLVE STATIC FEA</button>
-        </aside>
-
-        <!-- Center Pane: High-DPI Interactive CAD / Mesh / Contour Viewport -->
-        <div class="panel">
-          <div class="panel-title">
-            <span>CAD / FEA Graphics Viewport (240 &times; 140 mm)</span>
-            <span id="wbStatus" style="color:var(--green);">Ready</span>
-          </div>
-          <canvas id="wbCanvas" class="wb-canvas" width="860" height="490"></canvas>
-          <div class="metrics-row">
-            <div class="metric"><div class="metric-label" id="wbML_0">Peak Von Mises</div><div class="metric-val" id="wbMV_0">—</div></div>
-            <div class="metric"><div class="metric-label" id="wbML_1">Max Deformation</div><div class="metric-val" id="wbMV_1">—</div></div>
-            <div class="metric"><div class="metric-label" id="wbML_2">Min Safety Factor</div><div class="metric-val" id="wbMV_2">—</div></div>
-            <div class="metric"><div class="metric-label" id="wbML_3">Part Mass / AR</div><div class="metric-val" id="wbMV_3">—</div></div>
-          </div>
-        </div>
-
-        <!-- Right Pane: Context-Sensitive Step Inspector -->
-        <aside class="panel">
-          <div class="panel-title"><span>Active Step Inspector</span></div>
-          <div id="wbInspector"></div>
-        </aside>
+        <div class="mode-bar-note">100% Browser 2D &amp; 3D FEA Engine &middot; Zero License Required</div>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== MODE 2: ANSYS-STYLE FULL 3D SOLID FEA WORKBENCH ==================== -->
-  <section id="mode-workbench3d" class="studio-mode">
-    <div class="container-wide">
-      <div class="wb-head">
-        <div>
-          <div class="eyebrow" style="color:#0284C7;">ANSYS-Style Full 3D Static Structural Pipeline &middot; Preprocessor &rarr; 3D Mesh &rarr; BCs &rarr; Solver &rarr; Post-Processor</div>
-          <h1 class="page-h1">3D Solid FEA Interactive Workbench (HEX8 &amp; TET4)</h1>
-          <p class="page-sub">Take complete control of every 3D Finite Element stage: sculpt or resize <strong>12 3D engineering parts</strong> (Wing Torque Box, L-Bracket, Solid Spar, Torsion Shaft, I-Beam, Block w/ Hole, C-Channel, T-Stiffener, Stepped Shaft, Arch Bridge, Forked Clevis Yoke &amp; Hollow Tube), customize <strong>3D material elasticity [D]</strong>, control <strong>HEX8 vs. TET4 meshing &amp; root-biased mesh grading</strong>, click 3D faces to apply <strong>Supports, 3D Forces, Pressures, Torques &amp; Gravity</strong>, and slice inside the solved 3D solid with a live <strong>X-Ray Section Cut Plane</strong>.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" onclick="switchFemMode('guide')">Read 3D FEM Math &amp; Theory &rarr;</button>
-        </div>
-      </div>
-
-      <div class="wb-ide">
-        <!-- Left Pane: 5-Stage 3D Project Outline Tree -->
-        <aside class="panel tree-panel" aria-label="3D FEA Project Outline Tree">
-          <div class="panel-title"><span>3D Project Outline Tree</span></div>
-          <div class="tree-list">
-            <button class="tree-item" data-stage="cad" onclick="FEMWorkbench3D.goStage('cad')">
-              <div class="tree-top"><span class="tree-name">1. 3D Geometry (CAD)</span><span class="tree-badge ok" id="tb3Cad">40 Cells</span></div>
-              <span class="tree-sub">12 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
-            </button>
-            <button class="tree-item" data-stage="material" onclick="FEMWorkbench3D.goStage('material')">
-              <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tb3Mat">69 GPa</span></div>
-              <span class="tree-sub">Custom E, &nu;, S<sub>y</sub>, &rho; &amp; 6&times;6 [D] matrix</span>
-            </button>
-            <button class="tree-item" data-stage="mesh" onclick="FEMWorkbench3D.goStage('mesh')">
-              <div class="tree-top"><span class="tree-name">3. 3D Mesh (HEX8/TET4)</span><span class="tree-badge ok" id="tb3Mesh">40 HEX8</span></div>
-              <span class="tree-sub">Switch Bricks vs Tets, N<sub>x</sub>/N<sub>y</sub>/N<sub>z</sub> &amp; Explode</span>
-            </button>
-            <button class="tree-item" data-stage="setup" onclick="FEMWorkbench3D.goStage('setup')">
-              <div class="tree-top"><span class="tree-name">4. Setup (3D BCs &amp; Loads)</span><span class="tree-badge ok" id="tb3Setup">Ready</span></div>
-              <span class="tree-sub">Click 3D faces: Fix, Roller, Force, Pressure, Torque</span>
-            </button>
-            <button class="tree-item active" data-stage="results" onclick="FEMWorkbench3D.goStage('results')">
-              <div class="tree-top"><span class="tree-name">5. Solution &amp; Post-Proc</span><span class="tree-badge ok" id="tb3Sol">Solved &#10003;</span></div>
-              <span class="tree-sub">9 contours, X-Ray cut plane, probe &amp; CSV</span>
-            </button>
+    <!-- ==================== MODE 1: ANSYS-STYLE 2D CAD -> FEM WORKBENCH ==================== -->
+    <section id="mode-workbench" class="studio-mode active" aria-label="2D CAD to FEM Workbench">
+      <div class="container-wide">
+        <div class="wb-head">
+          <div class="wb-head-copy">
+            <div class="eyebrow">ANSYS Mechanical 2D Static Structural &middot; Draw CAD &rarr; Mesh &rarr; Constrain &rarr; Solve</div>
+            <h1 class="page-h1">2D CAD to FEM Interactive Workbench</h1>
+            <p class="page-sub">Draw custom 2D mechanical parts or upload an <strong>.SVG CAD drawing</strong>, generate a 2D triangular mesh, paint Fixed Supports and Force Vectors, inspect any element live for DOFs and Gauss points, and solve Plane Stress or Plane Strain FEA with Convergence and Path Linearization.</p>
           </div>
-          <button class="wb-solve-big" onclick="FEMWorkbench3D.solve3D()">&#9889; SOLVE 3D SOLID FEA</button>
-        </aside>
-
-        <!-- Center Pane: High-DPI Interactive 3D Orbit / Sculpt / BC / Contour Viewport -->
-        <div class="panel">
-          <div class="panel-title">
-            <span>3D Interactive CAD / Mesh / Contour Viewport</span>
-            <span id="wb3Status" style="color:var(--green);">Ready</span>
-          </div>
-          <canvas id="wb3Canvas" class="wb-canvas" width="860" height="490" style="cursor:grab;"></canvas>
-          <div class="metrics-row">
-            <div class="metric"><div class="metric-label" id="wb3ML_0">Peak Von Mises &sigma;<sub>vm</sub></div><div class="metric-val" id="wb3MV_0">—</div></div>
-            <div class="metric"><div class="metric-label" id="wb3ML_1">Max 3D Disp |u|</div><div class="metric-val" id="wb3MV_1">—</div></div>
-            <div class="metric"><div class="metric-label" id="wb3ML_2">Min Safety Factor</div><div class="metric-val" id="wb3MV_2">—</div></div>
-            <div class="metric"><div class="metric-label" id="wb3ML_3">3D Mass / Max &sigma;<sub>1</sub></div><div class="metric-val" id="wb3MV_3">—</div></div>
+          <div class="wb-head-actions">
+            <button type="button" class="btn" onclick="jumpToMeshCompare()">Compare 2D vs 3D Mesh Live</button>
+            <button type="button" class="btn primary" onclick="switchFemMode('workbench3d')">3D Solid FEA Workbench &rarr;</button>
+            <button type="button" class="btn" onclick="switchFemMode('guide')">FEM Theory &amp; Math &rarr;</button>
           </div>
         </div>
 
-        <!-- Right Pane: Context-Sensitive 3D Step Inspector -->
-        <aside class="panel">
-          <div class="panel-title"><span>Active 3D Step Inspector</span></div>
-          <div id="wb3Inspector"></div>
-        </aside>
-      </div>
-
-      <div class="drawer-stack">
-        <details class="drawer" id="wb3DiagDrawer" open>
-          <summary>
-            <div class="drawer-left">
-              <span class="drawer-dot" style="background: #0284C7;"></span>
-              <span class="drawer-title">3D Solver Verification &mdash; Static Equilibrium (&Sigma;F + &Sigma;R = 0), Local [k<sup>(1)</sup>] &amp; Peak Cauchy Stress Tensor</span>
-              <span class="drawer-hint">Verify 3D reaction balance, positive Jacobian det[J], and top-stress elements</span>
+        <div class="wb-ide">
+          <!-- Left Pane: ANSYS Project Outline Tree -->
+          <aside class="panel tree-panel" aria-label="ANSYS Project Outline Tree">
+            <div class="panel-title"><span>Project Outline Tree</span></div>
+            <div class="tree-list">
+              <button type="button" class="tree-item" data-stage="cad" onclick="FEMWorkbench.goStage('cad')">
+                <div class="tree-top"><span class="tree-name">1. Geometry (2D CAD)</span><span class="tree-badge ok" id="tbCad">4 Shapes</span></div>
+                <span class="tree-sub">12 2D parts, draw shapes/holes or SVG</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="material" onclick="FEMWorkbench.goStage('material')">
+                <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tbMat">Al-6061</span></div>
+                <span class="tree-sub">Young's E, Poisson &nu;, Yield S<sub>y</sub>, Plane Stress/Strain</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="mesh" onclick="FEMWorkbench.goStage('mesh')">
+                <div class="tree-top"><span class="tree-name">3. Mesh (CST Tris)</span><span class="tree-badge ok" id="tbMesh">Mesh</span></div>
+                <span class="tree-sub">Discretize CAD into Nodes &amp; 2D Elements</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="setup" onclick="FEMWorkbench.goStage('setup')">
+                <div class="tree-top"><span class="tree-name">4. Setup (BCs &amp; Loads)</span><span class="tree-badge ok" id="tbSetup">Ready</span></div>
+                <span class="tree-sub">Paint Fixed Supports, Rollers, Forces &amp; Gravity</span>
+              </button>
+              <button type="button" class="tree-item active" data-stage="results" onclick="FEMWorkbench.goStage('results')">
+                <div class="tree-top"><span class="tree-name">5. Solution &amp; Contours</span><span class="tree-badge ok" id="tbSol">Solved &#10003;</span></div>
+                <span class="tree-sub">Von Mises, Deformation, Principal, FoS</span>
+              </button>
             </div>
-            <span class="drawer-chev">&#9662;</span>
-          </summary>
-          <div class="drawer-body" id="wb3DiagBody"></div>
-        </details>
-      </div>
-    </div>
-  </section>
+            <button type="button" class="wb-solve-big" onclick="FEMWorkbench.solveWorkbench()">&#9889; SOLVE STATIC FEA</button>
+          </aside>
 
-  <!-- ==================== MODE 3: 1D · 2D · 3D ELEMENTS & MESH ACADEMY ==================== -->
-  <section id="mode-guide" class="studio-mode">
-    <div class="container">
-      <div class="wb-head">
-        <div>
-          <div class="eyebrow">FEM Fundamentals Academy &middot; Start Here Before Meshing!</div>
-          <h1 class="page-h1">What Are Nodes, 1D / 2D / 3D Elements &amp; Meshing?</h1>
-          <p class="page-sub">Before clicking Solve in ANSYS or Simscape, every engineer must understand how a solid CAD part is broken into <strong>Nodes</strong>, <strong>Elements</strong>, and <strong>Degrees of Freedom (DOFs)</strong>—and when to choose <strong>1D vs. 2D vs. 3D</strong> meshes.</p>
-        </div>
-        <button class="btn primary" onclick="switchFemMode('workbench')">Try It Now in 2D CAD Workbench &rarr;</button>
-      </div>
-
-      <!-- Interactive Rotating 20-Element 3D Gallery -->
-      <div class="eg-split">
-        <div class="panel">
-          <div class="panel-title">
-            <span>Interactive 20-Element 0D / 1D / 2D / 3D Inspector</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button class="btn" id="btnEgAnim" style="padding:4px 9px;font-size:0.72rem;" onclick="FEMElementGuide.toggleDeformAnim()">&#9208; Pause Mode Anim</button>
+          <!-- Center Pane: High-DPI Interactive CAD / Mesh / Contour Viewport -->
+          <div class="panel">
+            <div class="panel-title">
+              <span>CAD / FEA Graphics Viewport (240 &times; 140 mm)</span>
+              <span id="wbStatus" style="color:var(--green);">Ready</span>
             </div>
+            <div id="wb2TheoryToolbar" class="fem-theory-toolbar" aria-label="2D Live Mesh Theory Viewport Controls"></div>
+            <canvas id="wbCanvas" class="wb-canvas" width="860" height="490"></canvas>
+            <div class="metrics-row">
+              <div class="metric"><div class="metric-label" id="wbML_0">Peak Von Mises</div><div class="metric-val" id="wbMV_0">—</div></div>
+              <div class="metric"><div class="metric-label" id="wbML_1">Max Deformation</div><div class="metric-val" id="wbMV_1">—</div></div>
+              <div class="metric"><div class="metric-label" id="wbML_2">Min Safety Factor</div><div class="metric-val" id="wbMV_2">—</div></div>
+              <div class="metric"><div class="metric-label" id="wbML_3">Part Mass / AR</div><div class="metric-val" id="wbMV_3">—</div></div>
+            </div>
+            <div id="wb2ElementTheory" class="fem-elem-theory-host" aria-live="polite"></div>
           </div>
-          <div class="mini-pill-row" style="margin-bottom:9px;">
-            <button class="mini-pill eg-cat-pill active" data-cat="all" onclick="FEMElementGuide.setCategory('all')">All 20 Elements</button>
-            <button class="mini-pill eg-cat-pill" data-cat="0d1d" onclick="FEMElementGuide.setCategory('0d1d')">0D &amp; 1D (6)</button>
-            <button class="mini-pill eg-cat-pill" data-cat="2d" onclick="FEMElementGuide.setCategory('2d')">2D &amp; Shell (6)</button>
-            <button class="mini-pill eg-cat-pill" data-cat="3d" onclick="FEMElementGuide.setCategory('3d')">3D Solid (6)</button>
-            <button class="mini-pill eg-cat-pill" data-cat="special" onclick="FEMElementGuide.setCategory('special')">Special / Bubble (2)</button>
-          </div>
-          <div class="eg-selector" id="egSelector"></div>
-          <canvas id="egCanvas" class="eg-canvas" width="660" height="340"></canvas>
+
+          <!-- Right Pane: Context-Sensitive Step Inspector -->
+          <aside class="panel">
+            <div class="panel-title"><span>Active Step Inspector</span></div>
+            <div id="wbInspector"></div>
+          </aside>
         </div>
 
-        <div class="panel" id="egInfo"></div>
-      </div>
-
-      <!-- Dedicated Explainer: What Does Adding an Extra Node or Deformation Mode Actually Do? -->
-      <div class="extra-mode-panel" id="extraNodeModeGuide">
-        <div class="eyebrow" style="color:var(--amber);">Deep Engineering Insight &middot; p-Refinement, Mid-Side Nodes &amp; Deformation Modes</div>
-        <h3>What Does Adding an Extra Node (or Extra Deformation / Vibration Mode) Actually Do?</h3>
-        <p style="font-size:0.86rem;color:var(--muted);line-height:1.58;margin:0;">Click any element marked with <strong>&#9733;</strong> above (like <strong>BAR3</strong>, <strong>T6</strong>, <strong>Q8</strong>, <strong>Q9</strong>, <strong>TET10</strong>, <strong>HEX20</strong>, <strong>HEX27</strong>) and watch the glowing <strong>coral extra nodes</strong> bend the element into smooth parabolic curves! Here is the exact physics &amp; mathematics of why extra nodes and modes transform FEA accuracy:</p>
-
-        <div class="extra-mode-grid">
-          <div class="em-card">
-            <h4>1. Straight Edges &rarr; Curved Parabolic Geometry</h4>
-            <p>A linear element (2 nodes per edge: <code>T3, Q4, TET4, HEX8</code>) can only connect corners with <strong>straight lines</strong>, turning round bolt holes into jagged polygons. Adding <strong>1 mid-side node per edge</strong> (<code>T6, Q8, TET10, HEX20</code>) raises shape functions from linear to <strong>quadratic polynomials</strong>, hugging curved fillets accurately with 5&times; fewer elements!</p>
-          </div>
-          <div class="em-card">
-            <h4>2. Constant Stress &rarr; Smooth Linear Stress Gradient</h4>
-            <p>Because strain is the derivative of displacement (<em>&epsilon; = du/dx</em>), linear displacement gives <strong>constant strain/stress</strong> inside every element (stair-stepped contours). Adding extra mid-side nodes makes displacement quadratic &mdash; so stress varies <strong>smoothly and linearly</strong> across every element, cutting peak stress error near holes from ~25% to &lt; 2%!</p>
-          </div>
-          <div class="em-card">
-            <h4>3. Unlocks Pure Bending Mode (Cures Shear Locking!)</h4>
-            <p>Linear bricks/quads (<code>Q4, TET4, HEX8</code>) cannot curve into a circular bending arc without generating fake parasitic shear strain ("<strong>shear locking</strong>"), making beams look artificially stiff. Extra mid-side nodes unlock a true <strong>quadratic bending curvature mode</strong> &mdash; while adding a center node (<code>Q9, HEX27</code>) unlocks the interior <strong>bubble mode</strong> that eliminates hourglass instability!</p>
-          </div>
-          <div class="em-card">
-            <h4>4. Modal Dynamics: Why Extra DOFs Unlock Higher Vibration Modes</h4>
-            <p>In structural dynamics <code>([K]&minus;&omega;&sup2;[M]){&phi;}=0</code>, a mesh with <em>N</em> free DOFs can produce at most <em>N</em> natural vibration modes! Adding an extra node or rotational DOF unlocks higher-order S-shaped &amp; twisting vibration modes (Mode 2, Mode 3, Mode 4&hellip;) &mdash; essential for flutter, resonance, and impact hammer modal correlation!</p>
-          </div>
-        </div>
-
-        <div class="mat-scroll" style="margin-top:14px;">
-          <table class="compare-tbl">
-            <thead>
-              <tr><th>Upgrade Pair (Adding Extra Nodes)</th><th>Extra Nodes Added</th><th>DOFs / Elem Jump</th><th>Polynomial &amp; Strain Order</th><th>What Changes Physically in ANSYS?</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>BAR2 &rarr; BAR3</code></td><td>+1 mid-node</td><td>2 &rarr; 3 (1D)</td><td>Linear &rarr; Quadratic u, Linear &sigma;</td><td>Captures tapered bars &amp; centrifugal body-force stress variation accurately</td></tr>
-              <tr><td><code>TRI3 (CST) &rarr; TRI6 (LST)</code></td><td>+3 mid-side</td><td>6 &rarr; 12 (2D)</td><td>Const &sigma; &rarr; Linear &sigma;</td><td>Cures CST stiffness locking; matches curved 2D holes with parabolic edges</td></tr>
-              <tr><td><code>QUAD4 &rarr; QUAD8 &rarr; QUAD9</code></td><td>+4 mid / +1 center</td><td>8 &rarr; 16 &rarr; 18</td><td>Bilinear &rarr; Serendipity &rarr; Bubble</td><td>Eliminates bending shear locking; 9th center node adds stabilizing bubble mode</td></tr>
-              <tr><td><code>TET4 &rarr; TET10 (SOLID187)</code></td><td>+6 mid-edge</td><td>12 &rarr; 30 (3D)</td><td>Const &sigma; &rarr; Linear 3D &sigma;</td><td><strong>Mandatory in 3D stress FEA!</strong> Eliminates severe TET4 volumetric/bending locking</td></tr>
-              <tr><td><code>HEX8 &rarr; HEX20 &rarr; HEX27</code></td><td>+12 edge / +7 face+ctr</td><td>24 &rarr; 60 &rarr; 81</td><td>Trilinear &rarr; Quad &rarr; Triquadratic</td><td>Near-exact 3D bending in 1 layer; HEX27 excels in rubber/MRE large strain!</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Core Vocabulary Cards -->
-      <div class="concept-grid">
-        <div class="concept-card">
-          <h3>What Is a Node &amp; a DOF?</h3>
-          <p><strong>Nodes</strong> are discrete coordinate points placed throughout your CAD geometry where the solver actually calculates unknowns (displacements <em>u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub></em>, rotations <em>&theta;</em>, or temperature <em>T</em>). Each independent direction a node can move is one <strong>Degree of Freedom (DOF)</strong>.</p>
-        </div>
-        <div class="concept-card teal">
-          <h3>What Is a Mesh &amp; Element?</h3>
-          <p><strong>Meshing</strong> divides a continuous CAD shape into small geometric subdomains called <strong>Elements</strong> connected at shared nodes. Inside each element, simple polynomial <strong>Shape Functions N<sub>i</sub>(&xi;)</strong> interpolate stress &amp; displacement smoothly between nodes.</p>
-        </div>
-        <div class="concept-card amber">
-          <h3>1D vs. 2D vs. 3D — How to Choose?</h3>
-          <p><strong>1D (Lines):</strong> Length &#8811; thickness (trusses, shafts, wing spars).<br><strong>2D (Surfaces):</strong> Thin plates/shells where thickness <em>t</em> &#8810; width (brackets, aircraft skins — 100&times; faster than 3D!).<br><strong>3D (Solids):</strong> Chunky castings, turbine blades, contact blocks.</p>
-        </div>
-        <div class="concept-card violet">
-          <h3>Mesh Convergence &amp; Quality</h3>
-          <p>A coarse mesh is fast but stiff and misses stress spikes near holes/fillets. Refining element size (<strong>h-refinement</strong>) or adding mid-side nodes (<strong>p-refinement</strong>) converges results until peak stress changes by &lt; 2%. Keep element <strong>Aspect Ratio &lt; 3</strong>!</p>
-        </div>
-      </div>
-
-      <!-- 5-Step ANSYS CAE Pipeline -->
-      <div class="workflow-strip">
-        <div class="wf-step"><span class="wf-num">STEP 1</span><h4>CAD Geometry</h4><p>Sketch 2D/3D part, cut bolt holes &amp; fillets, or import STEP/SVG drawings.</p></div>
-        <div class="wf-step"><span class="wf-num">STEP 2</span><h4>Material Data</h4><p>Assign Young's Modulus E, Poisson's ratio &nu;, density &rho;, and Yield S<sub>y</sub>.</p></div>
-        <div class="wf-step"><span class="wf-num">STEP 3</span><h4>Mesh Generation</h4><p>Discretize geometry into 1D/2D/3D elements and check aspect ratio &amp; DOF count.</p></div>
-        <div class="wf-step"><span class="wf-num">STEP 4</span><h4>BCs &amp; Loads</h4><p>Apply Fixed/Roller supports (removing rigid-body motion) and Force/Pressure loads.</p></div>
-        <div class="wf-step"><span class="wf-num">STEP 5</span><h4>Solve &amp; Verify</h4><p>Solve [K]{u}={F}, inspect Von Mises &amp; Safety Factor, and run mesh convergence!</p></div>
-      </div>
-
-      <!-- ==================== COMPLETE BEGINNER-TO-SOLVER FEM THEORY & MATHEMATICS ==================== -->
-      <div class="theory-book" id="femTheoryBook">
-        <div class="theory-book-head">
-          <div>
-            <div class="eyebrow" style="color:var(--teal);">Complete Step-by-Step FEM Theory &amp; Mathematics &middot; Zero Prerequisites</div>
-            <h2>How Finite Element Method Actually Works — From Meshing to Solving [K]{u} = {F}</h2>
-            <p>Designed so even a student with <strong>zero prior FEM background</strong> understands every concept and every matrix equation. Each chapter pairs an <strong>everyday analogy</strong> with the <strong>exact mathematics</strong>, a <strong>worked numerical example</strong>, and an <strong>ANSYS / Simscape engineering rule</strong>.</p>
-          </div>
-          <button class="btn primary" onclick="switchFemMode('labs', 'solid3d')">Launch 3D HEX8 Solid Mesh Labs &rarr;</button>
-        </div>
-
+        <!-- ANSYS 2D Engineering Analysis Drawers -->
         <div class="drawer-stack">
-          <!-- CHAPTER 1: MESHING & DISCRETIZATION -->
-          <details class="drawer" open>
+          <details class="drawer" id="wb2ConvDrawer" open>
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--cobalt);"></span>
-                <span class="drawer-title">Chapter 1 &mdash; Meshing &amp; Discretization: Why We Slice Solids into Nodes &amp; Elements</span>
-                <span class="drawer-hint">Nodes, Elements, DOFs, Connectivity, Aspect Ratio &amp; h- vs p-Refinement</span>
+                <span class="drawer-title">ANSYS Mesh Quality &amp; h-Refinement Convergence Study</span>
+                <span class="drawer-hint">Element quality histogram and automated Coarse &rarr; Fine stress convergence</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
-            <div class="drawer-body chapter-body">
-              <div class="analogy-box">
-                <strong>Everyday Analogy (LEGO Bricks &amp; Digital Photos):</strong> Imagine trying to measure the exact area or bend of a curvy aircraft wing using one single hand formula &mdash; impossible! Just as a smartphone photo represents a smooth face using tiny square <em>pixels</em>, and a sculptor approximates a curved bridge using <em>LEGO bricks</em>, <strong>Meshing</strong> slices any complex CAD shape into simple triangles, quads, tetrahedra, or 3D bricks (<strong>Elements</strong>) joined at corner dots called <strong>Nodes</strong>.
-              </div>
-              <div class="chapter-cols">
-                <div>
-                  <h4>1.1 From Infinite Unknowns to Finite Algebra</h4>
-                  <p>A real solid bar contains infinitely many atoms, so its governing physics is a <strong>Partial Differential Equation (PDE)</strong> that computers cannot solve directly on curved brackets or engine blocks. Meshing replaces infinite points with a finite set of <strong>N Nodes</strong>. Instead of finding displacement everywhere at once, the computer solves for displacement only at those N nodes!</p>
-                </div>
-                <div>
-                  <h4>1.2 Counting Degrees of Freedom (DOFs)</h4>
-                  <p>A <strong>Degree of Freedom (DOF)</strong> is simply one independent direction a node is allowed to move or rotate. Multiply the number of nodes by the DOFs per node to find the exact size of the computer's matrix problem:</p>
+            <div class="drawer-body">
+              <div class="drawer-toolbar">
+                <span class="caption-2" style="color: var(--muted);">Verify mesh independence by sweeping progressive 2D element sizes on the active CAD part.</span>
+                <div class="drawer-toolbar-actions">
+                  <button type="button" class="btn primary" id="btnWb2Conv" onclick="FEMWorkbench.runConvergence && FEMWorkbench.runConvergence()">Run 2D Mesh Convergence Study</button>
                 </div>
               </div>
-              <div class="math-eq-box">
-                <span class="eq-tag">System Matrix Size &amp; Element Connectivity</span>
-                <span class="eq-main">Total DOFs = (Number of Nodes N) &times; (DOFs per Node d)</span>
-                1D Axial Bar / Thermal: d = 1 (u<sub>x</sub> or T) &nbsp;|&nbsp; 2D Plane Stress / Truss: d = 2 (u<sub>x</sub>, u<sub>y</sub>)<br>
-                2D Beam: d = 2 (w, &theta;) &nbsp;|&nbsp; 2D Frame: d = 3 (u<sub>x</sub>, u<sub>y</sub>, &theta;<sub>z</sub>) &nbsp;|&nbsp; 3D Solid Brick (HEX8): d = 3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)
-                <span class="eq-note">Example: Our Level 11 3D Hollow Wing Box has N = 96 nodes &times; 3 DOFs = 288 coupled equations solved in &lt; 25 ms!</span>
-              </div>
-              <div class="worked-box">
-                <strong>Mesh Quality Metrics Every Engineer Checks:</strong><br>
-                &bull; <strong>Aspect Ratio (AR = L<sub>max</sub> / L<sub>min</sub>):</strong> Ratio of longest to shortest edge of an element. An ideal equilateral triangle or cube has AR = 1.0. Long skinny "needle" elements (AR &gt; 10) distort Jacobian matrices and corrupt stress accuracy.<br>
-                &bull; <strong>Skewness:</strong> How badly angles deviate from ideal (60&deg; for triangles, 90&deg; for quads/bricks). Keep skewness &lt; 0.75.<br>
-                &bull; <strong>h-Refinement vs. p-Refinement:</strong> <em>h-refinement</em> shrinks element size (more bricks); <em>p-refinement</em> keeps the same mesh but upgrades polynomial order (e.g., adding mid-side nodes: Linear 2-node &rarr; Quadratic 3-node bar, or HEX8 &rarr; HEX20).
-              </div>
-              <div class="ansys-rule">
-                <strong>ANSYS Golden Rule (Mesh Independence Study):</strong> Never trust your first mesh! Solve with Coarse &rarr; Medium &rarr; Fine meshes until peak Von Mises stress changes by <strong>&lt; 2%</strong>. Try this live right now in <em>Level 05 (Plate with Hole)</em> or <em>Level 08 (3D Solid Block)</em>!
+              <div class="ansys-chart-grid">
+                <div class="diag-chart-box">
+                  <div class="diag-chart-title caption-3">2D Element Quality Histogram</div>
+                  <canvas id="wb2QualCanvas" class="diag-canvas" width="420" height="220"></canvas>
+                </div>
+                <div class="diag-chart-box">
+                  <div class="diag-chart-title caption-3">h-Refinement Stress Convergence</div>
+                  <canvas id="wb2ConvCanvas" class="diag-canvas" width="540" height="220"></canvas>
+                </div>
               </div>
             </div>
           </details>
 
-          <!-- CHAPTER 2: SHAPE FUNCTIONS -->
-          <details class="drawer">
+          <details class="drawer" id="wb2PathDrawer" open>
             <summary>
               <div class="drawer-left">
                 <span class="drawer-dot" style="background: var(--teal);"></span>
-                <span class="drawer-title">Chapter 2 &mdash; Shape Functions N<sub>i</sub>(&xi;): How FEM Connects the Dots Inside an Element</span>
-                <span class="drawer-hint">Natural Coordinates (&xi;, &eta;, &zeta;), Kronecker Delta, Partition of Unity &amp; 1D/2D/3D Formulas</span>
+                <span class="drawer-title">ANSYS Section Path Linearization (A to B)</span>
+                <span class="drawer-hint">Sample Von Mises stress and displacement along any 2D cut line</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
-            <div class="drawer-body chapter-body">
-              <div class="analogy-box">
-                <strong>Everyday Analogy (Weighted Blending Sliders):</strong> Suppose you know the temperature at the left end of a rod is 100&deg;C and at the right end is 20&deg;C. What is the temperature halfway across? <strong>60&deg;C</strong> &mdash; 50% of the left node plus 50% of the right node! A <strong>Shape Function N<sub>i</sub></strong> is simply the mathematical "blending weight" (between 0 and 1) telling how much influence Node <em>i</em> has at any interior point of an element.
-              </div>
-              <p>To make coding fast and universal, FEA maps every real element (no matter how stretched or tilted in X, Y, Z) onto a clean standard <strong>Natural Coordinate</strong> cube where &xi;, &eta;, &zeta; run from <strong>&minus;1 to +1</strong>:</p>
-              <div class="math-eq-box">
-                <span class="eq-tag">Exact Shape Functions Across 1D, 2D &amp; 3D Elements</span>
-                <span class="eq-main">u(&xi;) = &Sigma;<sub>i=1..n</sub> N<sub>i</sub>(&xi;) &middot; u<sub>i</sub></span>
-                <strong>1D Linear Bar (2 nodes at &xi; = &minus;1, +1):</strong> &nbsp; N<sub>1</sub>(&xi;) = &frac12;(1 &minus; &xi;), &nbsp; N<sub>2</sub>(&xi;) = &frac12;(1 + &xi;)<br>
-                <strong>1D Quadratic Bar (3 nodes at &minus;1, 0, +1):</strong> &nbsp; N<sub>1</sub> = &frac12;&xi;(&xi;&minus;1), &nbsp; N<sub>2</sub> = 1&minus;&xi;&sup2;, &nbsp; N<sub>3</sub> = &frac12;&xi;(&xi;+1)<br>
-                <strong>2D Quad Q4 (4 corners):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;) = &frac14;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)<br>
-                <strong>3D Brick HEX8 (8 corners &mdash; used in Levels 8&ndash;11!):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;, &zeta;) = &#8539;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)(1 + &zeta;<sub>i</sub>&zeta;)
-                <span class="eq-note">Two Sacred Rules obeyed by EVERY valid shape function: (1) Kronecker Delta N<sub>i</sub>(node j) = 1 if i=j else 0; (2) Partition of Unity &Sigma; N<sub>i</sub> = 1 everywhere (guaranteeing rigid-body motion causes zero strain!).</span>
-              </div>
-              <div class="worked-box">
-                <strong>Worked Mini-Example (1D Bar Midpoint):</strong> A 2-node bar stretches so Node 1 moves u<sub>1</sub> = 0.0 mm and Node 2 moves u<sub>2</sub> = 2.0 mm. At three-quarters along the bar (&xi; = +0.5):<br>
-                N<sub>1</sub>(0.5) = 0.5(1 &minus; 0.5) = <strong>0.25</strong> &nbsp;|&nbsp; N<sub>2</sub>(0.5) = 0.5(1 + 0.5) = <strong>0.75</strong> &nbsp;(Check: 0.25 + 0.75 = 1.0 &#10003;)<br>
-                Displacement u(0.5) = 0.25(0.0) + 0.75(2.0) = <strong>1.50 mm</strong>!
-              </div>
+            <div class="drawer-body">
+              <canvas id="wb2PathCanvas" class="diag-canvas" width="880" height="230"></canvas>
+              <p class="drawer-caption">Toggle <strong>Path A &rarr; B</strong> in the viewport toolbar above and drag handles <strong>A</strong> and <strong>B</strong> across your 2D part to inspect linearized stress and displacement profiles.</p>
             </div>
           </details>
 
-          <!-- CHAPTER 3: STRAIN [B], STRESS [D] & VON MISES -->
-          <details class="drawer">
+          <details class="drawer" id="wb2ConsoleDrawer" open>
             <summary>
               <div class="drawer-left">
-                <span class="drawer-dot" style="background: var(--violet);"></span>
-                <span class="drawer-title">Chapter 3 &mdash; From Movement to Strain [B], Stress [D] &amp; Von Mises Failure Criterion</span>
-                <span class="drawer-hint">Derivatives, 1D Hooke's Law, 2D Plane Stress/Strain, Full 3D 6&times;6 [D] &amp; Safety Factor</span>
+                <span class="drawer-dot" style="background: var(--emerald);"></span>
+                <span class="drawer-title">ANSYS Solver Output Console &amp; Force Equilibrium</span>
+                <span class="drawer-hint">Stage timestamps, DOF count, reaction balance residual, strain energy, and report export</span>
               </div>
               <span class="drawer-chev">&#9662;</span>
             </summary>
-            <div class="drawer-body chapter-body">
-              <div class="analogy-box">
-                <strong>Everyday Analogy (Stretching a Rubber Band):</strong> Moving a whole rubber band 10 cm across a table does NOT break it (zero stretch). What actually snaps it is <em>how much it stretches per unit length</em> &mdash; that's <strong>Strain (&epsilon; = du/dx)</strong>! Multiply stretch by how stiff the material is (Young's Modulus <strong>E</strong>), and you get the internal tearing force per area &mdash; <strong>Stress (&sigma;)</strong>!
+            <div class="drawer-body">
+              <div class="drawer-toolbar">
+                <span class="caption-2" style="color: var(--muted);">Export complete 2D structural diagnostics and per-element stresses for engineering reports.</span>
+                <div class="drawer-toolbar-actions">
+                  <button type="button" class="btn" id="btnWb2ExportJson" onclick="FEMWorkbench.exportJSON && FEMWorkbench.exportJSON()">Export JSON</button>
+                  <button type="button" class="btn" id="btnWb2ExportCsv" onclick="FEMWorkbench.exportCSV && FEMWorkbench.exportCSV()">Export CSV</button>
+                </div>
               </div>
-              <div class="math-eq-box">
-                <span class="eq-tag">The 3-Link Mechanics Chain Inside Every FEA Element</span>
-                <span class="eq-main">1) Strain: {&epsilon;} = [B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 2) Stress: {&sigma;} = [D]{&epsilon;} = [D][B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 3) Failure: FoS = S<sub>y</sub> / &sigma;<sub>vm</sub></span>
-                <strong>1D Bar:</strong> &nbsp; &epsilon;<sub>x</sub> = du/dx = (u<sub>2</sub> &minus; u<sub>1</sub>)/L, &nbsp; &sigma;<sub>x</sub> = E &middot; &epsilon;<sub>x</sub><br>
-                <strong>2D Plane Stress (Thin Plates, &sigma;<sub>z</sub> = 0):</strong> &nbsp; [D]<sub>3&times;3</sub> = [E / (1 &minus; &nu;&sup2;)] &middot; [ 1, &nu;, 0 ; &nu;, 1, 0 ; 0, 0, (1&minus;&nu;)/2 ]<br>
-                <strong>3D Solid Elasticity (HEX8 Bricks):</strong> &nbsp; {&sigma;} = {&sigma;<sub>x</sub>, &sigma;<sub>y</sub>, &sigma;<sub>z</sub>, &tau;<sub>xy</sub>, &tau;<sub>yz</sub>, &tau;<sub>zx</sub>}<sup>T</sup> = [D]<sub>6&times;6</sub> {&epsilon;}<br>
-                &nbsp;&nbsp;&nbsp;where c = E / [(1+&nu;)(1&minus;2&nu;)], &nbsp; D<sub>11</sub>=D<sub>22</sub>=D<sub>33</sub> = c(1&minus;&nu;), &nbsp; D<sub>12</sub> = c&nu;, &nbsp; Shear G = E / [2(1+&nu;)]<br>
-                <strong>3D Von Mises Equivalent Stress (Distortion Energy Theory):</strong><br>
-                &nbsp;&nbsp;&nbsp;&sigma;<sub>vm</sub> = &radic;[ &frac12;( (&sigma;<sub>x</sub>&minus;&sigma;<sub>y</sub>)&sup2; + (&sigma;<sub>y</sub>&minus;&sigma;<sub>z</sub>)&sup2; + (&sigma;<sub>z</sub>&minus;&sigma;<sub>x</sub>)&sup2; ) + 3(&tau;<sub>xy</sub>&sup2; + &tau;<sub>yz</sub>&sup2; + &tau;<sub>zx</sub>&sup2;) ]
-                <span class="eq-note">Why Von Mises? Ductile metals (Steel, Aluminum, Titanium) yield when distortion energy matches a simple uniaxial tensile test (&sigma;<sub>vm</sub> &ge; S<sub>y</sub>), collapsing all 6 3D stress components into one single Safety Factor!</span>
-              </div>
-              <div class="ansys-rule">
-                <strong>Plane Stress vs. Plane Strain (Common Beginner Trap!):</strong> Use <strong>Plane Stress</strong> (&sigma;<sub>z</sub> = 0) for <em>thin</em> brackets and aircraft skins where thickness is free to thin out. Use <strong>Plane Strain</strong> (&epsilon;<sub>z</sub> = 0) for <em>very long, thick</em> dams, tunnels, or retaining walls constrained along Z. Whenever loads act in all 3 directions (like our Level 10 3D L-Bracket), use a true <strong>3D Solid Mesh</strong>!
-              </div>
-            </div>
-          </details>
-
-          <!-- CHAPTER 4: WEAK FORM, ENERGY & GAUSS QUADRATURE -->
-          <details class="drawer">
-            <summary>
-              <div class="drawer-left">
-                <span class="drawer-dot" style="background: var(--amber);"></span>
-                <span class="drawer-title">Chapter 4 &mdash; Potential Energy &Pi;, Stiffness Matrix [k<sup>(e)</sup>] &amp; Gauss Quadrature</span>
-                <span class="drawer-hint">Why [k^(e)] = &int; [B]ᵀ[D][B] dV and How 8 Gauss Points Integrate a 3D Brick</span>
-              </div>
-              <span class="drawer-chev">&#9662;</span>
-            </summary>
-            <div class="drawer-body chapter-body">
-              <div class="analogy-box">
-                <strong>Everyday Analogy (Ball Rolling to the Bottom of a Bowl):</strong> Nature is gloriously lazy! Every bridge, aircraft wing, and hanging chain settles into the exact deformed shape that <strong>minimizes its Total Potential Energy (&Pi;)</strong> &mdash; just like a marble always stops at the lowest point of a curved bowl where the slope d&Pi;/du = 0!
-              </div>
-              <div class="math-eq-box">
-                <span class="eq-tag">Principle of Minimum Total Potential Energy &rarr; Element Stiffness Integral</span>
-                <span class="eq-main">&Pi;({u}) = Strain Energy U &minus; External Work W = &frac12; &int;<sub>V</sub> {&epsilon;}<sup>T</sup>{&sigma;} dV &minus; {u}<sup>T</sup>{F}</span>
-                Substitute {&epsilon;} = [B]{u} and {&sigma;} = [D][B]{u}: &nbsp; &Pi; = &frac12;{u}<sup>T</sup> ( &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV ) {u} &minus; {u}<sup>T</sup>{F}<br>
-                Set derivative &part;&Pi;/&part;{u} = {0} to find the lowest-energy equilibrium:<br>
-                <span class="eq-main">[k<sup>(e)</sup>] {u<sub>e</sub>} = {f<sub>e</sub>} &nbsp;&nbsp;&nbsp;where&nbsp;&nbsp;&nbsp; [k<sup>(e)</sup>] = &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV</span>
-                <strong>Gauss-Legendre Numerical Integration (Used in Our 3D HEX8 Solver!):</strong><br>
-                &int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup> [B]<sup>T</sup>[D][B] det[J] d&xi; d&eta; d&zeta; &nbsp;&approx;&nbsp; &Sigma;<sub>g=1..8</sub> w<sub>g</sub> [B(&xi;<sub>g</sub>)]<sup>T</sup>[D][B(&xi;<sub>g</sub>)] det[J(&xi;<sub>g</sub>)]<br>
-                at the 8 magic Gauss points (&xi;<sub>g</sub>, &eta;<sub>g</sub>, &zeta;<sub>g</sub>) = (&plusmn;1/&radic;3, &plusmn;1/&radic;3, &plusmn;1/&radic;3) with weights w<sub>g</sub> = 1.0!
-                <span class="eq-note">Jacobian [J] maps curved/skewed real brick coordinates (x,y,z) to the ideal (&minus;1..+1) parent cube; det[J] is the local volume scaling factor! If det[J] &le; 0, the element is turned inside-out (mesh error!).</span>
-              </div>
-              <div class="worked-box">
-                <strong>Why Gauss Points Are Genius:</strong> Using just <strong>2 Gauss points per axis</strong> (2&times;2&times;2 = 8 points in 3D) integrates any cubic polynomial <em>with 100% mathematical exactness</em> &mdash; thousands of times faster than brute-force Riemann sums! That is how our browser solves 40 HEX8 3D bricks in ~20 milliseconds.
-              </div>
-            </div>
-          </details>
-
-          <!-- CHAPTER 5: GLOBAL ASSEMBLY, BCs & SOLVING -->
-          <details class="drawer">
-            <summary>
-              <div class="drawer-left">
-                <span class="drawer-dot" style="background: var(--red);"></span>
-                <span class="drawer-title">Chapter 5 &mdash; Worked By-Hand Example: Assembling Global [K], Boundary Conditions &amp; Reactions</span>
-                <span class="drawer-hint">2-Spring 3&times;3 Stiffness Assembly, Why det[K]=0 Without Supports &amp; Solving [K_ff]{u_f}={F_f}</span>
-              </div>
-              <span class="drawer-chev">&#9662;</span>
-            </summary>
-            <div class="drawer-body chapter-body">
-              <div class="analogy-box">
-                <strong>Everyday Analogy (Budget Spreadsheet Superposition):</strong> Think of Global [K] as a master spreadsheet where each row and column belongs to one Node. Wherever Element 1 and Element 2 share Node 2, you simply <strong>ADD their numbers together</strong> in cell (2,2)!
-              </div>
-              <div class="worked-box">
-                <strong>Complete Worked Numerical Example (2 Springs in Series, Wall at Node 1):</strong><br>
-                Suppose Spring 1 (k<sub>1</sub> = 100 N/mm) links Nodes 1&ndash;2, and Spring 2 (k<sub>2</sub> = 200 N/mm) links Nodes 2&ndash;3. Pull Node 3 with F<sub>3</sub> = 600 N, while Node 1 is bolted to a wall (u<sub>1</sub> = 0):
-              </div>
-              <div class="math-eq-box">
-                <span class="eq-tag">Step-by-Step Direct Stiffness Assembly &amp; Partitioning</span>
-                Element 1 (DOFs 1,2): [k<sup>(1)</sup>] = [ +100, &minus;100 ; &minus;100, +100 ] &nbsp;|&nbsp; Element 2 (DOFs 2,3): [k<sup>(2)</sup>] = [ +200, &minus;200 ; &minus;200, +200 ]<br><br>
-                <strong>Assembled Global 3&times;3 Matrix [K] (Notice K<sub>22</sub> = 100 + 200 = 300!):</strong><br>
-                &nbsp;&nbsp;[ +100 &nbsp; &minus;100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 ] &nbsp;{ u<sub>1</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { R<sub>1</sub> } &nbsp;&nbsp;(Row 1 &amp; Col 1 are struck out because u<sub>1</sub> = 0!)<br>
-                &nbsp;&nbsp;[ &minus;100 &nbsp; <strong>+300</strong> &nbsp; &minus;200 ] &nbsp;{ u<sub>2</sub> } &nbsp;=&nbsp; { &nbsp;0 }<br>
-                &nbsp;&nbsp;[ &nbsp;&nbsp;&nbsp;0 &nbsp; &minus;200 &nbsp; +200 ] &nbsp;{ u<sub>3</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { 600 }<br><br>
-                <strong>Solve Reduced 2&times;2 Free System [K<sub>ff</sub>]{u<sub>f</sub>} = {F<sub>f</sub>}:</strong><br>
-                &nbsp;&nbsp;300 u<sub>2</sub> &minus; 200 u<sub>3</sub> = 0 &nbsp;&amp;&nbsp; &minus;200 u<sub>2</sub> + 200 u<sub>3</sub> = 600 &nbsp;&rArr;&nbsp; <strong>u<sub>2</sub> = 6.0 mm, &nbsp; u<sub>3</sub> = 9.0 mm!</strong><br>
-                <strong>Recover Wall Reaction from Row 1:</strong> &nbsp; R<sub>1</sub> = 100(0) &minus; 100(6.0) = <strong>&minus;600 N</strong> (Exact equilibrium: &Sigma;F = 0 &#10003;!)
-                <span class="eq-note">Critical Insight: Before applying u<sub>1</sub> = 0, every row of [K] sums to zero, meaning det[K] = 0 (Singular!). Supports remove rigid-body floating so the solver can invert [K<sub>ff</sub>]!</span>
-              </div>
-              <div class="ansys-rule">
-                <strong>Try It Live:</strong> Switch to <em>Mode 3 &rarr; Level 01 (1D Springs &amp; [K])</em> or <em>Level 03 (2D Truss CAD)</em> and delete a support &mdash; watch our Glass-Box solver immediately flag <strong>Singular [K] (Unstable Mechanism)</strong> just like ANSYS!
-              </div>
-            </div>
-          </details>
-
-          <!-- CHAPTER 6: DYNAMICS, 3D CHOICE & VERIFICATION -->
-          <details class="drawer">
-            <summary>
-              <div class="drawer-left">
-                <span class="drawer-dot" style="background: #059669;"></span>
-                <span class="drawer-title">Chapter 6 &mdash; Modal Dynamics, Thermal FEM, 1D vs 2D vs 3D Selection &amp; Verification Checklist</span>
-                <span class="drawer-hint">Eigen-Equation ([K]&minus;&omega;&sup2;[M]){&phi;}=0, Choosing the Right Mesh &amp; 5 Pre-Submit Checks</span>
-              </div>
-              <span class="drawer-chev">&#9662;</span>
-            </summary>
-            <div class="drawer-body chapter-body">
-              <div class="math-eq-box">
-                <span class="eq-tag">One Universal FEM Engine Powers All Physics</span>
-                <strong>Static Structural:</strong> &nbsp;&nbsp;&nbsp; [K]{u} = {F} &nbsp;&nbsp;(Levels 1&ndash;5, 8&ndash;12 &amp; Mode 1 CAD Workbench)<br>
-                <strong>Modal Vibration:</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ([K] &minus; &omega;<sub>n</sub>&sup2;[M]){&phi;<sub>n</sub>} = {0} &nbsp;&rarr;&nbsp; Natural Frequencies f<sub>n</sub> = &omega;<sub>n</sub> / 2&pi; &nbsp;(Level 06)<br>
-                <strong>Steady Heat Transfer:</strong> ([K<sub>cond</sub>] + [K<sub>conv</sub>]){T} = {Q} &nbsp;&rarr;&nbsp; Isotherms &amp; Flux q&Prime; = &minus;k&nabla;T &nbsp;(Level 07)
-              </div>
-              <h4>Choosing 1D vs. 2D vs. 3D Elements (Engineering Decision Table)</h4>
-              <div class="mat-scroll">
-                <table class="compare-tbl">
-                  <thead>
-                    <tr><th>Dimension</th><th>Common Elements</th><th>DOFs / Node</th><th>Best Real-World Applications</th><th>Pros &amp; Trade-Offs</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td><strong>1D Line</strong></td><td><code>LINK2</code>, <code>BEAM2</code>, <code>FRAME2</code></td><td>1 to 6</td><td>Bridge trusses, crane booms, wing spars, portal frames, drive shafts</td><td>Blazing fast (milliseconds), exact moments &amp; axial forces; ignores local hole/fillet concentrations</td></tr>
-                    <tr><td><strong>2D Surface</strong></td><td><code>CST (T3)</code>, <code>QUAD4</code>, <code>SHELL4</code></td><td>2 (plane) or 6 (shell)</td><td>Sheet-metal brackets, gusset plates, aircraft fuselage skins, 2D heat fins</td><td>10&ndash;100&times; faster than 3D; accurately captures stress concentration K<sub>t</sub> around cutouts</td></tr>
-                    <tr><td><strong>3D Solid</strong></td><td><code>TET4</code>, <code>TET10</code>, <code>HEX8</code>, <code>HEX20</code></td><td>3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)</td><td>Machined 3D L-brackets, turbine blades, 3D shafts in torsion, hollow wing boxes</td><td>Full 6-component 3D stress tensor &amp; warping; high DOF count (keep HEX8 structured when possible!)</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="worked-box">
-                <strong>5-Point Professional FEA Verification Checklist (Before Trusting Any Rainbow Plot!):</strong><br>
-                <strong>1. Equilibrium Check:</strong> Do total Support Reactions {R} equal Applied Loads {F} to within 0.01%?<br>
-                <strong>2. Deflected Shape Sanity:</strong> Does the part bend, twist, or stretch in the physically right direction? (Animate at 10&times; scale!)<br>
-                <strong>3. Hand-Formula Back-of-Envelope:</strong> Check nominal stress (&sigma; = P/A or Mc/I) or beam deflection (PL&sup3;/3EI) within order of magnitude.<br>
-                <strong>4. Singularity Watch:</strong> Sharp 90&deg; un-filleted inner corners and single-point loads cause artificial infinite stress as mesh shrinks &mdash; add fillets!<br>
-                <strong>5. Mesh Convergence:</strong> Refine the mesh once more and verify peak stress stabilizes within &lt; 2&ndash;5%.
-              </div>
+              <div id="wb2ConsoleBody" class="solver-console-host"></div>
             </div>
           </details>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== MODE 3: GUIDED & 3D MESH LABS (12 LEVELS) ==================== -->
-  <section id="mode-labs" class="studio-mode">
-    <div class="container">
-      <div class="wb-head" style="margin-bottom:10px;">
-        <div>
-          <div class="eyebrow" id="femEyebrow">Level 01 &middot; Finite Element Method Academy &amp; Live Solver</div>
-          <h1 class="page-h1" id="femTitle">1D Spring Elements &amp; Direct Stiffness Assembly</h1>
-          <p class="page-sub" id="femSubtitle">Step under the hood of FEA: inspect exact stiffness matrices [k^(e)], assembled Global [K], Hermite beams, Modal Eigen-Solvers, and 2D Heat Transfer.</p>
-        </div>
-        <button class="btn" id="btnFemAnim" onclick="FEMStudio.toggleAnim()">&#9208; Pause Motion</button>
-      </div>
-
-      <div class="fem-tabs" id="femTabs" role="tablist" aria-label="FEM Theory Levels">
-        <span class="fem-glide" id="femTabGlide" aria-hidden="true"></span>
-        <button class="fem-tab active" data-lv="springs" onclick="FEMStudio.selectLevel('springs')">1. 1D Springs &amp; [K]</button>
-        <button class="fem-tab" data-lv="bar" onclick="FEMStudio.selectLevel('bar')">2. 1D Bar &amp; Thermal</button>
-        <button class="fem-tab" data-lv="truss" onclick="FEMStudio.selectLevel('truss')">3. 2D Truss CAD</button>
-        <button class="fem-tab" data-lv="beam" onclick="FEMStudio.selectLevel('beam')">4. 2D Hermite Beam</button>
-        <button class="fem-tab" data-lv="plate" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Contours</button>
-        <button class="fem-tab" data-lv="modal" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
-        <button class="fem-tab" data-lv="thermal" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
-        <button class="fem-tab tab-3d" data-lv="solid3d" onclick="FEMStudio.selectLevel('solid3d')">8. 3D Solid Block (HEX8)</button>
-        <button class="fem-tab tab-3d" data-lv="torsion3d" onclick="FEMStudio.selectLevel('torsion3d')">9. 3D Torsion Bar (HEX8)</button>
-        <button class="fem-tab tab-3d" data-lv="lbracket3d" onclick="FEMStudio.selectLevel('lbracket3d')">10. 3D L-Bracket (HEX8)</button>
-        <button class="fem-tab tab-3d" data-lv="wingbox3d" onclick="FEMStudio.selectLevel('wingbox3d')">11. 3D Wing Box (HEX8)</button>
-        <button class="fem-tab" data-lv="frame2d" onclick="FEMStudio.selectLevel('frame2d')">12. 2D Portal Frame</button>
-      </div>
-
-      <div class="toolbar-row" id="femToolbar"></div>
-
-      <div class="fem-split">
-        <div class="panel">
-          <div class="panel-title">
-            <span>Interactive FEA Solver Viewport</span>
-            <span id="femStatus" style="color:var(--green);">&#10003; Ready</span>
+    <!-- ==================== MODE 2: ANSYS-STYLE FULL 3D SOLID FEA WORKBENCH ==================== -->
+    <section id="mode-workbench3d" class="studio-mode" aria-label="3D Solid FEA Workbench">
+      <div class="container-wide">
+        <div class="wb-head">
+          <div class="wb-head-copy">
+            <div class="eyebrow">ANSYS Mechanical 3D Static Structural &middot; Preprocessor &rarr; 3D Mesh &rarr; BCs &rarr; Solver &rarr; Post</div>
+            <h1 class="page-h1">3D Solid FEA Interactive Workbench (HEX8 &amp; TET4)</h1>
+            <p class="page-sub">Control every 3D Finite Element stage across <strong>12 3D engineering parts</strong>: customize the <strong>6&times;6 elasticity matrix [D]</strong>, switch <strong>HEX8 bricks vs TET4 tetrahedra</strong>, explode 3D elements to reveal internal 2&times;2&times;2 Gauss points and 3D DOF triads, apply 3D face loads, and slice inside with an X-Ray cut plane.</p>
           </div>
-          <canvas id="femCanvas" class="fem-canvas" width="760" height="430"></canvas>
-          <div class="metrics-row">
-            <div class="metric"><div class="metric-label" id="fmL_0">Max Disp</div><div class="metric-val" id="fmV_0">—</div></div>
-            <div class="metric"><div class="metric-label" id="fmL_1">Peak Stress</div><div class="metric-val" id="fmV_1">—</div></div>
-            <div class="metric"><div class="metric-label" id="fmL_2">Factor / Err</div><div class="metric-val" id="fmV_2">—</div></div>
-            <div class="metric"><div class="metric-label" id="fmL_3">Summary</div><div class="metric-val" id="fmV_3">—</div></div>
+          <div class="wb-head-actions">
+            <button type="button" class="btn primary" onclick="jumpToMeshCompare()">Compare 2D vs 3D Mesh Live</button>
+            <button type="button" class="btn" onclick="switchFemMode('guide')">Read 3D FEM Math &amp; Theory &rarr;</button>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-title"><span>Model Parameters &amp; Boundary Conditions</span></div>
-          <div id="femControls"></div>
-          <div class="formula-bar">
-            <span id="femFormulaStatic">[K]{u} = {F}</span>
-            <span class="formula-live" id="femLiveEq">Solving...</span>
-          </div>
-          <div class="callout good" id="femInsight">Ready.</div>
-        </div>
-      </div>
-
-      <div class="drawer-stack">
-        <details class="drawer" id="femMatrixDrawer" open>
-          <summary>
-            <div class="drawer-left">
-              <span class="drawer-dot" style="background: var(--cobalt);"></span>
-              <span class="drawer-title">Glass-Box FEM Matrix Inspector — Local [k<sup>(e)</sup>], Global [K] &amp; Nodal Results</span>
-              <span class="drawer-hint">See exact stiffness assembly, Dirichlet constraints (*), displacements {u}, and reactions {R}</span>
+        <div class="wb-ide">
+          <!-- Left Pane: 5-Stage 3D Project Outline Tree -->
+          <aside class="panel tree-panel" aria-label="3D FEA Project Outline Tree">
+            <div class="panel-title"><span>3D Project Outline Tree</span></div>
+            <div class="tree-list">
+              <button type="button" class="tree-item" data-stage="cad" onclick="FEMWorkbench3D.goStage('cad')">
+                <div class="tree-top"><span class="tree-name">1. 3D Geometry (CAD)</span><span class="tree-badge ok" id="tb3Cad">40 Cells</span></div>
+                <span class="tree-sub">12 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="material" onclick="FEMWorkbench3D.goStage('material')">
+                <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tb3Mat">69 GPa</span></div>
+                <span class="tree-sub">Custom E, &nu;, S<sub>y</sub>, &rho; &amp; 6&times;6 [D] matrix</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="mesh" onclick="FEMWorkbench3D.goStage('mesh')">
+                <div class="tree-top"><span class="tree-name">3. 3D Mesh (HEX8/TET4)</span><span class="tree-badge ok" id="tb3Mesh">40 HEX8</span></div>
+                <span class="tree-sub">Switch Bricks vs Tets, N<sub>x</sub>/N<sub>y</sub>/N<sub>z</sub> &amp; Explode</span>
+              </button>
+              <button type="button" class="tree-item" data-stage="setup" onclick="FEMWorkbench3D.goStage('setup')">
+                <div class="tree-top"><span class="tree-name">4. Setup (3D BCs &amp; Loads)</span><span class="tree-badge ok" id="tb3Setup">Ready</span></div>
+                <span class="tree-sub">Click 3D faces: Fix, Roller, Force, Pressure, Torque</span>
+              </button>
+              <button type="button" class="tree-item active" data-stage="results" onclick="FEMWorkbench3D.goStage('results')">
+                <div class="tree-top"><span class="tree-name">5. Solution &amp; Post-Proc</span><span class="tree-badge ok" id="tb3Sol">Solved &#10003;</span></div>
+                <span class="tree-sub">9 contours, X-Ray cut plane, probe &amp; CSV</span>
+              </button>
             </div>
-            <span class="drawer-chev">&#9662;</span>
-          </summary>
-          <div class="drawer-body" id="femMatrixBody"></div>
-        </details>
+            <button type="button" class="wb-solve-big" onclick="FEMWorkbench3D.solve3D()">&#9889; SOLVE 3D SOLID FEA</button>
+          </aside>
 
-        <details class="drawer" id="femTheoryDrawer">
-          <summary>
-            <div class="drawer-left">
-              <span class="drawer-dot" style="background: var(--teal);"></span>
-              <span class="drawer-title">FEM Formulation, Weak Form &amp; Engineering Intuition</span>
-              <span class="drawer-hint">From Fundamentals to ANSYS-Level FEA Verification</span>
+          <!-- Center Pane: High-DPI Interactive 3D Orbit / Sculpt / BC / Contour Viewport -->
+          <div class="panel">
+            <div class="panel-title">
+              <span>3D Interactive CAD / Mesh / Contour Viewport</span>
+              <span id="wb3Status" style="color:var(--green);">Ready</span>
             </div>
-            <span class="drawer-chev">&#9662;</span>
-          </summary>
-          <div class="drawer-body">
-            <div class="theory-grid" id="femTheoryGrid"></div>
+            <div id="wb3TheoryToolbar" class="fem-theory-toolbar" aria-label="3D Live Mesh Theory Viewport Controls"></div>
+            <canvas id="wb3Canvas" class="wb-canvas" width="860" height="490" style="cursor:grab;"></canvas>
+            <div class="metrics-row">
+              <div class="metric"><div class="metric-label" id="wb3ML_0">Peak Von Mises &sigma;<sub>vm</sub></div><div class="metric-val" id="wb3MV_0">—</div></div>
+              <div class="metric"><div class="metric-label" id="wb3ML_1">Max 3D Disp |u|</div><div class="metric-val" id="wb3MV_1">—</div></div>
+              <div class="metric"><div class="metric-label" id="wb3ML_2">Min Safety Factor</div><div class="metric-val" id="wb3MV_2">—</div></div>
+              <div class="metric"><div class="metric-label" id="wb3ML_3">3D Mass / Max &sigma;<sub>1</sub></div><div class="metric-val" id="wb3MV_3">—</div></div>
+            </div>
+            <div id="wb3ElementTheory" class="fem-elem-theory-host" aria-live="polite"></div>
           </div>
-        </details>
+
+          <!-- Right Pane: Context-Sensitive 3D Step Inspector -->
+          <aside class="panel">
+            <div class="panel-title"><span>Active 3D Step Inspector</span></div>
+            <div id="wb3Inspector"></div>
+          </aside>
+        </div>
+
+        <!-- ANSYS 3D Engineering Analysis & Solver Verification Drawers -->
+        <div class="drawer-stack">
+          <details class="drawer" id="wb3ConvDrawer" open>
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--cobalt);"></span>
+                <span class="drawer-title">ANSYS 3D Mesh Quality &amp; Convergence Study</span>
+                <span class="drawer-hint">3D element quality distribution and progressive 3D mesh refinement sweep</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="drawer-toolbar">
+                <span class="caption-2" style="color: var(--muted);">Sweep 3 progressive 3D mesh densities to monitor peak stress and displacement convergence.</span>
+                <div class="drawer-toolbar-actions">
+                  <button type="button" class="btn primary" id="btnWb3Conv" onclick="FEMWorkbench3D.runConvergence3D && FEMWorkbench3D.runConvergence3D()">Run 3D Convergence Study</button>
+                </div>
+              </div>
+              <div class="ansys-chart-grid">
+                <div class="diag-chart-box">
+                  <div class="diag-chart-title caption-3">3D Element Quality Histogram</div>
+                  <canvas id="wb3QualCanvas" class="diag-canvas" width="420" height="220"></canvas>
+                </div>
+                <div class="diag-chart-box">
+                  <div class="diag-chart-title caption-3">3D Mesh Convergence Study</div>
+                  <canvas id="wb3ConvCanvas" class="diag-canvas" width="540" height="220"></canvas>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="drawer" id="wb3PathConsoleDrawer" open>
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--teal);"></span>
+                <span class="drawer-title">ANSYS 3D Centerline Path Stress &amp; Solver Console</span>
+                <span class="drawer-hint">Root to tip X centerline stress profile, solver log, and report exports</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="drawer-toolbar">
+                <span class="caption-2" style="color: var(--muted);">Centerline stress and displacement sampled along the primary span from x = 0 to x = L.</span>
+                <div class="drawer-toolbar-actions">
+                  <button type="button" class="btn" id="btnWb3ExportJson" onclick="FEMWorkbench3D.exportJSON && FEMWorkbench3D.exportJSON()">Export JSON</button>
+                  <button type="button" class="btn" id="btnWb3ExportCsv" onclick="FEMWorkbench3D.exportCSV && FEMWorkbench3D.exportCSV()">Export CSV</button>
+                </div>
+              </div>
+              <canvas id="wb3PathCanvas" class="diag-canvas" width="880" height="220"></canvas>
+              <div id="wb3ConsoleBody" class="solver-console-host"></div>
+            </div>
+          </details>
+
+          <details class="drawer" id="wb3DiagDrawer" open>
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--emerald);"></span>
+                <span class="drawer-title">3D Solver Verification &mdash; Static Equilibrium (&Sigma;F + &Sigma;R = 0), Local [k<sup>(1)</sup>] &amp; Peak Cauchy Stress Tensor</span>
+                <span class="drawer-hint">Verify 3D reaction balance, positive Jacobian det[J], and top stress elements</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body" id="wb3DiagBody"></div>
+          </details>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- ==================== MODE 3: 1D / 2D / 3D ELEMENTS & MESH THEORY ACADEMY ==================== -->
+    <section id="mode-guide" class="studio-mode" aria-label="1D 2D 3D Elements and Mesh Theory Academy">
+      <div class="container">
+        <div class="wb-head">
+          <div class="wb-head-copy">
+            <div class="eyebrow accent-teal">FEM Fundamentals Academy &middot; Live 2D vs 3D Mesh Dissector</div>
+            <h1 class="page-h1">What Are Nodes, 1D / 2D / 3D Elements &amp; Meshing?</h1>
+            <p class="page-sub">Before clicking Solve in ANSYS or Simscape, compare a <strong>2D Surface Mesh</strong> directly against a <strong>3D Solid Volumetric Mesh</strong> live, inspect all 20 finite elements in 3D, and understand how Nodes, Elements, and Degrees of Freedom build [K]{u} = {F}.</p>
+          </div>
+          <div class="wb-head-actions">
+            <button type="button" class="btn primary" onclick="switchFemMode('workbench')">Try It in 2D CAD Workbench &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Interactive 2D Surface Mesh vs 3D Solid Mesh Live Dissector -->
+        <section id="femMeshCompareHost" class="panel mesh-compare-host" aria-label="Interactive 2D Surface Mesh vs 3D Solid Mesh Dissector"></section>
+
+        <!-- Interactive Rotating 20-Element 3D Gallery -->
+        <div class="eg-split">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Interactive 20-Element 0D / 1D / 2D / 3D Inspector</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-sm" id="btnEgAnim" onclick="FEMElementGuide.toggleDeformAnim()">&#9208; Pause Mode Anim</button>
+              </div>
+            </div>
+            <div class="mini-pill-row" style="margin-bottom:12px;">
+              <button type="button" class="mini-pill eg-cat-pill active" data-cat="all" onclick="FEMElementGuide.setCategory('all')">All 20 Elements</button>
+              <button type="button" class="mini-pill eg-cat-pill" data-cat="0d1d" onclick="FEMElementGuide.setCategory('0d1d')">0D &amp; 1D (6)</button>
+              <button type="button" class="mini-pill eg-cat-pill" data-cat="2d" onclick="FEMElementGuide.setCategory('2d')">2D &amp; Shell (6)</button>
+              <button type="button" class="mini-pill eg-cat-pill" data-cat="3d" onclick="FEMElementGuide.setCategory('3d')">3D Solid (6)</button>
+              <button type="button" class="mini-pill eg-cat-pill" data-cat="special" onclick="FEMElementGuide.setCategory('special')">Special / Bubble (2)</button>
+            </div>
+            <div class="eg-selector" id="egSelector"></div>
+            <canvas id="egCanvas" class="eg-canvas" width="660" height="340"></canvas>
+          </div>
+
+          <div class="panel" id="egInfo"></div>
+        </div>
+
+        <!-- Dedicated Explainer: What Does Adding an Extra Node or Deformation Mode Actually Do? -->
+        <div class="extra-mode-panel" id="extraNodeModeGuide">
+          <div class="eyebrow accent-amber">Deep Engineering Insight &middot; p-Refinement, Mid-Side Nodes &amp; Deformation Modes</div>
+          <h3>What Does Adding an Extra Node (or Extra Deformation / Vibration Mode) Actually Do?</h3>
+          <p class="body-6" style="color:var(--muted);margin:0;">Click any element marked with <strong>&#9733;</strong> above (like <strong>BAR3</strong>, <strong>T6</strong>, <strong>Q8</strong>, <strong>Q9</strong>, <strong>TET10</strong>, <strong>HEX20</strong>, <strong>HEX27</strong>) and watch the glowing <strong>coral extra nodes</strong> bend the element into smooth parabolic curves. Here is the exact physics and mathematics of why extra nodes and modes transform FEA accuracy:</p>
+
+          <div class="extra-mode-grid">
+            <div class="em-card">
+              <h4>1. Straight Edges &rarr; Curved Parabolic Geometry</h4>
+              <p>A linear element (2 nodes per edge: <code>T3, Q4, TET4, HEX8</code>) can only connect corners with <strong>straight lines</strong>, turning round bolt holes into jagged polygons. Adding <strong>1 mid-side node per edge</strong> (<code>T6, Q8, TET10, HEX20</code>) raises shape functions from linear to <strong>quadratic polynomials</strong>, hugging curved fillets accurately with 5&times; fewer elements.</p>
+            </div>
+            <div class="em-card">
+              <h4>2. Constant Stress &rarr; Smooth Linear Stress Gradient</h4>
+              <p>Because strain is the derivative of displacement (&epsilon; = du/dx), linear displacement gives <strong>constant strain and stress</strong> inside every element (stair-stepped contours). Adding extra mid-side nodes makes displacement quadratic so stress varies <strong>smoothly and linearly</strong> across every element, cutting peak stress error near holes from ~25% to &lt; 2%.</p>
+            </div>
+            <div class="em-card">
+              <h4>3. Unlocks Pure Bending Mode (Cures Shear Locking)</h4>
+              <p>Linear bricks and quads (<code>Q4, TET4, HEX8</code>) cannot curve into a circular bending arc without generating parasitic shear strain (<strong>shear locking</strong>), making beams look artificially stiff. Extra mid-side nodes unlock a true <strong>quadratic bending curvature mode</strong>, while adding a center node (<code>Q9, HEX27</code>) unlocks the interior <strong>bubble mode</strong> that eliminates hourglass instability.</p>
+            </div>
+            <div class="em-card">
+              <h4>4. Modal Dynamics: Why Extra DOFs Unlock Higher Vibration Modes</h4>
+              <p>In structural dynamics <code>([K]&minus;&omega;&sup2;[M]){&phi;}=0</code>, a mesh with N free DOFs can produce at most N natural vibration modes. Adding an extra node or rotational DOF unlocks higher-order S-shaped and twisting vibration modes (Mode 2, Mode 3, Mode 4&hellip;), essential for flutter, resonance, and impact hammer modal correlation.</p>
+            </div>
+          </div>
+
+          <div class="mat-scroll" style="margin-top:16px;">
+            <table class="compare-tbl">
+              <thead>
+                <tr><th>Upgrade Pair (Adding Extra Nodes)</th><th>Extra Nodes Added</th><th>DOFs / Elem Jump</th><th>Polynomial &amp; Strain Order</th><th>What Changes Physically in ANSYS?</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>BAR2 &rarr; BAR3</code></td><td>+1 mid-node</td><td>2 &rarr; 3 (1D)</td><td>Linear &rarr; Quadratic u, Linear &sigma;</td><td>Captures tapered bars &amp; centrifugal body-force stress variation accurately</td></tr>
+                <tr><td><code>TRI3 (CST) &rarr; TRI6 (LST)</code></td><td>+3 mid-side</td><td>6 &rarr; 12 (2D)</td><td>Const &sigma; &rarr; Linear &sigma;</td><td>Cures CST stiffness locking; matches curved 2D holes with parabolic edges</td></tr>
+                <tr><td><code>QUAD4 &rarr; QUAD8 &rarr; QUAD9</code></td><td>+4 mid / +1 center</td><td>8 &rarr; 16 &rarr; 18</td><td>Bilinear &rarr; Serendipity &rarr; Bubble</td><td>Eliminates bending shear locking; 9th center node adds stabilizing bubble mode</td></tr>
+                <tr><td><code>TET4 &rarr; TET10 (SOLID187)</code></td><td>+6 mid-edge</td><td>12 &rarr; 30 (3D)</td><td>Const &sigma; &rarr; Linear 3D &sigma;</td><td><strong>Mandatory in 3D stress FEA.</strong> Eliminates severe TET4 volumetric/bending locking</td></tr>
+                <tr><td><code>HEX8 &rarr; HEX20 &rarr; HEX27</code></td><td>+12 edge / +7 face+ctr</td><td>24 &rarr; 60 &rarr; 81</td><td>Trilinear &rarr; Quad &rarr; Triquadratic</td><td>Near-exact 3D bending in 1 layer; HEX27 excels in rubber/MRE large strain</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Core Vocabulary Cards -->
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="concept-kicker">01 &middot; Unknowns</div>
+            <h3>What Is a Node &amp; a DOF?</h3>
+            <p><strong>Nodes</strong> are discrete coordinate points placed throughout your CAD geometry where the solver calculates unknowns (displacements u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>, rotations &theta;, or temperature T). Each independent direction a node can move is one <strong>Degree of Freedom (DOF)</strong>.</p>
+          </div>
+          <div class="concept-card teal">
+            <div class="concept-kicker">02 &middot; Discretization</div>
+            <h3>What Is a Mesh &amp; Element?</h3>
+            <p><strong>Meshing</strong> divides a continuous CAD shape into small geometric subdomains called <strong>Elements</strong> connected at shared nodes. Inside each element, simple polynomial <strong>Shape Functions N<sub>i</sub>(&xi;)</strong> interpolate stress and displacement smoothly between nodes.</p>
+          </div>
+          <div class="concept-card amber">
+            <div class="concept-kicker">03 &middot; Dimension Choice</div>
+            <h3>1D vs. 2D vs. 3D &mdash; How to Choose?</h3>
+            <p><strong>1D (Lines):</strong> Length &#8811; thickness (trusses, shafts, wing spars).<br><strong>2D (Surfaces):</strong> Thin plates/shells where thickness t &#8810; width (brackets, aircraft skins &mdash; 100&times; faster than 3D).<br><strong>3D (Solids):</strong> Chunky castings, turbine blades, contact blocks.</p>
+          </div>
+          <div class="concept-card violet">
+            <div class="concept-kicker">04 &middot; Verification</div>
+            <h3>Mesh Convergence &amp; Quality</h3>
+            <p>A coarse mesh is fast but stiff and misses stress spikes near holes and fillets. Refining element size (<strong>h-refinement</strong>) or adding mid-side nodes (<strong>p-refinement</strong>) converges results until peak stress changes by &lt; 2%. Keep element <strong>Aspect Ratio &lt; 3</strong>.</p>
+          </div>
+        </div>
+
+        <!-- 5-Step ANSYS CAE Pipeline -->
+        <div class="workflow-strip">
+          <div class="wf-step"><span class="wf-num">STEP 1</span><h4>CAD Geometry</h4><p>Sketch 2D/3D part, cut bolt holes &amp; fillets, or import STEP/SVG drawings.</p></div>
+          <div class="wf-step"><span class="wf-num">STEP 2</span><h4>Material Data</h4><p>Assign Young's Modulus E, Poisson's ratio &nu;, density &rho;, and Yield S<sub>y</sub>.</p></div>
+          <div class="wf-step"><span class="wf-num">STEP 3</span><h4>Mesh Generation</h4><p>Discretize geometry into 1D/2D/3D elements and check aspect ratio &amp; DOF count.</p></div>
+          <div class="wf-step"><span class="wf-num">STEP 4</span><h4>BCs &amp; Loads</h4><p>Apply Fixed/Roller supports (removing rigid-body motion) and Force/Pressure loads.</p></div>
+          <div class="wf-step"><span class="wf-num">STEP 5</span><h4>Solve &amp; Verify</h4><p>Solve [K]{u}={F}, inspect Von Mises &amp; Safety Factor, and run mesh convergence.</p></div>
+        </div>
+
+        <!-- ==================== COMPLETE BEGINNER-TO-SOLVER FEM THEORY & MATHEMATICS ==================== -->
+        <div class="theory-book" id="femTheoryBook">
+          <div class="theory-book-head">
+            <div>
+              <div class="eyebrow accent-teal">Complete Step-by-Step FEM Theory &amp; Mathematics &middot; Zero Prerequisites</div>
+              <h2>How Finite Element Method Actually Works &mdash; From Meshing to Solving [K]{u} = {F}</h2>
+              <p>Designed so even a student with <strong>zero prior FEM background</strong> understands every concept and every matrix equation. Each chapter pairs an <strong>everyday analogy</strong> with the <strong>exact mathematics</strong>, a <strong>worked numerical example</strong>, and an <strong>ANSYS / Simscape engineering rule</strong>.</p>
+            </div>
+            <button type="button" class="btn primary" onclick="switchFemMode('labs', 'solid3d')">Launch 3D HEX8 Solid Mesh Labs &rarr;</button>
+          </div>
+
+          <div class="drawer-stack">
+            <!-- CHAPTER 1: MESHING & DISCRETIZATION -->
+            <details class="drawer" open>
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--cobalt);"></span>
+                  <span class="drawer-title">Chapter 1 &mdash; Meshing &amp; Discretization: Why We Slice Solids into Nodes &amp; Elements</span>
+                  <span class="drawer-hint">Nodes, Elements, DOFs, Connectivity, Aspect Ratio &amp; h- vs p-Refinement</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="analogy-box">
+                  <strong>Everyday Analogy (LEGO Bricks &amp; Digital Photos):</strong> Imagine trying to measure the exact area or bend of a curvy aircraft wing using one single hand formula &mdash; impossible. Just as a smartphone photo represents a smooth face using tiny square pixels, and a sculptor approximates a curved bridge using LEGO bricks, <strong>Meshing</strong> slices any complex CAD shape into simple triangles, quads, tetrahedra, or 3D bricks (<strong>Elements</strong>) joined at corner dots called <strong>Nodes</strong>.
+                </div>
+                <div class="chapter-cols">
+                  <div>
+                    <h4>1.1 From Infinite Unknowns to Finite Algebra</h4>
+                    <p>A real solid bar contains infinitely many atoms, so its governing physics is a <strong>Partial Differential Equation (PDE)</strong> that computers cannot solve directly on curved brackets or engine blocks. Meshing replaces infinite points with a finite set of <strong>N Nodes</strong>. Instead of finding displacement everywhere at once, the computer solves for displacement only at those N nodes.</p>
+                  </div>
+                  <div>
+                    <h4>1.2 Counting Degrees of Freedom (DOFs)</h4>
+                    <p>A <strong>Degree of Freedom (DOF)</strong> is simply one independent direction a node is allowed to move or rotate. Multiply the number of nodes by the DOFs per node to find the exact size of the computer's matrix problem:</p>
+                  </div>
+                </div>
+                <div class="math-eq-box">
+                  <span class="eq-tag">System Matrix Size &amp; Element Connectivity</span>
+                  <span class="eq-main">Total DOFs = (Number of Nodes N) &times; (DOFs per Node d)</span>
+                  1D Axial Bar / Thermal: d = 1 (u<sub>x</sub> or T) &nbsp;|&nbsp; 2D Plane Stress / Truss: d = 2 (u<sub>x</sub>, u<sub>y</sub>)<br>
+                  2D Beam: d = 2 (w, &theta;) &nbsp;|&nbsp; 2D Frame: d = 3 (u<sub>x</sub>, u<sub>y</sub>, &theta;<sub>z</sub>) &nbsp;|&nbsp; 3D Solid Brick (HEX8): d = 3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)
+                  <span class="eq-note">Example: Our Level 11 3D Hollow Wing Box has N = 96 nodes &times; 3 DOFs = 288 coupled equations solved in &lt; 25 ms.</span>
+                </div>
+                <div class="worked-box">
+                  <strong>Mesh Quality Metrics Every Engineer Checks:</strong><br>
+                  &bull; <strong>Aspect Ratio (AR = L<sub>max</sub> / L<sub>min</sub>):</strong> Ratio of longest to shortest edge of an element. An ideal equilateral triangle or cube has AR = 1.0. Long skinny "needle" elements (AR &gt; 10) distort Jacobian matrices and corrupt stress accuracy.<br>
+                  &bull; <strong>Skewness:</strong> How badly angles deviate from ideal (60&deg; for triangles, 90&deg; for quads/bricks). Keep skewness &lt; 0.75.<br>
+                  &bull; <strong>h-Refinement vs. p-Refinement:</strong> h-refinement shrinks element size (more bricks); p-refinement keeps the same mesh but upgrades polynomial order (e.g., adding mid-side nodes: Linear 2-node &rarr; Quadratic 3-node bar, or HEX8 &rarr; HEX20).
+                </div>
+                <div class="ansys-rule">
+                  <strong>ANSYS Golden Rule (Mesh Independence Study):</strong> Never trust your first mesh. Solve with Coarse &rarr; Medium &rarr; Fine meshes until peak Von Mises stress changes by <strong>&lt; 2%</strong>. Run the 1-click Convergence Study directly in Mode 1 (2D) or Mode 2 (3D).
+                </div>
+              </div>
+            </details>
+
+            <!-- CHAPTER 2: SHAPE FUNCTIONS -->
+            <details class="drawer">
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--teal);"></span>
+                  <span class="drawer-title">Chapter 2 &mdash; Shape Functions N<sub>i</sub>(&xi;): How FEM Connects the Dots Inside an Element</span>
+                  <span class="drawer-hint">Natural Coordinates (&xi;, &eta;, &zeta;), Kronecker Delta, Partition of Unity &amp; 1D/2D/3D Formulas</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="analogy-box">
+                  <strong>Everyday Analogy (Weighted Blending Sliders):</strong> Suppose you know the temperature at the left end of a rod is 100&deg;C and at the right end is 20&deg;C. What is the temperature halfway across? <strong>60&deg;C</strong> &mdash; 50% of the left node plus 50% of the right node. A <strong>Shape Function N<sub>i</sub></strong> is simply the mathematical blending weight (between 0 and 1) telling how much influence Node i has at any interior point of an element.
+                </div>
+                <p>To make coding fast and universal, FEA maps every real element (no matter how stretched or tilted in X, Y, Z) onto a clean standard <strong>Natural Coordinate</strong> cube where &xi;, &eta;, &zeta; run from <strong>&minus;1 to +1</strong>:</p>
+                <div class="math-eq-box">
+                  <span class="eq-tag">Exact Shape Functions Across 1D, 2D &amp; 3D Elements</span>
+                  <span class="eq-main">u(&xi;) = &Sigma;<sub>i=1..n</sub> N<sub>i</sub>(&xi;) &middot; u<sub>i</sub></span>
+                  <strong>1D Linear Bar (2 nodes at &xi; = &minus;1, +1):</strong> &nbsp; N<sub>1</sub>(&xi;) = &frac12;(1 &minus; &xi;), &nbsp; N<sub>2</sub>(&xi;) = &frac12;(1 + &xi;)<br>
+                  <strong>1D Quadratic Bar (3 nodes at &minus;1, 0, +1):</strong> &nbsp; N<sub>1</sub> = &frac12;&xi;(&xi;&minus;1), &nbsp; N<sub>2</sub> = 1&minus;&xi;&sup2;, &nbsp; N<sub>3</sub> = &frac12;&xi;(&xi;+1)<br>
+                  <strong>2D Quad Q4 (4 corners):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;) = &frac14;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)<br>
+                  <strong>3D Brick HEX8 (8 corners &mdash; used in Levels 8&ndash;11):</strong> &nbsp; N<sub>i</sub>(&xi;, &eta;, &zeta;) = &#8539;(1 + &xi;<sub>i</sub>&xi;)(1 + &eta;<sub>i</sub>&eta;)(1 + &zeta;<sub>i</sub>&zeta;)
+                  <span class="eq-note">Two Sacred Rules obeyed by EVERY valid shape function: (1) Kronecker Delta N<sub>i</sub>(node j) = 1 if i=j else 0; (2) Partition of Unity &Sigma; N<sub>i</sub> = 1 everywhere (guaranteeing rigid-body motion causes zero strain).</span>
+                </div>
+                <div class="worked-box">
+                  <strong>Worked Mini-Example (1D Bar Midpoint):</strong> A 2-node bar stretches so Node 1 moves u<sub>1</sub> = 0.0 mm and Node 2 moves u<sub>2</sub> = 2.0 mm. At three-quarters along the bar (&xi; = +0.5):<br>
+                  N<sub>1</sub>(0.5) = 0.5(1 &minus; 0.5) = <strong>0.25</strong> &nbsp;|&nbsp; N<sub>2</sub>(0.5) = 0.5(1 + 0.5) = <strong>0.75</strong> &nbsp;(Check: 0.25 + 0.75 = 1.0 &#10003;)<br>
+                  Displacement u(0.5) = 0.25(0.0) + 0.75(2.0) = <strong>1.50 mm</strong>.
+                </div>
+              </div>
+            </details>
+
+            <!-- CHAPTER 3: STRAIN [B], STRESS [D] & VON MISES -->
+            <details class="drawer">
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--violet);"></span>
+                  <span class="drawer-title">Chapter 3 &mdash; From Movement to Strain [B], Stress [D] &amp; Von Mises Failure Criterion</span>
+                  <span class="drawer-hint">Derivatives, 1D Hooke's Law, 2D Plane Stress/Strain, Full 3D 6&times;6 [D] &amp; Safety Factor</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="analogy-box">
+                  <strong>Everyday Analogy (Stretching a Rubber Band):</strong> Moving a whole rubber band 10 cm across a table does NOT break it (zero stretch). What actually snaps it is how much it stretches per unit length &mdash; that is <strong>Strain (&epsilon; = du/dx)</strong>. Multiply stretch by how stiff the material is (Young's Modulus <strong>E</strong>), and you get the internal tearing force per area &mdash; <strong>Stress (&sigma;)</strong>.
+                </div>
+                <div class="math-eq-box">
+                  <span class="eq-tag">The 3-Link Mechanics Chain Inside Every FEA Element</span>
+                  <span class="eq-main">1) Strain: {&epsilon;} = [B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 2) Stress: {&sigma;} = [D]{&epsilon;} = [D][B]{u<sub>e</sub>} &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 3) Failure: FoS = S<sub>y</sub> / &sigma;<sub>vm</sub></span>
+                  <strong>1D Bar:</strong> &nbsp; &epsilon;<sub>x</sub> = du/dx = (u<sub>2</sub> &minus; u<sub>1</sub>)/L, &nbsp; &sigma;<sub>x</sub> = E &middot; &epsilon;<sub>x</sub><br>
+                  <strong>2D Plane Stress (Thin Plates, &sigma;<sub>z</sub> = 0):</strong> &nbsp; [D]<sub>3&times;3</sub> = [E / (1 &minus; &nu;&sup2;)] &middot; [ 1, &nu;, 0 ; &nu;, 1, 0 ; 0, 0, (1&minus;&nu;)/2 ]<br>
+                  <strong>3D Solid Elasticity (HEX8 Bricks):</strong> &nbsp; {&sigma;} = {&sigma;<sub>x</sub>, &sigma;<sub>y</sub>, &sigma;<sub>z</sub>, &tau;<sub>xy</sub>, &tau;<sub>yz</sub>, &tau;<sub>zx</sub>}<sup>T</sup> = [D]<sub>6&times;6</sub> {&epsilon;}<br>
+                  &nbsp;&nbsp;&nbsp;where c = E / [(1+&nu;)(1&minus;2&nu;)], &nbsp; D<sub>11</sub>=D<sub>22</sub>=D<sub>33</sub> = c(1&minus;&nu;), &nbsp; D<sub>12</sub> = c&nu;, &nbsp; Shear G = E / [2(1+&nu;)]<br>
+                  <strong>3D Von Mises Equivalent Stress (Distortion Energy Theory):</strong><br>
+                  &nbsp;&nbsp;&nbsp;&sigma;<sub>vm</sub> = &radic;[ &frac12;( (&sigma;<sub>x</sub>&minus;&sigma;<sub>y</sub>)&sup2; + (&sigma;<sub>y</sub>&minus;&sigma;<sub>z</sub>)&sup2; + (&sigma;<sub>z</sub>&minus;&sigma;<sub>x</sub>)&sup2; ) + 3(&tau;<sub>xy</sub>&sup2; + &tau;<sub>yz</sub>&sup2; + &tau;<sub>zx</sub>&sup2;) ]
+                  <span class="eq-note">Why Von Mises? Ductile metals (Steel, Aluminum, Titanium) yield when distortion energy matches a simple uniaxial tensile test (&sigma;<sub>vm</sub> &ge; S<sub>y</sub>), collapsing all 6 3D stress components into one single Safety Factor.</span>
+                </div>
+                <div class="ansys-rule">
+                  <strong>Plane Stress vs. Plane Strain (Common Beginner Trap):</strong> Use <strong>Plane Stress</strong> (&sigma;<sub>z</sub> = 0) for thin brackets and aircraft skins where thickness is free to thin out. Use <strong>Plane Strain</strong> (&epsilon;<sub>z</sub> = 0) for very long, thick dams, tunnels, or retaining walls constrained along Z. Whenever loads act in all 3 directions (like our Level 10 3D L-Bracket), use a true <strong>3D Solid Mesh</strong>.
+                </div>
+              </div>
+            </details>
+
+            <!-- CHAPTER 4: WEAK FORM, ENERGY & GAUSS QUADRATURE -->
+            <details class="drawer">
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--amber);"></span>
+                  <span class="drawer-title">Chapter 4 &mdash; Potential Energy &Pi;, Stiffness Matrix [k<sup>(e)</sup>] &amp; Gauss Quadrature</span>
+                  <span class="drawer-hint">Why [k^(e)] = &int; [B]ᵀ[D][B] dV and How 8 Gauss Points Integrate a 3D Brick</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="analogy-box">
+                  <strong>Everyday Analogy (Ball Rolling to the Bottom of a Bowl):</strong> Every bridge, aircraft wing, and hanging chain settles into the exact deformed shape that <strong>minimizes its Total Potential Energy (&Pi;)</strong> &mdash; just like a marble always stops at the lowest point of a curved bowl where the slope d&Pi;/du = 0.
+                </div>
+                <div class="math-eq-box">
+                  <span class="eq-tag">Principle of Minimum Total Potential Energy &rarr; Element Stiffness Integral</span>
+                  <span class="eq-main">&Pi;({u}) = Strain Energy U &minus; External Work W = &frac12; &int;<sub>V</sub> {&epsilon;}<sup>T</sup>{&sigma;} dV &minus; {u}<sup>T</sup>{F}</span>
+                  Substitute {&epsilon;} = [B]{u} and {&sigma;} = [D][B]{u}: &nbsp; &Pi; = &frac12;{u}<sup>T</sup> ( &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV ) {u} &minus; {u}<sup>T</sup>{F}<br>
+                  Set derivative &part;&Pi;/&part;{u} = {0} to find the lowest-energy equilibrium:<br>
+                  <span class="eq-main">[k<sup>(e)</sup>] {u<sub>e</sub>} = {f<sub>e</sub>} &nbsp;&nbsp;&nbsp;where&nbsp;&nbsp;&nbsp; [k<sup>(e)</sup>] = &int;<sub>V</sub> [B]<sup>T</sup>[D][B] dV</span>
+                  <strong>Gauss-Legendre Numerical Integration (Used in Our 3D HEX8 Solver):</strong><br>
+                  &int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup>&int;<sub>&minus;1</sub><sup>1</sup> [B]<sup>T</sup>[D][B] det[J] d&xi; d&eta; d&zeta; &nbsp;&approx;&nbsp; &Sigma;<sub>g=1..8</sub> w<sub>g</sub> [B(&xi;<sub>g</sub>)]<sup>T</sup>[D][B(&xi;<sub>g</sub>)] det[J(&xi;<sub>g</sub>)]<br>
+                  at the 8 Gauss points (&xi;<sub>g</sub>, &eta;<sub>g</sub>, &zeta;<sub>g</sub>) = (&plusmn;1/&radic;3, &plusmn;1/&radic;3, &plusmn;1/&radic;3) with weights w<sub>g</sub> = 1.0.
+                  <span class="eq-note">Jacobian [J] maps curved/skewed real brick coordinates (x,y,z) to the ideal (&minus;1..+1) parent cube; det[J] is the local volume scaling factor. If det[J] &le; 0, the element is turned inside-out (mesh error).</span>
+                </div>
+                <div class="worked-box">
+                  <strong>Why Gauss Points Work So Fast:</strong> Using just <strong>2 Gauss points per axis</strong> (2&times;2&times;2 = 8 points in 3D) integrates any cubic polynomial with 100% mathematical exactness &mdash; thousands of times faster than brute-force Riemann sums. That is how our browser solves 40 HEX8 3D bricks in ~20 milliseconds.
+                </div>
+              </div>
+            </details>
+
+            <!-- CHAPTER 5: GLOBAL ASSEMBLY, BCs & SOLVING -->
+            <details class="drawer">
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--coral);"></span>
+                  <span class="drawer-title">Chapter 5 &mdash; Worked By-Hand Example: Assembling Global [K], Boundary Conditions &amp; Reactions</span>
+                  <span class="drawer-hint">2-Spring 3&times;3 Stiffness Assembly, Why det[K]=0 Without Supports &amp; Solving [K_ff]{u_f}={F_f}</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="analogy-box">
+                  <strong>Everyday Analogy (Budget Spreadsheet Superposition):</strong> Think of Global [K] as a master spreadsheet where each row and column belongs to one Node. Wherever Element 1 and Element 2 share Node 2, you simply <strong>ADD their numbers together</strong> in cell (2,2).
+                </div>
+                <div class="worked-box">
+                  <strong>Complete Worked Numerical Example (2 Springs in Series, Wall at Node 1):</strong><br>
+                  Suppose Spring 1 (k<sub>1</sub> = 100 N/mm) links Nodes 1&ndash;2, and Spring 2 (k<sub>2</sub> = 200 N/mm) links Nodes 2&ndash;3. Pull Node 3 with F<sub>3</sub> = 600 N, while Node 1 is bolted to a wall (u<sub>1</sub> = 0):
+                </div>
+                <div class="math-eq-box">
+                  <span class="eq-tag">Step-by-Step Direct Stiffness Assembly &amp; Partitioning</span>
+                  Element 1 (DOFs 1,2): [k<sup>(1)</sup>] = [ +100, &minus;100 ; &minus;100, +100 ] &nbsp;|&nbsp; Element 2 (DOFs 2,3): [k<sup>(2)</sup>] = [ +200, &minus;200 ; &minus;200, +200 ]<br><br>
+                  <strong>Assembled Global 3&times;3 Matrix [K] (Notice K<sub>22</sub> = 100 + 200 = 300):</strong><br>
+                  &nbsp;&nbsp;[ +100 &nbsp; &minus;100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 ] &nbsp;{ u<sub>1</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { R<sub>1</sub> } &nbsp;&nbsp;(Row 1 &amp; Col 1 are struck out because u<sub>1</sub> = 0)<br>
+                  &nbsp;&nbsp;[ &minus;100 &nbsp; <strong>+300</strong> &nbsp; &minus;200 ] &nbsp;{ u<sub>2</sub> } &nbsp;=&nbsp; { &nbsp;0 }<br>
+                  &nbsp;&nbsp;[ &nbsp;&nbsp;&nbsp;0 &nbsp; &minus;200 &nbsp; +200 ] &nbsp;{ u<sub>3</sub> } &nbsp;&nbsp;&nbsp;&nbsp; { 600 }<br><br>
+                  <strong>Solve Reduced 2&times;2 Free System [K<sub>ff</sub>]{u<sub>f</sub>} = {F<sub>f</sub>}:</strong><br>
+                  &nbsp;&nbsp;300 u<sub>2</sub> &minus; 200 u<sub>3</sub> = 0 &nbsp;&amp;&nbsp; &minus;200 u<sub>2</sub> + 200 u<sub>3</sub> = 600 &nbsp;&rArr;&nbsp; <strong>u<sub>2</sub> = 6.0 mm, &nbsp; u<sub>3</sub> = 9.0 mm</strong><br>
+                  <strong>Recover Wall Reaction from Row 1:</strong> &nbsp; R<sub>1</sub> = 100(0) &minus; 100(6.0) = <strong>&minus;600 N</strong> (Exact equilibrium: &Sigma;F = 0 &#10003;)
+                  <span class="eq-note">Critical Insight: Before applying u<sub>1</sub> = 0, every row of [K] sums to zero, meaning det[K] = 0 (Singular). Supports remove rigid-body floating so the solver can invert [K<sub>ff</sub>].</span>
+                </div>
+                <div class="ansys-rule">
+                  <strong>Try It Live:</strong> Switch to Mode 4 &rarr; Level 01 (1D Springs &amp; [K]) or Level 03 (2D Truss CAD) and delete a support &mdash; watch our Glass-Box solver immediately flag <strong>Singular [K] (Unstable Mechanism)</strong> just like ANSYS.
+                </div>
+              </div>
+            </details>
+
+            <!-- CHAPTER 6: DYNAMICS, 3D CHOICE & VERIFICATION -->
+            <details class="drawer">
+              <summary>
+                <div class="drawer-left">
+                  <span class="drawer-dot" style="background: var(--emerald);"></span>
+                  <span class="drawer-title">Chapter 6 &mdash; Modal Dynamics, Thermal FEM, 1D vs 2D vs 3D Selection &amp; Verification Checklist</span>
+                  <span class="drawer-hint">Eigen-Equation ([K]&minus;&omega;&sup2;[M]){&phi;}=0, Choosing the Right Mesh &amp; 5 Pre-Submit Checks</span>
+                </div>
+                <span class="drawer-chev">&#9662;</span>
+              </summary>
+              <div class="drawer-body chapter-body">
+                <div class="math-eq-box">
+                  <span class="eq-tag">One Universal FEM Engine Powers All Physics</span>
+                  <strong>Static Structural:</strong> &nbsp;&nbsp;&nbsp; [K]{u} = {F} &nbsp;&nbsp;(Levels 1&ndash;5, 8&ndash;12 &amp; Mode 1 CAD Workbench)<br>
+                  <strong>Modal Vibration:</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ([K] &minus; &omega;<sub>n</sub>&sup2;[M]){&phi;<sub>n</sub>} = {0} &nbsp;&rarr;&nbsp; Natural Frequencies f<sub>n</sub> = &omega;<sub>n</sub> / 2&pi; &nbsp;(Level 06)<br>
+                  <strong>Steady Heat Transfer:</strong> ([K<sub>cond</sub>] + [K<sub>conv</sub>]){T} = {Q} &nbsp;&rarr;&nbsp; Isotherms &amp; Flux q&Prime; = &minus;k&nabla;T &nbsp;(Level 07)
+                </div>
+                <h4>Choosing 1D vs. 2D vs. 3D Elements (Engineering Decision Table)</h4>
+                <div class="mat-scroll">
+                  <table class="compare-tbl">
+                    <thead>
+                      <tr><th>Dimension</th><th>Common Elements</th><th>DOFs / Node</th><th>Best Real-World Applications</th><th>Pros &amp; Trade-Offs</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><strong>1D Line</strong></td><td><code>LINK2</code>, <code>BEAM2</code>, <code>FRAME2</code></td><td>1 to 6</td><td>Bridge trusses, crane booms, wing spars, portal frames, drive shafts</td><td>Blazing fast (milliseconds), exact moments &amp; axial forces; ignores local hole/fillet concentrations</td></tr>
+                      <tr><td><strong>2D Surface</strong></td><td><code>CST (T3)</code>, <code>QUAD4</code>, <code>SHELL4</code></td><td>2 (plane) or 6 (shell)</td><td>Sheet-metal brackets, gusset plates, aircraft fuselage skins, 2D heat fins</td><td>10&ndash;100&times; faster than 3D; accurately captures stress concentration K<sub>t</sub> around cutouts</td></tr>
+                      <tr><td><strong>3D Solid</strong></td><td><code>TET4</code>, <code>TET10</code>, <code>HEX8</code>, <code>HEX20</code></td><td>3 (u<sub>x</sub>, u<sub>y</sub>, u<sub>z</sub>)</td><td>Machined 3D L-brackets, turbine blades, 3D shafts in torsion, hollow wing boxes</td><td>Full 6-component 3D stress tensor &amp; warping; high DOF count (keep HEX8 structured when possible)</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="worked-box">
+                  <strong>5-Point Professional FEA Verification Checklist (Before Trusting Any Rainbow Plot):</strong><br>
+                  <strong>1. Equilibrium Check:</strong> Do total Support Reactions {R} equal Applied Loads {F} to within 0.01%?<br>
+                  <strong>2. Deflected Shape Sanity:</strong> Does the part bend, twist, or stretch in the physically right direction? (Animate at 10&times; scale.)<br>
+                  <strong>3. Hand-Formula Back-of-Envelope:</strong> Check nominal stress (&sigma; = P/A or Mc/I) or beam deflection (PL&sup3;/3EI) within order of magnitude.<br>
+                  <strong>4. Singularity Watch:</strong> Sharp 90&deg; un-filleted inner corners and single-point loads cause artificial infinite stress as mesh shrinks &mdash; add fillets.<br>
+                  <strong>5. Mesh Convergence:</strong> Refine the mesh once more and verify peak stress stabilizes within &lt; 2&ndash;5%.
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 4: GUIDED & 3D MESH LABS (12 LEVELS) ==================== -->
+    <section id="mode-labs" class="studio-mode" aria-label="12 Guided and 3D Mesh Labs">
+      <div class="container">
+        <div class="wb-head" style="margin-bottom:16px;">
+          <div class="wb-head-copy">
+            <div class="eyebrow accent-violet" id="femEyebrow">Level 01 &middot; Finite Element Method Academy &amp; Live Solver</div>
+            <h1 class="page-h1" id="femTitle">1D Spring Elements &amp; Direct Stiffness Assembly</h1>
+            <p class="page-sub" id="femSubtitle">Step under the hood of FEA: inspect exact stiffness matrices [k^(e)], assembled Global [K], Hermite beams, Modal Eigen-Solvers, and 2D Heat Transfer.</p>
+          </div>
+          <div class="wb-head-actions">
+            <button type="button" class="btn" id="btnFemAnim" onclick="FEMStudio.toggleAnim()">&#9208; Pause Motion</button>
+          </div>
+        </div>
+
+        <div class="fem-tabs" id="femTabs" role="tablist" aria-label="FEM Theory Levels">
+          <span class="fem-glide" id="femTabGlide" aria-hidden="true"></span>
+          <button type="button" class="fem-tab active" data-lv="springs" onclick="FEMStudio.selectLevel('springs')">1. 1D Springs &amp; [K]</button>
+          <button type="button" class="fem-tab" data-lv="bar" onclick="FEMStudio.selectLevel('bar')">2. 1D Bar &amp; Thermal</button>
+          <button type="button" class="fem-tab" data-lv="truss" onclick="FEMStudio.selectLevel('truss')">3. 2D Truss CAD</button>
+          <button type="button" class="fem-tab" data-lv="beam" onclick="FEMStudio.selectLevel('beam')">4. 2D Hermite Beam</button>
+          <button type="button" class="fem-tab" data-lv="plate" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Contours</button>
+          <button type="button" class="fem-tab" data-lv="modal" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
+          <button type="button" class="fem-tab" data-lv="thermal" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="solid3d" onclick="FEMStudio.selectLevel('solid3d')">8. 3D Solid Block (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="torsion3d" onclick="FEMStudio.selectLevel('torsion3d')">9. 3D Torsion Bar (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="lbracket3d" onclick="FEMStudio.selectLevel('lbracket3d')">10. 3D L-Bracket (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="wingbox3d" onclick="FEMStudio.selectLevel('wingbox3d')">11. 3D Wing Box (HEX8)</button>
+          <button type="button" class="fem-tab" data-lv="frame2d" onclick="FEMStudio.selectLevel('frame2d')">12. 2D Portal Frame</button>
+        </div>
+
+        <div class="toolbar-row" id="femToolbar"></div>
+
+        <div class="fem-split">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Interactive FEA Solver Viewport</span>
+              <span id="femStatus" style="color:var(--green);">&#10003; Ready</span>
+            </div>
+            <canvas id="femCanvas" class="fem-canvas" width="760" height="430"></canvas>
+            <div class="metrics-row">
+              <div class="metric"><div class="metric-label" id="fmL_0">Max Disp</div><div class="metric-val" id="fmV_0">—</div></div>
+              <div class="metric"><div class="metric-label" id="fmL_1">Peak Stress</div><div class="metric-val" id="fmV_1">—</div></div>
+              <div class="metric"><div class="metric-label" id="fmL_2">Factor / Err</div><div class="metric-val" id="fmV_2">—</div></div>
+              <div class="metric"><div class="metric-label" id="fmL_3">Summary</div><div class="metric-val" id="fmV_3">—</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>Model Parameters &amp; Boundary Conditions</span></div>
+            <div id="femControls"></div>
+            <div class="formula-bar">
+              <span id="femFormulaStatic">[K]{u} = {F}</span>
+              <span class="formula-live" id="femLiveEq">Solving...</span>
+            </div>
+            <div class="callout good" id="femInsight">Ready.</div>
+          </div>
+        </div>
+
+        <div class="drawer-stack">
+          <details class="drawer" id="femMatrixDrawer" open>
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--cobalt);"></span>
+                <span class="drawer-title">Glass-Box FEM Matrix Inspector &mdash; Local [k<sup>(e)</sup>], Global [K] &amp; Nodal Results</span>
+                <span class="drawer-hint">See exact stiffness assembly, Dirichlet constraints (*), displacements {u}, and reactions {R}</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body" id="femMatrixBody"></div>
+          </details>
+
+          <details class="drawer" id="femTheoryDrawer">
+            <summary>
+              <div class="drawer-left">
+                <span class="drawer-dot" style="background: var(--teal);"></span>
+                <span class="drawer-title">FEM Formulation, Weak Form &amp; Engineering Intuition</span>
+                <span class="drawer-hint">From Fundamentals to ANSYS-Level FEA Verification</span>
+              </div>
+              <span class="drawer-chev">&#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="theory-grid" id="femTheoryGrid"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <p>&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/fem</p>
-      <div class="site-footer-links">
+      <p class="caption-2">&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/fem</p>
+      <div class="site-footer-links caption-1">
         <a href="../">Home</a>
         <a href="../learn/">96 Visual Labs</a>
+        <a href="../math/">Math</a>
         <a href="../research/">Research</a>
         <a href="../tools/">Tools</a>
       </div>
@@ -1034,30 +2768,67 @@
   <script src="../assets/theme.js"></script>
   <script src="./fem-solver.js"></script>
   <script src="./fem-solver-3d.js"></script>
+  <script src="./fem-mesh-theory.js"></script>
   <script src="./fem-studio.js"></script>
   <script src="./fem-cad-workbench.js"></script>
   <script src="./fem-element-library.js"></script>
   <script src="./fem-3d-workbench.js"></script>
   <script>
     let labsVisited = false;
+    let meshCompareInited = false;
+
+    function initMeshCompareOnce() {
+      if (!meshCompareInited && window.FEMMeshTheory && typeof window.FEMMeshTheory.initMeshCompare === 'function') {
+        window.FEMMeshTheory.initMeshCompare('femMeshCompareHost');
+        meshCompareInited = true;
+      }
+    }
+
     function switchFemMode(mode, optLevel) {
       document.querySelectorAll('.studio-mode').forEach(el => el.classList.remove('active'));
       const tgt = document.getElementById('mode-' + mode);
       if (tgt) tgt.classList.add('active');
-      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-      if (mode === 'labs') {
-        requestAnimationFrame(() => {
+      document.querySelectorAll('.mode-tab').forEach(b => {
+        const isAct = b.dataset.mode === mode;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      requestAnimationFrame(() => {
+        if (mode === 'guide') {
+          initMeshCompareOnce();
+          window.dispatchEvent(new Event('resize'));
+        } else if (mode === 'labs') {
           if (optLevel) FEMStudio.selectLevel(optLevel);
           else if (!labsVisited) FEMStudio.selectLevel('springs');
           else window.dispatchEvent(new Event('resize'));
           labsVisited = true;
-        });
-      }
+        } else {
+          window.dispatchEvent(new Event('resize'));
+        }
+      });
     }
+
+    function jumpToMeshCompare() {
+      switchFemMode('guide');
+      requestAnimationFrame(() => {
+        initMeshCompareOnce();
+        window.dispatchEvent(new Event('resize'));
+        const host = document.getElementById('femMeshCompareHost');
+        if (host) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    document.querySelectorAll('details.drawer').forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      });
+    });
+
     FEMWorkbench.init();
     FEMWorkbench3D.init();
     FEMElementGuide.init();
     FEMStudio.init();
+    initMeshCompareOnce();
   </script>
 </body>
 </html>
