@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arduino Academy &amp; 16-Circuit Interactive Simulator — kapushenoy.com/arduino</title>
-  <meta name="description" content="Visual Arduino &amp; Embedded Systems Academy by Dr. Praveen Shenoy K: 6 interactive course modules with live calculators, an 18-module Sensors, Actuators &amp; Drivers Hardware Encyclopedia, and a 16-project Cirkit/Wokwi-style live Arduino UNO R3 &amp; C++ Simulator.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Arduino Studio &amp; 19 Interactive Circuit Labs | kapushenoy.com/arduino</title>
+  <meta name="description" content="Visual Arduino and Embedded Systems Studio by Dr. Praveen Shenoy K: 6 interactive course modules, an 18 item Sensors, Actuators and Drivers Hardware Encyclopedia, 19 progressive circuit labs, and a freeform workbench with virtual oscilloscope, DC power supply, and signal generator.">
+  <meta property="og:title" content="Arduino Studio &amp; 19 Interactive Circuit Labs | kapushenoy.com/arduino">
+  <meta property="og:description" content="Cirkit inspired browser electronics studio with 19 progressive labs across Beginner, Intermediate, and Advanced levels, freeform breadboard wiring, MOSFET and RC physics, and virtual bench instruments.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapushenoy.com/arduino/">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,423 +17,22 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/theme.css">
-  <style>
-    /* ========== MODE BAR ========== */
-    .mode-bar-wrap {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      position: relative;
-      z-index: 22;
-    }
-    .mode-bar {
-      max-width: 1380px; margin: 0 auto; padding: 10px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mode-tab {
-      font-family: inherit; font-size: 0.84rem; font-weight: 700;
-      padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
-      background: #FFFFFF; color: var(--muted); cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px;
-      transition: all 0.2s var(--ease-fluid);
-    }
-    .mode-tab:hover { border-color: var(--teal); color: var(--teal); }
-    .mode-tab[data-part="theory"].active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28); }
-    .mode-tab[data-part="sim"].active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
-
-    .ard-part { display: none; position: relative; z-index: 2; }
-    .ard-part.active { display: block; }
-
-    .container { max-width: 1240px; margin: 0 auto; padding: 26px 24px 64px; }
-    .container-wide { max-width: 1400px; margin: 0 auto; padding: 20px 22px 60px; }
-
-    .eyebrow {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 5px;
-    }
-    h1.page-h1 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.85rem, 3.2vw, 2.55rem); line-height: 1.12; letter-spacing: -0.025em;
-    }
-    h2.sec-h2 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: clamp(1.45rem, 2.3vw, 1.9rem); line-height: 1.18; letter-spacing: -0.02em;
-    }
-    .page-sub { color: var(--muted); font-size: 0.93rem; margin-top: 7px; max-width: 780px; line-height: 1.58; }
-    .wb-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
-
-    .btn {
-      font-family: inherit; font-size: 0.8rem; font-weight: 600;
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: #FFFFFF; color: var(--ink); cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-      transition: all 0.16s ease;
-    }
-    .btn:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
-    .btn.primary { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
-    .btn.primary:hover { background: #1E40AF; color: #FFFFFF; }
-    .btn.teal { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
-    .btn.teal:hover { background: #0F766E; color: #FFFFFF; }
-    .btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-
-    .panel {
-      background: var(--surface); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; box-shadow: var(--shadow-hairline);
-    }
-    .panel-title {
-      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--subtle); margin-bottom: 11px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-
-    /* ========== PART 1: STUDIO EDITORIAL COURSE HERO ========== */
-    .course-hero {
-      position: relative;
-      border-radius: 22px;
-      padding: 28px 30px;
-      margin-bottom: 24px;
-      border: 1px solid rgba(13, 148, 136, 0.22);
-      background:
-        radial-gradient(640px 260px at 92% 10%, rgba(13, 148, 136, 0.12), transparent 70%),
-        radial-gradient(520px 260px at 8% 95%, rgba(29, 78, 216, 0.10), transparent 70%),
-        rgba(255, 255, 255, 0.92);
-      box-shadow: var(--shadow-soft);
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 24px;
-      align-items: center;
-    }
-    .hero-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .hero-kpi {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
-    }
-    .hero-kpi strong {
-      display: block;
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.65rem; line-height: 1.05; color: var(--cobalt);
-    }
-    .hero-kpi span {
-      display: block; margin-top: 4px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
-    }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-
-    /* ========== UNO R3 ANATOMY EXPLORER ========== */
-    .uno-split { display: grid; grid-template-columns: 1.32fr 1fr; gap: 18px; align-items: start; margin-bottom: 30px; }
-    .uno-board-svg { width: 100%; height: auto; display: block; border-radius: 12px; background: #0B1222; border: 1px solid #1E293B; }
-    .uno-hotspot { cursor: pointer; transition: opacity 0.18s ease, stroke-width 0.18s ease; }
-    .uno-hotspot:hover, .uno-hotspot.active { stroke: #FBBF24 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.7)); }
-
-    .uno-part-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
-    .uno-part-btn {
-      font-family: inherit; font-size: 0.77rem; font-weight: 700;
-      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
-      background: #FFFFFF; color: var(--ink); cursor: pointer; text-align: left;
-      transition: all 0.15s ease;
-    }
-    .uno-part-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .uno-part-btn.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
-
-    .uno-limits-strip {
-      margin-top: 12px; padding: 9px 12px; border-radius: 10px;
-      background: #F8FAFC; border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; color: var(--muted);
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
-    }
-
-    /* ========== 6-MODULE INTERACTIVE COURSE STUDIO ========== */
-    .section-block { margin-bottom: 36px; }
-    .course-studio { display: grid; grid-template-columns: 318px 1fr; gap: 18px; align-items: start; }
-    .lesson-nav-list { display: flex; flex-direction: column; gap: 8px; }
-    .lesson-nav-btn {
-      width: 100%; text-align: left; font-family: inherit;
-      padding: 12px 13px; border-radius: 13px; border: 1px solid var(--border);
-      background: #FFFFFF; cursor: pointer;
-      display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start;
-      transition: all 0.18s var(--ease-fluid);
-    }
-    .lesson-nav-btn:hover { border-color: var(--teal); transform: translateX(2px); }
-    .lesson-nav-btn.active {
-      border-color: var(--teal);
-      background: linear-gradient(135deg, rgba(13, 148, 136, 0.10), rgba(29, 78, 216, 0.04));
-      box-shadow: inset 3.5px 0 0 var(--teal);
-    }
-    .ln-num {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 800;
-      color: var(--teal); background: rgba(13, 148, 136, 0.12);
-      border-radius: 8px; padding: 4px 0; text-align: center;
-    }
-    .lesson-nav-btn.active .ln-num { background: var(--teal); color: #FFFFFF; }
-    .lesson-nav-btn strong { display: block; font-size: 0.83rem; color: var(--ink); line-height: 1.3; }
-    .lesson-nav-btn small {
-      display: inline-block; margin-top: 5px;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle);
-    }
-
-    .lesson-stage {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-soft);
-    }
-    .lesson-stage-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px;
-      padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
-    }
-    .lesson-stage-head h3 {
-      font-family: 'Newsreader', Georgia, serif; font-size: 1.48rem; line-height: 1.2; margin: 0;
-    }
-    .lesson-stage-head p { color: var(--muted); font-size: 0.88rem; margin: 5px 0 0; max-width: 560px; }
-
-    .lesson-figure {
-      background: #0B1222; border: 1px solid #1E293B; border-radius: 14px; padding: 12px; margin-bottom: 14px;
-    }
-    .lesson-figure svg { width: 100%; height: auto; display: block; }
-
-    .interactive-lab-box {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px;
-      padding: 15px 16px; margin-bottom: 14px;
-    }
-    .ilb-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 12px; font-size: 0.82rem; font-weight: 700; color: var(--ink);
-    }
-    .ilb-head code {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700;
-      background: var(--cobalt-soft); color: var(--cobalt); padding: 4px 9px; border-radius: 7px;
-    }
-    .mini-pill {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; font-weight: 700;
-      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: #FFFFFF; color: var(--muted); cursor: pointer; transition: all 0.14s ease;
-    }
-    .mini-pill:hover { border-color: var(--cobalt); color: var(--cobalt); }
-    .mini-pill.active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
-
-    .adc-bits-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 8px; }
-    .adc-bit {
-      border-radius: 9px; border: 1px solid var(--border); background: #FFFFFF;
-      padding: 9px 4px; text-align: center; transition: all 0.15s ease;
-    }
-    .adc-bit span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 800; color: var(--subtle); }
-    .adc-bit small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
-    .adc-bit.on { background: #0B1222; border-color: #34D399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.25); }
-    .adc-bit.on span { color: #34D399; }
-    .adc-bit.on small { color: #94A3B8; }
-
-    .lesson-spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    .ls-box {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
-    }
-    .ls-box span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 700; text-transform: uppercase; color: var(--teal); }
-    .ls-box strong { display: block; font-size: 1rem; color: var(--ink); margin: 3px 0; }
-    .ls-box small { display: block; font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
-
-    .analogy-box {
-      background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 4px solid var(--teal);
-      border-radius: 11px; padding: 12px 14px; color: #065F46; font-size: 0.85rem; line-height: 1.56; margin-bottom: 10px;
-    }
-    .rule-box {
-      background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid var(--amber);
-      border-radius: 11px; padding: 11px 14px; color: #78350F; font-size: 0.84rem; line-height: 1.54;
-    }
-
-    /* ========== 18-MODULE HARDWARE ENCYCLOPEDIA (LAST MINUTE ENGINEERS STYLE) ========== */
-    .hw-cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .hw-cat-pill, .sim-cat-pill {
-      font-family: inherit; font-size: 0.78rem; font-weight: 700;
-      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: #FFFFFF; color: var(--muted); cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .hw-cat-pill:hover, .sim-cat-pill:hover { border-color: var(--cobalt); color: var(--cobalt); }
-    .hw-cat-pill.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
-    .sim-cat-pill { font-size: 0.71rem; padding: 5px 9px; }
-    .sim-cat-pill.active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
-
-    .hw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .hw-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-top: 3.5px solid var(--hw-accent, var(--teal));
-      border-radius: 16px;
-      padding: 16px;
-      display: flex; flex-direction: column; gap: 10px;
-      box-shadow: var(--shadow-hairline);
-      transition: transform 0.2s var(--ease-fluid), box-shadow 0.2s var(--ease-fluid);
-    }
-    .hw-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
-    .hw-top { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: center; }
-    .hw-svg-wrap {
-      width: 78px; height: 64px; border-radius: 11px;
-      background: #0B1222; border: 1px solid #1E293B;
-      display: flex; align-items: center; justify-content: center; padding: 4px;
-    }
-    .hw-svg-wrap svg { width: 100%; height: 100%; display: block; }
-    .hw-badge {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--hw-accent, var(--teal)); margin-bottom: 2px;
-    }
-    .hw-card h4 { font-size: 0.94rem; font-weight: 800; color: var(--ink); line-height: 1.24; margin: 0; }
-    .hw-specs { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; color: var(--subtle); margin-top: 3px; }
-    .hw-desc { font-size: 0.81rem; color: var(--muted); line-height: 1.5; margin: 0; flex: 1; }
-    .hw-wiring {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 9px;
-      padding: 7px 9px; font-size: 0.72rem; color: var(--muted); line-height: 1.42;
-    }
-    .hw-wiring code { font-family: 'JetBrains Mono', monospace; color: var(--ink); font-weight: 600; font-size: 0.7rem; }
-    .hw-foot { margin-top: auto; padding-top: 2px; }
-
-    /* ========== PART 2: CIRKIT / WOKWI 16-PROJECT SIMULATOR IDE ========== */
-    .sim-ide { display: grid; grid-template-columns: 266px 1fr 346px; gap: 14px; align-items: start; }
-    .sim-cat-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .ard-proj-list { display: flex; flex-direction: column; gap: 6px; max-height: 495px; overflow-y: auto; padding-right: 4px; }
-    .ard-proj-btn {
-      width: 100%; text-align: left; font-family: inherit;
-      padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #FFFFFF; cursor: pointer; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start;
-      transition: all 0.15s ease;
-    }
-    .ard-proj-btn:hover { border-color: var(--cobalt); background: #F8FBFF; }
-    .ard-proj-btn.active { border-color: var(--cobalt); background: var(--cobalt-soft); box-shadow: inset 3px 0 0 var(--cobalt); }
-    .ard-proj-num {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 700;
-      color: var(--cobalt); background: #DBEAFE; border-radius: 6px; padding: 2px 5px; text-align: center;
-    }
-    .ard-proj-btn strong { display: block; font-size: 0.78rem; color: var(--ink); line-height: 1.24; }
-    .ard-proj-btn small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 3px; line-height: 1.32; }
-
-    canvas.ard-canvas {
-      width: 100%; height: auto; display: block; border-radius: 12px;
-      background: #0F172A; border: 1px solid #1E293B; cursor: pointer;
-    }
-    .wiring-strip {
-      margin-top: 9px; padding: 8px 11px; border-radius: 10px;
-      background: #F8FAFC; border: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    }
-    .wb-pin-lbl {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 800;
-      color: var(--teal); letter-spacing: 0.04em; margin-right: 3px;
-    }
-    .wb-pin-chip {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 600;
-      background: #FFFFFF; border: 1px solid var(--border); color: var(--ink);
-      padding: 3px 8px; border-radius: 6px;
-    }
-    canvas.ard-scope {
-      width: 100%; height: auto; display: block; border-radius: 10px; margin-top: 9px;
-      background: #070E1D; border: 1px solid #1E293B;
-    }
-    .sim-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
-
-    .control-group { margin-bottom: 10px; }
-    .control-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.79rem; font-weight: 600; margin-bottom: 4px; gap: 8px; }
-    .control-top code { font-family: 'JetBrains Mono', monospace; background: var(--cobalt-soft); color: var(--cobalt); padding: 2px 7px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; }
-    input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
-    .ard-tip { padding: 9px 12px; border-radius: 9px; background: var(--cobalt-soft); border: 1px solid #BFDBFE; font-size: 0.78rem; color: #1E3A8A; line-height: 1.48; }
-
-    .code-editor {
-      width: 100%; height: 320px; resize: vertical;
-      background: #0B1222; color: #E2E8F0; border: 1px solid #1E293B; border-radius: 11px;
-      padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.54;
-      tab-size: 2;
-    }
-    .serial-box {
-      margin-top: 10px; background: #070E1D; color: #34D399; border: 1px solid #1E293B;
-      border-radius: 10px; padding: 10px 12px; height: 158px; overflow-y: auto;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.48;
-      white-space: pre-wrap;
-    }
-
-    /* ========== HALLMARK-DUSK NIGHT MODE HARMONY ========== */
-    html[data-theme="dark"] .mode-bar-wrap {
-      background: rgba(11, 16, 27, 0.90);
-      border-bottom-color: rgba(148, 163, 184, 0.14);
-    }
-    html[data-theme="dark"] .mode-tab { background: #161F33; color: #94A3B8; border-color: rgba(148, 163, 184, 0.18); }
-    html[data-theme="dark"] .mode-tab:hover { border-color: #2DD4BF; color: #5EEAD4; }
-    html[data-theme="dark"] .course-hero {
-      background:
-        radial-gradient(640px 260px at 92% 10%, rgba(45, 212, 191, 0.14), transparent 70%),
-        radial-gradient(520px 260px at 8% 95%, rgba(96, 165, 250, 0.13), transparent 70%),
-        rgba(17, 25, 42, 0.92);
-      border-color: rgba(45, 212, 191, 0.24);
-    }
-    html[data-theme="dark"] .hero-kpi { background: rgba(11, 16, 27, 0.72); border-color: rgba(148, 163, 184, 0.16); }
-    html[data-theme="dark"] .hero-kpi strong { color: #60A5FA; }
-    html[data-theme="dark"] .btn { background: #161F33; color: #E2E8F0; border-color: rgba(148, 163, 184, 0.20); }
-    html[data-theme="dark"] .btn:hover { background: rgba(96, 165, 250, 0.16); border-color: #60A5FA; color: #93C5FD; }
-    html[data-theme="dark"] .btn.primary { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
-    html[data-theme="dark"] .btn.primary:hover { background: #1D4ED8; color: #FFFFFF; }
-    html[data-theme="dark"] .btn.teal { background: #0D9488; border-color: #14B8A6; color: #FFFFFF; }
-    html[data-theme="dark"] .btn.active { background: #3B82F6; border-color: #60A5FA; color: #FFFFFF; }
-
-    html[data-theme="dark"] .uno-part-btn { background: #161F33; color: #E2E8F0; border-color: rgba(148, 163, 184, 0.18); }
-    html[data-theme="dark"] .uno-part-btn.active { background: #0D9488; border-color: #14B8A6; color: #FFFFFF; }
-    html[data-theme="dark"] .uno-limits-strip { background: #0F172A; border-color: rgba(148, 163, 184, 0.16); color: #94A3B8; }
-
-    html[data-theme="dark"] .lesson-nav-btn { background: #131B2E; border-color: rgba(148, 163, 184, 0.15); }
-    html[data-theme="dark"] .lesson-nav-btn.active { background: rgba(45, 212, 191, 0.12); border-color: #2DD4BF; }
-    html[data-theme="dark"] .lesson-stage { background: #131B2E; border-color: rgba(148, 163, 184, 0.16); }
-    html[data-theme="dark"] .interactive-lab-box { background: #0D1424; border-color: rgba(148, 163, 184, 0.18); }
-    html[data-theme="dark"] .mini-pill { background: #161F33; color: #CBD5E1; border-color: rgba(148, 163, 184, 0.2); }
-    html[data-theme="dark"] .mini-pill.active { background: #2563EB; border-color: #60A5FA; color: #FFFFFF; }
-    html[data-theme="dark"] .adc-bit { background: #161F33; border-color: rgba(148, 163, 184, 0.18); }
-    html[data-theme="dark"] .ls-box { background: #0D1424; border-color: rgba(148, 163, 184, 0.16); }
-
-    html[data-theme="dark"] .analogy-box { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.28); color: #A7F3D0; }
-    html[data-theme="dark"] .rule-box { background: rgba(245, 158, 11, 0.12); border-color: rgba(251, 191, 36, 0.28); color: #FDE68A; }
-    html[data-theme="dark"] .ard-tip { background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.28); color: #BFDBFE; }
-
-    html[data-theme="dark"] .hw-cat-pill, html[data-theme="dark"] .sim-cat-pill { background: #161F33; color: #94A3B8; border-color: rgba(148, 163, 184, 0.18); }
-    html[data-theme="dark"] .hw-cat-pill.active { background: #2DD4BF; border-color: #2DD4BF; color: #0B1222; }
-    html[data-theme="dark"] .sim-cat-pill.active { background: #2563EB; border-color: #60A5FA; color: #FFFFFF; }
-    html[data-theme="dark"] .hw-card { background: #131B2E; border-color: rgba(148, 163, 184, 0.16); border-top-color: var(--hw-accent, #2DD4BF); }
-    html[data-theme="dark"] .hw-wiring { background: #0D1424; border-color: rgba(148, 163, 184, 0.16); color: #94A3B8; }
-    html[data-theme="dark"] .hw-wiring code { color: #E2E8F0; }
-
-    html[data-theme="dark"] .ard-proj-btn { background: #161F33; border-color: rgba(148, 163, 184, 0.16); }
-    html[data-theme="dark"] .ard-proj-btn:hover { background: #1E2942; border-color: #60A5FA; }
-    html[data-theme="dark"] .ard-proj-btn.active { background: rgba(59, 130, 246, 0.18); border-color: #60A5FA; }
-    html[data-theme="dark"] .ard-proj-num { background: rgba(96, 165, 250, 0.2); color: #93C5FD; }
-    html[data-theme="dark"] .wiring-strip { background: #0D1424; border-color: rgba(148, 163, 184, 0.16); }
-    html[data-theme="dark"] .wb-pin-chip { background: #161F33; border-color: rgba(148, 163, 184, 0.2); color: #E2E8F0; }
-
-    /* ========== RESPONSIVE ========== */
-    @media (max-width: 1180px) {
-      .sim-ide { grid-template-columns: 1fr; }
-      .hw-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 960px) {
-      .course-hero, .uno-split, .course-studio { grid-template-columns: 1fr; }
-      .lesson-spec-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .hw-grid { grid-template-columns: 1fr; }
-      .hero-kpis { grid-template-columns: 1fr; }
-      .adc-bits-row { grid-template-columns: repeat(5, 1fr); }
-    }
-  </style>
+  <link rel="stylesheet" href="./arduino-studio.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-nav-inner wide">
-      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header floating">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="../learn/">Labs</a>
         <a href="../fem/">FEM Studio</a>
-        <a href="./" class="active-teal">Arduino</a>
+        <a href="./" class="active-teal" aria-current="page">Arduino</a>
         <a href="../math/">Math</a>
         <a href="../research/">Research</a>
         <a href="../play/">Play</a>
@@ -443,230 +43,543 @@
     </div>
   </header>
 
-  <!-- Sticky 2-Part Arduino Studio Switcher -->
-  <div class="mode-bar-wrap">
-    <div class="mode-bar">
-      <div class="mode-tabs" role="tablist" aria-label="Arduino Studio Parts">
-        <button class="mode-tab active" data-part="theory" onclick="switchArdPart('theory')">&#128214; Part 1: Visual Course &amp; 18-Module Hardware Guide</button>
-        <button class="mode-tab" data-part="sim" onclick="switchArdPart('sim')">&#9889; Part 2: Live Arduino Simulator (16 Circuits)</button>
-      </div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.73rem;color:var(--subtle);">
-        6 Interactive Modules &middot; 18 Sensors &amp; Drivers &middot; 16 Live Circuits
+  <main id="main-content">
+    <!-- Top 2-Part Studio Switcher -->
+    <div class="mode-bar-wrap">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="tablist" aria-label="Arduino Studio Parts">
+          <button type="button" class="mode-tab active" data-part="theory" role="tab" aria-selected="true" onclick="switchArdPart('theory')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 48h64a32 32 0 0 1 32 32v136a24 24 0 0 0-24-24H48Z"/><path d="M208 48h-64a32 32 0 0 0-32 32v136a24 24 0 0 1 24-24h72Z"/></svg>
+            <span>Part 1: Visual Course &amp; Hardware Guide</span>
+          </button>
+          <button type="button" class="mode-tab" data-part="sim" role="tab" aria-selected="false" onclick="switchArdPart('sim')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="48" y="48" width="160" height="160" rx="16"/><rect x="96" y="96" width="64" height="64" rx="8"/><line x1="96" y1="24" x2="96" y2="48"/><line x1="160" y1="24" x2="160" y2="48"/><line x1="96" y1="208" x2="96" y2="232"/><line x1="160" y1="208" x2="160" y2="232"/><line x1="24" y1="96" x2="48" y2="96"/><line x1="24" y1="160" x2="48" y2="160"/><line x1="208" y1="96" x2="232" y2="96"/><line x1="208" y1="160" x2="232" y2="160"/></svg>
+            <span>Part 2: Cirkit Studio Simulator (19 Labs)</span>
+          </button>
+        </div>
+        <div class="mode-bar-note">6 Modules &middot; 18 Datasheets &middot; 19 Progressive Labs</div>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== PART 1: VISUAL COURSE & HARDWARE ENCYCLOPEDIA ==================== -->
-  <section id="ard-part-theory" class="ard-part active">
-    <div class="container">
+    <!-- ==================== PART 1: VISUAL COURSE & HARDWARE ENCYCLOPEDIA ==================== -->
+    <section id="ard-part-theory" class="ard-part active" aria-label="Visual Arduino Course and Hardware Encyclopedia">
+      <div class="container">
 
-      <!-- Editorial Course Studio Hero -->
-      <div class="course-hero">
-        <div>
-          <div class="eyebrow">Part 1 &middot; Visual Embedded Systems &amp; Mechatronics Course</div>
-          <h1 class="page-h1">Master Arduino, Sensors, Actuators &amp; Motor Drivers — Visually.</h1>
-          <p class="page-sub">Built in the clear, hands-on tradition of <strong>Last Minute Engineers</strong>, <strong>Random Nerd Tutorials</strong>, and <strong>Wokwi / Cirkit</strong>. Learn pinouts with interactive calculators, browse all <strong>18 sensors, displays &amp; power drivers</strong>, and launch any hardware module live in Part 2 with a single click.</p>
-          <div class="hero-actions">
-            <button class="btn primary" onclick="switchArdPart('sim')">&#9889; Launch 16-Circuit Live Simulator &rarr;</button>
-            <a class="btn teal" href="#hwEncyclopedia">&#128295; Browse 18 Drivers &amp; Sensors &darr;</a>
-            <a class="btn" href="#courseModules">&#127891; Start Module 01 &darr;</a>
-          </div>
-        </div>
-        <div class="hero-kpis">
-          <div class="hero-kpi"><strong>6</strong><span>Interactive Modules</span></div>
-          <div class="hero-kpi"><strong>18</strong><span>Hardware Datasheets</span></div>
-          <div class="hero-kpi"><strong>16</strong><span>Live Sim Circuits</span></div>
-        </div>
-      </div>
-
-      <!-- Interactive Annotated Arduino UNO R3 Board Explorer -->
-      <div class="uno-split">
-        <div class="panel">
-          <div class="panel-title">
-            <span>Interactive Arduino UNO R3 Pinout Explorer</span>
-            <span style="color:var(--teal);">Click any highlighted block on the PCB</span>
-          </div>
-          <svg class="uno-board-svg" viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Arduino UNO R3 Pinout Diagram">
-            <rect x="64" y="34" width="520" height="312" rx="14" fill="#007982" stroke="#38BDF8" stroke-width="2"/>
-            <circle cx="94" cy="64" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
-            <circle cx="554" cy="64" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
-            <circle cx="94" cy="316" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
-            <circle cx="554" cy="316" r="7" fill="#0B1222" stroke="#CBD5E1" stroke-width="2"/>
-
-            <g class="uno-hotspot" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')" stroke="#94A3B8" stroke-width="2">
-              <rect x="34" y="76" width="84" height="72" rx="5" fill="#CBD5E1"/>
-              <text x="76" y="116" text-anchor="middle" fill="#0F172A" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">USB-B</text>
-            </g>
-
-            <g class="uno-hotspot" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')" stroke="#94A3B8" stroke-width="2">
-              <rect x="38" y="236" width="76" height="62" rx="5" fill="#1E293B"/>
-              <text x="76" y="271" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">7–12V DC</text>
-              <rect x="194" y="302" width="136" height="32" rx="4" fill="#0F172A"/>
-              <text x="262" y="322" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">3.3V · 5V · GND · Vin</text>
-            </g>
-
-            <g class="uno-hotspot" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')" stroke="#38BDF8" stroke-width="2">
-              <rect x="176" y="46" width="356" height="34" rx="4" fill="#0F172A"/>
-              <text x="354" y="67" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">GND · 13 · 12 · ~11 · ~10 · ~9 · 8  |  7 · ~6 · ~5 · 4 · ~3 · 2 · TX · RX</text>
-            </g>
-
-            <g class="uno-hotspot" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')" stroke="#38BDF8" stroke-width="1.8">
-              <rect x="274" y="92" width="188" height="24" rx="12" fill="rgba(29,78,216,0.45)"/>
-              <text x="368" y="108" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" stroke="none">6 PWM (~) PINS: 3,5,6,9,10,11</text>
-            </g>
-
-            <g class="uno-hotspot active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')" stroke="#FBBF24" stroke-width="2.5">
-              <rect x="262" y="194" width="234" height="62" rx="5" fill="#0F172A"/>
-              <text x="379" y="222" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" stroke="none">ATMEGA328P-PU</text>
-              <text x="379" y="241" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" stroke="none">16 MHz AVR Brain · 32 KB Flash</text>
-            </g>
-
-            <g class="uno-hotspot" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')" stroke="#34D399" stroke-width="2">
-              <rect x="352" y="302" width="180" height="32" rx="4" fill="#0F172A"/>
-              <text x="442" y="322" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" stroke="none">A0 · A1 · A2 · A3 · A4(SDA) · A5(SCL)</text>
-            </g>
-
-            <text x="150" y="160" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-size="24" font-weight="800">ARDUINO</text>
-            <text x="275" y="160" fill="#CCFBF1" font-family="JetBrains Mono,monospace" font-size="17" font-weight="700">UNO R3</text>
-            <rect x="156" y="198" width="54" height="22" rx="11" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-            <text x="183" y="213" text-anchor="middle" fill="#0F172A" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700">16 MHz</text>
-            <circle cx="516" cy="146" r="6" fill="#FBBF24"/>
-            <text x="530" y="150" fill="#FEF08A" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">L (D13)</text>
-            <circle cx="516" cy="168" r="6" fill="#34D399"/>
-            <text x="530" y="172" fill="#A7F3D0" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">ON (5V)</text>
-          </svg>
-          <div class="uno-limits-strip">
-            <span><strong>Logic:</strong> 5V TTL</span>
-            <span><strong>Pin Limit:</strong> 20 mA Safe / 40 mA Max</span>
-            <span><strong>PWM:</strong> ~3, 5, 6, 9, 10, 11</span>
-            <span><strong>ADC:</strong> 10-bit (0–1023)</span>
-            <span><strong>I2C:</strong> A4 / A5</span>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title"><span>Inspect Hardware Subsystems</span></div>
-          <div class="uno-part-pills">
-            <button class="uno-part-btn active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')">1. ATmega328P Brain</button>
-            <button class="uno-part-btn" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')">2. Digital I/O (D0–D13)</button>
-            <button class="uno-part-btn" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')">3. PWM (~) Outputs</button>
-            <button class="uno-part-btn" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')">4. Analog ADC &amp; I2C</button>
-            <button class="uno-part-btn" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')">5. Power &amp; Motor Rails</button>
-            <button class="uno-part-btn" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')">6. USB &amp; Serial Bridge</button>
-          </div>
-          <div id="unoAnatomyCard" style="padding-top:6px;"></div>
-        </div>
-      </div>
-
-      <!-- 6-Module Interactive Course Studio -->
-      <div class="section-block" id="courseModules">
-        <div class="wb-head">
-          <div>
-            <div class="eyebrow">Step-by-Step Curriculum &middot; Interactive Theory &amp; Inline Calculators</div>
-            <h2 class="sec-h2">6 Core Arduino &amp; Mechatronics Course Modules</h2>
-            <p class="page-sub" style="margin-top:4px;">Select any module below to explore live inline labs—LED Ohm’s Law sizing, 10-bit binary ADC quantization, PWM duty waveforms, and the 4-switch L298N H-Bridge truth table—then jump straight into its live Part 2 circuit!</p>
-          </div>
-        </div>
-        <div class="course-studio">
-          <div class="lesson-nav-list" id="ardLessonNav" data-lenis-prevent></div>
-          <div class="lesson-stage" id="ardLessonStage"></div>
-        </div>
-      </div>
-
-      <!-- 18-Module Visual Hardware Encyclopedia -->
-      <div class="section-block" id="hwEncyclopedia">
-        <div class="wb-head">
-          <div>
-            <div class="eyebrow">Last Minute Engineers Style &middot; Visual Datasheet &amp; Pinout Catalog</div>
-            <h2 class="sec-h2">18-Module Sensors, Actuators &amp; Power Drivers Encyclopedia</h2>
-            <p class="page-sub" style="margin-top:4px;">Every real-world driver (<code>L298N</code>, <code>A4988</code>, <code>ULN2003</code>, <code>5V Opto-Relay</code>, <code>30A BLDC ESC</code>, <code>IRFZ44N MOSFET</code>), sensor, actuator, and display—complete with exact pinout wiring and one-click live simulation!</p>
-          </div>
-        </div>
-
-        <div class="hw-cat-bar" role="tablist" aria-label="Filter hardware encyclopedia">
-          <button class="hw-cat-pill active" data-hwcat="all" onclick="ArduinoCourse.setHwCat('all')">All Hardware (18)</button>
-          <button class="hw-cat-pill" data-hwcat="drivers" onclick="ArduinoCourse.setHwCat('drivers')">&#9889; Motor &amp; Power Drivers (6)</button>
-          <button class="hw-cat-pill" data-hwcat="sensors" onclick="ArduinoCourse.setHwCat('sensors')">&#128225; Sensors (7)</button>
-          <button class="hw-cat-pill" data-hwcat="actuators" onclick="ArduinoCourse.setHwCat('actuators')">&#9881;&#65039; Actuators &amp; Displays (5)</button>
-        </div>
-
-        <div class="hw-grid" id="ardHwGrid"></div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================== PART 2: CIRKIT / WOKWI 16-CIRCUIT INTERACTIVE SIMULATOR ==================== -->
-  <section id="ard-part-sim" class="ard-part">
-    <div class="container-wide">
-      <div class="wb-head" style="margin-bottom:14px;">
-        <div>
-          <div class="eyebrow" style="color:var(--cobalt);">Part 2 &middot; Cirkit / Wokwi-Style Live Circuit &amp; C++ Workbench</div>
-          <h1 class="page-h1">16 Interactive Arduino Circuits: Drivers, Sensors &amp; OLED</h1>
-          <p class="page-sub">Simulate <strong>L298N H-Bridge</strong>, <strong>A4988 + NEMA-17</strong>, <strong>ULN2003 + 28BYJ-48</strong>, <strong>PIR + 5V Relay</strong>, <strong>30A BLDC Drone ESC</strong>, <strong>MPU6050 + 0.96&Prime; I2C OLED Horizon</strong>, and <strong>Smart IoT Safety Nodes</strong>. Click components directly, draw custom wires, and edit real Arduino C++ live!</p>
-        </div>
-        <button class="btn" onclick="switchArdPart('theory')">&larr; Back to Course &amp; Hardware Guide</button>
-      </div>
-
-      <div class="sim-ide">
-        <!-- Left Pane: Category Filter + 16 Projects + Add Components -->
-        <aside class="panel" style="padding:14px;">
-          <div class="panel-title"><span>16 Live Circuits</span></div>
-          <div class="sim-cat-bar">
-            <button class="sim-cat-pill active" data-simcat="all" onclick="ArduinoStudio.setProjCat('all')">All (16)</button>
-            <button class="sim-cat-pill" data-simcat="basics" onclick="ArduinoStudio.setProjCat('basics')">Basics (5)</button>
-            <button class="sim-cat-pill" data-simcat="sensors" onclick="ArduinoStudio.setProjCat('sensors')">Sensors (3)</button>
-            <button class="sim-cat-pill" data-simcat="drivers" onclick="ArduinoStudio.setProjCat('drivers')">Drivers (6)</button>
-            <button class="sim-cat-pill" data-simcat="iot" onclick="ArduinoStudio.setProjCat('iot')">IoT/OLED (2)</button>
-          </div>
-          <div class="ard-proj-list" id="ardProjectList" data-lenis-prevent></div>
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-            <div class="panel-title" style="margin-bottom:7px;"><span>Add Extra Part</span></div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button class="btn" style="padding:5px 9px;font-size:0.73rem;" onclick="ArduinoStudio.addExtraPart('led')">+ LED</button>
-              <button class="btn" style="padding:5px 9px;font-size:0.73rem;" onclick="ArduinoStudio.addExtraPart('buzzer')">+ Buzzer</button>
-              <button class="btn" style="padding:5px 9px;font-size:0.73rem;" onclick="ArduinoStudio.addExtraPart('servo')">+ Servo</button>
-              <button class="btn" style="padding:5px 9px;font-size:0.73rem;" onclick="ArduinoStudio.addExtraPart('oled')">+ OLED</button>
+        <!-- Editorial Course Hero -->
+        <div class="course-hero">
+          <div class="wb-head-copy">
+            <div class="eyebrow">Part 1 &middot; Visual Embedded Systems &amp; Mechatronics Course</div>
+            <h1 class="page-h1 hero-grad">Master Arduino, Sensors, Drivers &amp; Bench Instruments Visually.</h1>
+            <p class="page-sub">Learn hardware pinouts with interactive calculators, browse all <strong>18 sensors, displays &amp; power drivers</strong>, and launch any module directly inside the <strong>19 lab Cirkit workbench</strong> with a dual channel oscilloscope.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn primary" onclick="switchArdPart('sim')">
+                <span>Launch 19 Lab Simulator</span>
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><polyline points="144 56 216 128 144 200"/></svg>
+              </button>
+              <a class="btn" href="#hwEncyclopedia">Browse 18 Datasheets</a>
+              <a class="btn" href="#courseModules">Start Module 01</a>
             </div>
           </div>
-        </aside>
-
-        <!-- Center Pane: Circuit Canvas + Live Pinout Strip + Scope + Interactive Controls -->
-        <div class="panel" style="padding:16px;">
-          <div class="panel-title">
-            <span>Interactive Circuit Canvas (UNO R3 + Breadboard + Drivers)</span>
-            <span id="ardSimStatus" style="color:var(--emerald);">&#9679; RUNNING LIVE</span>
+          <div class="hero-kpis">
+            <div class="hero-kpi"><strong>6</strong><span>Interactive Modules</span></div>
+            <div class="hero-kpi"><strong>18</strong><span>Hardware Datasheets</span></div>
+            <div class="hero-kpi"><strong>19</strong><span>Progressive Labs</span></div>
           </div>
-          <div class="sim-toolbar">
-            <button class="btn primary" id="btnArdRun" onclick="ArduinoStudio.toggleSimulation()">&#9632; Stop Simulation</button>
-            <button class="btn" onclick="ArduinoStudio.resetProject()">&#8635; Reset</button>
-            <button class="btn ard-tool-btn active" data-tool="interact" onclick="ArduinoStudio.setTool('interact')">Interact</button>
-            <button class="btn ard-tool-btn" data-tool="wire" onclick="ArduinoStudio.setTool('wire')">+ Draw Wire</button>
-            <button class="btn ard-tool-btn" data-tool="delWire" onclick="ArduinoStudio.setTool('delWire')">Undo Wire</button>
-            <button class="btn" id="btnArdSound" onclick="ArduinoStudio.toggleSound()">&#128263; Sound Off</button>
-          </div>
-          <canvas id="ardCanvas" class="ard-canvas" width="820" height="440"></canvas>
-          <div id="ardWiringBar" class="wiring-strip"></div>
-          <canvas id="ardScopeCanvas" class="ard-scope" width="820" height="92"></canvas>
-          <div id="ardEnvControls" style="margin-top:12px;"></div>
         </div>
 
-        <!-- Right Pane: Editable C++ Sketch + Serial Monitor -->
-        <aside class="panel" style="padding:16px;">
-          <div class="panel-title">
-            <span>Arduino C++ Sketch Editor</span>
-            <button class="btn primary" style="padding:5px 11px;font-size:0.75rem;" onclick="ArduinoStudio.startSimulation()">&#9654; Run Code</button>
+        <!-- Interactive Annotated Arduino UNO R3 Board Explorer -->
+        <div class="uno-split">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Interactive Arduino UNO R3 Pinout Explorer</span>
+              <span style="color:var(--teal);">Click any highlighted block on the PCB</span>
+            </div>
+            <svg class="uno-board-svg" viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Arduino UNO R3 Pinout Diagram">
+              <rect x="64" y="34" width="520" height="312" rx="14" fill="#007982" stroke="#38BDF8" stroke-width="2"/>
+              <circle cx="94" cy="64" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
+              <circle cx="554" cy="64" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
+              <circle cx="94" cy="316" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
+              <circle cx="554" cy="316" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
+
+              <g class="uno-hotspot" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')" stroke="#94A3B8" stroke-width="2">
+                <rect x="34" y="76" width="84" height="72" rx="5" fill="#CBD5E1"/>
+                <text x="76" y="116" text-anchor="middle" fill="#181818" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">USB-B</text>
+              </g>
+
+              <g class="uno-hotspot" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')" stroke="#94A3B8" stroke-width="2">
+                <rect x="38" y="236" width="76" height="62" rx="5" fill="#272727"/>
+                <text x="76" y="271" text-anchor="middle" fill="#F5F5F5" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">7 to 12V DC</text>
+                <rect x="194" y="302" width="136" height="32" rx="4" fill="#181818"/>
+                <text x="262" y="322" text-anchor="middle" fill="#FBBF24" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">3.3V &middot; 5V &middot; GND &middot; Vin</text>
+              </g>
+
+              <g class="uno-hotspot" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')" stroke="#38BDF8" stroke-width="2">
+                <rect x="176" y="46" width="356" height="34" rx="4" fill="#181818"/>
+                <text x="354" y="67" text-anchor="middle" fill="#F5F5F5" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">GND &middot; 13 &middot; 12 &middot; ~11 &middot; ~10 &middot; ~9 &middot; 8 | 7 &middot; ~6 &middot; ~5 &middot; 4 &middot; ~3 &middot; 2 &middot; TX &middot; RX</text>
+              </g>
+
+              <g class="uno-hotspot" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')" stroke="#38BDF8" stroke-width="1.8">
+                <rect x="274" y="92" width="188" height="24" rx="12" fill="#1F1F1F"/>
+                <text x="368" y="108" text-anchor="middle" fill="#7DD3FC" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">6 PWM (~) PINS: 3,5,6,9,10,11</text>
+              </g>
+
+              <g class="uno-hotspot active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')" stroke="#FBBF24" stroke-width="2.5">
+                <rect x="262" y="194" width="234" height="62" rx="5" fill="#181818"/>
+                <text x="379" y="222" text-anchor="middle" fill="#FFFFFF" font-family="Geist Mono, monospace" font-size="13" font-weight="600" stroke="none">ATmega328P-PU</text>
+                <text x="379" y="241" text-anchor="middle" fill="#34D399" font-family="Geist Mono, monospace" font-size="10" font-weight="500" stroke="none">16 MHz AVR Brain &middot; 32 KB Flash</text>
+              </g>
+
+              <g class="uno-hotspot" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')" stroke="#34D399" stroke-width="2">
+                <rect x="352" y="302" width="180" height="32" rx="4" fill="#181818"/>
+                <text x="442" y="322" text-anchor="middle" fill="#34D399" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">A0 &middot; A1 &middot; A2 &middot; A3 &middot; A4(SDA) &middot; A5(SCL)</text>
+              </g>
+
+              <text x="150" y="160" fill="#FFFFFF" font-family="Geist, sans-serif" font-size="24" font-weight="700">ARDUINO</text>
+              <text x="275" y="160" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="17" font-weight="600">UNO R3</text>
+              <rect x="156" y="198" width="54" height="22" rx="11" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+              <text x="183" y="213" text-anchor="middle" fill="#181818" font-family="Geist Mono, monospace" font-size="9" font-weight="600">16 MHz</text>
+              <circle cx="516" cy="146" r="6" fill="#FBBF24"/>
+              <text x="530" y="150" fill="#FEF08A" font-family="Geist Mono, monospace" font-size="10" font-weight="600">L (D13)</text>
+              <circle cx="516" cy="168" r="6" fill="#34D399"/>
+              <text x="530" y="172" fill="#A7F3D0" font-family="Geist Mono, monospace" font-size="10" font-weight="600">ON (5V)</text>
+            </svg>
+            <div class="uno-limits-strip">
+              <span><strong>Logic:</strong> 5V TTL</span>
+              <span><strong>Pin Limit:</strong> 20 mA Safe / 40 mA Max</span>
+              <span><strong>PWM:</strong> ~3, 5, 6, 9, 10, 11</span>
+              <span><strong>ADC:</strong> 10 bit (0 to 1023)</span>
+              <span><strong>I2C:</strong> A4 / A5</span>
+            </div>
           </div>
-          <textarea id="ardCodeEditor" class="code-editor" spellcheck="false" aria-label="Editable Arduino C++ Sketch"></textarea>
-          <div class="panel-title" style="margin-top:12px;margin-bottom:6px;">
-            <span>Serial Monitor (9600 Baud)</span>
-            <button class="btn" style="padding:3px 8px;font-size:0.7rem;" onclick="ArduinoStudio.clearSerial()">Clear</button>
+
+          <div class="panel">
+            <div class="panel-title"><span>Inspect Hardware Subsystems</span></div>
+            <div class="uno-part-pills">
+              <button type="button" class="uno-part-btn active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')">1. ATmega328P Brain</button>
+              <button type="button" class="uno-part-btn" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')">2. Digital I/O (D0 to D13)</button>
+              <button type="button" class="uno-part-btn" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')">3. PWM (~) Outputs</button>
+              <button type="button" class="uno-part-btn" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')">4. Analog ADC &amp; I2C</button>
+              <button type="button" class="uno-part-btn" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')">5. Power &amp; Motor Rails</button>
+              <button type="button" class="uno-part-btn" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')">6. USB &amp; Serial Bridge</button>
+            </div>
+            <div id="unoAnatomyCard" class="uno-anatomy-card"></div>
           </div>
-          <div id="ardSerialLog" class="serial-box" data-lenis-prevent></div>
-        </aside>
+        </div>
+
+        <!-- Mandatory B11 Word-by-Word Scroll Tagline Reveal Section -->
+        <section class="tagline-section" aria-label="Embedded systems philosophy">
+          <div class="tagline-inner">
+            <div class="caption-3 tagline-kicker">From schematic intuition to bench verification</div>
+            <p class="heading-3 tagline-text" data-tagline-reveal>Circuits click into focus when you wire every pin, inspect live signals on a scope, and step through real code.</p>
+          </div>
+        </section>
+
+        <!-- 6-Module Interactive Course Studio -->
+        <div class="section-block" id="courseModules">
+          <div class="wb-head">
+            <div class="wb-head-copy">
+              <div class="eyebrow">Step by Step Curriculum &middot; Interactive Theory &amp; Inline Calculators</div>
+              <h2 class="sec-h2">6 Core Arduino &amp; Mechatronics Course Modules</h2>
+              <p class="page-sub">Select any module below to explore live inline labs covering LED Ohm&rsquo;s Law sizing, 10 bit binary ADC quantization, PWM duty waveforms, and the 4 switch L298N H Bridge truth table, then jump directly into its live Part 2 circuit.</p>
+            </div>
+          </div>
+          <div class="course-studio">
+            <div class="lesson-nav-list" id="ardLessonNav" data-lenis-prevent></div>
+            <div class="lesson-stage" id="ardLessonStage"></div>
+          </div>
+        </div>
+
+        <!-- 18-Module Visual Hardware Encyclopedia -->
+        <div class="section-block" id="hwEncyclopedia">
+          <div class="wb-head">
+            <div class="wb-head-copy">
+              <div class="eyebrow">Visual Datasheet &amp; Pinout Catalog</div>
+              <h2 class="sec-h2">18 Module Sensors, Actuators &amp; Power Drivers Encyclopedia</h2>
+              <p class="page-sub">Every real world driver (<code>L298N</code>, <code>A4988</code>, <code>ULN2003</code>, <code>5V Opto Relay</code>, <code>30A BLDC ESC</code>, <code>IRFZ44N MOSFET</code>), sensor, actuator, and display with exact pinout wiring and one click live simulation.</p>
+            </div>
+          </div>
+
+          <div class="hw-cat-bar" role="tablist" aria-label="Filter hardware encyclopedia">
+            <button type="button" class="hw-cat-pill active" data-hwcat="all" role="tab" aria-selected="true" onclick="ArduinoCourse.setHwCat('all')">All Hardware (18)</button>
+            <button type="button" class="hw-cat-pill" data-hwcat="drivers" role="tab" aria-selected="false" onclick="ArduinoCourse.setHwCat('drivers')">
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="144 24 48 144 128 144 112 232 208 112 128 112 144 24"/></svg>
+              <span>Motor &amp; Power Drivers (6)</span>
+            </button>
+            <button type="button" class="hw-cat-pill" data-hwcat="sensors" role="tab" aria-selected="false" onclick="ArduinoCourse.setHwCat('sensors')">
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="128" cy="128" r="24"/><path d="M77.1 77.1a72 72 0 0 0 0 101.8"/><path d="M178.9 77.1a72 72 0 0 1 0 101.8"/><path d="M48.8 48.8a112 112 0 0 0 0 158.4"/><path d="M207.2 48.8a112 112 0 0 1 0 158.4"/></svg>
+              <span>Sensors (7)</span>
+            </button>
+            <button type="button" class="hw-cat-pill" data-hwcat="actuators" role="tab" aria-selected="false" onclick="ArduinoCourse.setHwCat('actuators')">
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="128" cy="128" r="44"/><path d="M128 32v28M128 196v28M32 128h28M196 128h28M60.1 60.1l19.8 19.8M176.1 176.1l19.8 19.8M195.9 60.1l-19.8 19.8M79.9 176.1l-19.8 19.8"/></svg>
+              <span>Actuators &amp; Displays (5)</span>
+            </button>
+          </div>
+
+          <div class="hw-grid" id="ardHwGrid"></div>
+        </div>
+
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- ==================== PART 2: CIRKIT STUDIO INTERACTIVE SIMULATOR ==================== -->
+    <section id="ard-part-sim" class="ard-part" aria-label="Cirkit Studio Interactive Electronics Simulator" data-mob-view="canvas">
+      <div class="container-wide">
+        <div class="wb-head">
+          <div class="wb-head-copy">
+            <div class="eyebrow accent-cobalt">Part 2 &middot; Cirkit Inspired Electronics Workbench &amp; Bench Instruments</div>
+            <h1 class="page-h1 hero-grad">Interactive Circuit Studio &amp; Virtual Bench</h1>
+            <p class="page-sub">Simulate <strong>19 progressive labs</strong> across Beginner, Intermediate, and Advanced levels, or build custom circuits in a <strong>Freeform Workbench</strong> with live RC charging, IRFZ44N MOSFET switching, DC Power Supply CC/CV limiting, Signal Generator waveforms, and a Dual Channel Oscilloscope.</p>
+          </div>
+          <div class="wb-head-actions">
+            <button type="button" class="btn" id="btnArdBlank" onclick="ArduinoStudio.loadBlankWorkbench()">New Blank Workbench</button>
+            <button type="button" class="btn" id="btnArdExportJson" onclick="ArduinoStudio.openExportModal()">Export JSON</button>
+            <button type="button" class="btn" id="btnArdImportJson" onclick="ArduinoStudio.openImportModal()">Import JSON</button>
+            <button type="button" class="btn" onclick="switchArdPart('theory')">Back to Course Guide</button>
+          </div>
+        </div>
+
+        <!-- Mobile Workspace View Switcher (< 1024px) -->
+        <div class="sim-mob-tabs" role="tablist" aria-label="Simulator Mobile Workspace Views">
+          <button type="button" class="sim-mob-tab active" data-simview="canvas" role="tab" aria-selected="true" onclick="ArduinoStudio.setMobilePane('canvas')">Canvas</button>
+          <button type="button" class="sim-mob-tab" data-simview="left" role="tab" aria-selected="false" onclick="ArduinoStudio.setMobilePane('left')">Parts &amp; Labs</button>
+          <button type="button" class="sim-mob-tab" data-simview="right" role="tab" aria-selected="false" onclick="ArduinoStudio.setMobilePane('right')">Code &amp; Serial</button>
+          <button type="button" class="sim-mob-tab" data-simview="instruments" role="tab" aria-selected="false" onclick="ArduinoStudio.setMobilePane('instruments')">Instruments</button>
+        </div>
+
+        <!-- 3-Pane Cirkit Studio IDE (Center precedes Left in DOM for toolbar semantic order; Grid places Left | Center | Right on >=1024px) -->
+        <div class="sim-ide">
+          <!-- Center Stage: Interactive Circuit Canvas + Toolbar + Inspector + Env Controls -->
+          <div class="panel sim-pane sim-pane-center" data-simview="canvas">
+            <div class="panel-title">
+              <span>Interactive Circuit Canvas (UNO R3 &amp; Breadboard)</span>
+              <span id="ardSimStatus" class="sim-status-badge">Stopped</span>
+            </div>
+
+            <div class="sim-toolbar" role="toolbar" aria-label="Circuit Workbench Toolbar">
+              <button type="button" class="btn primary btn-sm" id="btnArdRun" aria-label="Start Simulation" onclick="ArduinoStudio.toggleSimulation()">Start Simulation</button>
+              <button type="button" class="btn btn-sm" id="btnArdPause" onclick="ArduinoStudio.pause()">Pause</button>
+              <button type="button" class="btn btn-sm" id="btnArdStep" onclick="ArduinoStudio.step()">Step</button>
+              <button type="button" class="btn btn-sm" id="btnArdReset" onclick="ArduinoStudio.reset()">Reset</button>
+              <button type="button" class="btn btn-sm" id="btnArdSound" onclick="ArduinoStudio.toggleSound()" aria-pressed="false">Sound Off</button>
+
+              <span class="sim-tool-sep" aria-hidden="true"></span>
+
+              <button type="button" class="btn btn-sm ard-tool-btn active" data-tool="select" aria-pressed="true" onclick="ArduinoStudio.setTool('select')">Select</button>
+              <button type="button" class="btn btn-sm ard-tool-btn" data-tool="wire" aria-label="Draw Wire" aria-pressed="false" onclick="ArduinoStudio.setTool('wire')">Draw Wire</button>
+              <button type="button" class="btn btn-sm ard-tool-btn" data-tool="delete" title="Erase Tool" aria-label="Erase Tool" aria-pressed="false" onclick="ArduinoStudio.setTool('delete')">Erase</button>
+
+              <div class="wire-color-group" role="group" aria-label="Wire insulation color">
+                <button type="button" class="wire-swatch active" data-wirecolor="#38BDF8" style="background:#38BDF8" aria-label="Sky blue wire" aria-pressed="true" onclick="ArduinoStudio.setWireColor('#38BDF8')"></button>
+                <button type="button" class="wire-swatch" data-wirecolor="#EF4444" style="background:#EF4444" aria-label="Red wire" aria-pressed="false" onclick="ArduinoStudio.setWireColor('#EF4444')"></button>
+                <button type="button" class="wire-swatch" data-wirecolor="#1E293B" style="background:#1E293B" aria-label="Black ground wire" aria-pressed="false" onclick="ArduinoStudio.setWireColor('#1E293B')"></button>
+                <button type="button" class="wire-swatch" data-wirecolor="#10B981" style="background:#10B981" aria-label="Green wire" aria-pressed="false" onclick="ArduinoStudio.setWireColor('#10B981')"></button>
+                <button type="button" class="wire-swatch" data-wirecolor="#F59E0B" style="background:#F59E0B" aria-label="Amber wire" aria-pressed="false" onclick="ArduinoStudio.setWireColor('#F59E0B')"></button>
+                <button type="button" class="wire-swatch" data-wirecolor="#A855F7" style="background:#A855F7" aria-label="Violet wire" aria-pressed="false" onclick="ArduinoStudio.setWireColor('#A855F7')"></button>
+              </div>
+
+              <span class="sim-tool-sep" aria-hidden="true"></span>
+
+              <button type="button" class="btn btn-sm active" id="btnArdBreadboard" aria-pressed="true" onclick="ArduinoStudio.toggleBreadboard()">Breadboard</button>
+              <button type="button" class="btn btn-sm" id="btnArdRotate" onclick="ArduinoStudio.rotateSelected()" disabled>Rotate 90&deg;</button>
+              <button type="button" class="btn btn-sm" id="btnArdDeleteSel" aria-label="Delete Part" onclick="ArduinoStudio.deleteSelected()" disabled>Delete Part</button>
+
+              <span class="sim-tool-sep" aria-hidden="true"></span>
+
+              <button type="button" class="btn btn-sm" id="btnArdZoomOut" aria-label="Zoom out" onclick="ArduinoStudio.setZoom(ArduinoStudio.getZoom() - 0.15)">&minus;</button>
+              <span id="ardZoomReadout" class="ard-zoom-readout">100%</span>
+              <button type="button" class="btn btn-sm" id="btnArdZoomIn" aria-label="Zoom in" onclick="ArduinoStudio.setZoom(ArduinoStudio.getZoom() + 0.15)">+</button>
+              <button type="button" class="btn btn-sm" id="btnArdZoomFit" onclick="ArduinoStudio.fitView()">Fit</button>
+            </div>
+
+            <div id="ardCanvasWrap" class="ard-canvas-wrap">
+              <canvas id="ardCanvas" class="ard-canvas" width="820" height="440" tabindex="0" aria-label="Interactive Arduino and breadboard circuit canvas"></canvas>
+              <div id="ardPinTooltip" class="ard-pin-tooltip" role="status" hidden></div>
+            </div>
+            <div id="ardCanvasNotice" class="ard-inline-notice" role="status" hidden></div>
+
+            <div id="ardWiringBar" class="wiring-strip"></div>
+
+            <!-- Selected Component / Instrument Inspector -->
+            <div id="ardInspectorHost" class="ard-inspector-host" data-inspector>
+              <div class="panel-title">
+                <span>Component &amp; Instrument Inspector</span>
+                <span id="ardInspectorTag" class="caption-3">No selection</span>
+              </div>
+              <div id="ardInspectorLive" class="ard-inspector-live"></div>
+              <div id="ardInspectorForm"></div>
+            </div>
+
+            <!-- Interactive Lab Environment Controls -->
+            <div id="ardEnvControls" class="ard-env-controls"></div>
+          </div>
+
+          <!-- Left Dock: 19 Progressive Labs + 34-Part Searchable Library -->
+          <aside class="panel sim-pane sim-pane-left" data-simview="left" aria-label="Experiments and Parts Library">
+            <div class="left-dock-tabs" role="tablist" aria-label="Left Dock Panels">
+              <button type="button" class="left-dock-tab active" data-lefttab="experiments" role="tab" aria-selected="true" onclick="ArduinoStudio.setLeftTab('experiments')">Experiments (19)</button>
+              <button type="button" class="left-dock-tab" data-lefttab="parts" role="tab" aria-selected="false" onclick="ArduinoStudio.setLeftTab('parts')">Parts Library (34)</button>
+            </div>
+
+            <!-- Left Tab 1: Guided Experiments -->
+            <div id="ardLeftExperiments">
+              <div class="sim-cat-bar" role="tablist" aria-label="Experiment Difficulty Levels">
+                <button type="button" class="sim-cat-pill active" data-simlevel="all" role="tab" aria-selected="true" onclick="ArduinoStudio.setProjLevel('all')">All (19)</button>
+                <button type="button" class="sim-cat-pill" data-simlevel="beginner" role="tab" aria-selected="false" onclick="ArduinoStudio.setProjLevel('beginner')">Beginner (6)</button>
+                <button type="button" class="sim-cat-pill" data-simlevel="intermediate" role="tab" aria-selected="false" onclick="ArduinoStudio.setProjLevel('intermediate')">Intermediate (6)</button>
+                <button type="button" class="sim-cat-pill" data-simlevel="advanced" role="tab" aria-selected="false" onclick="ArduinoStudio.setProjLevel('advanced')">Advanced (7)</button>
+              </div>
+              <div class="ard-proj-list" id="ardProjectList" data-lenis-prevent></div>
+            </div>
+
+            <!-- Left Tab 2: Searchable Categorized Parts Palette -->
+            <div id="ardLeftParts" data-palette hidden>
+              <input type="search" id="ardPartSearch" class="ard-search-input" placeholder="Search parts or instruments..." aria-label="Search components" oninput="ArduinoStudio.setPartSearch(this.value)">
+              <div class="part-cat-bar" role="tablist" aria-label="Component Categories">
+                <button type="button" class="part-cat-pill active" data-partcat="all" role="tab" aria-selected="true" onclick="ArduinoStudio.setPartCat('all')">All</button>
+                <button type="button" class="part-cat-pill" data-partcat="basic" role="tab" aria-selected="false" onclick="ArduinoStudio.setPartCat('basic')">Basic</button>
+                <button type="button" class="part-cat-pill" data-partcat="drivers" role="tab" aria-selected="false" onclick="ArduinoStudio.setPartCat('drivers')">Drivers &amp; Semi</button>
+                <button type="button" class="part-cat-pill" data-partcat="sensors" role="tab" aria-selected="false" onclick="ArduinoStudio.setPartCat('sensors')">Sensors</button>
+                <button type="button" class="part-cat-pill" data-partcat="actuators" role="tab" aria-selected="false" onclick="ArduinoStudio.setPartCat('actuators')">Actuators &amp; Displays</button>
+                <button type="button" class="part-cat-pill" data-partcat="instruments" role="tab" aria-selected="false" onclick="ArduinoStudio.setPartCat('instruments')">Bench Instruments</button>
+              </div>
+              <div class="ard-parts-grid" id="ardPartsGrid" data-lenis-prevent></div>
+            </div>
+          </aside>
+
+          <!-- Right Dock: Code Editor + Diagnostics + Serial Monitor / Plotter -->
+          <aside class="panel sim-pane sim-pane-right" data-simview="right" aria-label="Arduino Code Editor and Serial Monitor">
+            <div class="panel-title">
+              <span>Arduino C++ Sketch Editor</span>
+              <span id="ardCompileStatus" class="caption-3">Ready</span>
+              <button type="button" class="btn primary btn-sm" id="btnArdRunCode" title="Verify and Run Sketch" aria-label="Run Code" onclick="ArduinoStudio.run()">Run Code</button>
+            </div>
+            <div id="ardDiagnosticBanner" class="ard-diagnostic-banner" role="status" aria-live="polite" hidden></div>
+            <textarea id="ardCodeEditor" class="code-editor" spellcheck="false" aria-label="Editable Arduino C++ Sketch"></textarea>
+
+            <div class="serial-bar-head">
+              <div class="serial-tabs" role="tablist" aria-label="Serial Telemetry Views">
+                <button type="button" class="serial-tab active" data-serialtab="monitor" role="tab" aria-selected="true" onclick="ArduinoStudio.setRightTab('serial')">Serial Monitor</button>
+                <button type="button" class="serial-tab" data-serialtab="plotter" role="tab" aria-selected="false" onclick="ArduinoStudio.setRightTab('plotter')">Serial Plotter</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnArdClearSerial" onclick="ArduinoStudio.clearSerial()">Clear</button>
+            </div>
+
+            <div id="ardSerialMonitorView">
+              <div id="ardSerialLog" class="serial-box" data-lenis-prevent></div>
+              <form id="ardSerialRxForm" class="serial-rx-row" onsubmit="event.preventDefault(); ArduinoStudio.sendSerial();">
+                <input type="text" id="ardSerialInput" class="ard-input" placeholder="Send line to Serial RX..." aria-label="Serial input">
+                <button type="submit" class="btn btn-sm" id="btnArdSerialSend">Send</button>
+              </form>
+            </div>
+
+            <div id="ardSerialPlotterView" hidden>
+              <div class="ard-plotter-wrap">
+                <canvas id="ardPlotterCanvas" class="ard-plotter-canvas" width="340" height="160" aria-label="Serial Plotter waveform"></canvas>
+              </div>
+              <div id="ardPlotterEmpty" class="ard-plotter-empty">Print numeric or Key=Value lines via Serial.println() to plot live telemetry.</div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Virtual Bench Instruments Dock -->
+        <section id="ardPaneInstruments" class="panel sim-pane sim-pane-instruments" data-simview="instruments" aria-label="Virtual Bench Instruments Dock">
+          <div class="panel-title">
+            <span>Virtual Bench Instruments Dock</span>
+            <div class="inst-filter-bar" role="tablist" aria-label="Bench Instrument Filter">
+              <button type="button" class="inst-tab active" data-insttab="all" role="tab" aria-selected="true" onclick="ArduinoStudio.setInstrumentTab('all')">All Instruments</button>
+              <button type="button" class="inst-tab" data-insttab="scope" role="tab" aria-selected="false" onclick="ArduinoStudio.setInstrumentTab('scope')">Oscilloscope</button>
+              <button type="button" class="inst-tab" data-insttab="dc_supply" role="tab" aria-selected="false" onclick="ArduinoStudio.setInstrumentTab('dc_supply')">DC Power Supply</button>
+              <button type="button" class="inst-tab" data-insttab="sig_gen" role="tab" aria-selected="false" onclick="ArduinoStudio.setInstrumentTab('sig_gen')">Signal Generator</button>
+            </div>
+          </div>
+
+          <div id="ardBenchGrid" class="bench-grid" data-instfilter="all">
+            <!-- Card 1: Dual-Channel Oscilloscope -->
+            <div class="bench-card bench-scope" data-inst="scope">
+              <div class="bench-card-head">
+                <span class="bench-card-title">Dual Channel Oscilloscope</span>
+                <div class="bench-head-actions">
+                  <span id="ardScopeTrigStatus" class="sim-status-badge">AUTO</span>
+                  <button type="button" class="btn btn-sm" id="btnArdScopePause" aria-pressed="false" onclick="ArduinoStudio.toggleScopePause()">Hold</button>
+                </div>
+              </div>
+              <canvas id="ardScopeCanvas" class="ard-scope" width="760" height="230" aria-label="Dual channel virtual oscilloscope"></canvas>
+              <div class="scope-controls-grid">
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeCh1">CH1 Probe</label>
+                  <select id="ardScopeCh1" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('ch1Target', this.value)"></select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeCh2">CH2 Probe</label>
+                  <select id="ardScopeCh2" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('ch2Target', this.value)"></select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeTimebase">Timebase</label>
+                  <select id="ardScopeTimebase" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('timebaseMsDiv', parseFloat(this.value))">
+                    <option value="0.1">0.1 ms/div</option>
+                    <option value="0.2">0.2 ms/div</option>
+                    <option value="0.5">0.5 ms/div</option>
+                    <option value="1">1 ms/div</option>
+                    <option value="2">2 ms/div</option>
+                    <option value="5" selected>5 ms/div</option>
+                    <option value="10">10 ms/div</option>
+                    <option value="20">20 ms/div</option>
+                    <option value="50">50 ms/div</option>
+                    <option value="100">100 ms/div</option>
+                    <option value="200">200 ms/div</option>
+                    <option value="500">500 ms/div</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeVdiv">Vertical</label>
+                  <select id="ardScopeVdiv" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('vPerDiv', parseFloat(this.value))">
+                    <option value="0.5">0.5 V/div</option>
+                    <option value="1">1 V/div</option>
+                    <option value="2" selected>2 V/div</option>
+                    <option value="5">5 V/div</option>
+                    <option value="10">10 V/div</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeCoupling">Coupling</label>
+                  <select id="ardScopeCoupling" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('coupling', this.value)">
+                    <option value="DC" selected>DC</option>
+                    <option value="AC">AC</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeTrigSrc">Trigger Src</label>
+                  <select id="ardScopeTrigSrc" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('triggerSrc', this.value)">
+                    <option value="ch1" selected>CH1</option>
+                    <option value="ch2">CH2</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeTrigSlope">Slope</label>
+                  <select id="ardScopeTrigSlope" class="ard-select" onchange="ArduinoStudio.updateScopeConfig('triggerSlope', this.value)">
+                    <option value="rising" selected>Rising</option>
+                    <option value="falling">Falling</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeTrigLevel">Trig Level (V)</label>
+                  <input type="number" id="ardScopeTrigLevel" class="ard-input" min="-10" max="20" step="0.1" value="2.5" onchange="ArduinoStudio.updateScopeConfig('triggerLevelV', parseFloat(this.value))">
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardScopeTrigMode">Trigger Mode</label>
+                  <select id="ardScopeTrigMode" class="ard-select" aria-label="Trigger Mode" onchange="ArduinoStudio.updateScopeConfig('triggerMode', this.value)">
+                    <option value="auto" selected>Auto</option>
+                    <option value="normal">Normal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="scope-readouts" id="ardScopeReadouts" data-scope-metrics>
+                <div class="scope-ch-readout" id="ardScopeReadoutCh1">CH1: Vpp 0.00V &middot; Vavg 0.00V &middot; Freq 0 Hz &middot; Duty 0%</div>
+                <div class="scope-ch-readout" id="ardScopeReadoutCh2">CH2: Vpp 0.00V &middot; Vavg 0.00V &middot; Freq 0 Hz &middot; Duty 0%</div>
+              </div>
+            </div>
+
+            <!-- Card 2: Bench DC Power Supply -->
+            <div class="bench-card bench-psu" data-inst="dc_supply">
+              <div class="bench-card-head">
+                <span class="bench-card-title">DC Bench Power Supply</span>
+                <div class="bench-head-actions">
+                  <span id="ardDcSupplyMode" class="sim-status-badge">CV</span>
+                  <button type="button" class="btn btn-sm" id="btnDcSupplyToggle" aria-pressed="true" onclick="ArduinoStudio.toggleDcSupply()">ON</button>
+                </div>
+              </div>
+              <div class="bench-digital-display" id="ardDcSupplyReadout">
+                <span>12.00 V</span>
+                <span>0.000 A</span>
+                <span>0.00 W</span>
+              </div>
+              <div id="ardDcSupplyMissing" class="ard-empty-state" hidden>
+                <span>No DC Power Supply part on canvas.</span>
+                <button type="button" class="btn btn-sm primary" onclick="ArduinoStudio.addPart('dc_supply')">Add DC Supply to Canvas</button>
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Voltage Setpoint (0 to 30 V)</span><code id="ardDcSupplyVLbl">12.0 V</code></div>
+                <div class="bench-num-row">
+                  <input type="range" id="ardDcSupplyV" min="0" max="30" step="0.1" value="12.0" oninput="ArduinoStudio.updateDcSupply('voltage', this.value)">
+                  <input type="number" id="ardDcSupplyVNum" class="ard-input" min="0" max="30" step="0.1" value="12.0" aria-label="DC Supply voltage" onchange="ArduinoStudio.updateDcSupply('voltage', this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-top"><span>Current Limit (0.05 to 5.0 A)</span><code id="ardDcSupplyILbl">2.00 A</code></div>
+                <div class="bench-num-row">
+                  <input type="range" id="ardDcSupplyI" min="0.05" max="5.0" step="0.05" value="2.0" oninput="ArduinoStudio.updateDcSupply('currentLimit', this.value)">
+                  <input type="number" id="ardDcSupplyINum" class="ard-input" min="0.05" max="5.0" step="0.05" value="2.0" aria-label="DC Supply current limit" onchange="ArduinoStudio.updateDcSupply('currentLimit', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Function Signal Generator -->
+            <div class="bench-card bench-siggen" data-inst="sig_gen">
+              <div class="bench-card-head">
+                <span class="bench-card-title">Function Signal Generator</span>
+                <div class="bench-head-actions">
+                  <span id="ardSigGenReadout" class="sim-status-badge">0.00 V</span>
+                  <button type="button" class="btn btn-sm" id="btnSigGenToggle" aria-pressed="true" onclick="ArduinoStudio.toggleSigGen()">ON</button>
+                </div>
+              </div>
+              <div id="ardSigGenMissing" class="ard-empty-state" hidden>
+                <span>No Signal Generator part on canvas.</span>
+                <button type="button" class="btn btn-sm primary" onclick="ArduinoStudio.addPart('sig_gen')">Add Signal Generator to Canvas</button>
+              </div>
+              <div class="bench-sig-grid">
+                <div class="scope-ctrl-cell">
+                  <label for="ardSigGenWave">Waveform</label>
+                  <select id="ardSigGenWave" class="ard-select" onchange="ArduinoStudio.updateSigGen('waveform', this.value)">
+                    <option value="sine">Sine</option>
+                    <option value="square">Square</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="sawtooth">Sawtooth</option>
+                  </select>
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardSigGenFreq">Frequency (Hz)</label>
+                  <input type="number" id="ardSigGenFreq" class="ard-input" min="0.1" max="50000" step="1" value="100" onchange="ArduinoStudio.updateSigGen('freqHz', this.value)">
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardSigGenVpp">Amplitude (Vpp)</label>
+                  <input type="number" id="ardSigGenVpp" class="ard-input" min="0.1" max="20" step="0.1" value="5.0" onchange="ArduinoStudio.updateSigGen('vpp', this.value)">
+                </div>
+                <div class="scope-ctrl-cell">
+                  <label for="ardSigGenOffset">DC Offset (V)</label>
+                  <input type="number" id="ardSigGenOffset" class="ard-input" min="-10" max="10" step="0.1" value="2.5" onchange="ArduinoStudio.updateSigGen('offsetV', this.value)">
+                </div>
+              </div>
+              <div class="control-group" style="margin-bottom:0;">
+                <div class="control-top"><span>Square Duty Cycle (5 to 95%)</span><code id="ardSigGenDutyLbl">50%</code></div>
+                <input type="range" id="ardSigGenDuty" min="5" max="95" step="1" value="50" oninput="ArduinoStudio.updateSigGen('dutyPct', this.value)">
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Inline JSON Export and Import Modal -->
+      <div id="ardJsonModal" class="ard-modal" role="dialog" aria-modal="true" aria-labelledby="ardJsonModalTitle" hidden>
+        <div class="ard-modal-card">
+          <div class="ard-modal-head">
+            <h2 id="ardJsonModalTitle" class="title-2">Circuit JSON Export &amp; Import</h2>
+            <button type="button" class="btn btn-sm" onclick="ArduinoStudio.closeJsonModal()">Close</button>
+          </div>
+          <p class="caption-2" style="color:var(--muted);">Copy or download the active circuit JSON, or paste a saved workbench JSON payload below to load parts, wires, and code.</p>
+          <textarea id="ardJsonText" class="code-editor ard-json-textarea" spellcheck="false" aria-label="Circuit JSON payload"></textarea>
+          <div id="ardJsonError" class="ard-inline-notice error" role="alert" hidden></div>
+          <div id="ardJsonStatus" class="ard-inline-notice ok" role="status" hidden></div>
+          <div class="ard-modal-actions">
+            <input type="file" id="ardJsonFile" accept=".json,application/json" hidden onchange="ArduinoStudio.handleJsonFile(this)">
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('ardJsonFile').click()">Choose .json File</button>
+            <button type="button" class="btn btn-sm" onclick="ArduinoStudio.copyJsonModal()">Copy JSON</button>
+            <button type="button" class="btn btn-sm" onclick="ArduinoStudio.downloadJsonModal()">Download .json</button>
+            <button type="button" class="btn btn-sm primary" id="btnArdApplyJson" onclick="ArduinoStudio.applyJsonModal()">Load JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
@@ -681,18 +594,29 @@
   </footer>
 
   <script src="../assets/theme.js"></script>
+  <script src="./arduino-catalog.js"></script>
+  <script src="./arduino-circuit.js"></script>
   <script src="./arduino-engine.js"></script>
+  <script src="./arduino-experiments.js"></script>
   <script src="./arduino-encyclopedia.js"></script>
   <script src="./arduino-sim.js"></script>
   <script>
     function switchArdPart(part, optProjKey) {
-      document.querySelectorAll('.ard-part').forEach(el => el.classList.remove('active'));
-      const tgt = document.getElementById('ard-part-' + part);
+      document.querySelectorAll('.ard-part').forEach(function (el) { el.classList.remove('active'); });
+      var tgt = document.getElementById('ard-part-' + part);
       if (tgt) tgt.classList.add('active');
-      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.part === part));
+      document.querySelectorAll('.mode-tab').forEach(function (b) {
+        var act = b.dataset.part === part;
+        b.classList.toggle('active', act);
+        b.setAttribute('aria-selected', act ? 'true' : 'false');
+      });
       if (part === 'sim') {
         if (optProjKey) ArduinoStudio.loadProject(optProjKey);
-        else ArduinoStudio.startSimulation();
+        else if (!ArduinoStudio.isRunning()) ArduinoStudio.run();
+        requestAnimationFrame(function () {
+          ArduinoStudio.resizeCanvas();
+          ArduinoStudio.redraw();
+        });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

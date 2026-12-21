@@ -4,7 +4,7 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v3';
+const CACHE_VERSION = 'ks-app-v4';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [
@@ -36,9 +36,14 @@ const STUDIO_ASSETS = [
   '/fem/fem-3d-workbench.js',
   '/fem/fem-element-library.js',
   '/arduino/',
+  '/arduino/index.html',
+  '/arduino/arduino-studio.css',
+  '/arduino/arduino-catalog.js',
+  '/arduino/arduino-circuit.js',
+  '/arduino/arduino-engine.js',
+  '/arduino/arduino-experiments.js',
   '/arduino/arduino-encyclopedia.js',
   '/arduino/arduino-sim.js',
-  '/arduino/arduino-engine.js',
   '/learn/',
   '/learn/core/core-aero.js',
   '/learn/core/core-elec.js',
