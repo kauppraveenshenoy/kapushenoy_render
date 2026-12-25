@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Dr. Praveen Shenoy K</title>
+  <meta name="description" content="Connect with Dr. Praveen Shenoy K, Associate Professor and Head of Aeronautical Engineering at SIT Mangaluru, for student mentorship, vibration and aerospace R&D collaborations, invited talks, and workshops.">
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kapushenoy">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-300); }
+    .contact-hero { padding: var(--sp-500) 0 var(--sp-300); }
+    .contact-hero-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: var(--sp-400);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+    }
+    .contact-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      width: fit-content;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--sp-300);
+      padding-bottom: var(--sp-700);
+      align-items: start;
+    }
+    .c-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+    .topic-pills { display: flex; flex-wrap: wrap; gap: var(--sp-75); }
+    .topic-pill {
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color var(--dur-hover) var(--ease-fluid), background var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid);
+    }
+    .topic-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .topic-pill.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+    .c-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-100); }
+    .c-field { display: flex; flex-direction: column; gap: var(--sp-50); }
+    .c-field label { color: var(--muted); }
+    .c-input, .c-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 20px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      outline: none;
+      transition: border-color var(--dur-hover) var(--ease-fluid);
+    }
+    .c-input:focus, .c-textarea:focus { border-color: var(--cobalt); }
+    .c-textarea { min-height: 132px; resize: vertical; }
+
+    .c-actions { display: flex; flex-wrap: wrap; gap: var(--sp-100); }
+    .c-btn-main {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      cursor: pointer;
+      transition: background var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .c-btn-main:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--surface); }
+    .c-btn-main:active { transform: scale(0.98); }
+    .c-btn-sec {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .c-btn-sec:hover { border-color: var(--border-strong); }
+    .c-btn-sec:active { transform: scale(0.98); }
+
+    .c-id-head { display: flex; align-items: center; gap: var(--sp-200); }
+    .c-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .c-list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-100); }
+    .c-list li {
+      padding: var(--sp-100);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-100);
+    }
+    .c-list li span { color: var(--subtle); }
+    .c-list li a, .c-list li strong { color: var(--ink); font-weight: 600; text-align: right; word-break: break-word; }
+    .c-list li a:hover { color: var(--cobalt); text-decoration: underline; }
+    .c-qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-200);
+      padding: var(--sp-200);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+    .c-qr-box {
+      padding: 8px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .c-qr-box svg { display: block; width: 92px; height: 92px; }
+
+    @media (max-width: 900px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 var(--sp-200); }
+      .contact-hero-box, .c-card { padding: var(--sp-200); }
+      .c-row-2 { grid-template-columns: 1fr; }
+      .c-qr-wrap { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="site-header floating">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../fem/">FEM Studio</a>
+        <a href="../learn/">Labs</a>
+        <a href="../arduino/">Arduino</a>
+        <a href="../math/">Math</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+        <a href="./" class="active-teal" aria-current="page">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="contact-hero">
+      <div class="container">
+        <div class="contact-hero-box">
+          <span class="contact-kicker caption-3">Direct academic &amp; research contact</span>
+          <h1 class="heading-2">Get in touch with Dr. Praveen Shenoy K</h1>
+          <p class="body-3" style="color: var(--muted); max-width: 680px;">Reach out for student project mentorship, smart vibration control and aerospace R&amp;D collaborations, invited talks or faculty development programs, or questions about any open lab on kapushenoy.com.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="contact-grid">
+        <!-- Structured Direct Inquiry Composer -->
+        <div class="c-card">
+          <div>
+            <span class="caption-3" style="color: var(--cobalt); text-transform: uppercase; letter-spacing: 0.06em;">1. Compose inquiry</span>
+            <h2 class="heading-5" style="margin-top: 4px;">Send a structured message</h2>
+          </div>
+
+          <div class="c-field">
+            <label class="caption-3" style="text-transform: uppercase;">Select inquiry topic</label>
+            <div class="topic-pills" id="contactTopics" role="group" aria-label="Inquiry topic">
+              <button type="button" class="topic-pill button-xsm active" data-topic="Student Mentorship & Project Guidance">Student Mentorship</button>
+              <button type="button" class="topic-pill button-xsm" data-topic="Research & R&D Collaboration">Research Collaboration</button>
+              <button type="button" class="topic-pill button-xsm" data-topic="Invited Talk / FDP / Workshop">Invited Talk / FDP</button>
+              <button type="button" class="topic-pill button-xsm" data-topic="General Inquiry via kapushenoy.com">General Inquiry</button>
+            </div>
+          </div>
+
+          <div class="c-row-2">
+            <div class="c-field">
+              <label for="cName" class="body-5">Your name</label>
+              <input id="cName" class="c-input" type="text" placeholder="e.g., Ananya Rao" autocomplete="name" />
+            </div>
+            <div class="c-field">
+              <label for="cOrg" class="body-5">Institution or organization</label>
+              <input id="cOrg" class="c-input" type="text" placeholder="e.g., SIT Mangaluru / Industry" autocomplete="organization" />
+            </div>
+          </div>
+
+          <div class="c-field">
+            <label for="cMsg" class="body-5">Your message</label>
+            <textarea id="cMsg" class="c-textarea" placeholder="Share your project idea, research interest, workshop dates, or question…"></textarea>
+          </div>
+
+          <div class="c-actions">
+            <button type="button" class="c-btn-main button-sm" id="btnSendMail">Open in Email App &rarr;</button>
+            <button type="button" class="c-btn-sec button-sm" id="btnCopyFormatted">Copy formatted message</button>
+            <button type="button" class="c-btn-sec button-sm" id="btnCopyEmail">Copy email address</button>
+          </div>
+          <p class="caption-5" style="color: var(--subtle);">Zero tracking, zero third party form brokers. Opens directly in your preferred email client or copies a clean ready to paste message for Gmail and Outlook web.</p>
+        </div>
+
+        <!-- Verified Academic & Office Card -->
+        <aside class="c-card">
+          <div class="c-id-head">
+            <img class="c-avatar ks-zoomable" src="../praveen-shenoy.jpg" alt="Dr. Praveen Shenoy K" data-ks-title="Dr. Praveen Shenoy K" data-ks-caption="Associate Professor & Head, Department of Aeronautical Engineering, SIT Mangaluru" />
+            <div>
+              <h2 class="title-2">Dr. Praveen Shenoy K</h2>
+              <p class="body-6" style="color: var(--muted);">Associate Professor &amp; Head, Dept. of Aeronautical Engineering</p>
+              <p class="caption-4" style="color: var(--teal); margin-top: 2px;">Ph.D., CSD NITK Surathkal</p>
+            </div>
+          </div>
+
+          <ul class="c-list">
+            <li><span class="caption-3">Email</span><a href="mailto:praveenshenoyk@gmail.com" class="body-5">praveenshenoyk@gmail.com</a></li>
+            <li><span class="caption-3">Office</span><strong class="body-6">SIT, Valachil, Mangaluru, India</strong></li>
+            <li><span class="caption-3">Google Scholar</span><a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener" class="body-5">View citations &#8599;</a></li>
+            <li><span class="caption-3">ORCID</span><a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener" class="body-5">0000-0002-6014-3391 &#8599;</a></li>
+            <li><span class="caption-3">LinkedIn</span><a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener" class="body-5">praveenshenoyk &#8599;</a></li>
+            <li><span class="caption-3">IEEE Member</span><strong class="caption-3">99480326</strong></li>
+          </ul>
+
+          <div class="c-qr-wrap">
+            <div class="c-qr-box" id="contactQrBox" aria-label="QR code for https://kapushenoy.com/contact/"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <strong class="title-4">Scan or save digital card</strong>
+              <p class="caption-5" style="color: var(--muted);">Save verified academic contact info straight to your phone or download the PDF dossier.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="c-btn-sec button-xsm" id="btnVcf">Save vCard (.vcf)</button>
+                <button type="button" class="c-btn-sec button-xsm" id="btnDossierPdf">Academic PDF</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="caption-2">&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/contact</p>
+      <div class="site-footer-links caption-1">
+        <a href="../">Home</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="../math/">Math</a>
+        <a href="../arduino/">Arduino</a>
+        <a href="../learn/">96 Labs</a>
+        <a href="../research/">Research</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script>
+    (function () {
+      let activeTopic = 'Student Mentorship & Project Guidance';
+      document.querySelectorAll('#contactTopics .topic-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTopic = btn.dataset.topic || activeTopic;
+          document.querySelectorAll('#contactTopics .topic-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      function buildDraft() {
+        const name = (document.getElementById('cName')?.value || '').trim() || 'Visitor';
+        const org = (document.getElementById('cOrg')?.value || '').trim();
+        const msg = (document.getElementById('cMsg')?.value || '').trim() || 'Hello Dr. Praveen, I would like to connect regarding the topic above.';
+        const subject = `[kapushenoy.com] ${activeTopic} — ${name}`;
+        const body = `Dear Dr. Praveen Shenoy K,\n\n${msg}\n\nBest regards,\n${name}${org ? '\n' + org : ''}`;
+        return { subject, body };
+      }
+
+      document.getElementById('btnSendMail')?.addEventListener('click', () => {
+        const { subject, body } = buildDraft();
+        window.location.href = `mailto:praveenshenoyk@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+
+      document.getElementById('btnCopyFormatted')?.addEventListener('click', () => {
+        const { subject, body } = buildDraft();
+        const full = `To: praveenshenoyk@gmail.com\nSubject: ${subject}\n\n${body}`;
+        if (window.KSKit) window.KSKit.copyText(full, 'Formatted email copied — paste into Gmail or Outlook.');
+        else navigator.clipboard?.writeText(full);
+      });
+
+      document.getElementById('btnCopyEmail')?.addEventListener('click', () => {
+        if (window.KSKit) window.KSKit.copyText('praveenshenoyk@gmail.com', 'Email praveenshenoyk@gmail.com copied.');
+        else navigator.clipboard?.writeText('praveenshenoyk@gmail.com');
+      });
+
+      document.getElementById('btnVcf')?.addEventListener('click', () => {
+        const vcf = [
+          'BEGIN:VCARD', 'VERSION:3.0', 'N:Shenoy K;Praveen;;Dr.;', 'FN:Dr. Praveen Shenoy K',
+          'ORG:Srinivas Institute of Technology, Mangaluru', 'TITLE:Associate Professor and Head, Aeronautical Engineering',
+          'EMAIL;TYPE=INTERNET:praveenshenoyk@gmail.com', 'URL:https://kapushenoy.com',
+          'NOTE:Ph.D. NITK Surathkal | Vibrations, MRE Smart Materials & Aerospace', 'END:VCARD'
+        ].join('\r\n');
+        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Dr_Praveen_Shenoy_K.vcf';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 500);
+        if (window.KSKit) window.KSKit.showToast('Contact card (vCard) downloaded.');
+      });
+
+      document.getElementById('btnDossierPdf')?.addEventListener('click', () => {
+        if (window.KSKit) window.KSKit.printAcademicDossier();
+      });
+
+      const mountQr = () => {
+        const box = document.getElementById('contactQrBox');
+        if (box && window.KSKit) {
+          box.innerHTML = window.KSKit.generateQrSvg('https://kapushenoy.com/contact/', { size: 96 });
+        } else if (box) {
+          setTimeout(mountQr, 120);
+        }
+      };
+      mountQr();
+    })();
+  </script>
+</body>
+</html>

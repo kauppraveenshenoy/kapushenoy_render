@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Research, Patents &amp; Consultancy — Dr. Praveen Shenoy K | research.kapushenoy.com</title>
   <meta name="description" content="Publications, Indian patents, CRC Press book chapter, funded projects, and industrial vibration consultancy by Dr. Praveen Shenoy K in Magnetorheological Elastomers (MRE), Vibration Control, Modal Analysis, and Aerospace Systems.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,7 +40,7 @@
       letter-spacing: 0.09em; color: var(--teal); margin-bottom: 8px;
     }
     h1 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: clamp(1.85rem, 3.8vw, 2.6rem);
       line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px;
     }
@@ -69,7 +66,7 @@
       padding: 12px 14px;
     }
     .stat-num {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1.05;
     }
     .stat-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
@@ -142,7 +139,7 @@
     .tag.award { background: #FEF3C7; color: #92400E; }
 
     .paper-title {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.12rem; font-weight: 600; line-height: 1.32; color: var(--ink);
     }
     .pub-chev {
@@ -205,7 +202,7 @@
     details.sec-drawer summary::-webkit-details-marker { display: none; }
     details.sec-drawer summary:hover { background: #F8FBFF; }
     .sec-drawer-title {
-      font-family: 'Newsreader', Georgia, serif; font-size: 1.25rem; font-weight: 700;
+      font-family: var(--font-sans); font-size: 1.25rem; font-weight: 700;
     }
     .sec-drawer-meta { font-size: 0.8rem; color: var(--subtle); margin-left: 10px; font-weight: 500; }
     .sec-drawer-body {
@@ -225,7 +222,7 @@
       letter-spacing: 0.05em; color: var(--warm); margin-bottom: 4px;
     }
     .info-card h3 {
-      font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem; line-height: 1.28; margin-bottom: 5px;
+      font-family: var(--font-sans); font-size: 1.08rem; line-height: 1.28; margin-bottom: 5px;
     }
     .info-org { font-size: 0.79rem; font-weight: 600; color: var(--teal); margin-bottom: 7px; }
     .info-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.52; }
@@ -257,13 +254,13 @@
       margin-bottom: 6px;
     }
     .chart-head h3 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.05rem;
       color: var(--ink);
       margin: 0;
     }
     .chart-head span {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.71rem;
       color: var(--subtle);
       white-space: nowrap;
@@ -286,7 +283,7 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header floating">
     <div class="site-nav-inner">
       <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
@@ -323,7 +320,7 @@
         </p>
       </div>
       <div class="author-avatar">
-        <img src="praveen-shenoy.jpg" alt="Dr. Praveen Shenoy K">
+        <img src="praveen-shenoy.jpg" alt="Dr. Praveen Shenoy K" class="ks-zoomable" data-ks-title="Dr. Praveen Shenoy K" data-ks-caption="Associate Professor & Head, Department of Aeronautical Engineering · SIT Mangaluru">
       </div>
     </section>
 
@@ -375,7 +372,15 @@
       </div>
       <div class="tool-right">
         <input class="search-box" id="pubSearch" type="search" placeholder="Search MRE, CubeSat, IEEE..." oninput="renderPubs()" aria-label="Search publications">
+        <select id="pubSort" onchange="renderPubs()" aria-label="Sort publications" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-family:inherit;font-size:0.82rem;font-weight:600;cursor:pointer;">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title">Title A–Z</option>
+        </select>
+        <span id="pubCount" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--subtle);white-space:nowrap;"></span>
         <button class="mini-toggle" id="btnTogglePubs" onclick="toggleAllPubs()">Expand All &#9662;</button>
+        <button class="mini-toggle" type="button" onclick="window.KSKit && KSKit.printAcademicDossier()">Academic PDF</button>
+        <button class="mini-toggle" type="button" onclick="window.KSKit && KSKit.openShareQR()">Share QR</button>
       </div>
     </div>
 
@@ -875,17 +880,30 @@
 
     let activeFilter = 'all';
 
+    function extractPubYear(p) {
+      const m = ((p.meta || '') + ' ' + (p.cite || '')).match(/\b(20\d{2}|19\d{2})\b/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
     function renderPubs() {
       const q = (document.getElementById('pubSearch').value || '').trim().toLowerCase();
+      const sortBy = (document.getElementById('pubSort')?.value) || 'newest';
       const list = document.getElementById('paperList');
       const items = PUBLICATIONS.filter(p => {
         const matchCat = activeFilter === 'all' || p.cat === activeFilter;
         const hay = (p.title + ' ' + p.meta + ' ' + p.badge + ' ' + p.plain + ' ' + p.cite).toLowerCase();
         return matchCat && (!q || hay.includes(q));
-      });
+      }).slice();
+
+      if (sortBy === 'newest') items.sort((a, b) => extractPubYear(b) - extractPubYear(a));
+      else if (sortBy === 'oldest') items.sort((a, b) => extractPubYear(a) - extractPubYear(b));
+      else if (sortBy === 'title') items.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+
+      const cntEl = document.getElementById('pubCount');
+      if (cntEl) cntEl.textContent = `${items.length} shown`;
 
       if (!items.length) {
-        list.innerHTML = '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;font-size:0.9rem;color:var(--muted);">No matching publications found. Try clearing your search filter.</div>';
+        list.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;font-size:0.9rem;color:var(--muted);">No matching publications found. Try clearing your search filter.</div>';
         return;
       }
 
@@ -1017,9 +1035,9 @@
             const tot = sJournal[i] + sProc[i] + sIp[i] + sComm[i];
             const h = Math.max(12, Math.round((tot / maxBar) * 165));
             return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <span style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:#1D4ED8;">${tot}</span>
+              <span style="font-family: var(--font-mono);font-size:11px;font-weight:700;color:#1D4ED8;">${tot}</span>
               <div style="width:100%;max-width:28px;height:${h}px;background:linear-gradient(180deg,#1D4ED8,#0D9488);border-radius:6px 6px 2px 2px;"></div>
-              <span style="font-size:10px;color:#64748B;font-family:JetBrains Mono,monospace;">${y.slice(2)}</span>
+              <span style="font-size:10px;color:#64748B;font-family: var(--font-mono);">${y.slice(2)}</span>
             </div>`;
           }).join('') + `</div>`;
         elDom.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;padding:14px 4px;">` +
@@ -1028,7 +1046,7 @@
             const pct = Math.round((d.value / PUBLICATIONS.length) * 100);
             return `<div>
               <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;margin-bottom:4px;">
-                <span>${d.name}</span><span style="font-family:JetBrains Mono,monospace;color:${cols[idx]};">${d.value} (${pct}%)</span>
+                <span>${d.name}</span><span style="font-family: var(--font-mono);color:${cols[idx]};">${d.value} (${pct}%)</span>
               </div>
               <div style="height:8px;background:#EEF2F7;border-radius:999px;overflow:hidden;">
                 <div style="width:${pct}%;height:100%;background:${cols[idx]};border-radius:999px;"></div>

@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Standard 1 Classroom Games — play.kapushenoy.com</title>
   <meta name="description" content="5 interactive 2-team touchscreen classroom games for Standard 1 students: Tug of War Math, Shape Race, Word Rocket Launch, Clock Bell Battle, and EVS Sorting Dash.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,7 +60,7 @@
     .setup-row .btn, .setup-row select { flex: 1; }
 
     .team-input {
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.9rem;
       font-weight: 600;
       padding: 6px 8px;
@@ -76,7 +73,7 @@
     .team-input.blue { border-color: #93C5FD; background: var(--blue-soft); color: var(--blue-dark); }
     .team-input.red { border-color: #FDA4AF; background: var(--red-soft); color: var(--red-dark); }
     .vs-pill {
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
@@ -116,7 +113,7 @@
       margin: 0 auto 28px;
     }
     .hub-hero h1 {
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: clamp(1.9rem, 4.2vw, 2.75rem);
       line-height: 1.15;
       margin-bottom: 10px;
@@ -172,9 +169,9 @@
       background: var(--blue-soft);
       color: var(--blue);
     }
-    .game-card h2 { font-family: 'Fredoka', sans-serif; font-size: 1.38rem; margin-bottom: 6px; }
+    .game-card h2 { font-family: var(--font-sans); font-size: 1.38rem; margin-bottom: 6px; }
     .game-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
-    .card-cta { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; font-weight: 700; color: var(--blue); }
+    .card-cta { font-family: var(--font-sans); font-size: 0.96rem; font-weight: 700; color: var(--blue); }
 
     /* ================= SHARED 2-TEAM CLASSROOM ARENA LAYOUT ================= */
     .sub-bar {
@@ -189,7 +186,7 @@
       gap: 10px;
     }
     .sub-title {
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.35rem;
       font-weight: 700;
     }
@@ -230,7 +227,7 @@
     .team-hdr {
       padding: 10px 16px;
       color: #FFF;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.15rem;
       font-weight: 700;
       display: flex;
@@ -276,7 +273,7 @@
       gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1.5px solid var(--border);
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.05rem;
     }
     .timer-tag {
@@ -324,14 +321,14 @@
       align-items: center;
       gap: 12px;
     }
-    .win-card h2 { font-family: 'Fredoka', sans-serif; font-size: 2.1rem; }
+    .win-card h2 { font-family: var(--font-sans); font-size: 2.1rem; }
 
     /* ================= GAME 1: TUG OF WAR ================= */
     .q-banner {
       text-align: center;
       padding: 12px 10px;
       border-radius: 12px;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.65rem;
       font-weight: 700;
     }
@@ -346,7 +343,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.5rem;
       font-weight: 700;
       background: #FAFCFF;
@@ -364,7 +361,7 @@
       border: 1.5px solid var(--border);
       background: #F8FAFD;
       border-radius: 10px;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.3rem;
       font-weight: 700;
       color: var(--ink);
@@ -396,7 +393,7 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.05rem;
       font-weight: 700;
       color: var(--ink);
@@ -441,7 +438,7 @@
     }
     .lane.blue-lane { border-color: #B4CEFA; background: #F5F9FF; }
     .lane.red-lane { border-color: #F4B9BA; background: #FFF7F7; }
-    .finish-flag { font-size: 1.25rem; font-family: 'Fredoka', sans-serif; font-weight: 700; }
+    .finish-flag { font-size: 1.25rem; font-family: var(--font-sans); font-weight: 700; }
     .racer {
       position: absolute;
       bottom: 14px;
@@ -478,7 +475,7 @@
       border-radius: 12px;
       border: 2.5px dashed var(--border);
       background: #F8FAFD;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.9rem;
       font-weight: 700;
       display: flex;
@@ -501,7 +498,7 @@
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--surface);
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.55rem;
       font-weight: 700;
       cursor: pointer;
@@ -524,7 +521,7 @@
       flex-wrap: wrap;
     }
     .clk-btn {
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.98rem;
       font-weight: 700;
       padding: 10px 14px;
@@ -546,7 +543,7 @@
       padding: 18px 12px;
     }
     .evs-emoji { font-size: 4rem; line-height: 1.1; }
-    .evs-name { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .evs-name { font-family: var(--font-sans); font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
     .evs-bins {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -556,7 +553,7 @@
       padding: 18px 10px;
       border-radius: 14px;
       border: 2.5px solid transparent;
-      font-family: 'Fredoka', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
@@ -625,7 +622,7 @@
   </div>
 
   <!-- UNIFIED SITE HEADER + TEACHER SETUP DROPDOWN -->
-  <header class="site-header">
+  <header class="site-header floating">
     <div class="site-nav-inner wide">
       <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">

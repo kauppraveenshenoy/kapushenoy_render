@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering Made Simple — learn.kapushenoy.com</title>
   <meta name="description" content="96 semester-wise interactive engineering visual labs organized under dedicated tabs: Vibrations (10), Aeronautical (30), Electronics (36 including 16 Basic Electronics labs), and Mechanical (20) plus a 2-team classroom quiz battle by Dr. Praveen Shenoy K.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,7 +107,7 @@
       margin-bottom: 7px;
     }
     .hero h1 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: clamp(1.85rem, 3.8vw, 2.55rem);
       line-height: 1.12;
       letter-spacing: -0.02em;
@@ -157,7 +154,7 @@
       margin-bottom: 12px;
     }
     .lab-card h2 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.42rem;
       margin-bottom: 8px;
       line-height: 1.25;
@@ -183,7 +180,7 @@
       gap: 12px;
     }
     .lab-header h1 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: clamp(1.65rem, 3.2vw, 2.2rem);
       line-height: 1.2;
     }
@@ -239,7 +236,7 @@
     }
     .metric-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
     .metric-val {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 1.12rem;
       font-weight: 700;
       color: var(--ink);
@@ -257,7 +254,7 @@
       margin-bottom: 6px;
     }
     .control-top code {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       color: var(--blue);
       background: var(--blue-soft);
       padding: 1px 7px;
@@ -288,7 +285,7 @@
     .callout.warn { background: var(--red-soft); border-left-color: var(--red); color: #7F1D1D; }
     .callout.good { background: var(--green-soft); border-left-color: var(--green); color: #14532D; }
     .formula-bar {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.8rem;
       background: #0F172A;
       color: #E2E8F0;
@@ -358,7 +355,7 @@
       color: var(--ink);
     }
     .app-pill b {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       color: var(--cobalt);
     }
     .app-pill.teal b { color: var(--teal); }
@@ -467,7 +464,7 @@
       color: var(--muted);
     }
     .b-qtext {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.24rem;
       font-weight: 700;
       line-height: 1.32;
@@ -686,7 +683,7 @@
     .theory-card.ind { border-top-color: var(--amber); }
     .theory-card.rule { border-top-color: var(--teal); }
     .theory-kicker {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -697,7 +694,7 @@
     .theory-card.ind .theory-kicker { color: var(--amber); }
     .theory-card.rule .theory-kicker { color: var(--teal); }
     .theory-card h4 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.12rem;
       margin-bottom: 7px;
       color: var(--ink);
@@ -766,7 +763,7 @@
     }
     .core-search:focus { border-color: var(--cobalt); box-shadow: 0 0 0 3px var(--cobalt-soft); }
     .core-count {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.76rem;
       color: var(--muted);
       white-space: nowrap;
@@ -791,21 +788,21 @@
       border-radius: 999px;
       background: var(--cobalt-soft);
       color: var(--cobalt);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
     .sem-header h3 {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-sans);
       font-size: 1.22rem;
       font-weight: 700;
       color: var(--ink);
       margin: 0;
     }
     .sem-count {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--muted);
@@ -834,7 +831,7 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .battle-banner h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.25rem; color: var(--ink); margin: 2px 0 4px; }
+    .battle-banner h3 { font-family: var(--font-sans); font-size: 1.25rem; color: var(--ink); margin: 2px 0 4px; }
     .battle-banner p { font-size: 0.86rem; color: var(--muted); margin: 0; max-width: 680px; }
 
     @media (max-width: 960px) {
@@ -856,7 +853,7 @@
   <div class="win-modal" id="winModal">
     <div class="win-box">
       <div style="font-size:2.8rem;">&#127942;</div>
-      <h2 id="winHeading" style="font-family:'Newsreader',serif;font-size:1.9rem;">Team Blue Wins!</h2>
+      <h2 id="winHeading" style="font-family: var(--font-sans);font-size:1.9rem;">Team Blue Wins!</h2>
       <p id="winDetail" style="color:var(--muted);font-size:0.95rem;"></p>
       <div style="display:flex;gap:10px;margin-top:6px;">
         <button class="btn primary" style="padding:10px 20px;" onclick="resetBattle()">Play Again</button>
@@ -865,7 +862,7 @@
     </div>
   </div>
 
-  <header class="site-header">
+  <header class="site-header floating">
     <div class="site-nav-inner wide">
       <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
@@ -914,7 +911,7 @@
             <button class="lab-nav-item" data-v="battle" onclick="showView('battle')" style="color:var(--coral);">&#9889; 2-Team Quiz Battle <span>Live</span></button>
           </div>
         </details>
-        <button class="btn" style="padding:5px 9px;" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
+        <button class="btn ks-desktop-only" style="padding:5px 9px;" onclick="toggleFullscreen()" title="Fullscreen for projector/smartboard">&#x26F6;</button>
       </nav>
     </div>
   </header>
@@ -1102,7 +1099,7 @@
         <div class="panel">
           <div class="panel-title">
             <span>Digital Oscilloscope</span>
-            <span style="font-family:'JetBrains Mono',monospace;" id="sigModeLbl">Pure Sine Wave (1st Harmonic)</span>
+            <span style="font-family: var(--font-mono);" id="sigModeLbl">Pure Sine Wave (1st Harmonic)</span>
           </div>
           <canvas id="sigCanvas" class="sim-canvas" width="640" height="320"></canvas>
           <div class="metrics-row">
@@ -3539,7 +3536,7 @@
     <div class="battle-wrap">
       <div class="battle-top">
         <div class="team-name-row">
-          <strong style="font-family:'Newsreader',serif;font-size:1.3rem;">&#9889; Classroom Tug-of-War Quiz</strong>
+          <strong style="font-family: var(--font-sans);font-size:1.3rem;">&#9889; Classroom Tug-of-War Quiz</strong>
           <input class="t-in blue" id="bBlueName" value="Team Blue" oninput="syncBattleNames()" aria-label="Blue team name">
           <span style="font-weight:700;color:var(--muted);font-size:0.82rem;">VS</span>
           <input class="t-in red" id="bRedName" value="Team Red" oninput="syncBattleNames()" aria-label="Red team name">
@@ -3573,7 +3570,7 @@
         <div class="b-center">
           <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border);font-weight:700;font-size:0.86rem;">
             <span>FIRST TO 5 PULLS WINS</span>
-            <span id="bTimer" style="font-family:'JetBrains Mono',monospace;">00:00</span>
+            <span id="bTimer" style="font-family: var(--font-mono);">00:00</span>
           </div>
 
           <div style="padding:14px 0;text-align:center;">

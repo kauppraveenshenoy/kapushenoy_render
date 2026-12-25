@@ -19,9 +19,6 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/theme.css">
   <script type="application/ld+json">
   {
@@ -1194,6 +1191,45 @@
       </div>
     </section>
 
+    <!-- ==================== 7B. CONTACT ME HUB ==================== -->
+    <section class="section" id="contact" style="padding-top: var(--sp-200); padding-bottom: var(--sp-300);">
+      <div class="container">
+        <div class="final-cta-box" style="text-align: left; align-items: stretch;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;">
+            <div>
+              <div class="caption-3 sec-kicker" style="color: var(--teal);">Contact &amp; Collaboration</div>
+              <h2 class="heading-3 display-grad" style="margin-top: 4px;">Get in touch directly</h2>
+              <p class="body-3" style="color: var(--muted); max-width: 620px; margin-top: 6px;">Student project mentorship, smart vibration &amp; aerospace R&amp;D, invited talks or FDP workshops, or classroom adoption of these labs.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="./contact/" class="btn-primary button-sm">Open Contact Studio &rarr;</a>
+              <button type="button" class="btn-secondary button-sm" onclick="window.KSKit && KSKit.copyText('praveenshenoyk@gmail.com','Email praveenshenoyk@gmail.com copied.')">Copy Email</button>
+              <button type="button" class="btn-secondary button-sm" onclick="downloadVCard()">Save vCard</button>
+              <button type="button" class="btn-secondary button-sm" onclick="window.KSKit && KSKit.printAcademicDossier()">Save Academic PDF</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px;">
+            <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-elevated);">
+              <div class="caption-4" style="color:var(--subtle);">DIRECT EMAIL</div>
+              <a href="mailto:praveenshenoyk@gmail.com" class="title-4" style="color:var(--ink);display:block;margin-top:4px;">praveenshenoyk@gmail.com</a>
+            </div>
+            <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-elevated);">
+              <div class="caption-4" style="color:var(--subtle);">ACADEMIC OFFICE</div>
+              <div class="title-4" style="color:var(--ink);margin-top:4px;">Dept. of Aeronautical Engg., SIT Mangaluru</div>
+            </div>
+            <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-elevated);">
+              <div class="caption-4" style="color:var(--subtle);">VERIFIED PROFILES</div>
+              <div class="body-5" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;">
+                <a href="https://scholar.google.co.in/citations?user=9ZitejEAAAAJ&hl=en" target="_blank" rel="noopener" style="color:var(--cobalt);">Scholar &#8599;</a>
+                <a href="https://orcid.org/0000-0002-6014-3391" target="_blank" rel="noopener" style="color:var(--teal);">ORCID &#8599;</a>
+                <a href="https://www.linkedin.com/in/praveenshenoyk/" target="_blank" rel="noopener" style="color:var(--ink);">LinkedIn &#8599;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 8. FINAL CTA (MATCHING HERO ACTION + RISK REVERSAL) ==================== -->
     <section class="section" style="padding-top: var(--sp-200); padding-bottom: var(--sp-800);">
       <div class="container">
@@ -1412,6 +1448,23 @@
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+    })();
+    // Mount tactile Pull-Cord "Idea Bulb" Day/Night switch on homepage hero + make portrait zoomable
+    (function wireHomeStudioKit() {
+      const portrait = document.querySelector('img[src*="praveen-shenoy.jpg"]');
+      if (portrait) {
+        portrait.classList.add('ks-zoomable');
+        portrait.setAttribute('data-ks-title', 'Dr. Praveen Shenoy K');
+        portrait.setAttribute('data-ks-caption', 'Associate Professor & Head, Aeronautical Engineering · SIT Mangaluru · Ph.D. NITK Surathkal');
+      }
+      const tryMount = () => {
+        if (window.KSKit) {
+          window.KSKit.mountPullCord('.hero-canvas-card');
+        } else {
+          setTimeout(tryMount, 90);
+        }
+      };
+      tryMount();
     })();
   </script>
 </body>

@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Engineering &amp; Aeronautical Tools — kapushenoy.com/tools</title>
   <meta name="description" content="Free, fast browser calculators for Aeronautical, Mechatronics, Mechanical, and Engineering students by Dr. Praveen Shenoy K.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +18,7 @@
     .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
     .hero { padding: 42px 0 26px; border-bottom: 1px solid var(--border); }
     .eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--amber); margin-bottom: 8px; }
-    h1 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.85rem, 3.8vw, 2.6rem); line-height: 1.12; margin-bottom: 10px; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.85rem, 3.8vw, 2.6rem); line-height: 1.12; margin-bottom: 10px; }
     .hero p { color: var(--muted); max-width: 650px; font-size: 0.95rem; }
 
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 18px; }
@@ -56,14 +53,14 @@
     .out-row { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; font-size: 0.85rem; }
     .out-row + .out-row { border-top: 1px dashed var(--border); }
     .out-row span { color: var(--muted); }
-    .out-row strong { font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; color: var(--ink); }
+    .out-row strong { font-family: var(--font-mono); font-size: 0.96rem; color: var(--ink); }
 
     .pill-status { display: inline-block; margin-top: 8px; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
     .st-ok { background: var(--emerald-soft); color: var(--emerald); }
     .st-warn { background: var(--amber-soft); color: var(--amber); }
     .st-bad { background: var(--coral-soft); color: var(--coral); }
 
-    .formula-note { margin-top: 9px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--subtle); }
+    .formula-note { margin-top: 9px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--subtle); }
     .sgpa-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 7px; align-items: center; }
     .mini-btn {
       padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
@@ -77,7 +74,7 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header floating">
     <div class="site-nav-inner">
       <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">

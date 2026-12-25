@@ -902,6 +902,27 @@
     });
   }
 
+  // 15. Auto-Load Shared Studio Kit (PDF Reports, Lab Receipts, Projector QR, Cmd+K Search, Lightbox, Passport)
+  function loadStudioKit() {
+    if (window.KSKit || document.getElementById('ksStudioKitScript')) return;
+    try {
+      const scripts = document.querySelectorAll('script[src]');
+      let base = './assets/';
+      for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].getAttribute('src') || '';
+        if (src.includes('theme.js')) {
+          base = src.replace(/theme\.js.*$/, '');
+          break;
+        }
+      }
+      const s = document.createElement('script');
+      s.id = 'ksStudioKitScript';
+      s.src = base + 'studio-kit.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    } catch (_) {}
+  }
+
   function bootAll() {
     animateStatCounters();
     initScrollReveals();
@@ -912,6 +933,7 @@
     initNightModeToggle();
     initElayaMobileAndTagline();
     initChromeWebApp();
+    loadStudioKit();
   }
 
   if (document.readyState === 'loading') {

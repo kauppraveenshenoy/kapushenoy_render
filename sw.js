@@ -4,17 +4,21 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v4';
+const CACHE_VERSION = 'ks-app-v5';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [
   '/',
   '/index.html',
   '/offline.html',
+  '/contact/',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/assets/theme.css',
   '/assets/theme.js',
+  '/assets/studio-kit.js',
+  '/assets/fonts/geist-latin-400-700.woff2',
+  '/assets/fonts/geist-mono-latin-500-600.woff2',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png'
 ];

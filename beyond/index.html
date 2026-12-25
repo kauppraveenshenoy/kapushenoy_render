@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Life Outside the College — Dr. Praveen Shenoy K | kapushenoy.com/beyond</title>
   <meta name="description" content="Essays, curated non-textbook reading shelf, and everyday reflections by Dr. Praveen Shenoy K outside the engineering classroom.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#FAFAFA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,11 +18,11 @@
     .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
     .hero { padding: 44px 0 28px; border-bottom: 1px solid var(--border); }
     .eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--emerald); margin-bottom: 8px; }
-    h1 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 10px; }
     .hero p { color: var(--muted); font-size: 0.96rem; max-width: 640px; }
 
     .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 34px 0 16px; }
-    .sec-head h2 { font-family: 'Newsreader', Georgia, serif; font-size: 1.55rem; font-weight: 700; }
+    .sec-head h2 { font-family: var(--font-sans); font-size: 1.55rem; font-weight: 700; }
 
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .essay-body p { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; }
@@ -46,13 +43,13 @@
       border-radius: 13px; padding: 18px 20px;
     }
     .book-cat { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; background: var(--emerald-soft); color: var(--emerald); margin-bottom: 8px; }
-    .book-card h3 { font-family: 'Newsreader', Georgia, serif; font-size: 1.15rem; margin-bottom: 3px; }
+    .book-card h3 { font-family: var(--font-sans); font-size: 1.15rem; margin-bottom: 3px; }
     .book-author { font-size: 0.78rem; color: var(--subtle); font-weight: 600; margin-bottom: 8px; }
     .book-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header floating">
     <div class="site-nav-inner">
       <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<em class="site-brand-accent">shenoy</em>.com</span></a>
       <nav class="site-nav" aria-label="Main navigation">
