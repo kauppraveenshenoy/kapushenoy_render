@@ -6,7 +6,7 @@
   <title>FEM Workbench &amp; 1D/2D/3D Academy — ANSYS Style Browser FEA | kapushenoy.com/fem</title>
   <meta name="description" content="ANSYS style browser based 2D and 3D CAD to FEM software workbench and interactive 1D/2D/3D Finite Element Academy by Dr. Praveen Shenoy K: draw custom 2D/3D parts or upload SVG sketches, inspect live meshes, Gauss points, and DOFs, run mesh convergence and path linearization, and master FEM matrices.">
   <meta property="og:title" content="FEM Workbench &amp; 1D/2D/3D Academy — kapushenoy.com/fem">
-  <meta property="og:description" content="Browser based 2D and 3D ANSYS style Static Structural FEA workbench with live in simulation mesh theory, element dissection, convergence studies, and 12 guided labs.">
+  <meta property="og:description" content="Browser based 2D and 3D ANSYS style Static Structural FEA workbench with 20 3D solid parts, live in simulation mesh theory, 20 guided and 3D labs, and 4 interactive FEM modules.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kapushenoy.com/fem/">
   <meta name="theme-color" content="#FAFAFA">
@@ -56,7 +56,7 @@
       margin-bottom: var(--sp-100) !important;
     }
 
-    /* ========== TOP 4-MODE STUDIO SWITCHER (B4 FLAT + FULL PERIMETER BORDER) ========== */
+    /* ========== TOP 5-MODE STUDIO SWITCHER (B4 FLAT + FULL PERIMETER BORDER) ========== */
     .mode-bar-wrap {
       position: relative;
       z-index: 22;
@@ -92,7 +92,7 @@
       font-size: 14px;
       line-height: 20px;
       font-weight: 600;
-      padding: var(--sp-75) var(--sp-200);
+      padding: var(--sp-75) var(--sp-100);
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -135,6 +135,11 @@
       border-color: var(--violet);
       color: var(--surface);
     }
+    .mode-tab[data-mode="modules"].active {
+      background: var(--amber-strong);
+      border-color: var(--amber-strong);
+      color: var(--surface);
+    }
     html[data-theme="dark"] .mode-tab {
       background: #1F1F1F;
       border-color: #272727;
@@ -163,6 +168,11 @@
     html[data-theme="dark"] .mode-tab[data-mode="labs"].active {
       background: var(--violet);
       border-color: var(--violet);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .mode-tab[data-mode="modules"].active {
+      background: var(--amber);
+      border-color: var(--amber);
       color: var(--surface);
     }
     .mode-bar-note {
@@ -1434,7 +1444,97 @@
       margin: 0;
     }
 
-    /* ========== MODE 4: 12 GUIDED & 3D MESH LABS ========== */
+    /* ========== MODE 4: 20 GUIDED & 3D MESH LABS ========== */
+    .lab-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      padding: var(--sp-100);
+      margin-bottom: var(--sp-100);
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .lab-filter-bar {
+      background: #181818;
+      border-color: #272727;
+    }
+    .lab-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      align-items: center;
+    }
+    .lab-cat-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .lab-cat-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .lab-cat-pill:active { transform: scale(0.98); }
+    .lab-cat-pill.active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    html[data-theme="dark"] .lab-cat-pill {
+      background: #1F1F1F;
+      border-color: #272727;
+      color: #A1A1AA;
+    }
+    html[data-theme="dark"] .lab-cat-pill:hover {
+      background: #272727;
+      border-color: #313131;
+      color: #F5F5F5;
+    }
+    html[data-theme="dark"] .lab-cat-pill.active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--surface);
+    }
+    .lab-filter-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--subtle);
+    }
+    .fem-tab.is-hidden { display: none; }
+    .fem-tab.tab-multi3d {
+      border-color: rgba(13, 148, 136, 0.30);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .fem-tab.tab-multi3d:hover { border-color: var(--teal); color: var(--teal); }
+    html[data-theme="dark"] .fem-tab.tab-multi3d {
+      background: #1F1F1F;
+      border-color: #313131;
+      color: var(--teal);
+    }
+
+    /* ========== MODE 5: INTERACTIVE FEM MODULES HOST ========== */
+    .fem-extra-modules-host {
+      min-width: 0;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+    }
+
     .fem-tabs {
       position: relative;
       display: flex;
@@ -2016,7 +2116,7 @@
   </header>
 
   <main id="main-content">
-    <!-- 4-Mode FEM Platform Switcher -->
+    <!-- 5-Mode FEM Platform Switcher -->
     <div class="mode-bar-wrap">
       <div class="mode-bar">
         <div class="mode-tabs" role="tablist" aria-label="FEM Studio Modes">
@@ -2026,7 +2126,7 @@
           </button>
           <button type="button" class="mode-tab" data-mode="workbench3d" role="tab" aria-selected="false" onclick="switchFemMode('workbench3d')">
             <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
-            <span>3D Solid FEA Workbench (HEX8/TET4)</span>
+            <span>3D Solid FEA (20 Parts)</span>
           </button>
           <button type="button" class="mode-tab" data-mode="guide" role="tab" aria-selected="false" onclick="switchFemMode('guide')">
             <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 48h64a32 32 0 0 1 32 32v136a24 24 0 0 0-24-24H48Z"/><path d="M208 48h-64a32 32 0 0 0-32 32v136a24 24 0 0 1 24-24h72Z"/></svg>
@@ -2034,7 +2134,11 @@
           </button>
           <button type="button" class="mode-tab" data-mode="labs" role="tab" aria-selected="false" onclick="switchFemMode('labs')">
             <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="40" y="40" width="176" height="176" rx="16"/><line x1="80" y1="96" x2="176" y2="96"/><line x1="80" y1="136" x2="144" y2="136"/><line x1="80" y1="176" x2="176" y2="176"/></svg>
-            <span>Guided &amp; 3D Mesh Labs (12)</span>
+            <span>Guided &amp; 3D Labs (20)</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="modules" role="tab" aria-selected="false" onclick="switchFemMode('modules')">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="36" y="36" width="76" height="76" rx="12"/><rect x="144" y="36" width="76" height="76" rx="12"/><rect x="36" y="144" width="76" height="76" rx="12"/><rect x="144" y="144" width="76" height="76" rx="12"/></svg>
+            <span>Interactive FEM Modules (4)</span>
           </button>
         </div>
         <div class="mode-bar-note">100% Browser 2D &amp; 3D FEA Engine &middot; Zero License Required</div>
@@ -2186,8 +2290,8 @@
         <div class="wb-head">
           <div class="wb-head-copy">
             <div class="eyebrow">ANSYS Mechanical 3D Static Structural &middot; Preprocessor &rarr; 3D Mesh &rarr; BCs &rarr; Solver &rarr; Post</div>
-            <h1 class="page-h1">3D Solid FEA Interactive Workbench (HEX8 &amp; TET4)</h1>
-            <p class="page-sub">Control every 3D Finite Element stage across <strong>12 3D engineering parts</strong>: customize the <strong>6&times;6 elasticity matrix [D]</strong>, switch <strong>HEX8 bricks vs TET4 tetrahedra</strong>, explode 3D elements to reveal internal 2&times;2&times;2 Gauss points and 3D DOF triads, apply 3D face loads, and slice inside with an X-Ray cut plane.</p>
+            <h1 class="page-h1">3D Solid FEA Interactive Workbench (20 Parts &middot; HEX8 &amp; TET4)</h1>
+            <p class="page-sub">Control every 3D Finite Element stage across <strong>20 3D engineering parts</strong> (Aerospace, Beams &amp; Shafts, Brackets &amp; Machinery): customize the <strong>6&times;6 elasticity matrix [D]</strong>, switch <strong>HEX8 bricks vs TET4 tetrahedra</strong>, explode 3D elements to reveal internal 2&times;2&times;2 Gauss points and 3D DOF triads, apply 3D face loads, and slice inside with an X-Ray cut plane.</p>
           </div>
           <div class="wb-head-actions">
             <button type="button" class="btn primary" onclick="jumpToMeshCompare()">Compare 2D vs 3D Mesh Live</button>
@@ -2202,7 +2306,7 @@
             <div class="tree-list">
               <button type="button" class="tree-item" data-stage="cad" onclick="FEMWorkbench3D.goStage('cad')">
                 <div class="tree-top"><span class="tree-name">1. 3D Geometry (CAD)</span><span class="tree-badge ok" id="tb3Cad">40 Cells</span></div>
-                <span class="tree-sub">12 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
+                <span class="tree-sub">20 3D parts, L/H/W sizing &amp; Carve/Extrude</span>
               </button>
               <button type="button" class="tree-item" data-stage="material" onclick="FEMWorkbench3D.goStage('material')">
                 <div class="tree-top"><span class="tree-name">2. Engineering Data</span><span class="tree-badge ok" id="tb3Mat">69 GPa</span></div>
@@ -2660,34 +2764,52 @@
       </div>
     </section>
 
-    <!-- ==================== MODE 4: GUIDED & 3D MESH LABS (12 LEVELS) ==================== -->
-    <section id="mode-labs" class="studio-mode" aria-label="12 Guided and 3D Mesh Labs">
+    <!-- ==================== MODE 4: GUIDED & 3D MESH LABS (20 LEVELS) ==================== -->
+    <section id="mode-labs" class="studio-mode" aria-label="20 Guided and 3D Mesh Labs">
       <div class="container">
         <div class="wb-head" style="margin-bottom:16px;">
           <div class="wb-head-copy">
             <div class="eyebrow accent-violet" id="femEyebrow">Level 01 &middot; Finite Element Method Academy &amp; Live Solver</div>
             <h1 class="page-h1" id="femTitle">1D Spring Elements &amp; Direct Stiffness Assembly</h1>
-            <p class="page-sub" id="femSubtitle">Step under the hood of FEA: inspect exact stiffness matrices [k^(e)], assembled Global [K], Hermite beams, Modal Eigen-Solvers, and 2D Heat Transfer.</p>
+            <p class="page-sub" id="femSubtitle">Step under the hood of FEA across 20 interactive labs: inspect stiffness matrices [k^(e)], Global [K], 12 live 3D HEX8 structural, modal vibration, thermal conduction, and buckling experiments.</p>
           </div>
           <div class="wb-head-actions">
             <button type="button" class="btn" id="btnFemAnim" onclick="FEMStudio.toggleAnim()">&#9208; Pause Motion</button>
           </div>
         </div>
 
+        <div class="lab-filter-bar" role="group" aria-label="Filter Guided and 3D Labs by Category">
+          <div class="lab-filter-pills">
+            <button type="button" class="lab-cat-pill active" data-cat="all" aria-pressed="true" onclick="filterFemLabs('all')">All 20</button>
+            <button type="button" class="lab-cat-pill" data-cat="core2d" aria-pressed="false" onclick="filterFemLabs('core2d')">1D &amp; 2D Core (8)</button>
+            <button type="button" class="lab-cat-pill" data-cat="solid3d" aria-pressed="false" onclick="filterFemLabs('solid3d')">3D Structural (9)</button>
+            <button type="button" class="lab-cat-pill" data-cat="multi3d" aria-pressed="false" onclick="filterFemLabs('multi3d')">3D Modal &middot; Thermal &middot; Buckling (3)</button>
+          </div>
+          <span class="lab-filter-count" id="femLabFilterCount">Showing 20 of 20 labs</span>
+        </div>
+
         <div class="fem-tabs" id="femTabs" role="tablist" aria-label="FEM Theory Levels">
           <span class="fem-glide" id="femTabGlide" aria-hidden="true"></span>
-          <button type="button" class="fem-tab active" data-lv="springs" onclick="FEMStudio.selectLevel('springs')">1. 1D Springs &amp; [K]</button>
-          <button type="button" class="fem-tab" data-lv="bar" onclick="FEMStudio.selectLevel('bar')">2. 1D Bar &amp; Thermal</button>
-          <button type="button" class="fem-tab" data-lv="truss" onclick="FEMStudio.selectLevel('truss')">3. 2D Truss CAD</button>
-          <button type="button" class="fem-tab" data-lv="beam" onclick="FEMStudio.selectLevel('beam')">4. 2D Hermite Beam</button>
-          <button type="button" class="fem-tab" data-lv="plate" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Contours</button>
-          <button type="button" class="fem-tab" data-lv="modal" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
-          <button type="button" class="fem-tab" data-lv="thermal" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
-          <button type="button" class="fem-tab tab-3d" data-lv="solid3d" onclick="FEMStudio.selectLevel('solid3d')">8. 3D Solid Block (HEX8)</button>
-          <button type="button" class="fem-tab tab-3d" data-lv="torsion3d" onclick="FEMStudio.selectLevel('torsion3d')">9. 3D Torsion Bar (HEX8)</button>
-          <button type="button" class="fem-tab tab-3d" data-lv="lbracket3d" onclick="FEMStudio.selectLevel('lbracket3d')">10. 3D L-Bracket (HEX8)</button>
-          <button type="button" class="fem-tab tab-3d" data-lv="wingbox3d" onclick="FEMStudio.selectLevel('wingbox3d')">11. 3D Wing Box (HEX8)</button>
-          <button type="button" class="fem-tab" data-lv="frame2d" onclick="FEMStudio.selectLevel('frame2d')">12. 2D Portal Frame</button>
+          <button type="button" class="fem-tab active" data-lv="springs" data-cat="core2d" onclick="FEMStudio.selectLevel('springs')">1. 1D Springs &amp; [K]</button>
+          <button type="button" class="fem-tab" data-lv="bar" data-cat="core2d" onclick="FEMStudio.selectLevel('bar')">2. 1D Bar &amp; Thermal</button>
+          <button type="button" class="fem-tab" data-lv="truss" data-cat="core2d" onclick="FEMStudio.selectLevel('truss')">3. 2D Truss CAD</button>
+          <button type="button" class="fem-tab" data-lv="beam" data-cat="core2d" onclick="FEMStudio.selectLevel('beam')">4. 2D Hermite Beam</button>
+          <button type="button" class="fem-tab" data-lv="plate" data-cat="core2d" onclick="FEMStudio.selectLevel('plate')">5. 2D Plate Contours</button>
+          <button type="button" class="fem-tab" data-lv="modal" data-cat="core2d" onclick="FEMStudio.selectLevel('modal')">6. Modal Eigen [K],[M]</button>
+          <button type="button" class="fem-tab" data-lv="thermal" data-cat="core2d" onclick="FEMStudio.selectLevel('thermal')">7. 2D Thermal FEM</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="solid3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('solid3d')">8. 3D Solid Block (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="torsion3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('torsion3d')">9. 3D Torsion Bar (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="lbracket3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('lbracket3d')">10. 3D L-Bracket (HEX8)</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="wingbox3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('wingbox3d')">11. 3D Wing Box (HEX8)</button>
+          <button type="button" class="fem-tab" data-lv="frame2d" data-cat="core2d" onclick="FEMStudio.selectLevel('frame2d')">12. 2D Portal Frame</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="pipe3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('pipe3d')">13. 3D Pressurized Pipe</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="wingspar3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('wingspar3d')">14. 3D Tapered Wing Spar</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="hook3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('hook3d')">15. 3D Forged Crane Hook</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="bulkhead3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('bulkhead3d')">16. 3D Ribbed Bulkhead</button>
+          <button type="button" class="fem-tab tab-3d" data-lv="stepped3d" data-cat="solid3d" onclick="FEMStudio.selectLevel('stepped3d')">17. 3D Stepped Shaft</button>
+          <button type="button" class="fem-tab tab-3d tab-multi3d" data-lv="modal3d" data-cat="multi3d" onclick="FEMStudio.selectLevel('modal3d')">18. 3D Modal Vibration</button>
+          <button type="button" class="fem-tab tab-3d tab-multi3d" data-lv="thermal3d" data-cat="multi3d" onclick="FEMStudio.selectLevel('thermal3d')">19. 3D Heat Conduction</button>
+          <button type="button" class="fem-tab tab-3d tab-multi3d" data-lv="buckling3d" data-cat="multi3d" onclick="FEMStudio.selectLevel('buckling3d')">20. 3D Buckling Column</button>
         </div>
 
         <div class="toolbar-row" id="femToolbar"></div>
@@ -2747,6 +2869,13 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== MODE 5: INTERACTIVE FEM ENGINEERING MODULES (4 LABS) ==================== -->
+    <section id="mode-modules" class="studio-mode" aria-label="Interactive FEM Engineering Modules">
+      <div class="container-wide">
+        <section id="femExtraModulesHost" class="fem-extra-modules-host" aria-label="Interactive FEM Modules Workspace"></section>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -2766,6 +2895,7 @@
   <script src="./fem-solver.js"></script>
   <script src="./fem-solver-3d.js"></script>
   <script src="./fem-mesh-theory.js"></script>
+  <script src="./fem-modules-extra.js"></script>
   <script src="./fem-studio.js"></script>
   <script src="./fem-cad-workbench.js"></script>
   <script src="./fem-element-library.js"></script>
@@ -2773,6 +2903,7 @@
   <script>
     let labsVisited = false;
     let meshCompareInited = false;
+    let extraModulesInited = false;
 
     function initMeshCompareOnce() {
       if (!meshCompareInited && window.FEMMeshTheory && typeof window.FEMMeshTheory.initMeshCompare === 'function') {
@@ -2781,7 +2912,57 @@
       }
     }
 
-    function switchFemMode(mode, optLevel) {
+    function initExtraModulesOnce() {
+      if (!extraModulesInited && window.FEMExtraModules && typeof window.FEMExtraModules.init === 'function') {
+        window.FEMExtraModules.init('femExtraModulesHost');
+        extraModulesInited = true;
+      }
+    }
+
+    function repositionFemTabGlide() {
+      const wrap = document.getElementById('femTabs');
+      const glide = document.getElementById('femTabGlide');
+      const act = wrap ? wrap.querySelector('.fem-tab.active:not(.is-hidden)') : null;
+      if (!wrap || !glide) return;
+      if (!act) {
+        glide.style.opacity = '0';
+        return;
+      }
+      wrap.classList.add('glide-on');
+      glide.style.opacity = '1';
+      glide.style.width = act.offsetWidth + 'px';
+      glide.style.height = act.offsetHeight + 'px';
+      glide.style.transform = `translate3d(${act.offsetLeft}px, ${act.offsetTop}px, 0)`;
+    }
+
+    function filterFemLabs(cat) {
+      document.querySelectorAll('.lab-cat-pill').forEach(b => {
+        const isAct = b.dataset.cat === cat;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+      const tabs = Array.from(document.querySelectorAll('#femTabs .fem-tab'));
+      let visibleCount = 0;
+      let firstVisible = null;
+      let activeStillVisible = false;
+      tabs.forEach(tab => {
+        const show = cat === 'all' || tab.dataset.cat === cat;
+        tab.classList.toggle('is-hidden', !show);
+        if (show) {
+          visibleCount++;
+          if (!firstVisible) firstVisible = tab;
+          if (tab.classList.contains('active')) activeStillVisible = true;
+        }
+      });
+      const countEl = document.getElementById('femLabFilterCount');
+      if (countEl) countEl.textContent = `Showing ${visibleCount} of ${tabs.length} labs`;
+      if (!activeStillVisible && firstVisible && window.FEMStudio && typeof FEMStudio.selectLevel === 'function') {
+        FEMStudio.selectLevel(firstVisible.dataset.lv);
+      }
+      requestAnimationFrame(repositionFemTabGlide);
+    }
+
+    function switchFemMode(mode, subId) {
       document.querySelectorAll('.studio-mode').forEach(el => el.classList.remove('active'));
       const tgt = document.getElementById('mode-' + mode);
       if (tgt) tgt.classList.add('active');
@@ -2795,10 +2976,26 @@
           initMeshCompareOnce();
           window.dispatchEvent(new Event('resize'));
         } else if (mode === 'labs') {
-          if (optLevel) FEMStudio.selectLevel(optLevel);
-          else if (!labsVisited) FEMStudio.selectLevel('springs');
-          else window.dispatchEvent(new Event('resize'));
+          if (subId) {
+            const targetTab = document.querySelector(`#femTabs .fem-tab[data-lv="${subId}"]`);
+            if (targetTab && targetTab.classList.contains('is-hidden')) filterFemLabs('all');
+            FEMStudio.selectLevel(subId);
+          } else if (!labsVisited) {
+            FEMStudio.selectLevel('springs');
+          } else {
+            window.dispatchEvent(new Event('resize'));
+          }
           labsVisited = true;
+          requestAnimationFrame(repositionFemTabGlide);
+        } else if (mode === 'modules') {
+          initExtraModulesOnce();
+          if (subId && window.FEMExtraModules && typeof window.FEMExtraModules.selectModule === 'function') {
+            window.FEMExtraModules.selectModule(subId);
+          }
+          if (window.FEMExtraModules && typeof window.FEMExtraModules.redraw === 'function') {
+            window.FEMExtraModules.redraw();
+          }
+          window.dispatchEvent(new Event('resize'));
         } else {
           window.dispatchEvent(new Event('resize'));
         }
@@ -2826,6 +3023,7 @@
     FEMElementGuide.init();
     FEMStudio.init();
     initMeshCompareOnce();
+    initExtraModulesOnce();
   </script>
 </body>
 </html>

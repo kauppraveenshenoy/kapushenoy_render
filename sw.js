@@ -4,7 +4,7 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v5';
+const CACHE_VERSION = 'ks-app-v6';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [
@@ -35,6 +35,7 @@ const STUDIO_ASSETS = [
   '/fem/fem-solver.js',
   '/fem/fem-solver-3d.js',
   '/fem/fem-mesh-theory.js',
+  '/fem/fem-modules-extra.js',
   '/fem/fem-studio.js',
   '/fem/fem-cad-workbench.js',
   '/fem/fem-3d-workbench.js',
