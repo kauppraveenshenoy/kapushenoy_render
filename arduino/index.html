@@ -17,8 +17,8 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../assets/theme.css">
-  <link rel="stylesheet" href="./arduino-studio.css">
+  <link rel="stylesheet" href="../assets/theme.css?v=5.2">
+  <link rel="stylesheet" href="./arduino-studio.css?v=2.0">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -91,54 +91,361 @@
               <span>Interactive Arduino UNO R3 Pinout Explorer</span>
               <span style="color:var(--teal);">Click any highlighted block on the PCB</span>
             </div>
-            <svg class="uno-board-svg" viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Arduino UNO R3 Pinout Diagram">
-              <rect x="64" y="34" width="520" height="312" rx="14" fill="#007982" stroke="#38BDF8" stroke-width="2"/>
-              <circle cx="94" cy="64" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
-              <circle cx="554" cy="64" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
-              <circle cx="94" cy="316" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
-              <circle cx="554" cy="316" r="7" fill="#181818" stroke="#CBD5E1" stroke-width="2"/>
+            <svg class="uno-board-svg" viewBox="0 0 680 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Arduino UNO R3 Pinout Diagram">
+              <defs>
+                <!-- Photorealistic hardware surface gradients -->
+                <linearGradient id="unoPcbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00979D"/>
+                  <stop offset="52%" stop-color="#008188"/>
+                  <stop offset="100%" stop-color="#00666D"/>
+                </linearGradient>
+                <linearGradient id="unoUsbMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F1F5F9"/>
+                  <stop offset="22%" stop-color="#CBD5E1"/>
+                  <stop offset="55%" stop-color="#94A3B8"/>
+                  <stop offset="82%" stop-color="#E2E8F0"/>
+                  <stop offset="100%" stop-color="#64748B"/>
+                </linearGradient>
+                <linearGradient id="unoBarrelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3F3F46"/>
+                  <stop offset="35%" stop-color="#1E1E22"/>
+                  <stop offset="100%" stop-color="#0F0F12"/>
+                </linearGradient>
+                <linearGradient id="unoChipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2A2A2E"/>
+                  <stop offset="16%" stop-color="#1A1A1E"/>
+                  <stop offset="100%" stop-color="#111114"/>
+                </linearGradient>
+                <linearGradient id="unoCapSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="45%" stop-color="#CBD5E1"/>
+                  <stop offset="100%" stop-color="#64748B"/>
+                </linearGradient>
+                <linearGradient id="unoGoldPin" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="55%" stop-color="#EAB308"/>
+                  <stop offset="100%" stop-color="#A16207"/>
+                </linearGradient>
+                <linearGradient id="unoHeaderBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2D2D32"/>
+                  <stop offset="100%" stop-color="#141417"/>
+                </linearGradient>
+                <filter id="unoBoardShadow" x="-8%" y="-8%" width="118%" height="122%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.32"/>
+                </filter>
+                <filter id="unoLedGlow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <pattern id="unoBenchDots" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <circle cx="10" cy="10" r="1" fill="currentColor" opacity="0.16"/>
+                </pattern>
+              </defs>
 
-              <g class="uno-hotspot" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')" stroke="#94A3B8" stroke-width="2">
-                <rect x="34" y="76" width="84" height="72" rx="5" fill="#CBD5E1"/>
-                <text x="76" y="116" text-anchor="middle" fill="#181818" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">USB-B</text>
+              <!-- Subtle engineering drafting mat dots -->
+              <rect x="0" y="0" width="680" height="410" fill="url(#unoBenchDots)" class="uno-bench-dots"/>
+
+              <!-- Authentic Notched Arduino UNO R3 PCB Silhouette with drop shadow -->
+              <g filter="url(#unoBoardShadow)">
+                <path d="M 80 30 L 606 30 L 606 46 L 628 68 L 628 318 L 606 340 L 606 378 L 80 378 Q 70 378 70 368 L 70 40 Q 70 30 80 30 Z"
+                      fill="url(#unoPcbGrad)" stroke="#00555B" stroke-width="2.2"/>
+                <!-- Inner subtle top bevel sheen + white silkscreen border -->
+                <path d="M 82 34 L 602 34 L 602 48 L 623 69 L 623 316 L 602 337 L 602 374 L 82 374 Q 74 374 74 366 L 74 42 Q 74 34 82 34 Z"
+                      fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
               </g>
 
-              <g class="uno-hotspot" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')" stroke="#94A3B8" stroke-width="2">
-                <rect x="38" y="236" width="76" height="62" rx="5" fill="#272727"/>
-                <text x="76" y="271" text-anchor="middle" fill="#F5F5F5" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">7 to 12V DC</text>
-                <rect x="194" y="302" width="136" height="32" rx="4" fill="#181818"/>
-                <text x="262" y="322" text-anchor="middle" fill="#FBBF24" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">3.3V &middot; 5V &middot; GND &middot; Vin</text>
+              <!-- Subtle Etched Copper Traces & Solder Vias beneath Teal Solder Mask -->
+              <g fill="none" stroke="#00A6AF" stroke-width="1.4" opacity="0.52" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 314 218 L 314 134 L 284 104 L 284 72"/>
+                <path d="M 329 218 L 329 138 L 306 115 L 306 72"/>
+                <path d="M 344 218 L 344 132 L 328 116 L 328 72"/>
+                <path d="M 359 218 L 359 124 L 350 115 L 350 72"/>
+                <path d="M 374 218 L 374 114 L 372 112 L 372 72"/>
+                <path d="M 389 218 L 389 126 L 398 117 L 398 72"/>
+                <path d="M 404 218 L 404 128 L 420 112 L 420 72"/>
+                <path d="M 419 218 L 419 130 L 442 107 L 442 72"/>
+                <path d="M 434 218 L 434 122 L 464 92 L 464 72"/>
+                <path d="M 449 218 L 449 126 L 486 89 L 486 72"/>
+                <path d="M 464 218 L 464 132 L 508 88 L 508 72"/>
+                <path d="M 479 218 L 479 136 L 530 85 L 530 72"/>
+                <path d="M 494 218 L 494 140 L 552 82 L 552 72"/>
+                <!-- Bottom analog bus traces -->
+                <path d="M 389 294 L 389 322 L 430 322 L 430 344"/>
+                <path d="M 404 294 L 404 316 L 452 316 L 452 344"/>
+                <path d="M 419 294 L 419 312 L 474 312 L 474 344"/>
+                <path d="M 434 294 L 434 310 L 496 310 L 496 344"/>
+                <path d="M 449 294 L 449 314 L 518 314 L 518 344"/>
+                <path d="M 464 294 L 464 318 L 540 318 L 540 344"/>
+              </g>
+              <g fill="#E2E8F0" stroke="#005F66" stroke-width="0.9" opacity="0.72">
+                <circle cx="284" cy="104" r="2.2"/><circle cx="328" cy="116" r="2.2"/><circle cx="398" cy="117" r="2.2"/>
+                <circle cx="464" cy="92" r="2.2"/><circle cx="530" cy="85" r="2.2"/><circle cx="430" cy="322" r="2.2"/>
+                <circle cx="496" cy="310" r="2.2"/><circle cx="540" cy="318" r="2.2"/><circle cx="242" cy="194" r="2.2"/>
+                <circle cx="242" cy="212" r="2.2"/>
               </g>
 
-              <g class="uno-hotspot" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')" stroke="#38BDF8" stroke-width="2">
-                <rect x="176" y="46" width="356" height="34" rx="4" fill="#181818"/>
-                <text x="354" y="67" text-anchor="middle" fill="#F5F5F5" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">GND &middot; 13 &middot; 12 &middot; ~11 &middot; ~10 &middot; ~9 &middot; 8 | 7 &middot; ~6 &middot; ~5 &middot; 4 &middot; ~3 &middot; 2 &middot; TX &middot; RX</text>
+              <!-- 4 Authentic Brass-Plated Mounting Holes (Real UNO R3 Asymmetric Layout) -->
+              <g>
+                <circle cx="192" cy="52" r="10.5" fill="url(#unoGoldPin)" stroke="#00555B" stroke-width="1"/>
+                <circle cx="192" cy="52" r="6" fill="#0F172A"/>
+                <circle cx="182" cy="356" r="10.5" fill="url(#unoGoldPin)" stroke="#00555B" stroke-width="1"/>
+                <circle cx="182" cy="356" r="6" fill="#0F172A"/>
+                <circle cx="592" cy="104" r="10.5" fill="url(#unoGoldPin)" stroke="#00555B" stroke-width="1"/>
+                <circle cx="592" cy="104" r="6" fill="#0F172A"/>
+                <circle cx="592" cy="306" r="10.5" fill="url(#unoGoldPin)" stroke="#00555B" stroke-width="1"/>
+                <circle cx="592" cy="306" r="6" fill="#0F172A"/>
               </g>
 
-              <g class="uno-hotspot" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')" stroke="#38BDF8" stroke-width="1.8">
-                <rect x="274" y="92" width="188" height="24" rx="12" fill="#1F1F1F"/>
-                <text x="368" y="108" text-anchor="middle" fill="#7DD3FC" font-family="Geist Mono, monospace" font-size="10" font-weight="600" stroke="none">6 PWM (~) PINS: 3,5,6,9,10,11</text>
+              <!-- Top-Left Tactile RESET Pushbutton -->
+              <g>
+                <rect x="84" y="42" width="34" height="28" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="1.2"/>
+                <circle cx="90" cy="48" r="2" fill="#334155"/><circle cx="112" cy="48" r="2" fill="#334155"/>
+                <circle cx="90" cy="64" r="2" fill="#334155"/><circle cx="112" cy="64" r="2" fill="#334155"/>
+                <circle cx="101" cy="56" r="8" fill="#E11D48" stroke="#9F1239" stroke-width="1.2"/>
+                <circle cx="99" cy="54" r="3" fill="#FDA4AF" opacity="0.65"/>
+                <text x="125" y="60" fill="#E2E8F0" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">RESET</text>
               </g>
 
-              <g class="uno-hotspot active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')" stroke="#FBBF24" stroke-width="2.5">
-                <rect x="262" y="194" width="234" height="62" rx="5" fill="#181818"/>
-                <text x="379" y="222" text-anchor="middle" fill="#FFFFFF" font-family="Geist Mono, monospace" font-size="13" font-weight="600" stroke="none">ATmega328P-PU</text>
-                <text x="379" y="241" text-anchor="middle" fill="#34D399" font-family="Geist Mono, monospace" font-size="10" font-weight="500" stroke="none">16 MHz AVR Brain &middot; 32 KB Flash</text>
+              <!-- HOTSPOT 1: Brushed-Metal USB-B Port + ATmega16U2 + Gold Polyfuse -->
+              <g class="uno-hotspot" data-part="usb" onclick="ArduinoStudio.selectAnatomy('usb')">
+                <rect class="hs-ring" x="24" y="84" width="178" height="106" rx="8" fill="transparent" stroke="transparent" stroke-width="2.5"/>
+                <!-- Metallic USB-B Connector Housing -->
+                <rect x="30" y="92" width="96" height="82" rx="4" fill="url(#unoUsbMetal)" stroke="#475569" stroke-width="1.6"/>
+                <rect x="30" y="102" width="12" height="62" fill="#64748B" opacity="0.45"/>
+                <line x1="48" y1="92" x2="48" y2="174" stroke="#64748B" stroke-width="1.2"/>
+                <rect x="66" y="106" width="32" height="10" rx="2" fill="#94A3B8" stroke="#64748B" stroke-width="0.9"/>
+                <rect x="66" y="150" width="32" height="10" rx="2" fill="#94A3B8" stroke="#64748B" stroke-width="0.9"/>
+                <text x="86" y="137" text-anchor="middle" fill="#1E293B" font-family="Geist Mono, monospace" font-size="10" font-weight="700">USB-B</text>
+                <!-- Golden PTC Polyfuse (501K) -->
+                <rect x="132" y="160" width="24" height="16" rx="2" fill="url(#unoGoldPin)" stroke="#713F12" stroke-width="1"/>
+                <text x="144" y="171" text-anchor="middle" fill="#422006" font-family="Geist Mono, monospace" font-size="7" font-weight="700">501K</text>
+                <!-- ATmega16U2 QFN-32 USB-Serial Chip -->
+                <rect x="148" y="104" width="36" height="36" rx="2" fill="#18181B" stroke="#52525B" stroke-width="1.2"/>
+                <circle cx="155" cy="111" r="2" fill="#71717A"/>
+                <text x="166" y="125" text-anchor="middle" fill="#CBD5E1" font-family="Geist Mono, monospace" font-size="7.5" font-weight="600">16U2</text>
+                <!-- ICSP1 2x3 Gold Header -->
+                <rect x="192" y="96" width="24" height="36" rx="2" fill="#18181B" stroke="#3F3F46" stroke-width="1"/>
+                <g fill="url(#unoGoldPin)">
+                  <rect x="196" y="100" width="5" height="5" rx="1"/><rect x="206" y="100" width="5" height="5" rx="1"/>
+                  <rect x="196" y="111" width="5" height="5" rx="1"/><rect x="206" y="111" width="5" height="5" rx="1"/>
+                  <rect x="196" y="122" width="5" height="5" rx="1"/><rect x="206" y="122" width="5" height="5" rx="1"/>
+                </g>
               </g>
 
-              <g class="uno-hotspot" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')" stroke="#34D399" stroke-width="2">
-                <rect x="352" y="302" width="180" height="32" rx="4" fill="#181818"/>
-                <text x="442" y="322" text-anchor="middle" fill="#34D399" font-family="Geist Mono, monospace" font-size="11" font-weight="600" stroke="none">A0 &middot; A1 &middot; A2 &middot; A3 &middot; A4(SDA) &middot; A5(SCL)</text>
+              <!-- 16 MHz Quartz Crystal Oscillator + LM358 Op-Amp -->
+              <g>
+                <rect x="146" y="196" width="54" height="22" rx="11" fill="url(#unoCapSilver)" stroke="#475569" stroke-width="1.4"/>
+                <rect x="153" y="201" width="40" height="12" rx="6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
+                <text x="173" y="210" text-anchor="middle" fill="#1E293B" font-family="Geist Mono, monospace" font-size="8" font-weight="700">16.000</text>
+                <rect x="218" y="152" width="24" height="18" rx="2" fill="#18181B" stroke="#52525B" stroke-width="1"/>
+                <text x="230" y="164" text-anchor="middle" fill="#94A3B8" font-family="Geist Mono, monospace" font-size="6.5">358</text>
               </g>
 
-              <text x="150" y="160" fill="#FFFFFF" font-family="Geist, sans-serif" font-size="24" font-weight="700">ARDUINO</text>
-              <text x="275" y="160" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="17" font-weight="600">UNO R3</text>
-              <rect x="156" y="198" width="54" height="22" rx="11" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-              <text x="183" y="213" text-anchor="middle" fill="#181818" font-family="Geist Mono, monospace" font-size="9" font-weight="600">16 MHz</text>
-              <circle cx="516" cy="146" r="6" fill="#FBBF24"/>
-              <text x="530" y="150" fill="#FEF08A" font-family="Geist Mono, monospace" font-size="10" font-weight="600">L (D13)</text>
-              <circle cx="516" cy="168" r="6" fill="#34D399"/>
-              <text x="530" y="172" fill="#A7F3D0" font-family="Geist Mono, monospace" font-size="10" font-weight="600">ON (5V)</text>
+              <!-- HOTSPOT 2: Power Section (DC Barrel Jack + 5V Regulator + 2x 47uF Caps + Power Header) -->
+              <g class="uno-hotspot" data-part="power" onclick="ArduinoStudio.selectAnatomy('power')">
+                <rect class="hs-ring" x="28" y="236" width="346" height="140" rx="8" fill="transparent" stroke="transparent" stroke-width="2.5"/>
+                <!-- 2.1mm DC Barrel Jack -->
+                <rect x="34" y="264" width="90" height="72" rx="4" fill="url(#unoBarrelGrad)" stroke="#52525B" stroke-width="1.5"/>
+                <rect x="34" y="274" width="16" height="52" rx="2" fill="#09090B" stroke="#3F3F46" stroke-width="1"/>
+                <rect x="108" y="276" width="12" height="48" rx="2" fill="#27272A" stroke="#3F3F46" stroke-width="1"/>
+                <text x="79" y="297" text-anchor="middle" fill="#F4F4F5" font-family="Geist Mono, monospace" font-size="9.5" font-weight="700">7-12V DC</text>
+                <text x="79" y="311" text-anchor="middle" fill="#A1A1AA" font-family="Geist Mono, monospace" font-size="7.5">BARREL JACK</text>
+                <!-- SOT-223 5V Voltage Regulator -->
+                <rect x="136" y="246" width="32" height="10" rx="1.5" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>
+                <rect x="134" y="255" width="36" height="22" rx="2" fill="#18181B" stroke="#52525B" stroke-width="1"/>
+                <text x="152" y="269" text-anchor="middle" fill="#CBD5E1" font-family="Geist Mono, monospace" font-size="7">1117</text>
+                <!-- Two Cylindrical 47uF Aluminum Electrolytic Capacitors -->
+                <g>
+                  <circle cx="196" cy="264" r="17" fill="url(#unoCapSilver)" stroke="#475569" stroke-width="1.3"/>
+                  <path d="M 196 247 A 17 17 0 0 0 196 281 L 196 264 Z" fill="#1E293B" opacity="0.88"/>
+                  <line x1="186" y1="264" x2="206" y2="264" stroke="#94A3B8" stroke-width="1"/>
+                  <line x1="196" y1="254" x2="196" y2="274" stroke="#94A3B8" stroke-width="1"/>
+                  <circle cx="238" cy="264" r="17" fill="url(#unoCapSilver)" stroke="#475569" stroke-width="1.3"/>
+                  <path d="M 238 247 A 17 17 0 0 0 238 281 L 238 264 Z" fill="#1E293B" opacity="0.88"/>
+                  <line x1="228" y1="264" x2="248" y2="264" stroke="#94A3B8" stroke-width="1"/>
+                  <line x1="238" y1="254" x2="238" y2="274" stroke="#94A3B8" stroke-width="1"/>
+                </g>
+                <!-- Bottom-Left Power Header Block (8-pin female header) -->
+                <rect x="208" y="344" width="160" height="26" rx="3" fill="url(#unoHeaderBody)" stroke="#3F3F46" stroke-width="1.2"/>
+                <g fill="#09090B" stroke="#52525B" stroke-width="0.9">
+                  <rect x="215" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="234" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="253" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="272" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="291" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="310" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="329" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="348" y="351" width="11" height="11" rx="1.5"/>
+                </g>
+                <!-- Clean Vertical Power Silkscreen Labels (ZERO overlap!) -->
+                <g fill="#F8FAFC" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" text-anchor="start">
+                  <text transform="translate(223,339) rotate(-90)">IOREF</text>
+                  <text transform="translate(242,339) rotate(-90)">RESET</text>
+                  <text transform="translate(261,339) rotate(-90)" fill="#FDE047">3.3V</text>
+                  <text transform="translate(280,339) rotate(-90)" fill="#FCA5A5">5V</text>
+                  <text transform="translate(299,339) rotate(-90)">GND</text>
+                  <text transform="translate(318,339) rotate(-90)">GND</text>
+                  <text transform="translate(337,339) rotate(-90)" fill="#FDE047">Vin</text>
+                  <text transform="translate(356,339) rotate(-90)" opacity="0.6">NC</text>
+                </g>
+                <text x="288" y="302" text-anchor="middle" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.8">POWER</text>
+              </g>
+
+              <!-- HOTSPOT 3: Top Digital Female Header (10-pin + 8-pin genuine Arduino split) -->
+              <g class="uno-hotspot" data-part="digital" onclick="ArduinoStudio.selectAnatomy('digital')">
+                <rect class="hs-ring" x="210" y="36" width="374" height="72" rx="6" fill="transparent" stroke="transparent" stroke-width="2.5"/>
+                <!-- Left 10-pin header: SCL, SDA, AREF, GND, 13..8 -->
+                <rect x="216" y="42" width="194" height="26" rx="3" fill="url(#unoHeaderBody)" stroke="#3F3F46" stroke-width="1.2"/>
+                <!-- Right 8-pin header: 7..0 -->
+                <rect x="422" y="42" width="156" height="26" rx="3" fill="url(#unoHeaderBody)" stroke="#3F3F46" stroke-width="1.2"/>
+                <g fill="#09090B" stroke="#52525B" stroke-width="0.9">
+                  <rect x="223" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="242" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="261" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="280" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="299" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="318" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="337" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="356" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="375" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="394" y="49" width="11" height="11" rx="1.5"/>
+                  <!-- 8-pin bank -->
+                  <rect x="429" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="448" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="467" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="486" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="505" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="524" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="543" y="49" width="11" height="11" rx="1.5"/>
+                  <rect x="562" y="49" width="11" height="11" rx="1.5"/>
+                </g>
+                <!-- Clean Vertical Digital Silkscreen Labels (ZERO overflow!) -->
+                <g fill="#F8FAFC" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" text-anchor="end">
+                  <text transform="translate(231,74) rotate(-90)">SCL</text>
+                  <text transform="translate(250,74) rotate(-90)">SDA</text>
+                  <text transform="translate(269,74) rotate(-90)">AREF</text>
+                  <text transform="translate(288,74) rotate(-90)">GND</text>
+                  <text transform="translate(307,74) rotate(-90)">13</text>
+                  <text transform="translate(326,74) rotate(-90)">12</text>
+                  <text transform="translate(345,74) rotate(-90)" fill="#7DD3FC">~11</text>
+                  <text transform="translate(364,74) rotate(-90)" fill="#7DD3FC">~10</text>
+                  <text transform="translate(383,74) rotate(-90)" fill="#7DD3FC">~9</text>
+                  <text transform="translate(402,74) rotate(-90)">8</text>
+                  <text transform="translate(437,74) rotate(-90)">7</text>
+                  <text transform="translate(456,74) rotate(-90)" fill="#7DD3FC">~6</text>
+                  <text transform="translate(475,74) rotate(-90)" fill="#7DD3FC">~5</text>
+                  <text transform="translate(494,74) rotate(-90)">4</text>
+                  <text transform="translate(513,74) rotate(-90)" fill="#7DD3FC">~3</text>
+                  <text transform="translate(532,74) rotate(-90)">2</text>
+                  <text transform="translate(551,74) rotate(-90)" fill="#FDBA74">TX1</text>
+                  <text transform="translate(570,74) rotate(-90)" fill="#FDBA74">RX0</text>
+                </g>
+                <text x="414" y="104" text-anchor="middle" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.8">DIGITAL (PWM~)</text>
+              </g>
+
+              <!-- HOTSPOT 4: PWM (~) Highlight Callout Pill -->
+              <g class="uno-hotspot" data-part="pwm" onclick="ArduinoStudio.selectAnatomy('pwm')">
+                <rect class="hs-ring" x="302" y="114" width="250" height="24" rx="12" fill="rgba(15,23,42,0.78)" stroke="#38BDF8" stroke-width="1.4"/>
+                <text x="427" y="130" text-anchor="middle" fill="#7DD3FC" font-family="Geist Mono, monospace" font-size="9.2" font-weight="600">6 PWM (~) PINS: 3 · 5 · 6 · 9 · 10 · 11</text>
+              </g>
+
+              <!-- Official-Style Arduino Silkscreen Branding & Infinity Badge -->
+              <g>
+                <circle cx="272" cy="176" r="15" fill="#FFFFFF"/>
+                <circle cx="265.5" cy="176" r="5.5" fill="none" stroke="#008188" stroke-width="2.6"/>
+                <circle cx="278.5" cy="176" r="5.5" fill="none" stroke="#008188" stroke-width="2.6"/>
+                <line x1="263.5" y1="176" x2="267.5" y2="176" stroke="#008188" stroke-width="1.6"/>
+                <line x1="276.5" y1="176" x2="280.5" y2="176" stroke="#008188" stroke-width="1.6"/>
+                <line x1="278.5" y1="174" x2="278.5" y2="178" stroke="#008188" stroke-width="1.6"/>
+                <text x="296" y="182" fill="#FFFFFF" font-family="Geist, sans-serif" font-size="22" font-weight="700" letter-spacing="0.8">ARDUINO</text>
+                <rect x="404" y="162" width="52" height="24" rx="3" fill="#FFFFFF"/>
+                <text x="430" y="179" text-anchor="middle" fill="#007982" font-family="Geist, sans-serif" font-size="14" font-weight="800">UNO</text>
+                <text x="462" y="180" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="11" font-weight="600">R3</text>
+              </g>
+
+              <!-- 4 Realistic SMD 0805 On-Board Status LEDs -->
+              <g>
+                <!-- L (D13) Amber -->
+                <rect x="498" y="144" width="16" height="8" rx="1.5" fill="#CBD5E1"/>
+                <rect x="501" y="145" width="10" height="6" rx="1" fill="#FBBF24" filter="url(#unoLedGlow)"/>
+                <text x="520" y="151" fill="#FEF08A" font-family="Geist Mono, monospace" font-size="8.5" font-weight="700">L (D13)</text>
+                <!-- TX Orange -->
+                <rect x="498" y="160" width="16" height="8" rx="1.5" fill="#CBD5E1"/>
+                <rect x="501" y="161" width="10" height="6" rx="1" fill="#FB923C"/>
+                <text x="520" y="167" fill="#E2E8F0" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">TX</text>
+                <!-- RX Orange -->
+                <rect x="498" y="176" width="16" height="8" rx="1.5" fill="#CBD5E1"/>
+                <rect x="501" y="177" width="10" height="6" rx="1" fill="#FB923C"/>
+                <text x="520" y="183" fill="#E2E8F0" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">RX</text>
+                <!-- ON Power Green -->
+                <rect x="556" y="160" width="16" height="8" rx="1.5" fill="#CBD5E1"/>
+                <rect x="559" y="161" width="10" height="6" rx="1" fill="#34D399" filter="url(#unoLedGlow)"/>
+                <text x="577" y="167" fill="#A7F3D0" font-family="Geist Mono, monospace" font-size="8.5" font-weight="700">ON</text>
+              </g>
+
+              <!-- Right-Edge ICSP 2x3 Gold Header -->
+              <g>
+                <rect x="580" y="218" width="28" height="44" rx="2" fill="#18181B" stroke="#3F3F46" stroke-width="1.2"/>
+                <g fill="url(#unoGoldPin)">
+                  <rect x="585" y="223" width="6" height="6" rx="1"/><rect x="597" y="223" width="6" height="6" rx="1"/>
+                  <rect x="585" y="237" width="6" height="6" rx="1"/><rect x="597" y="237" width="6" height="6" rx="1"/>
+                  <rect x="585" y="251" width="6" height="6" rx="1"/><rect x="597" y="251" width="6" height="6" rx="1"/>
+                </g>
+                <text x="594" y="274" text-anchor="middle" fill="#CCFBF1" font-family="Geist Mono, monospace" font-size="7.5" font-weight="600">ICSP</text>
+              </g>
+
+              <!-- HOTSPOT 5: Authentic 28-Pin DIP Socket + ATmega328P-PU Microcontroller -->
+              <g class="uno-hotspot active" data-part="mcu" onclick="ArduinoStudio.selectAnatomy('mcu')">
+                <rect class="hs-ring" x="288" y="206" width="234" height="90" rx="7" fill="transparent" stroke="#FBBF24" stroke-width="2.5"/>
+                <!-- Outer DIP-28 Plastic Socket -->
+                <rect x="294" y="214" width="222" height="74" rx="4" fill="#0F0F12" stroke="#3F3F46" stroke-width="1.2"/>
+                <!-- 14 Top + 14 Bottom Gleaming Silver DIP Pins -->
+                <g fill="#CBD5E1" stroke="#64748B" stroke-width="0.6">
+                  <rect x="303" y="210" width="7" height="10" rx="1"/><rect x="318" y="210" width="7" height="10" rx="1"/>
+                  <rect x="333" y="210" width="7" height="10" rx="1"/><rect x="348" y="210" width="7" height="10" rx="1"/>
+                  <rect x="363" y="210" width="7" height="10" rx="1"/><rect x="378" y="210" width="7" height="10" rx="1"/>
+                  <rect x="393" y="210" width="7" height="10" rx="1"/><rect x="408" y="210" width="7" height="10" rx="1"/>
+                  <rect x="423" y="210" width="7" height="10" rx="1"/><rect x="438" y="210" width="7" height="10" rx="1"/>
+                  <rect x="453" y="210" width="7" height="10" rx="1"/><rect x="468" y="210" width="7" height="10" rx="1"/>
+                  <rect x="483" y="210" width="7" height="10" rx="1"/><rect x="498" y="210" width="7" height="10" rx="1"/>
+                  <rect x="303" y="282" width="7" height="10" rx="1"/><rect x="318" y="282" width="7" height="10" rx="1"/>
+                  <rect x="333" y="282" width="7" height="10" rx="1"/><rect x="348" y="282" width="7" height="10" rx="1"/>
+                  <rect x="363" y="282" width="7" height="10" rx="1"/><rect x="378" y="282" width="7" height="10" rx="1"/>
+                  <rect x="393" y="282" width="7" height="10" rx="1"/><rect x="408" y="282" width="7" height="10" rx="1"/>
+                  <rect x="423" y="282" width="7" height="10" rx="1"/><rect x="438" y="282" width="7" height="10" rx="1"/>
+                  <rect x="453" y="282" width="7" height="10" rx="1"/><rect x="468" y="282" width="7" height="10" rx="1"/>
+                  <rect x="483" y="282" width="7" height="10" rx="1"/><rect x="498" y="282" width="7" height="10" rx="1"/>
+                </g>
+                <!-- Beveled Matte-Black Epoxy IC Body + Pin-1 Half-Moon Notch -->
+                <rect x="299" y="222" width="212" height="58" rx="3" fill="url(#unoChipGrad)" stroke="#52525B" stroke-width="1.2"/>
+                <path d="M 299 242 A 9 9 0 0 1 299 260 Z" fill="#09090B" stroke="#3F3F46" stroke-width="1"/>
+                <circle cx="315" cy="268" r="3" fill="#27272A" stroke="#3F3F46" stroke-width="0.8"/>
+                <text x="408" y="246" text-anchor="middle" fill="#F8FAFC" font-family="Geist Mono, monospace" font-size="13" font-weight="700" letter-spacing="0.5">ATMEGA328P-PU</text>
+                <text x="408" y="264" text-anchor="middle" fill="#34D399" font-family="Geist Mono, monospace" font-size="9.5" font-weight="600">16 MHz AVR Brain &middot; 32 KB Flash</text>
+              </g>
+
+              <!-- HOTSPOT 6: Bottom-Right Analog IN Female Header (A0..A5 + I2C) -->
+              <g class="uno-hotspot" data-part="analog" onclick="ArduinoStudio.selectAnatomy('analog')">
+                <rect class="hs-ring" x="414" y="302" width="144" height="74" rx="6" fill="transparent" stroke="transparent" stroke-width="2.5"/>
+                <rect x="420" y="344" width="132" height="26" rx="3" fill="url(#unoHeaderBody)" stroke="#3F3F46" stroke-width="1.2"/>
+                <g fill="#09090B" stroke="#52525B" stroke-width="0.9">
+                  <rect x="427" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="448" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="469" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="490" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="511" y="351" width="11" height="11" rx="1.5"/>
+                  <rect x="532" y="351" width="11" height="11" rx="1.5"/>
+                </g>
+                <g fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="9" font-weight="700" text-anchor="start">
+                  <text transform="translate(435,339) rotate(-90)">A0</text>
+                  <text transform="translate(456,339) rotate(-90)">A1</text>
+                  <text transform="translate(477,339) rotate(-90)">A2</text>
+                  <text transform="translate(498,339) rotate(-90)">A3</text>
+                  <text transform="translate(519,339) rotate(-90)">A4</text>
+                  <text transform="translate(540,339) rotate(-90)">A5</text>
+                </g>
+                <text x="486" y="315" text-anchor="middle" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.8">ANALOG IN</text>
+              </g>
             </svg>
             <div class="uno-limits-strip">
               <span><strong>Logic:</strong> 5V TTL</span>
@@ -590,13 +897,13 @@
     </div>
   </footer>
 
-  <script src="../assets/theme.js"></script>
-  <script src="./arduino-catalog.js"></script>
-  <script src="./arduino-circuit.js"></script>
-  <script src="./arduino-engine.js"></script>
-  <script src="./arduino-experiments.js"></script>
-  <script src="./arduino-encyclopedia.js"></script>
-  <script src="./arduino-sim.js"></script>
+  <script src="../assets/theme.js?v=5.2"></script>
+  <script src="./arduino-catalog.js?v=2.0"></script>
+  <script src="./arduino-circuit.js?v=2.0"></script>
+  <script src="./arduino-engine.js?v=2.0"></script>
+  <script src="./arduino-experiments.js?v=2.0"></script>
+  <script src="./arduino-encyclopedia.js?v=2.0"></script>
+  <script src="./arduino-sim.js?v=2.0"></script>
   <script>
     function switchArdPart(part, optProjKey) {
       document.querySelectorAll('.ard-part').forEach(function (el) { el.classList.remove('active'); });

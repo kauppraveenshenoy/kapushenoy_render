@@ -8,8 +8,8 @@
 :root {
   --ard-accent: #0D9488;
   --ard-cobalt: #1D4ED8;
-  --ard-canvas-bg: #181818;
-  --ard-canvas-border: #272727;
+  --ard-canvas-bg: #E8EDF2;
+  --ard-canvas-border: rgba(15, 23, 42, 0.14);
 }
 
 html, body {
@@ -410,20 +410,36 @@ h2.sec-h2 {
   max-width: 100%;
   height: auto;
   display: block;
-  border-radius: 8px;
-  background: #181818;
-  border: 1px solid #272727;
+  border-radius: 10px;
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid var(--border);
+}
+
+html[data-theme="dark"] .uno-board-svg {
+  background: #121316;
+  color: #94A3B8;
+  border-color: #272727;
 }
 
 .uno-hotspot {
   cursor: pointer;
-  transition: opacity var(--dur-hover) var(--ease-fluid);
 }
 
-.uno-hotspot:hover,
-.uno-hotspot.active {
+.uno-hotspot .hs-ring {
+  transition: stroke var(--dur-hover) var(--ease-fluid), fill var(--dur-hover) var(--ease-fluid);
+}
+
+.uno-hotspot:hover .hs-ring {
   stroke: #FBBF24 !important;
-  stroke-width: 3 !important;
+  stroke-width: 2.5 !important;
+  fill: rgba(251, 191, 36, 0.08);
+}
+
+.uno-hotspot.active .hs-ring {
+  stroke: #FBBF24 !important;
+  stroke-width: 2.8 !important;
+  fill: rgba(251, 191, 36, 0.11);
 }
 
 .uno-part-pills {

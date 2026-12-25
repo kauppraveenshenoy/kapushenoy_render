@@ -4,7 +4,7 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v8';
+const CACHE_VERSION = 'ks-app-v9';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [

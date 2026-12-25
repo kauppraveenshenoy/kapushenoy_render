@@ -2108,29 +2108,64 @@ void loop() {
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 
+  function computeWireRoute(p0, p1, wireIdx) {
+    const lane = ((wireIdx || 0) % 5) * 4.2;
+    const isUnoTop0 = p0.x >= 78 && p0.x <= 336 && Math.abs(p0.y - 86) <= 10;
+    const isUnoBot0 = p0.x >= 106 && p0.x <= 316 && Math.abs(p0.y - 368) <= 10;
+    const isUnoTop1 = p1.x >= 78 && p1.x <= 336 && Math.abs(p1.y - 86) <= 10;
+    const isUnoBot1 = p1.x >= 106 && p1.x <= 316 && Math.abs(p1.y - 368) <= 10;
+
+    // Route UNO top-header wires cleanly through the upper bus corridor (never slashing across the PCB!)
+    if ((isUnoTop0 || isUnoTop1) && Math.abs(p0.x - p1.x) > 45) {
+      const busY = Math.min(p0.y, p1.y, 60) - 8 - lane;
+      const midX = isUnoTop0 ? Math.max(352 - lane, Math.min(p1.x, 362)) : Math.max(352 - lane, Math.min(p0.x, 362));
+      if (p1.y > 160 && isUnoTop0) {
+        return [p0, { x: p0.x, y: busY }, { x: midX, y: busY }, { x: midX, y: p1.y }, p1];
+      }
+      if (p0.y > 160 && isUnoTop1) {
+        return [p0, { x: midX, y: p0.y }, { x: midX, y: busY }, { x: p1.x, y: busY }, p1];
+      }
+      return [p0, { x: p0.x, y: busY }, { x: p1.x, y: busY }, p1];
+    }
+
+    // Route UNO bottom-header wires cleanly through the lower bus corridor (keeping ATmega328P 100% clear!)
+    if ((isUnoBot0 || isUnoBot1) && Math.abs(p0.x - p1.x) > 45) {
+      const busY = Math.max(p0.y, p1.y, 392) + 8 + lane;
+      const midX = 352 + (lane * 0.6);
+      if (p1.y < 300 && isUnoBot0) {
+        return [p0, { x: p0.x, y: busY }, { x: midX, y: busY }, { x: midX, y: p1.y }, p1];
+      }
+      if (p0.y < 300 && isUnoBot1) {
+        return [p0, { x: midX, y: p0.y }, { x: midX, y: busY }, { x: p1.x, y: busY }, p1];
+      }
+      return [p0, { x: p0.x, y: busY }, { x: p1.x, y: busY }, p1];
+    }
+
+    // Breadboard & local jumper wires: crisp gentle arc or rounded orthogonal bend
+    const dx = Math.abs(p1.x - p0.x);
+    const dy = Math.abs(p1.y - p0.y);
+    if (dx > 28 && dy > 22) {
+      const midX = p0.x + (p1.x - p0.x) * 0.5;
+      return [p0, { x: midX, y: p0.y }, { x: midX, y: p1.y }, p1];
+    }
+    const lift = clamp(Math.hypot(dx, dy) * 0.16, 8, 22);
+    return [p0, { x: (p0.x + p1.x) * 0.5, y: Math.min(p0.y, p1.y) - lift }, p1];
+  }
+
   function findWireAt(wx, wy) {
     let best = null;
     let bestDist = 9;
-    ui.wires.forEach((w) => {
+    ui.wires.forEach((w, idx) => {
       const p0 = getEndpointWorldPos(w.from);
       const p1 = getEndpointWorldPos(w.to);
       if (!p0 || !p1) return;
-      const mx = (p0.x + p1.x) * 0.5;
-      const cy = Math.min(p0.y, p1.y) - 34;
-      let prevX = p0.x;
-      let prevY = p0.y;
-      for (let s = 1; s <= 12; s++) {
-        const u = s / 12;
-        const inv = 1 - u;
-        const bx = inv * inv * p0.x + 2 * inv * u * mx + u * u * p1.x;
-        const by = inv * inv * p0.y + 2 * inv * u * cy + u * u * p1.y;
-        const d = distToSegment(wx, wy, prevX, prevY, bx, by);
+      const pts = computeWireRoute(p0, p1, idx);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const d = distToSegment(wx, wy, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
         if (d < bestDist) {
           bestDist = d;
           best = w;
         }
-        prevX = bx;
-        prevY = by;
       }
     });
     return best;
@@ -2574,84 +2609,426 @@ void loop() {
 
   function drawUnoBoard(ctx) {
     const x = 32, y = 66, w = 298, h = 322;
-    ctx.fillStyle = '#007982';
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 1.4;
-    roundRect(ctx, x, y, w, h, 10);
+    ctx.save();
+
+    // 1. Authentic Notched Arduino UNO R3 PCB Silhouette + Ambient Drop Shadow
+    const traceUnoPath = (inset) => {
+      const i = inset || 0;
+      const lx = x + i, ty = y + i, rx = x + w - i, by = y + h - i, notchOut = x + w + 8 - i;
+      const r = Math.max(2, 8 - i);
+      ctx.beginPath();
+      ctx.moveTo(lx + r, ty);
+      ctx.lineTo(rx - 2, ty);
+      ctx.lineTo(rx - 2, ty + 34);
+      ctx.lineTo(notchOut, ty + 46);
+      ctx.lineTo(notchOut, by - 46);
+      ctx.lineTo(rx - 2, by - 34);
+      ctx.lineTo(rx - 2, by);
+      ctx.lineTo(lx + r, by);
+      ctx.quadraticCurveTo(lx, by, lx, by - r);
+      ctx.lineTo(lx, ty + r);
+      ctx.quadraticCurveTo(lx, ty, lx + r, ty);
+      ctx.closePath();
+    };
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 6;
+    const pcbGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    pcbGrad.addColorStop(0, '#00979E');
+    pcbGrad.addColorStop(0.55, '#007E85');
+    pcbGrad.addColorStop(1, '#00636A');
+    ctx.fillStyle = pcbGrad;
+    traceUnoPath(0);
     ctx.fill();
+    ctx.restore();
+
+    // Crisp fiberglass edge rim + subtle inner silkscreen highlight
+    ctx.strokeStyle = '#004E54';
+    ctx.lineWidth = 1.6;
+    traceUnoPath(0);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    traceUnoPath(3);
     ctx.stroke();
 
-    // USB-B & Barrel Jack
-    ctx.fillStyle = '#CBD5E1';
-    ctx.strokeStyle = '#64748B';
-    ctx.lineWidth = 1.4;
-    ctx.fillRect(x - 14, y + 36, 46, 56);
-    ctx.strokeRect(x - 14, y + 36, 46, 56);
-    ctx.fillStyle = '#1F1F1F';
-    ctx.strokeStyle = '#52525B';
-    ctx.fillRect(x - 10, y + 225, 44, 48);
-    ctx.strokeRect(x - 10, y + 225, 44, 48);
-
-    // ATmega328P-PU DIP-28
-    ctx.fillStyle = '#181818';
-    ctx.strokeStyle = '#3F3F46';
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(x + 128, y + 194, 134, 44);
-    ctx.strokeRect(x + 128, y + 194, 134, 44);
-    ctx.fillStyle = '#A1A1AA';
-    for (let i = 0; i < 14; i++) {
-      ctx.fillRect(x + 133 + i * 9.2, y + 188, 4.5, 6);
-      ctx.fillRect(x + 133 + i * 9.2, y + 238, 4.5, 6);
+    // 2. Subtle Etched Copper Traces & Solder Vias beneath the Teal Solder Mask
+    ctx.save();
+    ctx.strokeStyle = 'rgba(20, 195, 204, 0.32)';
+    ctx.lineWidth = 1.15;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < 12; i++) {
+      const px = x + 134 + i * 9.6;
+      const topPinX = 108 + i * 16.2;
+      ctx.beginPath();
+      ctx.moveTo(px, y + 190);
+      ctx.lineTo(px, y + 150 - (i % 3) * 6);
+      ctx.lineTo(topPinX, y + 110);
+      ctx.lineTo(topPinX, y + 32);
+      ctx.stroke();
     }
-    ctx.fillStyle = '#F5F5F5';
-    ctx.font = '600 9.5px Geist Mono, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('ATmega328P-PU', x + 195, y + 220);
+    for (let j = 0; j < 6; j++) {
+      const px = x + 192 + j * 9.6;
+      const botPinX = 199.2 + j * 18.8;
+      ctx.beginPath();
+      ctx.moveTo(px, y + 240);
+      ctx.lineTo(px, y + 266 + j * 3);
+      ctx.lineTo(botPinX, y + 266 + j * 3);
+      ctx.lineTo(botPinX, y + 294);
+      ctx.stroke();
+    }
+    // Silver via pads along PCB
+    const vias = [
+      [x + 86, y + 106], [x + 98, y + 106], [x + 114, y + 166], [x + 122, y + 178],
+      [x + 278, y + 168], [x + 286, y + 184], [x + 216, y + 266], [x + 244, y + 272]
+    ];
+    vias.forEach(([vx, vy]) => {
+      ctx.fillStyle = '#CBD5E1';
+      ctx.beginPath(); ctx.arc(vx, vy, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#00565C';
+      ctx.beginPath(); ctx.arc(vx, vy, 1.0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
 
-    // Crystal & Reset
-    ctx.fillStyle = '#E4E4E7';
-    roundRect(ctx, x + 82, y + 132, 28, 12, 5);
-    ctx.fill();
-    ctx.fillStyle = '#E11D48';
+    // 3. 4 Authentic Brass-Plated Mounting Holes
+    const mountHoles = [
+      [x + 26, y + 16],
+      [x + 62, y + h - 18],
+      [x + w - 12, y + 66],
+      [x + w - 12, y + h - 66]
+    ];
+    mountHoles.forEach(([mx, my]) => {
+      const ring = ctx.createLinearGradient(mx - 6, my - 6, mx + 6, my + 6);
+      ring.addColorStop(0, '#FEF08A');
+      ring.addColorStop(0.55, '#D97706');
+      ring.addColorStop(1, '#92400E');
+      ctx.fillStyle = ring;
+      ctx.beginPath(); ctx.arc(mx, my, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isDarkTheme() ? '#111316' : '#CBD5E1';
+      ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    });
+
+    // 4. Tactile RESET Pushbutton (Top-Left Metallic Shell + Red Plunger)
+    ctx.save();
+    ctx.fillStyle = '#CBD5E1';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x + 12, y + 32, 22, 18, 2.5);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155';
+    [[15, 35], [31, 35], [15, 47], [31, 47]].forEach(([dx, dy]) => {
+      ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.3, 0, Math.PI * 2); ctx.fill();
+    });
+    const btnG = ctx.createRadialGradient(x + 21, y + 39, 1, x + 23, y + 41, 6);
+    btnG.addColorStop(0, '#FB7185');
+    btnG.addColorStop(0.6, '#E11D48');
+    btnG.addColorStop(1, '#9F1239');
+    ctx.fillStyle = btnG;
+    ctx.beginPath(); ctx.arc(x + 23, y + 41, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 5. Brushed-Aluminum USB-B Port Housing (Overhanging Left Edge)
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    const usbGrad = ctx.createLinearGradient(0, y + 58, 0, y + 116);
+    usbGrad.addColorStop(0, '#F1F5F9');
+    usbGrad.addColorStop(0.24, '#CBD5E1');
+    usbGrad.addColorStop(0.52, '#94A3B8');
+    usbGrad.addColorStop(0.8, '#E2E8F0');
+    usbGrad.addColorStop(1, '#64748B');
+    ctx.fillStyle = usbGrad;
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, x - 14, y + 58, 52, 58, 3);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // USB crimp flange & inner details
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.fillRect(x - 14, y + 66, 8, 42);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - 2, y + 58); ctx.lineTo(x - 2, y + 116); ctx.stroke();
+    ctx.fillStyle = '#94A3B8';
+    roundRect(ctx, x + 8, y + 68, 20, 7, 1.5); ctx.fill();
+    roundRect(ctx, x + 8, y + 99, 20, 7, 1.5); ctx.fill();
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 7.5px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('USB-B', x + 17, y + 90);
+
+    // ATmega16U2 USB-Serial QFN Chip + Golden 501K Polyfuse + ICSP1
+    ctx.fillStyle = '#18181B';
+    ctx.strokeStyle = '#52525B';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x + 52, y + 66, 24, 24, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#A1A1AA';
+    ctx.font = '600 6px Geist Mono, monospace';
+    ctx.fillText('16U2', x + 64, y + 80);
+    // Golden PTC Polyfuse
+    const fuseGrad = ctx.createLinearGradient(x + 44, y + 102, x + 66, y + 116);
+    fuseGrad.addColorStop(0, '#FEF08A'); fuseGrad.addColorStop(1, '#CA8A04');
+    ctx.fillStyle = fuseGrad;
+    ctx.strokeStyle = '#854D0E';
+    roundRect(ctx, x + 46, y + 102, 20, 12, 1.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#422006';
+    ctx.font = '700 6px Geist Mono, monospace';
+    ctx.fillText('501K', x + 56, y + 110);
+
+    // 6. Molded Black 2.1mm DC Barrel Power Jack (Overhanging Bottom-Left)
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    const dcGrad = ctx.createLinearGradient(0, y + 232, 0, y + 282);
+    dcGrad.addColorStop(0, '#3F3F46');
+    dcGrad.addColorStop(0.35, '#1E1E22');
+    dcGrad.addColorStop(1, '#09090B');
+    ctx.fillStyle = dcGrad;
+    ctx.strokeStyle = '#52525B';
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, x - 11, y + 232, 48, 50, 3);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#09090B';
+    ctx.fillRect(x - 11, y + 240, 10, 34);
+    ctx.fillStyle = '#27272A';
+    ctx.fillRect(x + 26, y + 242, 8, 30);
+    ctx.fillStyle = '#D4D4D8';
+    ctx.font = '700 7px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('7-12V', x + 13, y + 256);
+    ctx.fillStyle = '#71717A';
+    ctx.font = '600 6px Geist Mono, monospace';
+    ctx.fillText('DC IN', x + 13, y + 266);
+
+    // 7. SOT-223 5V Voltage Regulator + Two Cylindrical 47uF Aluminum Electrolytic Caps
+    // Regulator
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(x + 46, y + 188, 22, 7);
+    ctx.fillStyle = '#18181B';
+    ctx.strokeStyle = '#52525B';
+    ctx.lineWidth = 0.9;
+    roundRect(ctx, x + 44, y + 194, 26, 16, 1.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(x + 48, y + 210, 3, 5);
+    ctx.fillRect(x + 55.5, y + 210, 3, 5);
+    ctx.fillRect(x + 63, y + 210, 3, 5);
+
+    // Twin 47uF Silver Aluminum Capacitors
+    const drawElecCap = (cx, cy, r) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 2;
+      const cg = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r);
+      cg.addColorStop(0, '#F8FAFC');
+      cg.addColorStop(0.55, '#CBD5E1');
+      cg.addColorStop(1, '#64748B');
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Black cathode polarity crescent
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 0.8, Math.PI * 0.55, Math.PI * 1.45);
+      ctx.closePath();
+      ctx.fill();
+      // K-vent score cross
+      ctx.strokeStyle = 'rgba(100,116,139,0.75)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.45, cy); ctx.lineTo(cx + r * 0.55, cy);
+      ctx.moveTo(cx + r * 0.1, cy - r * 0.5); ctx.lineTo(cx + r * 0.1, cy + r * 0.5);
+      ctx.stroke();
+    };
+    drawElecCap(x + 56, y + 236, 11.5);
+    drawElecCap(x + 84, y + 236, 11.5);
+
+    // 8. Brushed Metallic 16 MHz Quartz Crystal Oscillator + LM358
+    const xtalGrad = ctx.createLinearGradient(x + 64, y + 136, x + 64, y + 150);
+    xtalGrad.addColorStop(0, '#F8FAFC');
+    xtalGrad.addColorStop(0.5, '#CBD5E1');
+    xtalGrad.addColorStop(1, '#64748B');
+    ctx.fillStyle = xtalGrad;
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x + 54, y + 136, 36, 13, 6.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 6.5px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('16MHz', x + 72, y + 145);
+
+    // 9. Right-Edge 2x3 Gold ICSP Header
+    const drawIcsp = (ix, iy) => {
+      ctx.fillStyle = '#18181B';
+      ctx.strokeStyle = '#3F3F46';
+      ctx.lineWidth = 0.9;
+      roundRect(ctx, ix, iy, 18, 28, 2); ctx.fill(); ctx.stroke();
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 2; c++) {
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(ix + 3.5 + c * 7.5, iy + 3.5 + r * 8.5, 4, 4);
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(ix + 4 + c * 7.5, iy + 4 + r * 8.5, 1.8, 1.8);
+        }
+      }
+    };
+    drawIcsp(x + 86, y + 66);
+    drawIcsp(x + 276, y + 196);
+
+    // 10. Authentic 28-Pin DIP Socket + ATmega328P-PU Microcontroller
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.34)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#0F0F12';
+    ctx.strokeStyle = '#3F3F46';
+    ctx.lineWidth = 1.1;
+    roundRect(ctx, x + 114, y + 188, 146, 54, 3);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 28 Gleaming Silver DIP Pins (14 top + 14 bottom)
+    for (let i = 0; i < 14; i++) {
+      const lx = x + 121 + i * 9.6;
+      const pinG = ctx.createLinearGradient(lx, 0, lx + 4.5, 0);
+      pinG.addColorStop(0, '#E2E8F0');
+      pinG.addColorStop(0.5, '#94A3B8');
+      pinG.addColorStop(1, '#F8FAFC');
+      ctx.fillStyle = pinG;
+      ctx.fillRect(lx, y + 185, 4.4, 8);
+      ctx.fillRect(lx, y + 237, 4.4, 8);
+    }
+
+    // Beveled Matte-Charcoal Epoxy IC Body + Pin-1 Half-Moon Notch
+    const icGrad = ctx.createLinearGradient(0, y + 193, 0, y + 237);
+    icGrad.addColorStop(0, '#2D2D32');
+    icGrad.addColorStop(0.18, '#1B1B1F');
+    icGrad.addColorStop(1, '#101013');
+    ctx.fillStyle = icGrad;
+    ctx.strokeStyle = '#52525B';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x + 118, y + 193, 138, 44, 2.5);
+    ctx.fill(); ctx.stroke();
+    // Pin-1 semicircle orientation notch + dot
+    ctx.fillStyle = '#09090B';
     ctx.beginPath();
-    ctx.arc(x + 56, y + 24, 7.5, 0, Math.PI * 2);
+    ctx.arc(x + 118, y + 215, 6, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#F5F5F5';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#3F3F46';
+    ctx.beginPath(); ctx.arc(x + 130, y + 226, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Laser-etched IC lettering
+    ctx.fillStyle = '#E4E4E7';
+    ctx.font = '700 9.5px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ATMEGA328P-PU', x + 189, y + 215);
+    ctx.fillStyle = '#71717A';
+    ctx.font = '600 6.5px Geist Mono, monospace';
+    ctx.fillText('ATMEL · 16MHz AVR', x + 189, y + 228);
+
+    // 11. Official-Style Arduino Silkscreen Branding (Infinity Badge + UNO Block)
+    ctx.save();
+    const bx = x + 114, by = y + 144;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#007E85';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.arc(bx - 4.4, by, 3.8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx + 4.4, by, 3.8, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(bx - 6, by); ctx.lineTo(bx - 2.8, by);
+    ctx.moveTo(bx + 2.8, by); ctx.lineTo(bx + 6, by);
+    ctx.moveTo(bx + 4.4, by - 1.6); ctx.lineTo(bx + 4.4, by + 1.6);
     ctx.stroke();
 
-    // Silkscreen
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 17px Geist, sans-serif';
+    ctx.font = '700 15px Geist, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('ARDUINO', x + 98, y + 122);
+    ctx.fillText('ARDUINO', x + 130, y + 149);
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, x + 206, y + 135, 34, 17, 2.5); ctx.fill();
+    ctx.fillStyle = '#007982';
+    ctx.font = '800 10.5px Geist, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('UNO', x + 223, y + 147);
     ctx.fillStyle = '#CCFBF1';
-    ctx.font = '600 12px Geist Mono, monospace';
-    ctx.fillText('UNO R3', x + 188, y + 122);
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '600 8.5px Geist Mono, monospace';
-    ctx.fillText('DIGITAL (PWM ~)', x + 120, y + 40);
-    ctx.fillText('POWER       ANALOG IN', x + 100, y + 286);
+    ctx.font = '600 8px Geist Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('R3', x + 243, y + 147);
 
-    // On-board LEDs
+    // Crisp Silkscreen Section Captions
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    ctx.font = '700 7px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('DIGITAL (PWM~)', x + 178, y + 66);
+    ctx.fillText('POWER', x + 122, y + 258);
+    ctx.fillText('ANALOG IN', x + 216, y + 258);
+    ctx.restore();
+
+    // 12. 4 Realistic SMD 0805 On-Board Status LEDs (ON, L, TX, RX) with Optical Glow
     const now = performance.now();
     const drawOnboardLED = (lx, ly, lbl, on, col) => {
-      ctx.fillStyle = on ? col : 'rgba(24,24,24,0.65)';
-      ctx.fillRect(lx, ly, 10, 6);
-      ctx.fillStyle = '#F5F5F5';
-      ctx.font = '600 7.5px Geist Mono, monospace';
+      // Metallic solder end-caps
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillRect(lx - 2, ly, 14, 6);
+      if (on) {
+        ctx.save();
+        const glow = ctx.createRadialGradient(lx + 5, ly + 3, 1, lx + 5, ly + 3, 13);
+        glow.addColorStop(0, col);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath(); ctx.arc(lx + 5, ly + 3, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = on ? col : '#27272A';
+      ctx.fillRect(lx + 1, ly + 0.8, 8, 4.4);
+      ctx.fillStyle = on ? '#FFFFFF' : 'rgba(255,255,255,0.78)';
+      ctx.font = '700 7px Geist Mono, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(lbl, lx + 14, ly + 6);
+      ctx.fillText(lbl, lx + 15, ly + 5.5);
     };
-    drawOnboardLED(x + 248, y + 104, 'ON', st.running, '#34D399');
-    drawOnboardLED(x + 248, y + 122, 'L', st.running && (st.digitalOut[13] === 1 || st.pwmOut[13] > 20), '#FBBF24');
-    drawOnboardLED(x + 248, y + 140, 'TX', st.running && now < st.txBlinkUntil, '#FB923C');
+    drawOnboardLED(x + 256, y + 114, 'ON', st.running, '#34D399');
+    drawOnboardLED(x + 256, y + 130, 'L', st.running && (st.digitalOut[13] === 1 || st.pwmOut[13] > 20), '#FBBF24');
+    drawOnboardLED(x + 256, y + 146, 'TX', st.running && now < st.txBlinkUntil, '#FB923C');
+    drawOnboardLED(x + 256, y + 162, 'RX', false, '#FB923C');
 
-    // Pin Header Strips
-    ctx.fillStyle = '#181818';
-    ctx.fillRect(82, 76, 248, 20);
-    ctx.fillRect(114, 358, 192, 20);
+    // 13. Real Matte-Black Female Pin Header Shrouds (with authentic Arduino bank split)
+    const drawHeaderBar = (hx, hy, hw, hh) => {
+      const hg = ctx.createLinearGradient(0, hy, 0, hy + hh);
+      hg.addColorStop(0, '#2F2F35');
+      hg.addColorStop(0.5, '#1B1B1F');
+      hg.addColorStop(1, '#101013');
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = '#09090B';
+      ctx.lineWidth = 1;
+      roundRect(ctx, hx, hy, hw, hh, 2.5);
+      ctx.fill(); ctx.stroke();
+      // Subtle molded plastic top sheen
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath(); ctx.moveTo(hx + 2, hy + 1.5); ctx.lineTo(hx + hw - 2, hy + 1.5); ctx.stroke();
+    };
+    // Top digital bank (GND..8 and 7..0 visually segmented)
+    drawHeaderBar(83, 77, 114, 18);
+    drawHeaderBar(198, 77, 129, 18);
+    // Bottom power + analog banks
+    drawHeaderBar(114, 359, 76, 18);
+    drawHeaderBar(191, 359, 112, 18);
 
+    // Individual Recessed Female Pin Sockets + ZERO-OVERLAP Vertical Silkscreen Pin Numbers!
     ArduinoCatalog.UNO_PINS.forEach((p) => {
       let hi = false;
       if (p.num !== null && st.running) {
@@ -2660,123 +3037,312 @@ void loop() {
         const nid = circuit.netMap[p.canonical];
         if (nid !== undefined && Math.abs(circuit.nodeVoltage[nid] || 0) > 1.8) hi = true;
       }
-      ctx.fillStyle = p.id === '5V' ? '#EF4444' : (p.dir === 'gnd' ? '#64748B' : (hi ? '#FBBF24' : '#3F3F46'));
-      ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
-      ctx.fillStyle = p.pwm ? '#7DD3FC' : '#F5F5F5';
-      ctx.font = '600 8px Geist Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(p.label, p.x, p.header === 'top' ? p.y - 11 : p.y + 17);
+
+      // Recessed square female socket hole with chamfer & internal brass contact glint
+      ctx.fillStyle = '#09090B';
+      ctx.strokeStyle = p.id === '5V' ? '#EF4444' : (hi ? '#FBBF24' : '#3F3F46');
+      ctx.lineWidth = hi ? 1.35 : 0.9;
+      ctx.fillRect(p.x - 4.4, p.y - 4.4, 8.8, 8.8);
+      ctx.strokeRect(p.x - 4.4, p.y - 4.4, 8.8, 8.8);
+
+      // Inner contact dot (glows warm amber when active HIGH/PWM, crimson on 5V, subtle brass idle)
+      ctx.fillStyle = p.id === '5V' ? '#EF4444' : (p.dir === 'gnd' ? '#64748B' : (hi ? '#FBBF24' : '#52525B'));
+      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+
+      // Authentic Vertical Rotated (-90 deg) Silkscreen Label inside the PCB — ZERO OVERLAP!
+      let silk = p.label;
+      if (silk.startsWith('~D')) silk = '~' + silk.slice(2);
+      else if (silk.startsWith('D') && /^\d+$/.test(silk.slice(1))) silk = silk.slice(1);
+      if (silk === '1') silk = 'TX1';
+      else if (silk === '0') silk = 'RX0';
+
+      ctx.save();
+      ctx.font = '700 7.6px Geist Mono, monospace';
+      ctx.fillStyle = p.pwm ? '#7DD3FC' : (p.id === '5V' ? '#FCA5A5' : (p.id === '3.3V' || p.id === 'VIN' ? '#FDE047' : '#F8FAFC'));
+      if (p.header === 'top') {
+        ctx.translate(p.x + 2.6, p.y + 13);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'right';
+        ctx.fillText(silk, 0, 0);
+      } else {
+        ctx.translate(p.x + 2.6, p.y - 13);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'left';
+        ctx.fillText(silk, 0, 0);
+      }
+      ctx.restore();
     });
+
+    ctx.restore();
   }
 
   function drawBreadboard(ctx) {
     if (!ui.breadboardEnabled) return;
-    ctx.fillStyle = '#F4F4F5';
-    ctx.strokeStyle = '#A1A1AA';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, BB_X, BB_Y, BB_W, BB_H, 10);
+    ctx.save();
+
+    // 1. Warm Off-White Injection-Molded ABS Body with 3D Drop Shadow & Bevel
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    const bbGrad = ctx.createLinearGradient(BB_X, BB_Y, BB_X, BB_Y + BB_H);
+    bbGrad.addColorStop(0, '#FDFDFB');
+    bbGrad.addColorStop(0.5, '#F5F5F0');
+    bbGrad.addColorStop(1, '#E9E9E2');
+    ctx.fillStyle = bbGrad;
+    ctx.strokeStyle = '#B8B8AE';
+    ctx.lineWidth = 1.4;
+    roundRect(ctx, BB_X, BB_Y, BB_W, BB_H, 8);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
 
-    // Power rail stripes
-    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(BB_X + 16, BB_Y + 18); ctx.lineTo(BB_X + BB_W - 16, BB_Y + 18); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(BB_X + 16, BB_Y + BB_H - 32); ctx.lineTo(BB_X + BB_W - 16, BB_Y + BB_H - 32); ctx.stroke();
-    ctx.strokeStyle = '#2563EB';
-    ctx.beginPath(); ctx.moveTo(BB_X + 16, BB_Y + 32); ctx.lineTo(BB_X + BB_W - 16, BB_Y + 32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(BB_X + 16, BB_Y + BB_H - 18); ctx.lineTo(BB_X + BB_W - 16, BB_Y + BB_H - 18); ctx.stroke();
+    // Molded ABS interlocking dovetail tabs (top edge) & notches (bottom edge)
+    ctx.fillStyle = '#EEEEEA';
+    ctx.strokeStyle = '#C4C4BA';
+    ctx.lineWidth = 1;
+    [BB_X + 96, BB_X + BB_W - 116].forEach((tx) => {
+      roundRect(ctx, tx, BB_Y - 4, 22, 6, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isDarkTheme() ? '#111316' : '#DCE2EA';
+      roundRect(ctx, tx, BB_Y + BB_H - 3, 22, 5, 1.5); ctx.fill();
+      ctx.fillStyle = '#EEEEEA';
+    });
 
-    // Center DIP channel
-    ctx.fillStyle = '#E4E4E7';
-    ctx.fillRect(BB_X + 14, BB_Y + BB_H * 0.5 - 7, BB_W - 28, 14);
+    // Subtle inner perimeter rim bevel
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, BB_X + 2, BB_Y + 2, BB_W - 4, BB_H - 4, 6.5);
+    ctx.stroke();
 
-    // Highlight hovered strip or rail
+    // Power rail divider grooves (separate top & bottom power buses visually like real MB-102)
+    ctx.strokeStyle = '#D6D6CE';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(BB_X + 10, BB_Y + 41); ctx.lineTo(BB_X + BB_W - 10, BB_Y + 41);
+    ctx.moveTo(BB_X + 10, BB_Y + BB_H - 41); ctx.lineTo(BB_X + BB_W - 10, BB_Y + BB_H - 41);
+    ctx.stroke();
+
+    // Crisp Red (+) and Blue (-) Power Rail Stripes + Printed Polarity Signs
+    const drawRailLine = (ry, col, sign) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(BB_X + 20, ry);
+      ctx.lineTo(BB_X + BB_W - 20, ry);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '700 8.5px Geist Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(sign, BB_X + 11, ry + 3);
+      ctx.fillText(sign, BB_X + BB_W - 11, ry + 3);
+    };
+    drawRailLine(BB_Y + 12, '#DC2626', '+');
+    drawRailLine(BB_Y + 37, '#2563EB', '−');
+    drawRailLine(BB_Y + BB_H - 37, '#DC2626', '+');
+    drawRailLine(BB_Y + BB_H - 12, '#2563EB', '−');
+
+    // Recessed Center DIP Channel Trench with 3D inner shadow
+    const chY = BB_Y + BB_H * 0.5 - 8;
+    const chGrad = ctx.createLinearGradient(0, chY, 0, chY + 16);
+    chGrad.addColorStop(0, '#D4D4CC');
+    chGrad.addColorStop(0.28, '#E7E7E0');
+    chGrad.addColorStop(1, '#F5F5F0');
+    ctx.fillStyle = chGrad;
+    ctx.strokeStyle = '#C8C8BE';
+    ctx.lineWidth = 0.9;
+    roundRect(ctx, BB_X + 14, chY, BB_W - 28, 16, 3);
+    ctx.fill(); ctx.stroke();
+
+    // Highlight hovered electrical strip or power bus rail
     const hoverGrp = ui.hoverPin && ui.hoverPin.groupKey ? ui.hoverPin.groupKey : null;
     if (hoverGrp) {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-      if (hoverGrp === 'bb:rail_top_pos') ctx.fillRect(BB_X + 14, BB_Y + 12, BB_W - 28, 12);
-      else if (hoverGrp === 'bb:rail_top_neg') ctx.fillRect(BB_X + 14, BB_Y + 26, BB_W - 28, 12);
-      else if (hoverGrp === 'bb:rail_bot_pos') ctx.fillRect(BB_X + 14, BB_Y + BB_H - 38, BB_W - 28, 12);
-      else if (hoverGrp === 'bb:rail_bot_neg') ctx.fillRect(BB_X + 14, BB_Y + BB_H - 24, BB_W - 28, 12);
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.24)';
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.72)';
+      ctx.lineWidth = 1;
+      if (hoverGrp === 'bb:rail_top_pos') { ctx.fillRect(BB_X + 16, BB_Y + 13, BB_W - 32, 10); ctx.strokeRect(BB_X + 16, BB_Y + 13, BB_W - 32, 10); }
+      else if (hoverGrp === 'bb:rail_top_neg') { ctx.fillRect(BB_X + 16, BB_Y + 27, BB_W - 32, 10); ctx.strokeRect(BB_X + 16, BB_Y + 27, BB_W - 32, 10); }
+      else if (hoverGrp === 'bb:rail_bot_pos') { ctx.fillRect(BB_X + 16, BB_Y + BB_H - 37, BB_W - 32, 10); ctx.strokeRect(BB_X + 16, BB_Y + BB_H - 37, BB_W - 32, 10); }
+      else if (hoverGrp === 'bb:rail_bot_neg') { ctx.fillRect(BB_X + 16, BB_Y + BB_H - 23, BB_W - 32, 10); ctx.strokeRect(BB_X + 16, BB_Y + BB_H - 23, BB_W - 32, 10); }
       else {
         const m = /^bb:strip_(top|bot)_(\d+)$/.exec(hoverGrp);
         if (m) {
           const col = parseInt(m[2], 10);
           const hx = BB_START_X + (col - 1) * BB_COL_STEP;
-          const hy = m[1] === 'top' ? BB_Y + 46 : BB_Y + 178;
-          ctx.fillRect(hx - 5, hy, 10, 88);
+          const hy = m[1] === 'top' ? BB_Y + 48 : BB_Y + 180;
+          roundRect(ctx, hx - 5, hy, 10, 84, 3);
+          ctx.fill(); ctx.stroke();
         }
       }
     }
 
-    // 30 columns of holes
-    ctx.fillStyle = '#52525B';
+    // Printed Row Letters (a-e & f-j) on Left & Right Margins
+    ctx.fillStyle = '#71717A';
+    ctx.font = '700 7px Geist Mono, monospace';
+    ctx.textAlign = 'center';
+    for (let r = 0; r < 5; r++) {
+      const yTop = BB_Y + 56.5 + r * 18;
+      const yBot = BB_Y + 188.5 + r * 18;
+      ctx.fillText(BB_TOP_ROWS[r], BB_X + 9, yTop);
+      ctx.fillText(BB_TOP_ROWS[r], BB_X + BB_W - 9, yTop);
+      ctx.fillText(BB_BOT_ROWS[r], BB_X + 9, yBot);
+      ctx.fillText(BB_BOT_ROWS[r], BB_X + BB_W - 9, yBot);
+    }
+
+    // 3D Chamfered Square Tie-Point Sockets + Column Numbers (1, 5, 10, 15, 20, 25, 30)
+    const drawHole = (hx, hy) => {
+      // Chamfered ABS socket recess
+      ctx.fillStyle = '#D4D4CC';
+      ctx.fillRect(hx - 2.6, hy - 2.6, 5.2, 5.2);
+      // Dark interior well
+      ctx.fillStyle = '#27272A';
+      ctx.fillRect(hx - 1.8, hy - 1.8, 3.6, 3.6);
+      // Tiny silver spring-clip glint inside hole
+      ctx.fillStyle = '#71717A';
+      ctx.fillRect(hx - 0.8, hy - 0.8, 1.4, 1.4);
+    };
+
     for (let col = 1; col <= BB_COLS; col++) {
       const hx = BB_START_X + (col - 1) * BB_COL_STEP;
-      ctx.fillRect(hx - 1.5, BB_Y + 16.5, 3, 3);
-      ctx.fillRect(hx - 1.5, BB_Y + 30.5, 3, 3);
-      ctx.fillRect(hx - 1.5, BB_Y + BB_H - 33.5, 3, 3);
-      ctx.fillRect(hx - 1.5, BB_Y + BB_H - 19.5, 3, 3);
+      drawHole(hx, BB_Y + 18);
+      drawHole(hx, BB_Y + 32);
+      drawHole(hx, BB_Y + BB_H - 32);
+      drawHole(hx, BB_Y + BB_H - 18);
       for (let r = 0; r < 5; r++) {
-        ctx.fillRect(hx - 1.5, BB_Y + 52.5 + r * 18, 3, 3);
-        ctx.fillRect(hx - 1.5, BB_Y + 184.5 + r * 18, 3, 3);
+        drawHole(hx, BB_Y + 54 + r * 18);
+        drawHole(hx, BB_Y + 186 + r * 18);
+      }
+      if (col === 1 || col % 5 === 0) {
+        ctx.fillStyle = '#71717A';
+        ctx.font = '700 6.5px Geist Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(col), hx, BB_Y + 48);
+        ctx.fillText(String(col), hx, BB_Y + BB_H - 44);
       }
     }
 
-    ctx.fillStyle = '#52525B';
-    ctx.font = '600 8px Geist Mono, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText('400 POINT BREADBOARD STAGE', BB_X + BB_W - 14, BB_Y + BB_H - 4);
+    ctx.restore();
   }
 
-  function drawCurvedWire(ctx, p0, p1, col, isActive, isSelected) {
+  function traceRoundedPolyline(ctx, pts, radius) {
+    if (!pts || pts.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 2) {
+      ctx.lineTo(pts[1].x, pts[1].y);
+      return;
+    }
+    if (pts.length === 3) {
+      ctx.quadraticCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y);
+      return;
+    }
+    const rMax = radius || 10;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const prev = pts[i - 1], cur = pts[i], next = pts[i + 1];
+      const d1 = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+      const d2 = Math.hypot(next.x - cur.x, next.y - cur.y);
+      const r = Math.min(rMax, d1 * 0.42, d2 * 0.42);
+      if (r < 1) {
+        ctx.lineTo(cur.x, cur.y);
+      } else {
+        ctx.arcTo(cur.x, cur.y, next.x, next.y, r);
+      }
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+  }
+
+  function samplePolyline(pts, u) {
+    if (!pts || pts.length < 2) return { x: 0, y: 0 };
+    if (pts.length === 3) {
+      const inv = 1 - u;
+      return {
+        x: inv * inv * pts[0].x + 2 * inv * u * pts[1].x + u * u * pts[2].x,
+        y: inv * inv * pts[0].y + 2 * inv * u * pts[1].y + u * u * pts[2].y
+      };
+    }
+    let total = 0;
+    const lens = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      lens.push(l);
+      total += l;
+    }
+    if (total <= 0) return pts[0];
+    let target = clamp(u, 0, 1) * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (target <= lens[i] || i === lens.length - 1) {
+        const f = lens[i] > 0 ? target / lens[i] : 0;
+        return {
+          x: pts[i].x + (pts[i + 1].x - pts[i].x) * f,
+          y: pts[i].y + (pts[i + 1].y - pts[i].y) * f
+        };
+      }
+      target -= lens[i];
+    }
+    return pts[pts.length - 1];
+  }
+
+  function drawCurvedWire(ctx, p0, p1, col, isActive, isSelected, wireIdx) {
     ctx.save();
-    const mx = (p0.x + p1.x) * 0.5;
-    const cy = Math.min(p0.y, p1.y) - 34;
+    const pts = computeWireRoute(p0, p1, wireIdx);
 
     if (isSelected) {
       ctx.strokeStyle = '#FBBF24';
-      ctx.lineWidth = 6.5;
+      ctx.lineWidth = 7;
       ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.quadraticCurveTo(mx, cy, p1.x, p1.y);
+      ctx.lineJoin = 'round';
+      traceRoundedPolyline(ctx, pts, 11);
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    // Soft cast shadow on workbench / PCB
+    ctx.save();
+    ctx.translate(0, 2);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.lineWidth = 4.2;
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y + 1.5);
-    ctx.quadraticCurveTo(mx, cy + 1.5, p1.x, p1.y + 1.5);
+    ctx.lineJoin = 'round';
+    traceRoundedPolyline(ctx, pts, 11);
     ctx.stroke();
+    ctx.restore();
 
+    // Outer insulated wire jacket
     ctx.strokeStyle = col || '#38BDF8';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.quadraticCurveTo(mx, cy, p1.x, p1.y);
+    ctx.lineWidth = 3.0;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    traceRoundedPolyline(ctx, pts, 11);
     ctx.stroke();
 
+    // Specular 3D insulation highlight along top of cable
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.lineWidth = 0.9;
+    traceRoundedPolyline(ctx, pts, 11);
+    ctx.stroke();
+
+    // Animated signal / current pulses along active energized wires
     if (isActive && st.running && !st.paused) {
       for (let k = 0; k < 2; k++) {
-        const u = ((ui.animPhase * 0.38 + k * 0.5) % 1);
-        const inv = 1 - u;
-        const bx = inv * inv * p0.x + 2 * inv * u * mx + u * u * p1.x;
-        const by = inv * inv * p0.y + 2 * inv * u * cy + u * u * p1.y;
+        const u = ((ui.animPhase * 0.36 + k * 0.5) % 1);
+        const pt = samplePolyline(pts, u);
         ctx.fillStyle = '#FEF08A';
         ctx.beginPath();
-        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    ctx.fillStyle = '#F5F5F5';
-    ctx.beginPath();
-    ctx.arc(p0.x, p0.y, 2.8, 0, Math.PI * 2);
-    ctx.arc(p1.x, p1.y, 2.8, 0, Math.PI * 2);
-    ctx.fill();
+    // Realistic Black DuPont Male Pin Header Boots + Silver Pin Contact at both ends
+    [p0, p1].forEach((pt) => {
+      ctx.fillStyle = '#18181B';
+      ctx.strokeStyle = '#52525B';
+      ctx.lineWidth = 0.9;
+      roundRect(ctx, pt.x - 3.6, pt.y - 3.6, 7.2, 7.2, 1.5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.restore();
   }
 
@@ -2814,10 +3380,13 @@ void loop() {
       ctx.stroke();
     }
 
-    // Draw rotated component body
+    // Draw rotated component body (Photorealistic Hardware Sprites)
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((rot * Math.PI) / 180);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
 
     if (type === 'resistor') {
       const rVal = Math.max(1, Number(props.resistanceOhm) || 220);
@@ -2825,227 +3394,515 @@ void loop() {
       const sig = Math.round(rVal / Math.pow(10, exp));
       const d1 = Math.floor(sig / 10);
       const d2 = sig % 10;
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(-18, 0); ctx.moveTo(18, 0); ctx.lineTo(32, 0); ctx.stroke();
-      ctx.fillStyle = '#D6B88C'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.4;
-      roundRect(ctx, -18, -9, 36, 18, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = getResistorBandColor(d1); ctx.fillRect(-12, -8, 4, 16);
-      ctx.fillStyle = getResistorBandColor(d2); ctx.fillRect(-4, -8, 4, 16);
-      ctx.fillStyle = getResistorBandColor(exp); ctx.fillRect(4, -8, 4, 16);
-      ctx.fillStyle = '#FBBF24'; ctx.fillRect(11, -8, 3, 16);
+      // Metallic tinned axial leads
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      const leadG = ctx.createLinearGradient(0, -2, 0, 2);
+      leadG.addColorStop(0, '#F8FAFC'); leadG.addColorStop(0.5, '#94A3B8'); leadG.addColorStop(1, '#475569');
+      ctx.strokeStyle = leadG; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(-17, 0); ctx.moveTo(17, 0); ctx.lineTo(32, 0); ctx.stroke();
+      // Sculpted dogbone ceramic resistor body with 3D cylindrical shading
+      ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+      const bodyG = ctx.createLinearGradient(0, -9, 0, 9);
+      bodyG.addColorStop(0, '#F3DEC0');
+      bodyG.addColorStop(0.32, '#DEC094');
+      bodyG.addColorStop(0.78, '#B89362');
+      bodyG.addColorStop(1, '#8C6A40');
+      ctx.fillStyle = bodyG; ctx.strokeStyle = '#6B4E2B'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-14, -9); ctx.quadraticCurveTo(-18, -9, -18, -5);
+      ctx.lineTo(-18, 5); ctx.quadraticCurveTo(-18, 9, -14, 9);
+      ctx.lineTo(-10, 9); ctx.quadraticCurveTo(-8, 7.2, -6, 7.2);
+      ctx.lineTo(6, 7.2); ctx.quadraticCurveTo(8, 7.2, 10, 9);
+      ctx.lineTo(14, 9); ctx.quadraticCurveTo(18, 9, 18, 5);
+      ctx.lineTo(18, -5); ctx.quadraticCurveTo(18, -9, 14, -9);
+      ctx.lineTo(10, -9); ctx.quadraticCurveTo(8, -7.2, 6, -7.2);
+      ctx.lineTo(-6, -7.2); ctx.quadraticCurveTo(-8, -7.2, -10, -9);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Crisp EIA 4-band color stripes
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = getResistorBandColor(d1); ctx.fillRect(-13.5, -8.2, 3.6, 16.4);
+      ctx.fillStyle = getResistorBandColor(d2); ctx.fillRect(-5.5, -6.9, 3.6, 13.8);
+      ctx.fillStyle = getResistorBandColor(exp); ctx.fillRect(2.2, -6.9, 3.6, 13.8);
+      ctx.fillStyle = '#EAB308'; ctx.fillRect(10.5, -8.2, 3, 16.4);
+      // Glossy top cylindrical reflection
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      ctx.fillRect(-15, -6.2, 30, 2.2);
     } else if (type === 'led') {
       const colMap = { red: '#EF4444', amber: '#F59E0B', yellow: '#FBBF24', green: '#10B981', blue: '#38BDF8', white: '#F8FAFC' };
-      const unlitMap = { red: '#7F1D1D', amber: '#78350F', yellow: '#854D0E', green: '#065F46', blue: '#1E40AF', white: '#CBD5E1' };
+      const darkMap = { red: '#991B1B', amber: '#92400E', yellow: '#A16207', green: '#065F46', blue: '#1D4ED8', white: '#94A3B8' };
+      const hiMap = { red: '#FCA5A5', amber: '#FDE68A', yellow: '#FEF08A', green: '#6EE7B7', blue: '#BAE6FD', white: '#FFFFFF' };
       const col = colMap[props.color] || '#EF4444';
-      const unlitCol = unlitMap[props.color] || '#7F1D1D';
+      const darkCol = darkMap[props.color] || '#991B1B';
+      const hiCol = hiMap[props.color] || '#FCA5A5';
       const br = clamp(ps.brightness || 0, 0, 1);
+
+      // Metallic legs (bent anode + straight cathode)
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-8, 10); ctx.lineTo(-8, 24);
+      ctx.moveTo(8, 10); ctx.lineTo(8, 24);
+      ctx.stroke();
+
+      // Multi-layer soft optical bloom halo when energized
       if (br > 0.04) {
-        ctx.fillStyle = col;
-        ctx.globalAlpha = 0.22 * br;
-        ctx.beginPath(); ctx.arc(0, -4, 30, 0, Math.PI * 2); ctx.fill();
+        const halo = ctx.createRadialGradient(0, -4, 4, 0, -4, 34);
+        halo.addColorStop(0, col);
+        halo.addColorStop(0.55, 'rgba(255,255,255,0.18)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.globalAlpha = 0.65 * br;
+        ctx.beginPath(); ctx.arc(0, -4, 34, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
       }
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(-8, 24); ctx.moveTo(8, 12); ctx.lineTo(8, 24); ctx.stroke();
-      ctx.fillStyle = br > 0.05 ? col : unlitCol;
-      ctx.strokeStyle = ps.overcurrent ? '#FB7185' : '#181818';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, -4, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Flanged 5mm epoxy base rim (with cathode flat notch on right)
+      ctx.fillStyle = darkCol;
+      ctx.strokeStyle = ps.overcurrent ? '#FB7185' : '#18181B';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, -4, 15.5, 0.36, Math.PI * 2 - 0.36);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Translucent 3D domed epoxy lens
+      const domeG = ctx.createRadialGradient(-4, -9, 2, 0, -4, 13.5);
+      domeG.addColorStop(0, br > 0.08 ? '#FFFFFF' : hiCol);
+      domeG.addColorStop(0.35, br > 0.08 ? hiCol : col);
+      domeG.addColorStop(0.8, col);
+      domeG.addColorStop(1, darkCol);
+      ctx.fillStyle = domeG;
+      ctx.beginPath(); ctx.arc(0, -4, 12.6, 0, Math.PI * 2); ctx.fill();
+
+      // Internal lead-frame anvil & post silhouette inside clear epoxy
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(-5, -8, 3.5, 7);
+      ctx.fillRect(1, -10, 4.5, 9);
+
+      // Curved glass specular highlight arc
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath(); ctx.ellipse(-4.5, -9, 4.2, 2.2, -0.65, 0, Math.PI * 2); ctx.fill();
     } else if (type === 'rgb_led') {
       const r = Math.round((ps.rBrightness || 0) * 255);
       const g = Math.round((ps.gBrightness || 0) * 255);
       const b = Math.round((ps.bBrightness || 0) * 255);
       const lit = r + g + b > 15;
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+      const rgbStr = 'rgb(' + r + ',' + g + ',' + b + ')';
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
       [-18, -6, 6, 18].forEach((px) => {
-        ctx.beginPath(); ctx.moveTo(px, 12); ctx.lineTo(px, 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, 11); ctx.lineTo(px, 26); ctx.stroke();
       });
-      ctx.fillStyle = lit ? ('rgb(' + r + ',' + g + ',' + b + ')') : '#CBD5E1';
-      ctx.strokeStyle = ps.overcurrent ? '#FB7185' : '#181818';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, -4, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (lit) {
+        const halo = ctx.createRadialGradient(0, -4, 4, 0, -4, 36);
+        halo.addColorStop(0, rgbStr); halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.arc(0, -4, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      const domeG = ctx.createRadialGradient(-5, -10, 2, 0, -4, 18);
+      domeG.addColorStop(0, '#FFFFFF');
+      domeG.addColorStop(0.45, lit ? rgbStr : '#E2E8F0');
+      domeG.addColorStop(1, lit ? rgbStr : '#94A3B8');
+      ctx.fillStyle = domeG;
+      ctx.strokeStyle = ps.overcurrent ? '#FB7185' : '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, -4, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.ellipse(-6, -10, 5, 2.5, -0.6, 0, Math.PI * 2); ctx.fill();
     } else if (type === 'capacitor') {
       const pol = props.polarized !== false;
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(-8, 24); ctx.moveTo(8, 12); ctx.lineTo(8, 24); ctx.stroke();
-      ctx.fillStyle = pol ? '#1D4ED8' : '#D97706';
-      ctx.strokeStyle = (ps.overVoltage || ps.reversePolarity) ? '#FB7185' : '#181818';
-      ctx.lineWidth = 1.8;
-      roundRect(ctx, -16, -20, 32, 34, pol ? 5 : 14); ctx.fill(); ctx.stroke();
       if (pol) {
-        ctx.fillStyle = '#E4E4E7'; ctx.fillRect(6, -19, 8, 32);
+        const cylG = ctx.createLinearGradient(-16, 0, 16, 0);
+        cylG.addColorStop(0, '#1E3A8A'); cylG.addColorStop(0.32, '#3B82F6'); cylG.addColorStop(0.7, '#1D4ED8'); cylG.addColorStop(1, '#172554');
+        ctx.fillStyle = cylG; ctx.strokeStyle = (ps.overVoltage || ps.reversePolarity) ? '#FB7185' : '#0F172A'; ctx.lineWidth = 1.4;
+        roundRect(ctx, -15, -20, 30, 34, 5); ctx.fill(); ctx.stroke();
+        // Metallic scored top cap
+        ctx.fillStyle = '#CBD5E1';
+        roundRect(ctx, -13, -20, 26, 6, 3); ctx.fill();
+        // Silver cathode polarity band with minus signs
+        ctx.fillStyle = '#E2E8F0'; ctx.fillRect(6, -14, 7.5, 27);
+        ctx.fillStyle = '#1E293B'; ctx.font = '700 8px Geist Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('−', 9.8, -4); ctx.fillText('−', 9.8, 7);
+        // Compact live charge gauge bar
+        const frac = clamp(Math.abs(ps.vCap || 0) / Math.max(1, Number(props.maxVoltageV) || 25), 0, 1);
+        ctx.fillStyle = '#0F172A'; roundRect(ctx, -11, -10, 11, 19, 2); ctx.fill();
+        ctx.fillStyle = '#34D399'; ctx.fillRect(-10, 8 - 17 * frac, 9, 17 * frac);
+      } else {
+        const discG = ctx.createRadialGradient(-4, -8, 2, 0, -2, 16);
+        discG.addColorStop(0, '#FDBA74'); discG.addColorStop(0.55, '#EA580C'); discG.addColorStop(1, '#9A3412');
+        ctx.fillStyle = discG; ctx.strokeStyle = '#7C2D12'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, -3, 15, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#431407'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('104', 0, 0);
       }
-      const frac = clamp(Math.abs(ps.vCap || 0) / Math.max(1, Number(props.maxVoltageV) || 25), 0, 1);
-      ctx.fillStyle = '#181818'; ctx.fillRect(-12, -12, 14, 20);
-      ctx.fillStyle = '#34D399'; ctx.fillRect(-12, 8 - 20 * frac, 14, 20 * frac);
     } else if (type === 'pushbutton') {
       const down = Boolean(ps.pressed);
-      ctx.fillStyle = '#3F3F46'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.6;
-      roundRect(ctx, -20, -20, 40, 40, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = down ? '#EF4444' : '#27272A';
-      ctx.beginPath(); ctx.arc(0, 0, down ? 11 : 13, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#A1A1AA'; ctx.stroke();
+      // 4 silver gull-wing switch legs
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = '#CBD5E1'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 0.8;
+      [[-24, -14], [18, -14], [-24, 9], [18, 9]].forEach(([lx, ly]) => {
+        ctx.fillRect(lx, ly, 6, 5); ctx.strokeRect(lx, ly, 6, 5);
+      });
+      // Omron-style metallic housing + black base
+      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#09090B'; ctx.lineWidth = 1.3;
+      roundRect(ctx, -19, -19, 38, 38, 4); ctx.fill(); ctx.stroke();
+      const plateG = ctx.createLinearGradient(-16, -16, 16, 16);
+      plateG.addColorStop(0, '#F1F5F9'); plateG.addColorStop(0.5, '#CBD5E1'); plateG.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = plateG; roundRect(ctx, -16, -16, 32, 32, 3); ctx.fill();
+      ctx.fillStyle = '#18181B';
+      [[-12, -12], [12, -12], [-12, 12], [12, 12]].forEach(([rx, ry]) => {
+        ctx.beginPath(); ctx.arc(rx, ry, 2.3, 0, Math.PI * 2); ctx.fill();
+      });
+      const capR = down ? 9.5 : 11;
+      const capG = ctx.createRadialGradient(-3, -3, 1, 0, 0, capR);
+      capG.addColorStop(0, down ? '#FB7185' : '#52525B');
+      capG.addColorStop(1, down ? '#BE123C' : '#18181B');
+      ctx.fillStyle = capG;
+      ctx.beginPath(); ctx.arc(0, 0, capR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#09090B'; ctx.lineWidth = 1.2; ctx.stroke();
     } else if (type === 'slide_switch') {
       const posB = ps.position === 'B' || props.position === 'B';
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#52525B'; ctx.lineWidth = 1.6;
-      roundRect(ctx, -22, -12, 44, 24, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F5F5F5';
-      roundRect(ctx, posB ? 2 : -18, -8, 16, 16, 4); ctx.fill();
+      const metalG = ctx.createLinearGradient(0, -12, 0, 12);
+      metalG.addColorStop(0, '#E2E8F0'); metalG.addColorStop(0.5, '#94A3B8'); metalG.addColorStop(1, '#64748B');
+      ctx.fillStyle = metalG; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+      roundRect(ctx, -22, -11, 44, 22, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0F172A'; roundRect(ctx, -16, -6, 32, 12, 2); ctx.fill();
+      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#71717A';
+      roundRect(ctx, posB ? 1 : -15, -7, 14, 14, 2.5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#52525B'; ctx.lineWidth = 1;
+      for (let g = -4; g <= 4; g += 3) {
+        const gx = (posB ? 8 : -8) + g;
+        ctx.beginPath(); ctx.moveTo(gx, -5); ctx.lineTo(gx, 5); ctx.stroke();
+      }
     } else if (type === 'potentiometer') {
       const pct = clamp(ps.valuePct !== undefined ? ps.valuePct : (props.valuePct || 55), 0, 100);
-      ctx.fillStyle = '#1D4ED8'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, -2, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F4F4F5'; ctx.beginPath(); ctx.arc(0, -2, 14, 0, Math.PI * 2); ctx.fill();
+      // Blue Bourns-style potentiometer body + silver leads
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = '#CBD5E1';
+      [-12, 0, 12].forEach((lx) => ctx.fillRect(lx - 1.5, 14, 3, 10));
+      const baseG = ctx.createRadialGradient(-5, -6, 3, 0, -2, 23);
+      baseG.addColorStop(0, '#3B82F6'); baseG.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = baseG; ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, -2, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Knurled charcoal rotary dial + brushed aluminum cap
+      const knobG = ctx.createRadialGradient(-4, -6, 2, 0, -2, 14);
+      knobG.addColorStop(0, '#52525B'); knobG.addColorStop(1, '#18181B');
+      ctx.fillStyle = knobG; ctx.beginPath(); ctx.arc(0, -2, 14, 0, Math.PI * 2); ctx.fill();
+      const capG = ctx.createLinearGradient(-9, -11, 9, 7);
+      capG.addColorStop(0, '#F8FAFC'); capG.addColorStop(0.5, '#CBD5E1'); capG.addColorStop(1, '#64748B');
+      ctx.fillStyle = capG; ctx.beginPath(); ctx.arc(0, -2, 9.5, 0, Math.PI * 2); ctx.fill();
       const ang = -Math.PI * 1.25 + (pct / 100) * (Math.PI * 1.5);
-      ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(Math.cos(ang) * 12, -2 + Math.sin(ang) * 12); ctx.stroke();
     } else if (type === 'buzzer') {
       const active = Boolean(ps.active);
       if (active && st.running) {
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         for (let k = 1; k <= 2; k++) {
           const rad = 22 + ((ui.animPhase * 22 + k * 14) % 24);
-          ctx.strokeStyle = 'rgba(249,115,22,0.55)';
-          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = 'rgba(249,115,22,0.58)';
+          ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
         }
       }
-      ctx.fillStyle = '#181818'; ctx.strokeStyle = active ? '#F97316' : '#52525B'; ctx.lineWidth = 2;
+      const bzG = ctx.createRadialGradient(-5, -6, 2, 0, 0, 21);
+      bzG.addColorStop(0, '#3F3F46'); bzG.addColorStop(0.7, '#18181B'); bzG.addColorStop(1, '#09090B');
+      ctx.fillStyle = bzG; ctx.strokeStyle = active ? '#F97316' : '#52525B'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#71717A'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+      // Center acoustic bore showing brass piezo element inside
+      ctx.fillStyle = '#09090B'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#D97706'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E4E4E7'; ctx.font = '700 8px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+', -10, -8);
     } else if (type === 'mosfet_n') {
-      ctx.fillStyle = '#A1A1AA'; ctx.fillRect(-16, -24, 32, 11);
-      ctx.fillStyle = '#181818'; ctx.beginPath(); ctx.arc(0, -18, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = ps.conducting ? '#34D399' : '#52525B'; ctx.lineWidth = 2;
-      ctx.fillRect(-20, -13, 40, 28); ctx.strokeRect(-20, -13, 40, 28);
-      ctx.fillStyle = '#F5F5F5'; ctx.font = '600 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('IRFZ44N', 0, 4);
-      [-12, 0, 12].forEach((lx) => { ctx.fillStyle = '#CBD5E1'; ctx.fillRect(lx - 1.5, 15, 3, 13); });
+      // TO-220 brushed aluminum heatsink tab + bolt hole
+      const tabG = ctx.createLinearGradient(-16, -24, 16, -12);
+      tabG.addColorStop(0, '#F1F5F9'); tabG.addColorStop(0.5, '#CBD5E1'); tabG.addColorStop(1, '#64748B');
+      ctx.fillStyle = tabG; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+      roundRect(ctx, -17, -25, 34, 13, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isDarkTheme() ? '#111316' : '#CBD5E1';
+      ctx.beginPath(); ctx.arc(0, -18.5, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.stroke();
+      // Epoxy TO-220 package
+      const epG = ctx.createLinearGradient(0, -13, 0, 15);
+      epG.addColorStop(0, '#3F3F46'); epG.addColorStop(0.25, '#202024'); epG.addColorStop(1, '#0F0F12');
+      ctx.fillStyle = epG; ctx.strokeStyle = ps.conducting ? '#34D399' : '#52525B'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -20, -13, 40, 28, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F5F5F5'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('IRFZ44N', 0, 1);
+      ctx.fillStyle = '#A1A1AA'; ctx.font = '600 6.5px Geist Mono, monospace';
+      ctx.fillText('G    D    S', 0, 11);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      [-12, 0, 12].forEach((lx) => {
+        ctx.fillStyle = '#CBD5E1'; ctx.fillRect(lx - 1.6, 15, 3.2, 13);
+      });
     } else if (type === 'diode') {
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2.4;
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-16, 0); ctx.moveTo(16, 0); ctx.lineTo(30, 0); ctx.stroke();
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = ps.conducting ? '#34D399' : '#52525B'; ctx.lineWidth = 1.6;
-      roundRect(ctx, -16, -9, 32, 18, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#E4E4E7'; ctx.fillRect(8, -8, 5, 16);
+      const dG = ctx.createLinearGradient(0, -9, 0, 9);
+      dG.addColorStop(0, '#52525B'); dG.addColorStop(0.3, '#27272A'); dG.addColorStop(1, '#09090B');
+      ctx.fillStyle = dG; ctx.strokeStyle = ps.conducting ? '#34D399' : '#3F3F46'; ctx.lineWidth = 1.4;
+      roundRect(ctx, -16, -8.5, 32, 17, 3.5); ctx.fill(); ctx.stroke();
+      // Metallic silver cathode band
+      const bandG = ctx.createLinearGradient(0, -8, 0, 8);
+      bandG.addColorStop(0, '#F8FAFC'); bandG.addColorStop(0.5, '#CBD5E1'); bandG.addColorStop(1, '#64748B');
+      ctx.fillStyle = bandG; ctx.fillRect(7.5, -7.8, 5, 15.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(-14, -6, 20, 2);
     } else if (type === 'l298n') {
-      ctx.fillStyle = '#DC2626'; ctx.strokeStyle = '#7F1D1D'; ctx.lineWidth = 2;
-      roundRect(ctx, -46, -40, 92, 80, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818'; ctx.fillRect(-24, -30, 48, 28);
-      ctx.fillStyle = '#52525B';
-      for (let f = -18; f <= 18; f += 9) ctx.fillRect(f, -28, 4, 24);
-      ctx.fillStyle = '#2563EB'; ctx.fillRect(-38, 8, 76, 16);
-      ctx.fillStyle = '#F5F5F5'; ctx.font = '600 8px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('L298N', 0, 19);
+      // Iconic Red L298N Dual H-Bridge Module PCB + 3D Extruded Aluminum Heatsink + Blue Screw Terminals
+      const pcbG = ctx.createLinearGradient(-46, -40, 46, 40);
+      pcbG.addColorStop(0, '#EF4444'); pcbG.addColorStop(1, '#B91C1C');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#7F1D1D'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -46, -40, 92, 80, 5); ctx.fill(); ctx.stroke();
+      // 4 brass mounting holes
+      [[-40, -34], [40, -34], [-40, 34], [40, 34]].forEach(([mx, my]) => {
+        ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(mx, my, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181B'; ctx.beginPath(); ctx.arc(mx, my, 1.6, 0, Math.PI * 2); ctx.fill();
+      });
+      // Extruded multi-fin black anodized heatsink
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1;
+      roundRect(ctx, -26, -34, 52, 32, 2); ctx.fill(); ctx.stroke();
+      for (let f = -21; f <= 21; f += 7) {
+        ctx.fillStyle = '#3F3F46'; ctx.fillRect(f, -32, 3.2, 28);
+        ctx.fillStyle = '#71717A'; ctx.fillRect(f, -32, 1.2, 28);
+      }
+      // Blue screw terminal block with gleaming brass screw heads
+      ctx.fillStyle = '#1D4ED8'; ctx.strokeStyle = '#1E3A8A';
+      roundRect(ctx, -38, 6, 76, 18, 2); ctx.fill(); ctx.stroke();
+      [-26, -9, 9, 26].forEach((sx) => {
+        ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(sx, 15, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(sx - 3, 15); ctx.lineTo(sx + 3, 15); ctx.stroke();
+      });
+      // Red SMD Power LED + silkscreen
+      ctx.fillStyle = st.running ? '#F87171' : '#7F1D1D';
+      ctx.fillRect(28, -28, 6, 4);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('L298N H-BRIDGE', 0, 34);
     } else if (type === 'a4988') {
-      ctx.fillStyle = '#7C3AED'; ctx.strokeStyle = '#4C1D95'; ctx.lineWidth = 2;
-      roundRect(ctx, -34, -38, 68, 76, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818'; ctx.fillRect(-16, -20, 32, 26);
-      ctx.fillStyle = '#F5F5F5'; ctx.font = '600 8px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('A4988', 0, -4);
+      const pcbG = ctx.createLinearGradient(-34, -38, 34, 38);
+      pcbG.addColorStop(0, '#9333EA'); pcbG.addColorStop(1, '#581C87');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#3B0764'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -34, -38, 68, 76, 5); ctx.fill(); ctx.stroke();
+      // Left & right gold pin headers
+      for (let py = -28; py <= 28; py += 9) {
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(-31, py - 2, 5, 4);
+        ctx.fillRect(26, py - 2, 5, 4);
+      }
+      // Mini anodized aluminum heatsink over A4988 QFN
+      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#52525B';
+      roundRect(ctx, -16, -24, 32, 28, 2); ctx.fill(); ctx.stroke();
+      for (let fx = -12; fx <= 12; fx += 6) {
+        ctx.fillStyle = '#71717A'; ctx.fillRect(fx - 1, -22, 2, 24);
+      }
+      // Silver current-limit potentiometer
+      ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(0, 16, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-4, 16); ctx.lineTo(4, 16); ctx.moveTo(0, 12); ctx.lineTo(0, 20); ctx.stroke();
       ctx.fillStyle = (st.running && st.digitalOut[3]) ? '#38BDF8' : '#27272A';
-      ctx.beginPath(); ctx.arc(16, 18, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(16, 22, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A4988', 0, -28);
     } else if (type === 'uln2003') {
-      ctx.fillStyle = '#1D4ED8'; ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2;
-      roundRect(ctx, -44, -34, 88, 68, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818'; ctx.fillRect(-32, -16, 40, 32);
-      ctx.fillStyle = '#F5F5F5'; ctx.font = '600 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('ULN2003', -12, 3);
+      const pcbG = ctx.createLinearGradient(-44, -34, 44, 34);
+      pcbG.addColorStop(0, '#2563EB'); pcbG.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#172554'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -44, -34, 88, 68, 5); ctx.fill(); ctx.stroke();
+      // White 5-pin JST stepper header shroud
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#94A3B8';
+      roundRect(ctx, -38, -29, 34, 10, 2); ctx.fill(); ctx.stroke();
+      // ULN2003A DIP-16 IC with silver pins
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#3F3F46';
+      roundRect(ctx, -34, -12, 44, 30, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#CBD5E1';
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect(-31 + i * 5.2, -15, 2.5, 3);
+        ctx.fillRect(-31 + i * 5.2, 18, 2.5, 3);
+      }
+      ctx.fillStyle = '#E4E4E7'; ctx.font = '700 7px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('ULN2003A', -12, 5);
       const coils = ps.coils || st.ulnCoils || [0, 0, 0, 0];
       ['A', 'B', 'C', 'D'].forEach((lbl, idx) => {
         const ly = -21 + idx * 14;
         const on = st.running && coils[idx] === 1;
         ctx.fillStyle = on ? '#EF4444' : '#3F3F46';
         ctx.beginPath(); ctx.arc(24, ly, 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#F5F5F5'; ctx.font = '600 7.5px Geist Mono, monospace'; ctx.textAlign = 'left';
-        ctx.fillText(lbl, 31, ly + 3);
+        ctx.fillStyle = '#F5F5F5'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(lbl, 31, ly + 2.8);
       });
     } else if (type === 'relay5v') {
       const on = Boolean(ps.energized);
-      ctx.fillStyle = '#181818'; ctx.strokeStyle = on ? '#38BDF8' : '#3F3F46'; ctx.lineWidth = 2;
-      roundRect(ctx, -40, -32, 80, 64, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0284C7'; roundRect(ctx, -32, -24, 42, 48, 4); ctx.fill();
-      ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(4, on ? -12 : 12); ctx.stroke();
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = on ? '#38BDF8' : '#3F3F46'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -42, -32, 84, 64, 5); ctx.fill(); ctx.stroke();
+      // Iconic Blue Songle SRD-05VDC-SL-C Sealed Cube
+      const cubeG = ctx.createLinearGradient(-34, -24, 14, 24);
+      cubeG.addColorStop(0, '#0EA5E9'); cubeG.addColorStop(1, '#0369A1');
+      ctx.fillStyle = cubeG; ctx.strokeStyle = '#0C4A6E';
+      roundRect(ctx, -34, -24, 46, 48, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E0F2FE'; ctx.font = '700 6.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('SRD-05VDC', -11, -13);
+      ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-24, 4); ctx.lineTo(2, on ? -6 : 12); ctx.stroke();
+      // Green 3-way screw terminal block
+      ctx.fillStyle = '#16A34A'; ctx.strokeStyle = '#14532D';
+      roundRect(ctx, 18, -22, 18, 44, 2); ctx.fill(); ctx.stroke();
+      [-13, 0, 13].forEach((sy) => {
+        ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(27, sy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(24.5, sy); ctx.lineTo(29.5, sy); ctx.stroke();
+      });
     } else if (type === 'esc30a') {
-      ctx.fillStyle = '#EAB308'; ctx.strokeStyle = '#713F12'; ctx.lineWidth = 2;
-      roundRect(ctx, -40, -26, 80, 52, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818'; ctx.font = '700 11px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('30A ESC', 0, -2);
-      ctx.font = '600 8.5px Geist Mono, monospace';
-      ctx.fillText((st.escUs || 1000) + ' us', 0, 14);
+      const escG = ctx.createLinearGradient(0, -26, 0, 26);
+      escG.addColorStop(0, '#FACC15'); escG.addColorStop(0.5, '#EAB308'); escG.addColorStop(1, '#CA8A04');
+      ctx.fillStyle = escG; ctx.strokeStyle = '#713F12'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -40, -26, 80, 52, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fillRect(-36, -22, 72, 6);
+      ctx.fillStyle = '#18181B'; ctx.font = '800 10.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('30A BLDC ESC', 0, -2);
+      ctx.font = '700 8.5px Geist Mono, monospace';
+      ctx.fillText((st.escUs || 1000) + ' us PWM', 0, 13);
     } else if (type === 'hcsr04') {
-      ctx.fillStyle = '#1D4ED8'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.6;
-      roundRect(ctx, -48, -22, 96, 44, 6); ctx.fill(); ctx.stroke();
-      [-24, 24].forEach((dx) => {
-        ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(dx, 0, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3F3F46'; ctx.beginPath(); ctx.arc(dx, 0, 7, 0, Math.PI * 2); ctx.fill();
+      const pcbG = ctx.createLinearGradient(-48, -22, 48, 22);
+      pcbG.addColorStop(0, '#2563EB'); pcbG.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#172554'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -48, -22, 96, 44, 5); ctx.fill(); ctx.stroke();
+      // Center 4 MHz quartz crystal can
+      ctx.fillStyle = '#CBD5E1'; roundRect(ctx, -5, -18, 10, 8, 3); ctx.fill();
+      // Two Brushed-Aluminum Ultrasonic Transducer Cans with Concentric Mesh Grille
+      [-25, 25].forEach((dx, idx) => {
+        const canG = ctx.createRadialGradient(dx - 4, -4, 2, dx, 0, 15);
+        canG.addColorStop(0, '#F8FAFC'); canG.addColorStop(0.65, '#CBD5E1'); canG.addColorStop(1, '#64748B');
+        ctx.fillStyle = canG; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(dx, 0, 14.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(dx, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 0.7;
+        for (let m = -6; m <= 6; m += 3) {
+          ctx.beginPath(); ctx.moveTo(dx + m, -8); ctx.lineTo(dx + m, 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(dx - 8, m); ctx.lineTo(dx + 8, m); ctx.stroke();
+        }
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 6.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(idx === 0 ? 'T' : 'R', dx, 20);
       });
     } else if (type === 'ldr') {
       const pct = clamp(ps.lightPct !== undefined ? ps.lightPct : (props.lightPct || 72), 0, 100);
-      ctx.fillStyle = '#B45309'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, -2, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(-9, -7); ctx.lineTo(9, -7); ctx.lineTo(-9, -1); ctx.lineTo(9, -1); ctx.lineTo(-9, 5); ctx.lineTo(9, 5); ctx.stroke();
       if (pct > 50) {
-        ctx.fillStyle = 'rgba(250,204,21,0.18)';
-        ctx.beginPath(); ctx.arc(0, -2, 26, 0, Math.PI * 2); ctx.fill();
+        const sg = ctx.createRadialGradient(0, -2, 6, 0, -2, 28);
+        sg.addColorStop(0, 'rgba(250,204,21,0.34)'); sg.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, -2, 28, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.fillStyle = '#FDE68A'; ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -2, 18.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#B45309'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(10, -8); ctx.lineTo(-10, -2); ctx.lineTo(10, -2); ctx.lineTo(-10, 4); ctx.lineTo(10, 4); ctx.stroke();
     } else if (type === 'tmp36') {
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#52525B'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 0, 16, Math.PI, 0); ctx.lineTo(16, 12); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F5F5F5'; ctx.font = '600 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      // Realistic D-shaped TO-92 transistor package + 3 silver leads
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = '#CBD5E1';
+      [-10, 0, 10].forEach((lx) => ctx.fillRect(lx - 1.3, 10, 2.6, 12));
+      const toG = ctx.createLinearGradient(-16, -12, 16, 12);
+      toG.addColorStop(0, '#3F3F46'); toG.addColorStop(0.5, '#18181B'); toG.addColorStop(1, '#09090B');
+      ctx.fillStyle = toG; ctx.strokeStyle = '#52525B'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, -1, 15.5, Math.PI, 0); ctx.lineTo(15.5, 11); ctx.lineTo(-15.5, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E4E4E7'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
       ctx.fillText('TMP36', 0, 5);
     } else if (type === 'dht22') {
-      ctx.fillStyle = '#F4F4F5'; ctx.strokeStyle = '#52525B'; ctx.lineWidth = 1.8;
-      roundRect(ctx, -26, -28, 52, 56, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#A1A1AA';
-      for (let gx = -15; gx <= 11; gx += 11) {
-        for (let gy = -16; gy <= 8; gy += 11) ctx.fillRect(gx, gy, 6, 6);
+      const dhG = ctx.createLinearGradient(-26, -28, 26, 28);
+      dhG.addColorStop(0, '#FFFFFF'); dhG.addColorStop(1, '#E4E4E7');
+      ctx.fillStyle = dhG; ctx.strokeStyle = '#71717A'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -26, -28, 52, 56, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(0, -22, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#52525B';
+      for (let gx = -16; gx <= 12; gx += 10) {
+        for (let gy = -14; gy <= 10; gy += 10) roundRect(ctx, gx, gy, 6.5, 6.5, 1); ctx.fill();
       }
+      ctx.fillStyle = '#3F3F46'; ctx.font = '700 7px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('DHT22', 0, 24);
     } else if (type === 'pir') {
       const on = Boolean(ps.motion);
-      ctx.fillStyle = '#059669'; ctx.strokeStyle = '#064E3B'; ctx.lineWidth = 1.6;
-      roundRect(ctx, -32, 4, 64, 20, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = on ? '#ECFDF5' : '#F4F4F5'; ctx.strokeStyle = on ? '#10B981' : '#A1A1AA'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 4, 24, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#047857'; ctx.strokeStyle = '#064E3B'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -32, 4, 64, 20, 4); ctx.fill(); ctx.stroke();
+      // Translucent White Faceted Geodesic Fresnel Lens Dome
+      const fG = ctx.createRadialGradient(-6, -8, 2, 0, 4, 24);
+      fG.addColorStop(0, '#FFFFFF'); fG.addColorStop(0.75, on ? '#D1FAE5' : '#E2E8F0'); fG.addColorStop(1, on ? '#34D399' : '#94A3B8');
+      ctx.fillStyle = fG; ctx.strokeStyle = on ? '#10B981' : '#64748B'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 4, 23, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Fresnel facet ribs
+      ctx.strokeStyle = 'rgba(100,116,139,0.35)'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(0, 4, 15, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(0, 4); ctx.moveTo(-14, -12); ctx.lineTo(0, 4); ctx.moveTo(14, -12); ctx.lineTo(0, 4); ctx.stroke();
     } else if (type === 'mq2') {
       const high = Boolean(ps.alarm);
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = high ? '#F97316' : '#52525B'; ctx.lineWidth = 2;
-      roundRect(ctx, -28, -24, 56, 48, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = high ? '#EA580C' : '#52525B'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E293B'; ctx.strokeStyle = high ? '#F97316' : '#475569'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -28, -24, 56, 48, 5); ctx.fill(); ctx.stroke();
+      // Stainless Steel Mesh Cap
+      const capG = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16);
+      capG.addColorStop(0, '#F8FAFC'); capG.addColorStop(0.65, '#CBD5E1'); capG.addColorStop(1, '#475569');
+      ctx.fillStyle = capG; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = high ? '#EA580C' : '#334155'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 0.7;
+      for (let g = -8; g <= 8; g += 4) {
+        ctx.beginPath(); ctx.moveTo(g, -9); ctx.lineTo(g, 9); ctx.moveTo(-9, g); ctx.lineTo(9, g); ctx.stroke();
+      }
     } else if (type === 'mpu6050') {
-      ctx.fillStyle = '#0284C7'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.8;
-      roundRect(ctx, -32, -26, 64, 52, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818'; ctx.fillRect(-10, -10, 20, 20);
-      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -12); ctx.moveTo(12, 0); ctx.lineTo(22, 0); ctx.stroke();
+      const pcbG = ctx.createLinearGradient(-32, -26, 32, 26);
+      pcbG.addColorStop(0, '#0284C7'); pcbG.addColorStop(1, '#075985');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#0C4A6E'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -32, -26, 64, 52, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#52525B';
+      roundRect(ctx, -10, -10, 20, 20, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#34D399'; ctx.fillRect(18, -18, 5, 3);
+      ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, -21); ctx.lineTo(0, -13); ctx.moveTo(13, 0); ctx.lineTo(22, 0); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 6.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('MPU6050', 0, 21);
     } else if (type === 'dcmotor') {
       const dir = ps.dir || 0;
       const rpm = ps.rpm || 0;
       const prevA = ui.dcAngles[part.id] || 0;
       ui.dcAngles[part.id] = prevA + dir * (rpm / 320) * (dtSec * 10);
-      ctx.fillStyle = '#D97706'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Brushed Aluminum Cylindrical Motor Can
+      const mG = ctx.createRadialGradient(-8, -8, 3, 0, 0, 31);
+      mG.addColorStop(0, '#FDE68A'); mG.addColorStop(0.55, '#D97706'); mG.addColorStop(1, '#78350F');
+      ctx.fillStyle = mG; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.rotate(ui.dcAngles[part.id]);
-      ctx.fillStyle = '#FEF3C7'; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#181818'; ctx.fillRect(-3, -18, 6, 36); ctx.fillRect(-18, -3, 36, 6);
+      const hubG = ctx.createRadialGradient(-4, -4, 2, 0, 0, 19);
+      hubG.addColorStop(0, '#FFFFFF'); hubG.addColorStop(1, '#CBD5E1');
+      ctx.fillStyle = hubG; ctx.beginPath(); ctx.arc(0, 0, 18.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(-2.5, -17, 5, 34); ctx.fillRect(-17, -2.5, 34, 5);
+      ctx.fillStyle = '#EAB308'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (type === 'fan12v') {
       const sp = clamp((ps.speedPct || 0) / 100, 0, 1.5);
       const prevA = ui.fanAngles[part.id] || 0;
       ui.fanAngles[part.id] = prevA + sp * (dtSec * 14);
-      ctx.fillStyle = '#181818'; ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 2;
-      roundRect(ctx, -32, -32, 64, 64, 10); ctx.fill(); ctx.stroke();
+      // Molded Matte-Black 12V Axial Cooling Fan Shroud + 4 Corner Mounting Holes
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -32, -32, 64, 64, 8); ctx.fill(); ctx.stroke();
+      [[-25, -25], [25, -25], [-25, 25], [25, 25]].forEach(([hx, hy]) => {
+        ctx.fillStyle = '#52525B'; ctx.beginPath(); ctx.arc(hx, hy, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#09090B'; ctx.beginPath(); ctx.arc(0, 0, 25.5, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.rotate(ui.fanAngles[part.id]);
-      for (let b = 0; b < 5; b++) {
-        ctx.rotate((Math.PI * 2) / 5);
+      for (let b = 0; b < 7; b++) {
+        ctx.rotate((Math.PI * 2) / 7);
         ctx.fillStyle = sp > 0.05 ? '#38BDF8' : '#71717A';
-        ctx.beginPath(); ctx.ellipse(12, 0, 11, 4.5, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12.5, 0, 11.5, 4.2, 0.32, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = '#E4E4E7'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+      const hubG = ctx.createRadialGradient(-2, -2, 1, 0, 0, 8);
+      hubG.addColorStop(0, '#52525B'); hubG.addColorStop(1, '#18181B');
+      ctx.fillStyle = hubG; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (type === 'servo') {
-      // Find which UNO pin connects to servo sig
       let angDeg = numOr(props.initialAngle, 90);
       if (circuit && circuit.netMap) {
         const sigNid = circuit.netMap[part.id + ':sig'];
@@ -3058,73 +3915,143 @@ void loop() {
           }
         }
       }
-      ctx.fillStyle = '#1D4ED8'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.8;
-      roundRect(ctx, -34, -22, 68, 44, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F4F4F5'; ctx.beginPath(); ctx.arc(10, 0, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(10, 0); ctx.rotate(((angDeg - 90) * Math.PI) / 180);
-      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.4;
-      roundRect(ctx, -5, -38, 10, 44, 4); ctx.fill(); ctx.stroke();
+      // Iconic Translucent Cobalt-Blue SG90 Micro Servo with Mounting Ears
+      ctx.fillStyle = '#1E40AF'; ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.3;
+      roundRect(ctx, -40, -14, 80, 28, 3); ctx.fill(); ctx.stroke();
+      const sG = ctx.createLinearGradient(-34, -22, 34, 22);
+      sG.addColorStop(0, '#3B82F6'); sG.addColorStop(0.5, '#1D4ED8'); sG.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = sG; roundRect(ctx, -34, -22, 68, 44, 5); ctx.fill(); ctx.stroke();
+      // White SG90 label & output gear boss
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; roundRect(ctx, -28, -11, 26, 22, 2); ctx.fill();
+      ctx.fillStyle = '#1E3A8A'; ctx.font = '800 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('SG90', -15, 3);
+      ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.arc(12, 0, 11, 0, Math.PI * 2); ctx.fill();
+      // White sculpted servo horn
+      ctx.save(); ctx.translate(12, 0); ctx.rotate(((angDeg - 90) * Math.PI) / 180);
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+      roundRect(ctx, -5, -38, 10, 44, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#64748B';
+      [-32, -24, -16].forEach((hy) => { ctx.beginPath(); ctx.arc(0, hy, 1.4, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (type === 'stepper_nema') {
       const stepDeg = Number(props.stepAngleDeg) || 1.8;
       const deg = ((st.stepperSteps * stepDeg) % 360 + 360) % 360;
-      ctx.fillStyle = '#3F3F46'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 2;
-      roundRect(ctx, -34, -34, 68, 68, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#71717A'; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+      const faceG = ctx.createLinearGradient(-34, -34, 34, 34);
+      faceG.addColorStop(0, '#E2E8F0'); faceG.addColorStop(0.5, '#94A3B8'); faceG.addColorStop(1, '#475569');
+      ctx.fillStyle = faceG; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 1.8;
+      roundRect(ctx, -34, -34, 68, 68, 7); ctx.fill(); ctx.stroke();
+      [[-26, -26], [26, -26], [-26, 26], [26, 26]].forEach(([bx, by]) => {
+        ctx.fillStyle = '#18181B'; ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#64748B'; ctx.strokeStyle = '#334155';
+      ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.rotate((deg * Math.PI) / 180);
-      ctx.fillStyle = '#F5F5F5'; ctx.fillRect(-4, -20, 8, 24);
-      ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(0, -15, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F8FAFC'; roundRect(ctx, -4, -20, 8, 25, 3); ctx.fill();
+      ctx.fillStyle = '#0284C7'; ctx.beginPath(); ctx.arc(0, -14, 2.8, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (type === 'stepper_28byj') {
-      ctx.fillStyle = '#A1A1AA'; ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#2563EB'; ctx.fillRect(-15, -34, 30, 11);
+      const stG = ctx.createRadialGradient(-6, -6, 3, 0, 0, 28);
+      stG.addColorStop(0, '#F8FAFC'); stG.addColorStop(0.65, '#CBD5E1'); stG.addColorStop(1, '#64748B');
+      ctx.fillStyle = stG; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2563EB'; ctx.strokeStyle = '#1E3A8A';
+      roundRect(ctx, -15, -34, 30, 12, 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.rotate(((st.ulnAngle || 0) * Math.PI) / 180);
-      ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-3, -22, 6, 24);
+      ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; roundRect(ctx, -2.5, -21, 5, 22, 2); ctx.fill();
       ctx.restore();
     } else if (type === 'bldc_prop') {
       const frac = st.running ? clamp(((st.escUs || 1000) - 1000) / 1000, 0, 1) : 0;
       const prevA = ui.bldcAngles[part.id] || 0;
       ui.bldcAngles[part.id] = prevA + frac * (dtSec * 24);
-      ctx.fillStyle = '#181818'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
+      if (frac > 0.15) {
+        ctx.fillStyle = 'rgba(56, 189, 248, ' + (0.08 + frac * 0.14).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
       ctx.save(); ctx.rotate(ui.bldcAngles[part.id]);
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(-21, 0, 20, 5.5, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(21, 0, 20, 5.5, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F5F5F5'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(-21, 0, 20, 5.2, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(21, 0, 20, 5.2, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (type === 'lamp230v') {
       const on = Boolean(ps.on);
       if (on) {
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
-        ctx.beginPath(); ctx.arc(0, -6, 36, 0, Math.PI * 2); ctx.fill();
+        const lg = ctx.createRadialGradient(0, -6, 6, 0, -6, 42);
+        lg.addColorStop(0, 'rgba(253,224,71,0.55)'); lg.addColorStop(1, 'rgba(253,224,71,0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, -6, 42, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = on ? '#FDE047' : '#CBD5E1'; ctx.strokeStyle = '#52525B'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, -6, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#71717A'; roundRect(ctx, -10, 13, 20, 14, 3); ctx.fill();
+      const glassG = ctx.createRadialGradient(-6, -12, 2, 0, -6, 20);
+      glassG.addColorStop(0, '#FFFFFF');
+      glassG.addColorStop(0.45, on ? '#FEF08A' : '#E2E8F0');
+      glassG.addColorStop(1, on ? '#EAB308' : '#94A3B8');
+      ctx.fillStyle = glassG; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, -6, 19.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Threaded Edison E27 metal base
+      const scG = ctx.createLinearGradient(-10, 0, 10, 0);
+      scG.addColorStop(0, '#94A3B8'); scG.addColorStop(0.5, '#E2E8F0'); scG.addColorStop(1, '#475569');
+      ctx.fillStyle = scG; roundRect(ctx, -9.5, 12, 19, 14, 3); ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+      [16, 20, 24].forEach((ty) => { ctx.beginPath(); ctx.moveTo(-9, ty); ctx.lineTo(9, ty); ctx.stroke(); });
     } else if (type === 'lcd1602') {
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#181818'; ctx.lineWidth = 2;
-      roundRect(ctx, -110, -36, 220, 72, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = (st.running && props.backlight !== false) ? '#84CC16' : '#365314';
-      ctx.fillRect(-98, -24, 196, 48);
-      ctx.fillStyle = '#181818'; ctx.font = '600 12px Geist Mono, monospace'; ctx.textAlign = 'left';
-      ctx.fillText((st.lcdLines[0] || '').slice(0, 16), -90, -5);
-      ctx.fillText((st.lcdLines[1] || '').slice(0, 16), -90, 14);
+      // Authentic Forest-Green 1602A PCB + 4 Brass Corner Mounting Holes + 16-Pin Solder Header Row
+      const pcbG = ctx.createLinearGradient(-110, -36, 110, 36);
+      pcbG.addColorStop(0, '#166534'); pcbG.addColorStop(1, '#14532D');
+      ctx.fillStyle = pcbG; ctx.strokeStyle = '#052E16'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -110, -36, 220, 72, 5); ctx.fill(); ctx.stroke();
+      [[-103, -29], [103, -29], [-103, 29], [103, 29]].forEach(([mx, my]) => {
+        ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(mx, my, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181B'; ctx.beginPath(); ctx.arc(mx, my, 1.5, 0, Math.PI * 2); ctx.fill();
+      });
+      // 16 gold solder pads along top edge
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(-90 + i * 7.5, -31, 2.1, 0, Math.PI * 2); ctx.fill();
+      }
+      // Matte Black Stamped Steel Bezel
+      ctx.fillStyle = '#18181B'; ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.2;
+      roundRect(ctx, -101, -24, 202, 52, 3); ctx.fill(); ctx.stroke();
+      // Backlit Yellow-Green Character LCD Matrix
+      const lit = st.running && props.backlight !== false;
+      const lcdG = ctx.createLinearGradient(0, -19, 0, 23);
+      lcdG.addColorStop(0, lit ? '#A3E635' : '#4D7C0F');
+      lcdG.addColorStop(1, lit ? '#84CC16' : '#365314');
+      ctx.fillStyle = lcdG;
+      ctx.fillRect(-95, -19, 190, 42);
+      // Faint 16x2 character matrix cell shadows
+      ctx.fillStyle = 'rgba(0,0,0,0.06)';
+      for (let c = 0; c < 16; c++) {
+        ctx.fillRect(-91 + c * 11.4, -15, 9.4, 15);
+        ctx.fillRect(-91 + c * 11.4, 4, 9.4, 15);
+      }
+      ctx.fillStyle = '#1A2E05'; ctx.font = '700 11.5px Geist Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText((st.lcdLines[0] || '').slice(0, 16), -89, -3);
+      ctx.fillText((st.lcdLines[1] || '').slice(0, 16), -89, 16);
     } else if (type === 'oled128x64') {
-      ctx.fillStyle = '#27272A'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2;
-      roundRect(ctx, -88, -52, 176, 104, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(-78, -40, 156, 80);
+      // Deep Navy SSD1306 Breakout PCB + 4 Brass Holes + Copper FPC Ribbon
+      ctx.fillStyle = '#1E3A8A'; ctx.strokeStyle = '#172554'; ctx.lineWidth = 1.5;
+      roundRect(ctx, -88, -52, 176, 104, 6); ctx.fill(); ctx.stroke();
+      [[-80, -44], [80, -44], [-80, 44], [80, 44]].forEach(([mx, my]) => {
+        ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(mx, my, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181B'; ctx.beginPath(); ctx.arc(mx, my, 1.5, 0, Math.PI * 2); ctx.fill();
+      });
+      // Bottom amber FPC flex connector
+      ctx.fillStyle = '#D97706'; roundRect(ctx, -26, 40, 52, 11, 2); ctx.fill();
+      ctx.fillStyle = '#09090B'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.2;
+      roundRect(ctx, -78, -38, 156, 78, 3); ctx.fill(); ctx.stroke();
       if (st.running) {
         ctx.fillStyle = '#FDE047'; ctx.font = '600 9.5px Geist Mono, monospace'; ctx.textAlign = 'center';
-        ctx.fillText(st.oled.title || 'SSD1306 OLED', 0, -26);
+        ctx.fillText(st.oled.title || 'SSD1306 OLED', 0, -24);
         if (st.oled.horizon) {
           const { pitch, roll } = st.oled.horizon;
           ctx.save();
-          ctx.beginPath(); ctx.rect(-76, -18, 152, 42); ctx.clip();
-          ctx.translate(0, 3 + pitch * 0.4);
+          ctx.beginPath(); ctx.rect(-76, -17, 152, 42); ctx.clip();
+          ctx.translate(0, 4 + pitch * 0.4);
           ctx.rotate((-roll * Math.PI) / 180);
           ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fillRect(-110, -50, 220, 50);
           ctx.fillStyle = 'rgba(245,158,11,0.22)'; ctx.fillRect(-110, 0, 220, 50);
@@ -3135,46 +4062,55 @@ void loop() {
           ctx.fillText(st.oled.lines[2] || '', 0, 34);
         } else {
           ctx.fillStyle = '#38BDF8'; ctx.font = '600 9.5px Geist Mono, monospace'; ctx.textAlign = 'left';
-          ctx.fillText(st.oled.lines[0] || '', -72, -4);
-          ctx.fillText(st.oled.lines[1] || '', -72, 13);
+          ctx.fillText(st.oled.lines[0] || '', -72, -3);
+          ctx.fillText(st.oled.lines[1] || '', -72, 14);
           ctx.fillStyle = '#34D399';
-          ctx.fillText(st.oled.lines[2] || '', -72, 30);
+          ctx.fillText(st.oled.lines[2] || '', -72, 31);
         }
       }
     } else if (type === 'dc_supply') {
-      ctx.fillStyle = '#1F1F1F'; ctx.strokeStyle = ps.mode === 'CC' ? '#FB7185' : '#34D399'; ctx.lineWidth = 2;
-      roundRect(ctx, -60, -38, 120, 76, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#000000'; ctx.fillRect(-50, -28, 100, 40);
-      ctx.fillStyle = '#34D399'; ctx.font = '600 10px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText((ps.voltageV !== undefined ? ps.voltageV : (props.voltage || 12)).toFixed(1) + 'V ' + (ps.mode || 'CV'), 0, -10);
+      const boxG = ctx.createLinearGradient(0, -38, 0, 38);
+      boxG.addColorStop(0, '#334155'); boxG.addColorStop(1, '#1E293B');
+      ctx.fillStyle = boxG; ctx.strokeStyle = ps.mode === 'CC' ? '#FB7185' : '#34D399'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -60, -38, 120, 76, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#09090B'; roundRect(ctx, -52, -30, 104, 42, 3); ctx.fill();
+      ctx.fillStyle = '#34D399'; ctx.font = '700 10.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText((ps.voltageV !== undefined ? ps.voltageV : (props.voltage || 12)).toFixed(1) + 'V ' + (ps.mode || 'CV'), 0, -12);
       ctx.fillStyle = '#38BDF8';
-      ctx.fillText(((ps.currentMa || 0) / 1000).toFixed(2) + 'A', 0, 6);
-      ctx.fillStyle = '#A1A1AA'; ctx.font = '600 8px Geist Mono, monospace';
-      ctx.fillText('DC SUPPLY', 0, 26);
+      ctx.fillText(((ps.currentMa || 0) / 1000).toFixed(2) + 'A', 0, 5);
+      // Red (+) & Black (-) banana jacks on front bezel
+      ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(-34, 24, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#09090B'; ctx.strokeStyle = '#94A3B8'; ctx.beginPath(); ctx.arc(34, 24, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#CBD5E1'; ctx.font = '700 7.5px Geist Mono, monospace';
+      ctx.fillText('DC PSU', 0, 27);
     } else if (type === 'sig_gen') {
-      ctx.fillStyle = '#1F1F1F'; ctx.strokeStyle = ps.enabled !== false ? '#38BDF8' : '#52525B'; ctx.lineWidth = 2;
-      roundRect(ctx, -64, -38, 128, 76, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#000000'; ctx.fillRect(-54, -28, 108, 40);
-      ctx.fillStyle = '#38BDF8'; ctx.font = '600 9.5px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(String(props.waveform || 'sine').toUpperCase() + ' ' + formatFreq(props.freqHz || 100), 0, -10);
+      const boxG = ctx.createLinearGradient(0, -38, 0, 38);
+      boxG.addColorStop(0, '#334155'); boxG.addColorStop(1, '#1E293B');
+      ctx.fillStyle = boxG; ctx.strokeStyle = ps.enabled !== false ? '#38BDF8' : '#52525B'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -64, -38, 128, 76, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#09090B'; roundRect(ctx, -54, -29, 108, 40, 3); ctx.fill();
+      ctx.fillStyle = '#38BDF8'; ctx.font = '700 9.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(props.waveform || 'sine').toUpperCase() + ' ' + formatFreq(props.freqHz || 100), 0, -11);
       ctx.fillStyle = '#F59E0B';
-      ctx.fillText((props.vpp || 5) + 'Vpp', 0, 6);
-      ctx.fillStyle = '#A1A1AA'; ctx.font = '600 8px Geist Mono, monospace';
+      ctx.fillText((props.vpp || 5) + 'Vpp', 0, 5);
+      ctx.fillStyle = '#CBD5E1'; ctx.font = '700 7.5px Geist Mono, monospace';
       ctx.fillText('SIG GEN', 0, 26);
     } else if (type === 'oscilloscope') {
-      ctx.fillStyle = '#1F1F1F'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
-      roundRect(ctx, -70, -42, 140, 84, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#000000'; ctx.fillRect(-58, -32, 116, 52);
+      const boxG = ctx.createLinearGradient(0, -42, 0, 42);
+      boxG.addColorStop(0, '#334155'); boxG.addColorStop(1, '#1E293B');
+      ctx.fillStyle = boxG; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -70, -42, 140, 84, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#09090B'; roundRect(ctx, -58, -33, 116, 52, 3); ctx.fill();
       ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (let i = 0; i <= 24; i++) {
         const px = -54 + (i / 24) * 108;
-        const py = -6 + Math.sin(i * 0.6 + ui.animPhase) * 12;
+        const py = -7 + Math.sin(i * 0.6 + ui.animPhase) * 12;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
-      ctx.fillStyle = '#A1A1AA'; ctx.font = '600 8px Geist Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('OSCILLOSCOPE', 0, 32);
+      ctx.fillStyle = '#CBD5E1'; ctx.font = '700 7.5px Geist Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('DSO SCOPE', 0, 32);
     }
 
     ctx.restore();
@@ -3239,11 +4175,11 @@ void loop() {
       drawTag(ctx, x, topY, (ps.dir > 0 ? 'CW ' : (ps.dir < 0 ? 'CCW ' : '')) + (ps.rpm || 0) + ' RPM', ps.dir ? '#059669' : '#3F3F46');
     }
 
-    // Bottom ID caption
-    ctx.fillStyle = '#A1A1AA';
-    ctx.font = '600 8px Geist Mono, monospace';
+    // Bottom ID caption (high-contrast on off-white breadboard & Obsidian mat)
+    ctx.fillStyle = isDarkTheme() ? '#A1A1AA' : '#475569';
+    ctx.font = '700 7.5px Geist Mono, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(part.id, x, y + rotH * 0.5 + 12);
+    ctx.fillText(part.id, x, y + rotH * 0.5 + 11);
 
     ctx.restore();
   }
@@ -3260,11 +4196,13 @@ void loop() {
     const vt = getViewTransform(c);
 
     ctx.save();
-    ctx.fillStyle = isDarkTheme() ? '#000000' : '#181818';
+    const dark = isDarkTheme();
+    // Crisp Cirkit-style light drafting mat in Day Mode; sleek Obsidian slate mat in Night Mode
+    ctx.fillStyle = dark ? '#111316' : '#E8EDF2';
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Subtle grid
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    // Subtle precision engineering dot grid
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.085)' : 'rgba(15,23,42,0.12)';
     const gridStep = Math.max(18, 22 * vt.baseScale);
     for (let gx = gridStep; gx < c.width; gx += gridStep) {
       for (let gy = gridStep; gy < c.height; gy += gridStep) {
@@ -3282,8 +4220,8 @@ void loop() {
     drawUnoBoard(ctx);
     drawBreadboard(ctx);
 
-    // Wires
-    ui.wires.forEach((w) => {
+    // Wires routed cleanly underneath elevated component housings & displays (Cirkit/Tinkercad Z-order!)
+    ui.wires.forEach((w, wIdx) => {
       const p0 = getEndpointWorldPos(w.from);
       const p1 = getEndpointWorldPos(w.to);
       if (!p0 || !p1) return;
@@ -3291,10 +4229,10 @@ void loop() {
       const nid = circuit && circuit.netMap ? circuit.netMap[canon] : undefined;
       const vNet = (nid !== undefined && circuit.nodeVoltage) ? Math.abs(circuit.nodeVoltage[nid] || 0) : 0;
       const active = vNet > 0.4;
-      drawCurvedWire(ctx, p0, p1, w.color, active, ui.selectedWireId === w.id);
+      drawCurvedWire(ctx, p0, p1, w.color, active, ui.selectedWireId === w.id, wIdx);
     });
 
-    // Placed parts
+    // Placed parts cleanly above wire routes so LCD/OLED text and component bodies stay 100% unobstructed
     ui.parts.forEach((p) => drawComponent(ctx, p, dtSec || 0));
 
     // Wire rubber-band preview
@@ -3327,13 +4265,21 @@ void loop() {
 
     ctx.restore();
 
-    // HUD status bar inside canvas top-left
+    // HUD status pill inside canvas top-left (crisp Day & Obsidian Night contrast)
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    ctx.fillStyle = '#A1A1AA';
-    ctx.font = '600 ' + Math.round(10 * dpr) + 'px Geist Mono, monospace';
-    ctx.textAlign = 'left';
     const modeTxt = ui.mode === 'blank' ? 'FREEFORM WORKBENCH' : ('LAB ' + String(ui.activeExperimentId || '').toUpperCase());
-    ctx.fillText(modeTxt + ' · TOOL: ' + ui.tool.toUpperCase() + ' · ' + (st.running ? (st.paused ? 'PAUSED' : 'POWER ON') : 'STANDBY'), 12 * dpr, 18 * dpr);
+    const hudTxt = modeTxt + ' · TOOL: ' + ui.tool.toUpperCase() + ' · ' + (st.running ? (st.paused ? 'PAUSED' : 'POWER ON') : 'STANDBY');
+    ctx.font = '600 ' + Math.round(10 * dpr) + 'px Geist Mono, monospace';
+    const hudW = ctx.measureText(hudTxt).width + 18 * dpr;
+    const hudH = 20 * dpr;
+    ctx.fillStyle = dark ? 'rgba(24, 24, 27, 0.88)' : 'rgba(255, 255, 255, 0.90)';
+    ctx.strokeStyle = dark ? '#313131' : '#CBD5E1';
+    ctx.lineWidth = Math.max(1, dpr * 0.9);
+    roundRect(ctx, 10 * dpr, 8 * dpr, hudW, hudH, 6 * dpr);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dark ? '#E2E8F0' : '#1E293B';
+    ctx.textAlign = 'left';
+    ctx.fillText(hudTxt, 19 * dpr, 21.5 * dpr);
 
     ctx.restore();
 
