@@ -1,18 +1,19 @@
 /* ============================================================================
- * kapushenoy.com/math — Living Math Studio v4 Dual-Reality Canvas Engine
+ * kapushenoy.com/math — Living Math Studio v5 Dual-Reality Canvas Engine (24 Labs)
  * Integrates:
- *   - window.MathLabsData (math-data.js)
- *   - window.MathCuriosityData (math-curiosity.js)
+ *   - window.MathLabsData (math-data.js + math-data-extra.js)
+ *   - window.MathCuriosityData (math-curiosity.js + math-curiosity-extra.js)
  *   - window.MathFX (math-fx.js)
+ *   - window.MathExtraDrawers (math-drawers-extra.js)
  * Features:
+ *   - 24 Dual-Reality Living Math Studios with direct-drag handles & custom actions
+ *   - Friendly Sidebar Search + 24-Lab Visual Topic Browser Modal
+ *   - Tabbed 4-Panel Learn & Think Dock + Guided Next Recommended Lab Strip
  *   - Smooth cubic tweening across story beats, presets & rabbit-hole demos
  *   - Auto-Play "Live Cinema" Story Director with canvas overlay & subtitles
- *   - Global playback speed (0.5x/1x/1.5x), Pause/Resume & Focus Theater Mode
+ *   - Global playback speed (0.5x/1x/1.5x), Pause/Resume, Focus Mode & URL deep links
  *   - Zero-to-Mastery Curiosity Trail, Level + Domain filters, Depth Toggle &
  *     localStorage progress persistence ('ks_math_progress_v4')
- *   - Live per-frame Real-World Mission engine with celebratory bursts
- *   - Real-World Use Cases & expandable "Wait... why?" Rabbit Holes
- *   - Enhanced 60fps flow dots, hover telemetry pulses & Hero canvas FX
  * ============================================================================ */
 
 window.MathStudio = (function () {
@@ -112,6 +113,12 @@ window.MathStudio = (function () {
   /* ---------- Core State ---------- */
   const state = {
     cat: 'all',
+    searchQuery: '',
+    browserOpen: false,
+    browserQuery: '',
+    browserCat: 'all',
+    dockTab: 'origin',
+    dockShowAll: false,
     labId: 'eigen', // Open immediately on the flagship 2-Story Building Eigenvalues studio!
     depth: 'zero',  // 'zero' | 'pro'
     speed: 1,       // 0.5 | 1 | 1.5
@@ -1772,11 +1779,31 @@ window.MathStudio = (function () {
     state.computed = { prob: `${fmt(yieldPct, 1)}%` };
   }
 
-  const DRAWERS = {
+  const DRAWERS = Object.assign({
     deriv: drawDeriv, integral: drawIntegral, taylor: drawTaylor,
     matrix: drawMatrix, eigen: drawEigen, dot: drawDot,
     euler: drawEuler, fourier: drawFourier, laplace: drawLaplace,
     ode: drawOde, gradient: drawGradient, gaussian: drawGaussian
+  }, (window.MathExtraDrawers && window.MathExtraDrawers.DRAWERS) ? window.MathExtraDrawers.DRAWERS : {});
+
+  const drawerApi = {
+    W,
+    H,
+    state,
+    alphaFor,
+    isHi,
+    clamp,
+    fmt,
+    hexA,
+    roundRect,
+    drawPill,
+    drawArrow,
+    drawHandle,
+    drawGrid,
+    syncControlValues,
+    setMap: (m) => { activeMap = m; },
+    stageFX,
+    getSpeed: () => state.speed
   };
 
   /* ---------- HTML Escaping ---------- */
@@ -1916,10 +1943,10 @@ window.MathStudio = (function () {
     }
   }
 
-  /* ---------- Category & Level Filters + Sidebar ---------- */
+  /* ---------- Category & Level Filters, Sidebar Search & 24-Lab Visual Browser ---------- */
   function getFilterItems() {
     const C = getCuriosity();
-    const levels = C && Array.isArray(C.LEVELS) && C.LEVELS.length ? C.LEVELS : [{ id: 'all', label: 'All 12 real world labs' }];
+    const levels = C && Array.isArray(C.LEVELS) && C.LEVELS.length ? C.LEVELS : [{ id: 'all', label: `All ${LABS.length} real world labs` }];
     const domains = (CATEGORIES || []).filter(c => c.id !== 'all');
     const seen = new Set();
     const merged = [];
@@ -1941,6 +1968,14 @@ window.MathStudio = (function () {
     return lab.cat === filterId;
   }
 
+  function labMatchesSearch(lab, query) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return true;
+    const cData = getLabCuriosity(lab.id) || {};
+    const hay = `${lab.num || ''} ${lab.id || ''} ${lab.title || ''} ${lab.realApp || ''} ${lab.subtitle || ''} ${cData.hookQuestion || ''} ${cData.levelTag || ''}`.toLowerCase();
+    return hay.includes(q);
+  }
+
   function renderCategories() {
     const el = document.getElementById('mathCatBar');
     if (!el) return;
@@ -1958,7 +1993,22 @@ window.MathStudio = (function () {
   function renderSidebar() {
     const el = document.getElementById('mathLabList');
     if (!el) return;
-    const items = LABS.filter(l => labMatchesFilter(l, state.cat));
+    const q = String(state.searchQuery || '').trim();
+    let items = LABS.filter(l => labMatchesFilter(l, state.cat) && labMatchesSearch(l, q));
+    if (!items.length && q && state.cat !== 'all') {
+      items = LABS.filter(l => labMatchesSearch(l, q));
+    }
+
+    const countEl = document.getElementById('mathLabCount');
+    if (countEl) {
+      countEl.textContent = `${items.length} of ${LABS.length} labs`;
+    }
+
+    if (!items.length) {
+      el.innerHTML = `<div class="lab-empty caption-3">No matching labs for "${escHtml(q)}"</div>`;
+      return;
+    }
+
     el.innerHTML = items.map(l => {
       const solved = state.progress.missions.includes(l.id);
       return `
@@ -1971,6 +2021,189 @@ window.MathStudio = (function () {
       </button>`;
     }).join('');
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectLab(b.dataset.lab)));
+  }
+
+  function setSearchQuery(q) {
+    state.searchQuery = String(q == null ? '' : q);
+    const inp = document.getElementById('mathLabSearch');
+    if (inp && inp.value !== state.searchQuery) inp.value = state.searchQuery;
+    renderSidebar();
+  }
+
+  function renderBrowserGrid() {
+    const grid = document.getElementById('mathBrowserGrid');
+    if (!grid) return;
+    const q = String(state.browserQuery || '').trim();
+    let items = LABS.filter(l => labMatchesFilter(l, state.browserCat) && labMatchesSearch(l, q));
+    if (!items.length && q && state.browserCat !== 'all') {
+      items = LABS.filter(l => labMatchesSearch(l, q));
+    }
+
+    if (!items.length) {
+      grid.innerHTML = `<div class="browser-empty body-5">No matching labs found for "${escHtml(q)}". Try clearing search or choosing another filter.</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(lab => {
+      const cData = getLabCuriosity(lab.id) || {};
+      const isActive = lab.id === state.labId;
+      const isExplored = state.progress.explored.includes(lab.id);
+      const isMission = state.progress.missions.includes(lab.id);
+      const isPuzzle = state.progress.puzzles.includes(lab.id);
+
+      let badgeCls = '';
+      let badgeLabel = 'Explore';
+      if (isMission) {
+        badgeCls = 'is-solved';
+        badgeLabel = 'Mission ✓';
+      } else if (isPuzzle) {
+        badgeCls = 'is-explored';
+        badgeLabel = 'Puzzle ✓';
+      } else if (isExplored) {
+        badgeCls = 'is-explored';
+        badgeLabel = 'Explored';
+      }
+
+      const shortApp = String(lab.realApp || '').replace(/^Real Application:\s*/i, '');
+      return `
+        <button type="button" class="browser-card ${isActive ? 'active is-active' : ''} ${isMission ? 'is-solved' : ''}" data-blab="${lab.id}" aria-pressed="${isActive ? 'true' : 'false'}">
+          <div class="browser-card-top">
+            <span class="browser-num caption-3">${escHtml(lab.num)}</span>
+            <span class="browser-level caption-5">${escHtml(cData.levelTag || lab.cat)}</span>
+          </div>
+          <strong class="browser-title title-4">${escHtml(lab.title)}</strong>
+          <p class="browser-hook body-6">${escHtml(cData.hookQuestion || lab.subtitle || '')}</p>
+          <div class="browser-foot">
+            <span class="browser-app caption-5">${escHtml(shortApp)}</span>
+            <span class="browser-badge caption-5 ${badgeCls}">${escHtml(badgeLabel)}</span>
+          </div>
+        </button>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-blab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.blab;
+        closeBrowserModal();
+        selectLab(id);
+        const studio = document.getElementById('studio');
+        if (studio) {
+          studio.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  function openBrowserModal() {
+    const modal = document.getElementById('mathBrowserModal');
+    if (!modal) return;
+    state.browserOpen = true;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    renderBrowserGrid();
+    const inp = document.getElementById('mathBrowserSearch');
+    if (inp) {
+      requestAnimationFrame(() => {
+        if (state.browserOpen) inp.focus();
+      });
+    }
+  }
+
+  function closeBrowserModal() {
+    const modal = document.getElementById('mathBrowserModal');
+    if (!modal) return;
+    state.browserOpen = false;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ---------- Friendly 4-Tab "Learn & Think Dock" ---------- */
+  const DOCK_TABS = ['origin', 'think', 'cases', 'rabbits'];
+
+  function renderLearnDock() {
+    const tabBar = document.getElementById('learnDockTabs');
+    if (tabBar) {
+      tabBar.querySelectorAll('[data-dock]').forEach(btn => {
+        const isActive = !state.dockShowAll && btn.dataset.dock === state.dockTab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    const allBtn = document.getElementById('btnLearnDockAll');
+    if (allBtn) {
+      allBtn.textContent = state.dockShowAll ? 'Tabbed view' : 'Show all';
+      allBtn.classList.toggle('active', state.dockShowAll);
+      allBtn.setAttribute('aria-pressed', state.dockShowAll ? 'true' : 'false');
+    }
+
+    document.querySelectorAll('[data-dock-panel]').forEach(panel => {
+      panel.hidden = !state.dockShowAll && panel.dataset.dockPanel !== state.dockTab;
+    });
+
+    const thinkDot = document.getElementById('dockThinkDot');
+    if (thinkDot) {
+      const lab = getLab();
+      const pickedOk = Boolean(
+        lab && lab.think && state.thinkPicked !== null &&
+        lab.think.options[state.thinkPicked] && lab.think.options[state.thinkPicked].ok
+      );
+      const solved = pickedOk || state.progress.puzzles.includes(state.labId);
+      thinkDot.classList.toggle('is-solved', solved);
+    }
+  }
+
+  function selectDockTab(tabKey) {
+    if (!DOCK_TABS.includes(tabKey)) return;
+    state.dockTab = tabKey;
+    state.dockShowAll = false;
+    renderLearnDock();
+  }
+
+  function toggleLearnDockAll() {
+    state.dockShowAll = !state.dockShowAll;
+    renderLearnDock();
+  }
+
+  /* ---------- Guided "Next Recommended Lab" Strip ---------- */
+  function getNextRecommendedLab() {
+    const C = getCuriosity();
+    const order = (C && Array.isArray(C.ZERO_ORDER) && C.ZERO_ORDER.length)
+      ? C.ZERO_ORDER.filter(id => VALID_LAB_IDS.has(id))
+      : LABS.map(l => l.id);
+    if (!order.length) return LABS[0] || null;
+    const idx = order.indexOf(state.labId);
+    const nextId = idx >= 0 ? order[(idx + 1) % order.length] : order[0];
+    return LABS.find(l => l.id === nextId) || LABS[0] || null;
+  }
+
+  function renderNextLabCard() {
+    const card = document.getElementById('nextLabCard');
+    if (!card) return;
+    const nextLab = getNextRecommendedLab();
+    if (!nextLab) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    const cData = getLabCuriosity(nextLab.id) || {};
+    const kickerEl = document.getElementById('nextLabKicker');
+    const titleEl = document.getElementById('nextLabTitle');
+    const hookEl = document.getElementById('nextLabHook');
+    const btnEl = document.getElementById('btnGoNextLab');
+
+    if (kickerEl) {
+      const C = getCuriosity();
+      const order = (C && Array.isArray(C.ZERO_ORDER) && C.ZERO_ORDER.length) ? C.ZERO_ORDER : LABS.map(l => l.id);
+      const stepIdx = order.indexOf(nextLab.id);
+      const stepTxt = stepIdx >= 0 ? `Step ${stepIdx + 1} of ${order.length} · ` : '';
+      kickerEl.textContent = `Up next on Start from Zero path · ${stepTxt}Module ${nextLab.num}`;
+    }
+    if (titleEl) titleEl.textContent = nextLab.title;
+    if (hookEl) hookEl.textContent = cData.hookQuestion || nextLab.subtitle || '';
+    if (btnEl) {
+      btnEl.dataset.nextLab = nextLab.id;
+      btnEl.textContent = `Continue to Module ${nextLab.num} →`;
+    }
   }
 
   /* ---------- Guided 3-Step Story & Cinema Auto-Director ---------- */
@@ -2007,6 +2240,9 @@ window.MathStudio = (function () {
     if (lab.id === 'laplace') state.anim.lapT = 0;
     if (lab.id === 'taylor') { state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 }; }
     if (lab.id === 'gradient') state.anim.gradTrail = [];
+    if (lab.id === 'svd') state.anim.svdSweep = false;
+    if (lab.id === 'resonance') state.anim.resT = 0;
+    if (lab.id === 'markov') state.anim.markovT = 0;
 
     tweenParams(cfg, 650, {
       instant: Boolean(opts.instant),
@@ -2406,7 +2642,9 @@ window.MathStudio = (function () {
       if (tok.k === 'sym') return `<span class="f-tok f-col-${tok.col}" tabindex="0" data-hl="${tok.hl}" data-tip="${tipAttr}">${tok.t}</span>`;
       if (tok.k === 'scrub') {
         const val = fmtParam(tok.key, state.params[tok.key]);
-        return `<span class="f-tok f-scrub f-col-${tok.col}" tabindex="0" data-hl="${tok.hl}" data-key="${tok.key}" data-tip="${tipAttr}" data-val-key="${tok.key}">${tok.prefix}${val}${tok.suffix}</span>`;
+        const preAttr = (tok.prefix || '').replace(/"/g, '&quot;');
+        const sufAttr = (tok.suffix || '').replace(/"/g, '&quot;');
+        return `<span class="f-tok f-scrub f-col-${tok.col}" tabindex="0" data-hl="${tok.hl}" data-key="${tok.key}" data-tip="${tipAttr}" data-val-key="${tok.key}" data-prefix="${preAttr}" data-suffix="${sufAttr}">${tok.prefix}${val}${tok.suffix}</span>`;
       }
       return `<span class="f-tok f-col-${tok.col}" tabindex="0" data-hl="${tok.hl}" data-tip="${tipAttr}" data-computed="${tok.key}">0.00</span>`;
     }).join(' ');
@@ -2430,6 +2668,9 @@ window.MathStudio = (function () {
           const raw = clamp(startVal + ((ev.clientX - startX) / 180) * span, spec.min, spec.max);
           state.params[key] = Math.round(raw / spec.step) * spec.step;
           if (state.labId === 'euler' && key === 'theta') state.params.playing = false;
+          if (state.labId === 'conv' && key === 'shift') state.params.playing = false;
+          if (state.labId === 'bezier' && key === 't') state.params.playing = false;
+          if (state.labId === 'markov' && key === 'steps') state.params.playing = false;
           syncControlValues();
         };
         const onUp = () => { el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); };
@@ -2465,6 +2706,9 @@ window.MathStudio = (function () {
         const k = inp.dataset.sliderKey;
         state.params[k] = parseFloat(inp.value);
         if (state.labId === 'euler' && k === 'theta') state.params.playing = false;
+        if (state.labId === 'conv' && k === 'shift') state.params.playing = false;
+        if (state.labId === 'bezier' && k === 't') state.params.playing = false;
+        if (state.labId === 'markov' && k === 'steps') state.params.playing = false;
         if (state.labId === 'taylor' && k === 'n') { state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 }; }
         syncControlValues();
       });
@@ -2487,7 +2731,8 @@ window.MathStudio = (function () {
     Object.keys(state.params).forEach(k => {
       const txt = fmtParam(k, state.params[k]);
       document.querySelectorAll(`[data-val-key="${k}"]`).forEach(el => {
-        if (el.textContent !== txt) el.textContent = txt;
+        const fullTxt = `${el.dataset.prefix || ''}${txt}${el.dataset.suffix || ''}`;
+        if (el.textContent !== fullTxt) el.textContent = fullTxt;
       });
       const sl = document.querySelector(`[data-slider-key="${k}"]`);
       if (sl && Math.abs(parseFloat(sl.value) - state.params[k]) > 1e-6) sl.value = state.params[k];
@@ -2538,6 +2783,10 @@ window.MathStudio = (function () {
       return;
     }
     if (id === 'clearSamples') { state.anim.samples = []; return; }
+    if (window.MathExtraDrawers && typeof window.MathExtraDrawers.runAction === 'function') {
+      tweener.cancel();
+      window.MathExtraDrawers.runAction(id, p, drawerApi);
+    }
   }
 
   /* ---------- 4-Beat Invention Journey ("Before -> Spark -> Process -> Today") ---------- */
@@ -2598,6 +2847,7 @@ window.MathStudio = (function () {
     const toThinkBtn = bodyEl.querySelector('[data-oact="toThink"]');
     if (toThinkBtn) {
       toThinkBtn.addEventListener('click', () => {
+        selectDockTab('think');
         const el = document.getElementById('thinkCard');
         if (el) el.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'center' });
       });
@@ -2702,6 +2952,7 @@ window.MathStudio = (function () {
         renderCuriosityRail();
       }
     }
+    renderLearnDock();
   }
 
   function toggleThinkHint() {
@@ -2712,7 +2963,7 @@ window.MathStudio = (function () {
   function renderViews() {
     const lab = getLab();
     const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-    setT('labNumTag', `Module ${lab.num} of 12 · ${lab.realApp}`);
+    setT('labNumTag', `Module ${lab.num} of ${LABS.length} · ${lab.realApp}`);
     setT('labTitle', lab.title);
     setT('labSubtitle', lab.subtitle);
     setT('labDragHint', lab.dragHint);
@@ -2726,9 +2977,11 @@ window.MathStudio = (function () {
     renderThink();
     renderRealCases();
     renderRabbitHoles();
+    renderLearnDock();
+    renderNextLabCard();
   }
 
-  function selectLab(id) {
+  function selectLab(id, opts = {}) {
     const lab = LABS.find(l => l.id === id);
     if (!lab) return;
 
@@ -2744,6 +2997,7 @@ window.MathStudio = (function () {
     state.storyIdx = 0;
     state.originBeat = 'before';
     state.originShowAll = false;
+    state.dockTab = 'origin';
     state.thinkPicked = null;
     state.thinkHintOpen = false;
     state.missionHintOpen = false;
@@ -2756,6 +3010,23 @@ window.MathStudio = (function () {
     state.anim.odeT = 0; state.anim.lapT = 0; state.anim.gradTrail = []; state.anim.samples = [];
     state.anim.intFnIdx = 0;
     state.anim.pendA = { th: 1.28, w: 0 }; state.anim.pendB = { th: 1.28, w: 0 };
+    if (window.MathExtraDrawers && typeof window.MathExtraDrawers.resetAnim === 'function') {
+      window.MathExtraDrawers.resetAnim(state.anim);
+    }
+
+    if (!opts.skipUrlSync) {
+      try {
+        if (window.history && typeof window.history.replaceState === 'function' && window.location) {
+          const u = new URL(window.location.href);
+          if (u.searchParams.get('lab') !== id) {
+            u.searchParams.set('lab', id);
+            window.history.replaceState(null, '', `${u.pathname}?${u.searchParams.toString()}${u.hash}`);
+          }
+        }
+      } catch (_) {
+        // Safe no-op on restricted origins or file:// URLs
+      }
+    }
 
     markProgress('explored', lab.id);
     renderJourneyProgress();
@@ -2765,6 +3036,7 @@ window.MathStudio = (function () {
     renderStories();
     renderFormulaBar();
     renderControls();
+    if (state.browserOpen) renderBrowserGrid();
   }
 
   /* ---------- Canvas Direct Pointer Dragging ---------- */
@@ -2825,6 +3097,9 @@ window.MathStudio = (function () {
         p.py = clamp(2.5 - ((ly - m.rMap.y) / m.rMap.h) * 5.0, -2.2, 2.2);
       } else if (dh === 'gau_x1') p.x1 = clamp(m.xMin + ((lx - m.rCurve.x) / m.rCurve.w) * (m.xMax - m.xMin), -3.5, 2.5);
       else if (dh === 'gau_x2') p.x2 = clamp(m.xMin + ((lx - m.rCurve.x) / m.rCurve.w) * (m.xMax - m.xMin), -2.5, 3.5);
+      else if (window.MathExtraDrawers && typeof window.MathExtraDrawers.handleDrag === 'function') {
+        window.MathExtraDrawers.handleDrag(dh, lx, ly, p, activeMap, drawerApi);
+      }
 
       syncControlValues();
     });
@@ -2876,13 +3151,76 @@ window.MathStudio = (function () {
       setPaused(!state.paused);
     });
 
-    // Focus theater mode toggle + Escape exit
+    // Focus theater mode toggle + Escape exit (browser modal takes priority over focus mode)
     document.getElementById('btnFocusStage')?.addEventListener('click', () => {
       setFocusMode(!state.focused);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.focused) {
-        setFocusMode(false);
+      if (e.key === 'Escape') {
+        if (state.browserOpen) closeBrowserModal();
+        else if (state.focused) setFocusMode(false);
+      }
+    });
+
+    // Sidebar live search & 24-Lab Visual Grid Browser Modal
+    const sidebarSearch = document.getElementById('mathLabSearch');
+    if (sidebarSearch) {
+      sidebarSearch.addEventListener('input', () => {
+        state.searchQuery = sidebarSearch.value || '';
+        renderSidebar();
+      });
+    }
+
+    document.getElementById('btnBrowse24')?.addEventListener('click', openBrowserModal);
+    document.getElementById('btnCloseBrowser')?.addEventListener('click', closeBrowserModal);
+
+    const browserModal = document.getElementById('mathBrowserModal');
+    if (browserModal) {
+      browserModal.addEventListener('click', (e) => {
+        if (e.target === browserModal) closeBrowserModal();
+      });
+    }
+
+    const browserSearch = document.getElementById('mathBrowserSearch');
+    if (browserSearch) {
+      browserSearch.addEventListener('input', () => {
+        state.browserQuery = browserSearch.value || '';
+        renderBrowserGrid();
+      });
+    }
+
+    const browserCats = document.getElementById('mathBrowserCats');
+    if (browserCats) {
+      browserCats.querySelectorAll('[data-bcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.browserCat = btn.dataset.bcat || 'all';
+          browserCats.querySelectorAll('[data-bcat]').forEach(other => {
+            const active = other === btn;
+            other.classList.toggle('active', active);
+            other.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          renderBrowserGrid();
+        });
+      });
+    }
+
+    // Friendly 4-Tab "Learn & Think Dock"
+    const dockTabs = document.getElementById('learnDockTabs');
+    if (dockTabs) {
+      dockTabs.querySelectorAll('[data-dock]').forEach(btn => {
+        btn.addEventListener('click', () => selectDockTab(btn.dataset.dock));
+      });
+    }
+    document.getElementById('btnLearnDockAll')?.addEventListener('click', toggleLearnDockAll);
+
+    // Guided "Next Recommended Lab" Strip
+    document.getElementById('btnGoNextLab')?.addEventListener('click', () => {
+      const nextLab = getNextRecommendedLab();
+      if (!nextLab) return;
+      selectLab(nextLab.id);
+      const studio = document.getElementById('studio');
+      if (studio) {
+        studio.scrollIntoView({ behavior: state.reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }
     });
 
@@ -2926,8 +3264,21 @@ window.MathStudio = (function () {
     setPaused(false);
     setFocusMode(false);
 
-    selectLab('eigen');
-    selectStory(1, { instant: true }); // Launch directly on "Mode 1 (Eigenvector v1 — In Phase)" on the 2-story building!
+    let initialLabId = 'eigen';
+    let deepLinked = false;
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      const qLab = qs.get('lab');
+      if (qLab && VALID_LAB_IDS.has(qLab)) {
+        initialLabId = qLab;
+        deepLinked = true;
+      }
+    } catch (_) {}
+
+    selectLab(initialLabId, { skipUrlSync: !deepLinked });
+    if (!deepLinked && initialLabId === 'eigen') {
+      selectStory(1, { instant: true }); // Launch directly on "Mode 1 (Eigenvector v1 — In Phase)" on the 2-story building!
+    }
 
     let lastFrameTs = 0;
 
@@ -2944,7 +3295,7 @@ window.MathStudio = (function () {
         state.handles = [];
         ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
         const fn = DRAWERS[state.labId];
-        if (fn) fn(ctx, P);
+        if (fn) fn(ctx, P, drawerApi);
         syncComputed();
 
         const missionEval = evaluateAndSyncMission(P);
@@ -2964,9 +3315,15 @@ window.MathStudio = (function () {
   return {
     init,
     selectLab,
+    getActiveLabId: () => state.labId,
     selectStory,
     selectOrigin,
     toggleOriginAll,
+    selectDockTab,
+    toggleLearnDockAll,
+    openBrowserModal,
+    closeBrowserModal,
+    setSearchQuery,
     pickThink,
     toggleThinkHint,
     startCinema,

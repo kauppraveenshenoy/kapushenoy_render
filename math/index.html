@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Living Math Studio — Dr. Praveen Shenoy K</title>
-  <meta name="description" content="Explore 12 interactive visual math modules starting from zero with animated real world stories, live engineering missions, color coded formulas, and hands on geometry.">
+  <meta name="description" content="Explore 24 interactive visual math modules starting from zero with animated real world stories, live engineering missions, color coded formulas, and hands on geometry.">
   <meta property="og:title" content="Living Math Studio — kapushenoy.com/math">
   <meta property="og:description" content="See every formula move as living geometry. Start from zero with animated engineering stories, live real world missions, and interactive curiosity labs.">
   <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
 
     /* ========== HERO (B5: Text-only gradient, 680px cap, live mathematical canvas backdrop) ========== */
     .math-hero {
-      padding: var(--sp-600) 0 var(--sp-400);
+      padding: var(--sp-400) 0 var(--sp-300);
     }
     .hero-frame {
       position: relative;
@@ -31,7 +31,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: var(--sp-500) var(--sp-500);
+      padding: var(--sp-400) var(--sp-500);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -204,6 +204,44 @@
       background: var(--teal);
     }
 
+    /* 3-Step Micro-Guide Strip inside Curiosity Bar */
+    .micro-guide {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-75) var(--sp-200);
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .micro-step {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      color: var(--muted);
+      min-width: 0;
+    }
+    .micro-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .micro-sep {
+      color: var(--subtle);
+      user-select: none;
+    }
+
     .curiosity-rail {
       display: flex;
       gap: var(--sp-100);
@@ -374,18 +412,119 @@
       display: none;
     }
 
-    /* Left sidebar module list */
+    /* Left sidebar module list with sticky search & count header */
     .lab-sidebar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      max-height: 840px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .lab-sidebar-head {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--surface);
+      padding: var(--sp-100);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      min-width: 0;
+    }
+    .lab-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+    .lab-search-icon {
+      position: absolute;
+      left: var(--sp-100);
+      color: var(--subtle);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .lab-search-input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      font-family: inherit;
+      padding: var(--sp-75) var(--sp-100) var(--sp-75) var(--sp-400);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color var(--dur-hover) var(--ease-fluid), background-color var(--dur-hover) var(--ease-fluid);
+    }
+    .lab-search-input::placeholder { color: var(--subtle); }
+    .lab-search-input:focus {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    html[data-theme="dark"] .lab-search-input:focus {
+      border-color: var(--border-strong);
+      background: var(--surface-interactive);
+    }
+    .lab-sidebar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      min-width: 0;
+    }
+    #mathLabCount {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .lab-browse-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-50);
+      padding: var(--sp-50) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .lab-browse-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-interactive);
+    }
+    .lab-browse-btn:active { transform: scale(0.98); }
+    .lab-list {
       padding: var(--sp-100);
       display: flex;
       flex-direction: column;
       gap: var(--sp-50);
-      max-height: 820px;
-      overflow-y: auto;
       min-width: 0;
+    }
+    .lab-empty {
+      padding: var(--sp-300) var(--sp-200);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-75);
     }
     .lab-nav-btn {
       width: 100%;
@@ -493,15 +632,15 @@
     .pager-btn:hover { border-color: var(--border-strong); }
     .pager-btn:active { transform: scale(0.98); }
 
-    /* Real-World Curiosity Hook + Adaptive Depth Summary */
+    /* Real-World Curiosity Hook + Adaptive Depth Summary (Compact Stage Header) */
     .hook-banner {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: var(--sp-200);
+      padding: var(--sp-100) var(--sp-200);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-75);
+      gap: var(--sp-50);
     }
     .hook-kicker {
       color: var(--cobalt);
@@ -511,15 +650,16 @@
     .hook-question { color: var(--ink); }
     .hook-summary { color: var(--muted); }
 
-    /* 4-Beat Invention Journey */
+    /* 4-Beat Invention Journey (Top-Level Dock Card) */
     .origin-card {
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: var(--sp-200);
+      border-radius: 16px;
+      padding: var(--sp-300);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-100);
+      gap: var(--sp-200);
+      min-width: 0;
     }
     .origin-head {
       display: flex;
@@ -538,7 +678,7 @@
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-elevated);
       color: var(--muted);
       cursor: pointer;
       transition: border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
@@ -559,7 +699,7 @@
       padding: var(--sp-75) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-elevated);
       color: var(--muted);
       cursor: pointer;
       transition: background-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
@@ -575,9 +715,9 @@
     .origin-tab.active .origin-tab-num { color: inherit; opacity: 0.72; }
 
     .origin-single {
-      background: var(--surface);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 12px;
       padding: var(--sp-200);
       display: flex;
       flex-direction: column;
@@ -610,7 +750,7 @@
       padding: var(--sp-50) var(--sp-100);
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--ink);
       cursor: pointer;
       transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
@@ -630,9 +770,9 @@
       gap: var(--sp-100);
     }
     .origin-all-item {
-      background: var(--surface);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 12px;
       padding: var(--sp-200);
       display: flex;
       flex-direction: column;
@@ -1409,6 +1549,357 @@
     }
     .challenge-card p { color: var(--ink); flex: 1 1 200px; min-width: 0; }
 
+    /* Tabbed Learn & Think Dock (Calm Deep Learning Area below Stage) */
+    .learn-dock {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      min-width: 0;
+    }
+    .learn-dock-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-100);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-100);
+      min-width: 0;
+    }
+    .learn-dock-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-75);
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .learn-dock-tab {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-75);
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .learn-dock-tab:hover { border-color: var(--border-strong); color: var(--ink); }
+    .learn-dock-tab:active { transform: scale(0.98); }
+    .learn-dock-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .dock-think-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+      transition: background-color var(--dur-hover) var(--ease-fluid);
+    }
+    .learn-dock-tab.active .dock-think-dot {
+      background: var(--subtle);
+    }
+    .dock-think-dot.is-solved,
+    .learn-dock-tab.active .dock-think-dot.is-solved {
+      background: var(--emerald);
+    }
+    .learn-dock-all {
+      font-family: inherit;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .learn-dock-all:hover { border-color: var(--border-strong); color: var(--ink); }
+    .learn-dock-all:active { transform: scale(0.98); }
+    .learn-dock-all.active,
+    .learn-dock-all[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .dock-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      min-width: 0;
+    }
+    .dock-panel[hidden] { display: none !important; }
+
+    /* Guided Next Recommended Lab Strip */
+    .next-lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      min-width: 0;
+    }
+    .next-lab-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .next-lab-kicker {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .next-lab-title { color: var(--ink); }
+    .next-lab-hook { color: var(--muted); }
+    .next-lab-cta {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* 24-Lab Visual Topic Browser Modal (Flat B4 Surfaces & Full Perimeter Borders) */
+    .math-browser-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-200);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity var(--dur-hover) var(--ease-fluid), visibility var(--dur-hover) var(--ease-fluid);
+    }
+    .math-browser-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .math-browser-dialog {
+      width: 100%;
+      max-width: 1040px;
+      max-height: min(88vh, 840px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--sp-300);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-200);
+      overflow: hidden;
+      min-width: 0;
+      transform: translateY(12px);
+      transition: transform var(--dur-hover) var(--ease-fluid);
+    }
+    .math-browser-backdrop.open .math-browser-dialog {
+      transform: translateY(0);
+    }
+    .math-browser-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-200);
+      min-width: 0;
+    }
+    .math-browser-head-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
+      min-width: 0;
+    }
+    .math-browser-kicker {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .math-browser-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color var(--dur-hover) var(--ease-fluid), background-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .math-browser-close:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-interactive);
+    }
+    .math-browser-close:active { transform: scale(0.96); }
+    .math-browser-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-100);
+      min-width: 0;
+    }
+    .math-browser-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-75);
+      min-width: 0;
+    }
+    .math-browser-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-200);
+      overflow-y: auto;
+      padding: var(--sp-25) var(--sp-50) var(--sp-50) 0;
+      flex: 1 1 auto;
+      min-width: 0;
+      align-content: start;
+    }
+    .browser-card,
+    #mathBrowserGrid > button {
+      font-family: inherit;
+      text-align: left;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-200);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-75);
+      min-width: 0;
+      transition: background-color var(--dur-hover) var(--ease-fluid), border-color var(--dur-hover) var(--ease-fluid), transform var(--dur-hover) var(--ease-fluid);
+    }
+    .browser-card:hover,
+    #mathBrowserGrid > button:hover {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .browser-card:active,
+    #mathBrowserGrid > button:active { transform: scale(0.98); }
+    .browser-card.active,
+    .browser-card.is-active,
+    #mathBrowserGrid > button.active,
+    #mathBrowserGrid > button.is-active {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .browser-card.is-solved,
+    #mathBrowserGrid > button.is-solved {
+      border-color: var(--emerald);
+    }
+    .browser-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      width: 100%;
+    }
+    .browser-num {
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+    .browser-card.active .browser-num,
+    .browser-card.is-active .browser-num {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .browser-card.is-solved .browser-num {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--surface);
+    }
+    .browser-level {
+      color: var(--teal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .browser-title {
+      color: var(--ink);
+    }
+    .browser-hook {
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .browser-foot {
+      margin-top: auto;
+      padding-top: var(--sp-75);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-75);
+      width: 100%;
+      min-width: 0;
+    }
+    .browser-app {
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .browser-badge {
+      padding: var(--sp-25) var(--sp-75);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .browser-badge.is-explored {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .browser-badge.is-solved {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--surface);
+    }
+    .browser-empty {
+      grid-column: 1 / -1;
+      padding: var(--sp-400) var(--sp-200);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      text-align: center;
+    }
+
     /* B11 Word by Word Tagline Reveal */
     .tagline-section {
       padding: var(--sp-800) 0;
@@ -1421,29 +1912,40 @@
 
     @media (prefers-reduced-motion: reduce) {
       .tr-word { opacity: 1; transition: none; }
-      .btn-primary, .curiosity-card, .cinema-btn, .rabbit-try-btn, .rabbit-chev, .stage-card { transition: none; }
-      .curiosity-card:hover, .btn-primary:hover { transform: none; }
+      .btn-primary, .curiosity-card, .cinema-btn, .rabbit-try-btn, .rabbit-chev, .stage-card,
+      .learn-dock-tab, .learn-dock-all, .lab-browse-btn, .dock-think-dot,
+      .math-browser-backdrop, .math-browser-dialog, .browser-card, .math-browser-close { transition: none; }
+      .curiosity-card:hover, .btn-primary:hover, .browser-card:hover { transform: none; }
+      .math-browser-dialog { transform: none; }
     }
 
     @media (max-width: 1024px) {
       .studio-grid { grid-template-columns: minmax(0, 1fr); }
       .lab-sidebar {
-        max-height: none;
+        max-height: 360px;
+      }
+      .lab-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+        gap: var(--sp-50);
       }
       .views-grid, .origin-all-grid, .cases-grid { grid-template-columns: minmax(0, 1fr); }
+      .math-browser-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
       .container { padding: 0 var(--sp-200); }
+      .math-hero { padding: var(--sp-300) 0 var(--sp-200); }
       .hero-frame { padding: var(--sp-300); }
       .hero-title { font-size: 36px; line-height: 40px; }
-      .journey-bar, .stage-card, .think-card, .cases-card, .rabbit-card, .view-card { padding: var(--sp-200); }
+      .journey-bar, .stage-card, .origin-card, .think-card, .cases-card, .rabbit-card, .view-card, .next-lab-card { padding: var(--sp-200); }
       .challenge-card { padding: var(--sp-200); }
       .stage-title { font-size: 24px; line-height: 32px; }
       .formula-bar { font-size: 14px; line-height: 20px; }
       .tagline-text { font-size: 30px; line-height: 36px; }
-      .lab-sidebar { grid-template-columns: minmax(0, 1fr); max-height: 280px; overflow-y: auto; }
+      .micro-guide { gap: var(--sp-75); }
+      .micro-sep { display: none; }
+      .lab-sidebar { max-height: 300px; }
+      .lab-list { grid-template-columns: minmax(0, 1fr); }
       .curiosity-card, #curiosityRail > button { flex: 0 0 232px; max-width: 232px; padding: var(--sp-100) var(--sp-200); }
       .depth-toggle { width: 100%; justify-content: space-between; }
       .depth-btn { flex: 1; text-align: center; }
@@ -1451,6 +1953,34 @@
       .toolbar-controls { width: 100%; justify-content: space-between; }
       .cinema-caption { white-space: normal; }
       .mission-status { white-space: normal; }
+      .learn-dock-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-75);
+        width: 100%;
+        flex: 1 1 100%;
+      }
+      .learn-dock-tab {
+        white-space: normal;
+        justify-content: space-between;
+        text-align: left;
+      }
+      .learn-dock-all {
+        width: 100%;
+        text-align: center;
+      }
+      .next-lab-cta {
+        width: 100%;
+        justify-content: center;
+      }
+      .math-browser-dialog {
+        padding: var(--sp-200);
+        max-height: calc(100vh - 32px);
+      }
+      .math-browser-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--sp-100);
+      }
     }
   </style>
 </head>
@@ -1494,9 +2024,9 @@
               <a href="../" class="button-sm hero-back-link">&larr; Back to home</a>
             </div>
             <div class="hero-proof">
-              <span class="proof-chip caption-4">Start from Zero path</span>
+              <span class="proof-chip caption-4">24 real physical twins</span>
               <span class="proof-chip caption-4">Auto play animated stories</span>
-              <span class="proof-chip caption-4">12 real world missions</span>
+              <span class="proof-chip caption-4">24 real world missions</span>
             </div>
           </div>
         </div>
@@ -1510,7 +2040,7 @@
           <div class="journey-top">
             <div class="journey-meta">
               <h2 class="title-2 journey-title">Start from what makes you curious</h2>
-              <span id="journeyProgressText" class="caption-3 journey-progress-text">0 of 12 explored &middot; 0 missions solved</span>
+              <span id="journeyProgressText" class="caption-3 journey-progress-text">0 of 24 explored &middot; 0 missions solved</span>
             </div>
             <div id="depthToggle" class="depth-toggle" role="group" aria-label="Explanation depth">
               <button type="button" class="depth-btn button-xsm active" data-depth="zero" aria-pressed="true">Start from Zero</button>
@@ -1520,19 +2050,41 @@
           <div class="journey-track" aria-hidden="true">
             <div id="journeyProgressFill" class="journey-fill"></div>
           </div>
+          <ol class="micro-guide" aria-label="How to explore a lab">
+            <li class="micro-step caption-4"><span class="micro-num caption-3">1</span><span>Pick a mystery</span></li>
+            <li class="micro-sep caption-4" aria-hidden="true">&middot;</li>
+            <li class="micro-step caption-4"><span class="micro-num caption-3">2</span><span>Play animated story or drag handles</span></li>
+            <li class="micro-sep caption-4" aria-hidden="true">&middot;</li>
+            <li class="micro-step caption-4"><span class="micro-num caption-3">3</span><span>Beat the mission &amp; Pause &amp; Think</span></li>
+          </ol>
           <div id="curiosityRail" class="curiosity-rail" data-lenis-prevent aria-label="Curiosity trail modules"></div>
         </section>
 
         <div class="cat-bar" id="mathCatBar" role="tablist" aria-label="Filter mathematics topics"></div>
 
         <div class="studio-grid">
-          <aside class="lab-sidebar" id="mathLabList" data-lenis-prevent aria-label="Mathematics modules"></aside>
+          <aside class="lab-sidebar" data-lenis-prevent aria-label="Mathematics modules">
+            <div class="lab-sidebar-head">
+              <div class="lab-search-wrap">
+                <svg class="lab-search-icon" width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="112" cy="112" r="80"/><line x1="168.57" y1="168.57" x2="224" y2="224"/></svg>
+                <input type="search" id="mathLabSearch" class="lab-search-input body-6" placeholder="Search 24 topics (Bayes, Torque, Resonance…)" aria-label="Search math labs" autocomplete="off">
+              </div>
+              <div class="lab-sidebar-meta">
+                <span id="mathLabCount" class="caption-4">24 of 24 labs</span>
+                <button type="button" id="btnBrowse24" class="lab-browse-btn button-xsm">
+                  <svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="44" width="64" height="64" rx="8"/><rect x="148" y="44" width="64" height="64" rx="8"/><rect x="44" y="148" width="64" height="64" rx="8"/><rect x="148" y="148" width="64" height="64" rx="8"/></svg>
+                  <span>Grid view</span>
+                </button>
+              </div>
+            </div>
+            <div class="lab-list" id="mathLabList"></div>
+          </aside>
 
           <div class="stage-col">
             <div class="stage-card">
               <div class="stage-head">
                 <div class="stage-head-info">
-                  <div class="caption-3 stage-kicker" id="labNumTag">Module 05 of 12</div>
+                  <div class="caption-3 stage-kicker" id="labNumTag">Module 05 of 24</div>
                   <h2 class="heading-4 stage-title" id="labTitle">Eigenvalues &amp; Eigenvectors: The natural dance shapes of a building</h2>
                   <p class="body-6 stage-sub" id="labSubtitle"></p>
                 </div>
@@ -1549,20 +2101,10 @@
                 <p id="labDepthSummary" class="body-5 hook-summary"></p>
               </div>
 
-              <!-- 4 Beat Invention Journey -->
-              <section class="origin-card" aria-label="How humanity invented this concept">
-                <div class="origin-head">
-                  <span class="caption-3 origin-kicker">1. How humanity invented this</span>
-                  <button type="button" class="origin-toggle-btn button-xsm" id="btnOriginAll" aria-pressed="false">Read all 4</button>
-                </div>
-                <div class="origin-tabs" id="originTabs" role="tablist" aria-label="Invention story steps"></div>
-                <div id="originBody"></div>
-              </section>
-
               <!-- Interactive 3 Step Guided Story Director -->
               <div class="story-box" id="storyBox">
                 <div class="story-top">
-                  <span class="caption-3 story-kicker">2. Guided real world walkthrough &middot; click each stage</span>
+                  <span class="caption-3 story-kicker">Guided real world walkthrough &middot; click each stage</span>
                   <div class="story-tabs" id="storyTabs" role="tablist" aria-label="Guided discovery steps"></div>
                 </div>
                 <p class="body-5 story-narration" id="storyNarration"></p>
@@ -1631,77 +2173,127 @@
               <div class="controls-dock" id="mathControls"></div>
             </div>
 
-            <!-- Interactive "Pause & Think" Socratic Prediction Checkpoint -->
-            <section class="think-card" id="thinkCard" aria-label="Pause and think prediction checkpoint">
-              <div class="think-head">
-                <span class="caption-3 think-kicker">3. Pause &amp; think &middot; Predict before you check</span>
-                <button type="button" class="think-hint-btn button-xsm" id="btnThinkHint" aria-expanded="false">Need a hint?</button>
+            <!-- Tabbed Learn & Think Dock -->
+            <section class="learn-dock" aria-label="Deep learning and reflection dock">
+              <div class="learn-dock-bar">
+                <div class="learn-dock-tabs" id="learnDockTabs" role="tablist" aria-label="Deep learning sections">
+                  <button type="button" role="tab" class="learn-dock-tab button-sm active" data-dock="origin" aria-selected="true">
+                    <span>1. How it was invented</span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="think" aria-selected="false">
+                    <span>2. Pause &amp; think</span>
+                    <span id="dockThinkDot" class="dock-think-dot" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="cases" aria-selected="false">
+                    <span>3. Real world uses</span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="rabbits" aria-selected="false">
+                    <span>4. Wait… why?</span>
+                  </button>
+                </div>
+                <button type="button" id="btnLearnDockAll" class="learn-dock-all button-xsm" aria-pressed="false">Show all</button>
               </div>
-              <h3 class="title-2 think-question" id="thinkQuestion"></h3>
-              <div class="think-hint-box" id="thinkHintBox" hidden>
-                <span class="caption-3" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em;">Nudge</span>
-                <p class="body-5" id="thinkHintText"></p>
+
+              <!-- Dock Panel 1: 4 Beat Invention Journey -->
+              <div class="dock-panel" data-dock-panel="origin">
+                <section class="origin-card" aria-label="How humanity invented this concept">
+                  <div class="origin-head">
+                    <span class="caption-3 origin-kicker">1. How humanity invented this</span>
+                    <button type="button" class="origin-toggle-btn button-xsm" id="btnOriginAll" aria-pressed="false">Read all 4</button>
+                  </div>
+                  <div class="origin-tabs" id="originTabs" role="tablist" aria-label="Invention story steps"></div>
+                  <div id="originBody"></div>
+                </section>
               </div>
-              <div class="think-options" id="thinkOptions" role="group" aria-label="Prediction choices"></div>
-              <div class="think-feedback" id="thinkFeedback" aria-live="polite" hidden></div>
-              <div class="think-deeper" id="thinkDeeper" aria-live="polite" hidden></div>
+
+              <!-- Dock Panel 2: Interactive "Pause & Think" Socratic Prediction Checkpoint -->
+              <div class="dock-panel" data-dock-panel="think" hidden>
+                <section class="think-card" id="thinkCard" aria-label="Pause and think prediction checkpoint">
+                  <div class="think-head">
+                    <span class="caption-3 think-kicker">2. Pause &amp; think &middot; Predict before you check</span>
+                    <button type="button" class="think-hint-btn button-xsm" id="btnThinkHint" aria-expanded="false">Need a hint?</button>
+                  </div>
+                  <h3 class="title-2 think-question" id="thinkQuestion"></h3>
+                  <div class="think-hint-box" id="thinkHintBox" hidden>
+                    <span class="caption-3" style="color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em;">Nudge</span>
+                    <p class="body-5" id="thinkHintText"></p>
+                  </div>
+                  <div class="think-options" id="thinkOptions" role="group" aria-label="Prediction choices"></div>
+                  <div class="think-feedback" id="thinkFeedback" aria-live="polite" hidden></div>
+                  <div class="think-deeper" id="thinkDeeper" aria-live="polite" hidden></div>
+                </section>
+              </div>
+
+              <!-- Dock Panel 3: Real World Use Cases + Three Views of One Idea -->
+              <div class="dock-panel" data-dock-panel="cases" hidden>
+                <section class="cases-card" aria-label="Real world engineering use cases">
+                  <div class="cases-head">
+                    <span class="caption-3 cases-kicker">3. Real world impact</span>
+                    <h3 class="heading-6 cases-heading">Where engineers actually use this</h3>
+                  </div>
+                  <div id="realCasesGrid" class="cases-grid"></div>
+                </section>
+
+                <!-- Three Views of One Idea -->
+                <div class="views-grid">
+                  <article class="view-card">
+                    <div class="view-head">
+                      <div class="view-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="160" y2="192"/></svg>
+                      </div>
+                      <h3 class="title-3">What the formula says</h3>
+                    </div>
+                    <p class="body-6" id="viewSays"></p>
+                  </article>
+
+                  <article class="view-card">
+                    <div class="view-head">
+                      <div class="view-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z"/><circle cx="128" cy="128" r="32"/></svg>
+                      </div>
+                      <h3 class="title-3">What you are seeing</h3>
+                    </div>
+                    <p class="body-6" id="viewSees"></p>
+                  </article>
+
+                  <article class="view-card">
+                    <div class="view-head">
+                      <div class="view-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
+                      </div>
+                      <h3 class="title-3">Engineering bridge</h3>
+                    </div>
+                    <p class="body-6" id="viewBridge"></p>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Dock Panel 4: Wait... why? Rabbit Holes + Interactive Mini Challenge -->
+              <div class="dock-panel" data-dock-panel="rabbits" hidden>
+                <section class="rabbit-card" aria-label="Curiosity questions and live demonstrations">
+                  <div class="rabbit-head">
+                    <span class="caption-3 rabbit-kicker">4. Ask why</span>
+                    <h3 class="heading-6 rabbit-heading">Still curious? Follow the why</h3>
+                  </div>
+                  <div id="rabbitHolesList" class="rabbit-list"></div>
+                </section>
+
+                <!-- Interactive Mini Challenge -->
+                <div class="challenge-card">
+                  <span class="challenge-tag caption-3">Try this</span>
+                  <p class="body-5" id="viewChallenge"></p>
+                </div>
+              </div>
             </section>
 
-            <!-- Real World Use Cases Showcase -->
-            <section class="cases-card" aria-label="Real world engineering use cases">
-              <div class="cases-head">
-                <span class="caption-3 cases-kicker">4. Real world impact</span>
-                <h3 class="heading-6 cases-heading">Where engineers actually use this</h3>
+            <!-- Guided Next Recommended Lab Strip -->
+            <div class="next-lab-card" id="nextLabCard">
+              <div class="next-lab-info">
+                <span class="caption-3 next-lab-kicker" id="nextLabKicker">Up next on Start from Zero path</span>
+                <strong class="title-2 next-lab-title" id="nextLabTitle"></strong>
+                <p class="body-5 next-lab-hook" id="nextLabHook"></p>
               </div>
-              <div id="realCasesGrid" class="cases-grid"></div>
-            </section>
-
-            <!-- Inquisitive Learner "Wait... why?" Rabbit Holes -->
-            <section class="rabbit-card" aria-label="Curiosity questions and live demonstrations">
-              <div class="rabbit-head">
-                <span class="caption-3 rabbit-kicker">5. Ask why</span>
-                <h3 class="heading-6 rabbit-heading">Still curious? Follow the why</h3>
-              </div>
-              <div id="rabbitHolesList" class="rabbit-list"></div>
-            </section>
-
-            <!-- Three Views of One Idea -->
-            <div class="views-grid">
-              <article class="view-card">
-                <div class="view-head">
-                  <div class="view-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="160" y2="192"/></svg>
-                  </div>
-                  <h3 class="title-3">What the formula says</h3>
-                </div>
-                <p class="body-6" id="viewSays"></p>
-              </article>
-
-              <article class="view-card">
-                <div class="view-head">
-                  <div class="view-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 56C48 56 16 128 16 128s32 72 112 72 112-72 112-72-32-72-112-72Z"/><circle cx="128" cy="128" r="32"/></svg>
-                  </div>
-                  <h3 class="title-3">What you are seeing</h3>
-                </div>
-                <p class="body-6" id="viewSees"></p>
-              </article>
-
-              <article class="view-card">
-                <div class="view-head">
-                  <div class="view-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polygon points="128 24 224 76 224 180 128 232 32 180 32 76 128 24"/><polyline points="32 76 128 128 224 76"/><line x1="128" y1="128" x2="128" y2="232"/></svg>
-                  </div>
-                  <h3 class="title-3">Engineering bridge</h3>
-                </div>
-                <p class="body-6" id="viewBridge"></p>
-              </article>
-            </div>
-
-            <!-- Interactive Mini Challenge -->
-            <div class="challenge-card">
-              <span class="challenge-tag caption-3">Try this</span>
-              <p class="body-5" id="viewChallenge"></p>
+              <button type="button" class="btn-primary button-sm next-lab-cta" id="btnGoNextLab">Continue &rarr;</button>
             </div>
           </div>
         </div>
@@ -1731,18 +2323,53 @@
     </div>
   </footer>
 
+  <!-- Full Catalog 24 Lab Visual Topic Browser Modal -->
+  <div id="mathBrowserModal" class="math-browser-backdrop" role="dialog" aria-modal="true" aria-labelledby="mathBrowserTitle" aria-hidden="true">
+    <div class="math-browser-dialog" data-lenis-prevent>
+      <div class="math-browser-top">
+        <div class="math-browser-head-text">
+          <span class="caption-3 math-browser-kicker">All 24 labs &middot; Visual topic catalog</span>
+          <h2 id="mathBrowserTitle" class="heading-5">Browse 24 real world math studios</h2>
+        </div>
+        <button type="button" id="btnCloseBrowser" class="math-browser-close" aria-label="Close topic browser">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>
+        </button>
+      </div>
+      <div class="math-browser-controls">
+        <div class="lab-search-wrap">
+          <svg class="lab-search-icon" width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="112" cy="112" r="80"/><line x1="168.57" y1="168.57" x2="224" y2="224"/></svg>
+          <input type="search" id="mathBrowserSearch" class="lab-search-input body-6" placeholder="Search all 24 topics (Bayes, Torque, Resonance, Bezier…)" aria-label="Search all 24 math labs" autocomplete="off">
+        </div>
+        <div id="mathBrowserCats" class="math-browser-cats" role="tablist" aria-label="Filter catalog topics">
+          <button type="button" role="tab" aria-selected="true" class="cat-pill caption-3 active" data-bcat="all">All 24 labs</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="zero">Start from Zero</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="mid">Forces &amp; Waves</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="pro">Drones, AI &amp; QC</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="calc">Calculus</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="linalg">Linear Algebra</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="waves">Waves &amp; Systems</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-bcat="vectors">Vectors &amp; Probability</button>
+        </div>
+      </div>
+      <div id="mathBrowserGrid" class="math-browser-grid" aria-live="polite"></div>
+    </div>
+  </div>
+
   <script src="../assets/theme.js"></script>
   <script src="./math-data.js"></script>
+  <script src="./math-data-extra.js"></script>
   <script src="./math-curiosity.js"></script>
+  <script src="./math-curiosity-extra.js"></script>
   <script src="./math-fx.js"></script>
+  <script src="./math-drawers-extra.js"></script>
   <script src="./math-engine.js"></script>
   <script>
     MathStudio.init();
     (function bindPager() {
       const labs = window.MathLabsData.LABS;
       const step = (dir) => {
-        const active = document.querySelector('.lab-nav-btn.active');
-        const curId = active ? active.dataset.lab : labs[0].id;
+        const active = document.querySelector('.lab-nav-btn.active') || document.querySelector('.curiosity-card.active');
+        const curId = active ? (active.dataset.lab || active.dataset.railLab) : labs[0].id;
         const idx = labs.findIndex(l => l.id === curId);
         const next = labs[(idx + dir + labs.length) % labs.length];
         if (next) MathStudio.selectLab(next.id);

@@ -471,7 +471,7 @@ window.KSKit = (function () {
     const studiosVisited = ['/math/', '/fem/', '/arduino/', '/learn/'].filter((s) => data.visitedPages.includes(s)).length;
     const systemsUnlocked = studiosVisited >= 3 || (mathUnlocked && femUnlocked && arduinoUnlocked);
     return [
-      { id: 'math',    title: 'Math Explorer',    sub: `${data.mathExplored.length}/12 explored · ${data.mathMissions.length} missions`, tone: 'cobalt',  unlocked: mathUnlocked },
+      { id: 'math',    title: 'Math Explorer',    sub: `${data.mathExplored.length}/24 explored · ${data.mathMissions.length} missions`, tone: 'cobalt',  unlocked: mathUnlocked },
       { id: 'fem',     title: 'FEM Converger',    sub: data.femConverged ? 'Convergence verified' : (data.femSolves ? `${data.femSolves} FEA solves` : 'Run 2D/3D FEA'), tone: 'teal',    unlocked: femUnlocked },
       { id: 'arduino', title: 'Circuit Builder',  sub: data.arduinoRuns ? `${data.arduinoRuns} live simulations` : 'Run an Arduino circuit', tone: 'amber',   unlocked: arduinoUnlocked },
       { id: 'learn',   title: 'Lab Investigator', sub: data.learnLabs.length ? `${data.learnLabs.length} core labs explored` : 'Explore 96 Labs', tone: 'violet',  unlocked: labsUnlocked },
@@ -745,7 +745,7 @@ window.KSKit = (function () {
           headers: ['Platform', 'Route', 'Capabilities'],
           rows: [
             ['ANSYS-Class 2D/3D FEM Studio', '/fem/', '2D CST & 3D HEX8/TET4 solvers, Plane Stress/Strain, h-Refinement convergence, Path Linearization, Live Mesh Theory Lens & 2D vs 3D Dissector'],
-            ['Living Math Studio v4', '/math/', '12 dual-reality visual mathematics studios with 4-beat invention stories, Pause & Think puzzles, Cinema Director, live missions & rabbit holes'],
+            ['Living Math Studio v5', '/math/', '24 dual-reality visual mathematics studios with 4-beat invention stories, Pause & Think puzzles, Cinema Director, live missions & rabbit holes'],
             ['Arduino & Electronics Studio', '/arduino/', '34-component catalog, MNA/RC/MOSFET physics, 19 progressive Beginner/Intermediate/Advanced labs, DC PSU, Signal Generator & Dual-Channel Oscilloscope'],
             ['96 Visual Engineering Labs', '/learn/', 'Interactive Vibrations, Aeronautics, Control Systems, Mechanical & Electronics simulations organized semester-wise']
           ]
@@ -776,7 +776,7 @@ window.KSKit = (function () {
       docTitle: 'kapushenoy_Lab_Passport',
       kpis: [
         { label: 'Badges Unlocked', value: `${unlocked} / 5` },
-        { label: 'Math Missions', value: `${p.mathMissions.length} / 12` },
+        { label: 'Math Missions', value: `${p.mathMissions.length} / 24` },
         { label: 'FEM Solves', value: `${p.femSolves}` },
         { label: 'Arduino Runs', value: `${p.arduinoRuns}` }
       ],
@@ -1165,7 +1165,7 @@ window.KSKit = (function () {
     { cat: 'Page', title: 'Home — Dr. Praveen Shenoy K', sub: 'Overview, featured studios, bio & Contact Me', url: '/' },
     { cat: 'Page', title: 'Contact Me — Inquiry, Email, vCard & QR', sub: 'Student mentorship, R&D collaboration, invited talks & office info', url: '/contact/' },
     { cat: 'Page', title: 'FEM Studio (2D & 3D ANSYS-Class Workbench)', sub: '24 CAD parts, HEX8/TET4 solver, convergence & 2D vs 3D dissector', url: '/fem/' },
-    { cat: 'Page', title: 'Living Math Studio v4 (12 Visual Labs)', sub: 'Start from Zero path, animated Cinema stories & live missions', url: '/math/' },
+    { cat: 'Page', title: 'Living Math Studio v5 (24 Visual Labs)', sub: '24 dual-reality visual labs, Start from Zero path, Cinema stories & live missions', url: '/math/' },
     { cat: 'Page', title: 'Arduino & Electronics Studio (19 Progressive Labs)', sub: 'Cirkit-inspired 3-pane GUI, 34 components, MOSFETs & oscilloscope', url: '/arduino/' },
     { cat: 'Page', title: '96 Visual Engineering Labs', sub: 'Vibrations, Aeronautics, Controls, Mechanical & Electronics semester labs', url: '/learn/' },
     { cat: 'Page', title: 'Research, Publications, Patents & Grants', sub: 'MRE torsional isolators, co-axial rotors, CubeSats & vibration R&D', url: '/research/' },
@@ -1181,7 +1181,7 @@ window.KSKit = (function () {
     { cat: 'Action', title: 'Open My Lab Passport (Learning Progress)', sub: 'View badges & progress across Math, FEM, Arduino and 96 Labs', act: 'passport' },
     { cat: 'Action', title: 'Toggle Day / Obsidian Night Mode', sub: 'Switch site-wide visual theme immediately', act: 'theme' },
 
-    // Living Math 12 Studios
+    // Living Math 24 Studios
     { cat: 'Math', title: '01 Derivative — Car Speedometer & Radar Gun', sub: 'Instantaneous slope & average speed shrinking to zero', url: '/math/?lab=deriv' },
     { cat: 'Math', title: '02 Integral — Aircraft Wing Fuel Tank Meter', sub: 'Flow rate accumulation & signed Riemann slices', url: '/math/?lab=integral' },
     { cat: 'Math', title: '03 Taylor Series — Flight-Chip Twin Pendulums', sub: 'Polynomial approximations matching real nonlinear motion', url: '/math/?lab=taylor' },
@@ -1194,6 +1194,18 @@ window.KSKit = (function () {
     { cat: 'Math', title: '10 Differential Equations — Car Shock Absorber', sub: 'Underdamped, critically damped & overdamped ODE response', url: '/math/?lab=ode' },
     { cat: 'Math', title: '11 Gradient Vector — Search & Rescue Drone Beacon', sub: 'Steepest ascent/descent on 3D contour terrain', url: '/math/?lab=gradient' },
     { cat: 'Math', title: '12 Gaussian Curve — CNC Bearing Quality Control', sub: 'Mean, standard deviation & Six-Sigma scrap rate', url: '/math/?lab=gaussian' },
+    { cat: 'Math', title: '13 Cross Product — Aircraft Engine Torque Wrench', sub: 'Lever arm, perpendicular pull force, r × F & maximum bolt torque', url: '/math/?lab=cross' },
+    { cat: 'Math', title: '14 Complex Multiplication — Phased-Array Radar Beam Steering', sub: 'Rotating & scaling signals in one step on the Argand plane', url: '/math/?lab=complex' },
+    { cat: 'Math', title: '15 Bayes Theorem — Aircraft Sensor Fault & Crack Detection', sub: 'Base-rate paradox, true positives vs false alarms & posterior odds', url: '/math/?lab=bayes' },
+    { cat: 'Math', title: '16 Markov Chains — CubeSat Orbital Power States', sub: 'Random state transitions, probability flow & equilibrium lock-in', url: '/math/?lab=markov' },
+    { cat: 'Math', title: '17 Singular Value Decomposition (SVD) — Satellite Compression', sub: 'Low-rank matrix layers, singular value spectrum & storage savings', url: '/math/?lab=svd' },
+    { cat: 'Math', title: '18 Convolution (f * g) — Drone IMU Accelerometer Smoothing', sub: 'Sliding filter kernel, Gaussian smoothing & vibration spike removal', url: '/math/?lab=conv' },
+    { cat: 'Math', title: '19 Divergence & Curl — Airflow Sources & Wingtip Vortices', sub: 'Fluid expansion, local spin, vector fields & paddlewheel probe', url: '/math/?lab=vectorfield' },
+    { cat: 'Math', title: '20 Logarithms & Decibels — Jet Engine & Bode Low-Pass Filter', sub: 'Log frequency scale, −3 dB cutoff & −20 dB/decade roll-off', url: '/math/?lab=bode' },
+    { cat: 'Math', title: '21 Forced Resonance & Beats — Suspension Bridge & Engine Sway', sub: 'Natural frequency match, FRF magnification peak & acoustic beats', url: '/math/?lab=resonance' },
+    { cat: 'Math', title: '22 Bézier Curves — Aircraft Airfoil CAD & CNC Spline Paths', sub: 'De Casteljau interpolation, control handles & Bernstein basis weights', url: '/math/?lab=bezier' },
+    { cat: 'Math', title: '23 Linear Programming — Cargo Airline Payload & Profit Optimizer', sub: 'Feasible polygon, weight/volume limits & optimal corner vertex', url: '/math/?lab=linprog' },
+    { cat: 'Math', title: '24 Monte Carlo Simulation — Rocket Landing Dispersion & π', sub: 'Random sampling drops, landing pad hit rate & π convergence', url: '/math/?lab=montecarlo' },
 
     // FEM Studio Modes
     { cat: 'FEM', title: '2D CAD-to-FEM Static Structural Workbench', sub: 'Plane Stress vs Plane Strain, h-Refinement convergence & Path A→B', url: '/fem/?mode=workbench' },
@@ -1446,7 +1458,7 @@ window.KSKit = (function () {
         </div>
         <div class="ks-pass-track"><div class="ks-pass-fill" style="width:${pct}%"></div></div>
         <div class="ks-pass-kpis">
-          <div class="ks-pass-kpi"><span class="caption-4">Living Math</span><strong>${p.mathExplored.length}/12 · ${p.mathMissions.length} solved</strong></div>
+          <div class="ks-pass-kpi"><span class="caption-4">Living Math</span><strong>${p.mathExplored.length}/24 · ${p.mathMissions.length} solved</strong></div>
           <div class="ks-pass-kpi"><span class="caption-4">FEM Studio</span><strong>${p.femSolves} solves${p.femConverged ? ' · Conv ✓' : ''}</strong></div>
           <div class="ks-pass-kpi"><span class="caption-4">Arduino Studio</span><strong>${p.arduinoRuns} sim runs</strong></div>
           <div class="ks-pass-kpi"><span class="caption-4">Mastery Badges</span><strong>${unlocked} of 5</strong></div>
@@ -1633,7 +1645,12 @@ window.KSKit = (function () {
       const qLab = qs.get('lab');
       const qMode = qs.get('mode');
       if (p.includes('/math') && qLab && window.MathStudio && typeof window.MathStudio.selectLab === 'function') {
-        setTimeout(() => window.MathStudio.selectLab(qLab), 80);
+        const isCurrent = () => typeof window.MathStudio.getActiveLabId === 'function' && window.MathStudio.getActiveLabId() === qLab;
+        if (!isCurrent()) {
+          setTimeout(() => {
+            if (!isCurrent()) window.MathStudio.selectLab(qLab);
+          }, 80);
+        }
       }
       if (p.includes('/fem') && qMode && typeof window.switchFemMode === 'function') {
         setTimeout(() => window.switchFemMode(qMode), 80);

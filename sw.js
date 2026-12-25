@@ -4,7 +4,7 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v6';
+const CACHE_VERSION = 'ks-app-v7';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [
@@ -28,8 +28,11 @@ const STUDIO_ASSETS = [
   '/praveen-shenoy.jpg',
   '/math/',
   '/math/math-data.js',
+  '/math/math-data-extra.js',
   '/math/math-curiosity.js',
+  '/math/math-curiosity-extra.js',
   '/math/math-fx.js',
+  '/math/math-drawers-extra.js',
   '/math/math-engine.js',
   '/fem/',
   '/fem/fem-solver.js',
