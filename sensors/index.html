@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensors, Motors &amp; Datasheet Lab (20 Sensors + 6 Motors) | kapushenoy.com/sensors</title>
+  <meta name="description" content="Master 20 analog and digital sensors, 6 electric motor types, and how to read any engineering datasheet from scratch with live circuit canvases, transfer curves, and Arduino sketches.">
+  <meta property="og:title" content="Sensors, Motors &amp; Datasheet Lab | kapushenoy.com/sensors">
+  <meta property="og:description" content="Interactive 26 module hardware workbench covering 10 analog sensors, 10 digital and bus sensors, 6 electric motors, and a click to decode datasheet lab.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kapushenoy.com/sensors/">
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kapushenoy">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/theme.css?v=5.2">
+  <link rel="stylesheet" href="./sensors-studio.css?v=1.0">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- B7 Floating Centered Translucent Pill Navigation -->
+  <header class="site-header floating">
+    <div class="site-nav-inner">
+      <a href="../" class="site-brand"><span class="site-brand-dot" aria-hidden="true"></span><span>kapu<span class="site-brand-accent">shenoy</span>.com</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../learn/">Labs</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="../arduino/" class="active-teal" aria-current="page">Arduino</a>
+        <a href="../math/">Math</a>
+        <a href="../research/">Research</a>
+        <a href="../play/">Play</a>
+        <a href="../tools/">Tools</a>
+        <a href="../mentor/">Mentor</a>
+        <a href="../beyond/">Beyond</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Top Embedded Suite Navigation Switcher (Mirrors /arduino/) -->
+    <div class="mode-bar-wrap">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="navigation" aria-label="Embedded and Hardware Studios">
+          <a href="../arduino/" class="mode-tab">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 48h64a32 32 0 0 1 32 32v136a24 24 0 0 0-24-24H48Z"/><path d="M208 48h-64a32 32 0 0 0-32 32v136a24 24 0 0 1 24-24h72Z"/></svg>
+            <span>Arduino Course &amp; Pinouts</span>
+          </a>
+          <a href="../arduino/?part=sim" class="mode-tab">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="48" y="48" width="160" height="160" rx="16"/><rect x="96" y="96" width="64" height="64" rx="8"/><line x1="96" y1="24" x2="96" y2="48"/><line x1="160" y1="24" x2="160" y2="48"/><line x1="96" y1="208" x2="96" y2="232"/><line x1="160" y1="208" x2="160" y2="232"/><line x1="24" y1="96" x2="48" y2="96"/><line x1="24" y1="160" x2="48" y2="160"/><line x1="208" y1="96" x2="232" y2="96"/><line x1="208" y1="160" x2="232" y2="160"/></svg>
+            <span>Cirkit Simulator (19 Labs)</span>
+          </a>
+          <span class="mode-tab is-current" aria-current="page">
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="128" cy="128" r="24"/><path d="M77.1 77.1a72 72 0 0 0 0 101.8"/><path d="M178.9 77.1a72 72 0 0 1 0 101.8"/><path d="M48.8 48.8a112 112 0 0 0 0 158.4"/><path d="M207.2 48.8a112 112 0 0 1 0 158.4"/></svg>
+            <span>Sensors &amp; Motors Lab (20+6)</span>
+          </span>
+        </div>
+        <div class="mode-bar-note">20 Sensors &middot; 6 Motors &middot; Interactive Datasheet Decoder</div>
+      </div>
+    </div>
+
+    <!-- ==================== HERO SECTION (B5) ==================== -->
+    <section class="sensors-hero" aria-label="Sensors, motors, and datasheet lab overview">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-kicker caption-3">
+            <span class="hero-dot" aria-hidden="true"></span>
+            Hardware Engineering &amp; Datasheet Studio &middot; /sensors
+          </div>
+
+          <h1 class="heading-1 hero-title">
+            Master 20 sensors, 6 motors<br>&amp; every datasheet from scratch
+          </h1>
+
+          <p class="body-3 hero-sub">
+            Start with signal fundamentals, learn how to decode real manufacturer specification tables without guessing, and wire live interactive circuits with transfer curves, safety red flags, and runnable Arduino C++ sketches.
+          </p>
+
+          <div class="hero-row">
+            <div class="hero-cta-wrap">
+              <a href="#studio" class="btn-primary button-md" id="btnHeroJumpStudio">
+                <span>Open 26 Module Studio</span>
+                <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"/><polyline points="144 56 216 128 144 200"/></svg>
+              </a>
+              <a href="../arduino/" class="button-sm hero-back-link">&larr; Back to Arduino Studio</a>
+            </div>
+            <div class="hero-proof">
+              <span class="proof-chip caption-4">20 Analog &amp; Digital Sensors</span>
+              <span class="proof-chip caption-4">6 Electric Motor Types</span>
+              <span class="proof-chip caption-4">Interactive Datasheet Decoder</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1: FOUNDATIONS PRIMER ==================== -->
+    <section class="section-block" id="primer" aria-label="Signal foundations primer">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-head-copy">
+            <div class="eyebrow caption-3">Section 01 &middot; Start from zero</div>
+            <h2 class="heading-3 sec-title">Analog vs digital vs protocols</h2>
+            <p class="body-5 sec-sub">Every sensor and motor speaks one of four electrical languages. Switch modes below and sweep the live bench sliders to see what an Arduino pin actually reads and outputs.</p>
+          </div>
+          <div class="primer-mode-tabs" id="primerModeTabs" role="tablist" aria-label="Electrical signal types"></div>
+        </div>
+
+        <div class="primer-card">
+          <div class="primer-canvas-top">
+            <div class="primer-live-meta">
+              <span class="caption-3 primer-scope-tag" id="primerModeBadge">Live Bench Oscilloscope</span>
+              <span class="caption-4 primer-readout-pill" id="primerLiveReadout">Loading live waveform</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnPrimerPause" aria-pressed="false">Pause trace</button>
+          </div>
+
+          <div class="canvas-wrap primer-canvas-wrap">
+            <canvas id="primerSignalCanvas" width="840" height="210" aria-label="Interactive electrical signal waveform oscilloscope"></canvas>
+          </div>
+
+          <div class="primer-controls-row" id="primerControlsRow">
+            <div class="primer-slider-box" data-pctrl="voltage">
+              <div class="slider-top caption-4">
+                <label for="primerVoltage">Input voltage (V)</label>
+                <code id="primerVoltageVal">2.50 V</code>
+              </div>
+              <input type="range" id="primerVoltage" min="0" max="5" step="0.05" value="2.5">
+            </div>
+
+            <div class="primer-slider-box" data-pctrl="duty">
+              <div class="slider-top caption-4">
+                <label for="primerDuty">PWM duty cycle (%)</label>
+                <code id="primerDutyVal">50%</code>
+              </div>
+              <input type="range" id="primerDuty" min="0" max="100" step="1" value="50">
+            </div>
+
+            <div class="primer-slider-box" data-pctrl="freq">
+              <div class="slider-top caption-4">
+                <label for="primerFreq">Signal rate (Hz)</label>
+                <code id="primerFreqVal">2.0 Hz</code>
+              </div>
+              <input type="range" id="primerFreq" min="0.5" max="6" step="0.1" value="2.0">
+            </div>
+
+            <div class="primer-slider-box primer-toggle-box" data-pctrl="pullup">
+              <div class="slider-top caption-4">
+                <span>Pin termination</span>
+                <code id="primerPullupVal">10k&Omega; Pull-Up ON</code>
+              </div>
+              <button type="button" class="btn btn-sm active" id="btnPrimerPullup" aria-pressed="true">Toggle Pull-Up vs Floating</button>
+            </div>
+          </div>
+
+          <div class="primer-explain-grid">
+            <div class="primer-explain-box">
+              <span class="caption-3 primer-box-kicker">How it works</span>
+              <p class="body-5" id="primerSummary"></p>
+            </div>
+            <div class="primer-explain-box">
+              <span class="caption-3 primer-box-kicker">Core relationship</span>
+              <div class="primer-eq-pill caption-3" id="primerEquation"></div>
+              <p class="body-6" id="primerTakeaway"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: HOW TO READ ANY DATASHEET ==================== -->
+    <section class="section-block" id="datasheet-guide" aria-label="How to read any engineering datasheet">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-head-copy">
+            <div class="eyebrow caption-3 accent-cobalt">Section 02 &middot; Engineering literacy</div>
+            <h2 class="heading-3 sec-title">How to read any engineering datasheet</h2>
+            <p class="body-5 sec-sub">Real hardware engineers never memorize every chip. They know eight standard sections to scan in sixty seconds before applying power. Click any card below to inspect it.</p>
+          </div>
+          <div class="guide-pager">
+            <span class="caption-3 guide-step-badge" id="guideStepBadge">Rule 01 of 08</span>
+            <button type="button" class="btn btn-sm" id="btnGuidePrev">&larr; Previous</button>
+            <button type="button" class="btn btn-sm" id="btnGuideNext">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="guide-cards-grid" id="datasheetGuideGrid" role="tablist" aria-label="Eight datasheet reading rules"></div>
+
+        <div class="guide-inspector" id="datasheetGuideInspector" aria-live="polite">
+          <div class="guide-insp-head">
+            <div>
+              <span class="caption-3 guide-insp-badge" id="guideInspBadge"></span>
+              <h3 class="heading-5 guide-insp-title" id="guideInspTitle"></h3>
+              <p class="body-5 guide-insp-summary" id="guideInspSummary"></p>
+            </div>
+          </div>
+
+          <div class="guide-example-box" id="guideExampleBox">
+            <div class="guide-example-head">
+              <span class="caption-3">Sample Datasheet Specification Row</span>
+              <span class="caption-4 guide-example-legend">Design inside Min / Typ / Max &middot; Never cross Abs Max</span>
+            </div>
+            <div class="table-scroll">
+              <table class="spec-table guide-mini-table">
+                <thead>
+                  <tr>
+                    <th>Parameter</th>
+                    <th>Min</th>
+                    <th>Typ</th>
+                    <th>Max</th>
+                    <th class="col-abs">Abs Max</th>
+                  </tr>
+                </thead>
+                <tbody id="guideExampleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="guide-detail-grid">
+            <article class="guide-detail-card">
+              <div class="guide-detail-head">
+                <span class="guide-detail-icon is-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><circle cx="112" cy="112" r="80"/><line x1="168.57" y1="168.57" x2="224" y2="224"/></svg>
+                </span>
+                <h4 class="title-4">What to look for</h4>
+              </div>
+              <div class="body-6 guide-detail-body" id="guideInspLookFor"></div>
+            </article>
+
+            <article class="guide-detail-card is-danger-card">
+              <div class="guide-detail-head">
+                <span class="guide-detail-icon is-coral" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M114.2 40a16 16 0 0 1 27.6 0l88 152A16 16 0 0 1 216 216H40a16 16 0 0 1-13.8-24Z"/><line x1="128" y1="104" x2="128" y2="144"/><circle cx="128" cy="176" r="10" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <h4 class="title-4">Common red flag</h4>
+              </div>
+              <div class="body-6 guide-detail-body" id="guideInspRedFlag"></div>
+            </article>
+
+            <article class="guide-detail-card">
+              <div class="guide-detail-head">
+                <span class="guide-detail-icon is-cobalt" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polyline points="40 128 96 184 216 64"/></svg>
+                </span>
+                <h4 class="title-4">Step by step walkthrough</h4>
+              </div>
+              <div class="body-6 guide-detail-body" id="guideInspWalkthrough"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MANDATORY B11 WORD BY WORD TAGLINE REVEAL ==================== -->
+    <section class="tagline-section" aria-label="Hardware engineering philosophy">
+      <div class="container">
+        <div class="tagline-inner">
+          <div class="caption-3 tagline-kicker">From datasheet tables to working circuits</div>
+          <p class="heading-2 tagline-text" data-tagline-reveal>Datasheets stop feeling intimidating the moment you wire a real sensor, sweep its limits, and watch the transfer curve respond live.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: INTERACTIVE 26-MODULE STUDIO ==================== -->
+    <section class="studio-sec" id="studio" aria-label="Interactive 26 module sensors and motors studio">
+      <div class="container">
+        <div class="sec-head studio-head-row">
+          <div class="sec-head-copy">
+            <div class="eyebrow caption-3">Section 03 &middot; Hands on workbench</div>
+            <h2 class="heading-3 sec-title">Interactive 26 module sensors &amp; motors studio</h2>
+            <p class="body-5 sec-sub">Pick any sensor or motor below, adjust live physical stimuli to watch its breadboard circuit and datasheet curve move, click any specification row to decode it, and test your understanding.</p>
+          </div>
+        </div>
+
+        <!-- Mastery Progress & Visual Catalog Strip -->
+        <div class="mastery-bar" aria-label="Learning progress across 26 modules">
+          <div class="mastery-top">
+            <div class="mastery-meta">
+              <span class="title-4">Lab mastery progress</span>
+              <span class="caption-3 mastery-stat" id="masteryProgressText">0 of 26 explored &middot; 0 of 26 quizzes passed</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnBrowseCatalog">
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="44" width="64" height="64" rx="8"/><rect x="148" y="44" width="64" height="64" rx="8"/><rect x="44" y="148" width="64" height="64" rx="8"/><rect x="148" y="148" width="64" height="64" rx="8"/></svg>
+              <span>Visual 26 part catalog</span>
+            </button>
+          </div>
+          <div class="mastery-track" aria-hidden="true">
+            <div class="mastery-fill" id="masteryProgressFill"></div>
+          </div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div class="cat-bar" id="sensorCatBar" role="tablist" aria-label="Filter hardware category">
+          <button type="button" role="tab" aria-selected="true" class="cat-pill caption-3 active" data-cat="all">All 26</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-cat="analog">Analog Sensors (10)</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-cat="digital">Digital &amp; Bus (10)</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-cat="motor">Motors &amp; Drivers (6)</button>
+        </div>
+
+        <!-- Main 2-Column Studio Grid -->
+        <div class="studio-grid" id="sensorsStudioGrid">
+          <!-- Left Sidebar -->
+          <aside class="sensor-sidebar" data-lenis-prevent aria-label="26 sensors and motors list">
+            <div class="sidebar-head">
+              <div class="search-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="112" cy="112" r="80"/><line x1="168.57" y1="168.57" x2="224" y2="224"/></svg>
+                <input type="search" id="sensorSearch" class="search-input body-6" placeholder="Search TMP36, I2C, Stepper, BLDC..." aria-label="Search 26 sensors and motors" autocomplete="off">
+              </div>
+              <div class="sidebar-meta">
+                <span class="caption-4" id="sensorMatchCount">26 of 26 modules</span>
+                <button type="button" class="sidebar-grid-btn button-xsm" id="btnBrowseCatalogGrid">
+                  <svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="44" width="64" height="64" rx="8"/><rect x="148" y="44" width="64" height="64" rx="8"/><rect x="44" y="148" width="64" height="64" rx="8"/><rect x="148" y="148" width="64" height="64" rx="8"/></svg>
+                  <span>Grid view</span>
+                </button>
+              </div>
+            </div>
+            <div class="sensor-list" id="sensorList"></div>
+          </aside>
+
+          <!-- Right Interactive Workbench Stage -->
+          <div class="stage-col">
+            <div class="stage-card" id="stageCard">
+              <!-- Workbench Header -->
+              <div class="stage-head">
+                <div class="stage-head-info">
+                  <div class="stage-badges">
+                    <span class="caption-3 stage-num-badge" id="stageNumBadge">Module 01</span>
+                    <span class="caption-4 stage-part-pill" id="stagePartNo">Analog Devices TMP36GT9Z</span>
+                  </div>
+                  <h3 class="heading-4 stage-title" id="stageTitle">Loading hardware workbench</h3>
+                  <p class="body-6 stage-tagline" id="stageTagline"></p>
+                </div>
+
+                <div class="stage-actions">
+                  <div class="stage-pager">
+                    <button type="button" class="btn btn-sm" id="btnPrevItem">&larr; Prev</button>
+                    <button type="button" class="btn btn-sm" id="btnNextItem">Next &rarr;</button>
+                  </div>
+                  <a href="../arduino/?part=sim" class="btn btn-sm teal" id="btnSimInArduino" hidden>
+                    <span>Simulate in Arduino Studio &rarr;</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Live Datasheet Red-Flag Danger / Warning Alert Banner -->
+              <div class="limit-alert" id="stageAlertBanner" role="alert" aria-live="polite" hidden>
+                <span class="limit-alert-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M114.2 40a16 16 0 0 1 27.6 0l88 152A16 16 0 0 1 216 216H40a16 16 0 0 1-13.8-24Z"/><line x1="128" y1="104" x2="128" y2="144"/><circle cx="128" cy="176" r="10" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <div class="limit-alert-copy">
+                  <strong class="caption-3" id="stageAlertKind">Datasheet Limit Exceeded</strong>
+                  <p class="body-6" id="stageAlertText"></p>
+                </div>
+              </div>
+
+              <!-- Canvas Control Strip -->
+              <div class="stage-toolbar" role="toolbar" aria-label="Simulation controls">
+                <div class="stage-readout-strip">
+                  <span class="readout-pill primary caption-3" id="stagePrimaryReadout">--</span>
+                  <span class="readout-pill caption-4" id="stageSecondaryReadout">--</span>
+                </div>
+                <div class="stage-tool-btns">
+                  <button type="button" class="btn btn-sm" id="btnResetControls">Reset sliders</button>
+                  <button type="button" class="btn btn-sm" id="btnCanvasPause" aria-pressed="false">Pause</button>
+                  <button type="button" class="btn btn-sm" id="btnFocusStage" aria-pressed="false">Focus view</button>
+                </div>
+              </div>
+
+              <!-- Live Photorealistic Circuit Board + Live Datasheet Curve Canvas -->
+              <div class="canvas-wrap">
+                <canvas id="sensorCircuitCanvas" width="900" height="440" aria-label="Interactive Arduino circuit wiring and live datasheet curve canvas"></canvas>
+              </div>
+
+              <!-- 3-4 Crisp Live Telemetry Readout Cards -->
+              <div class="telemetry-grid" id="telemetryGrid" aria-live="polite"></div>
+
+              <!-- Interactive Stimulus Sliders -->
+              <div class="controls-dock">
+                <div class="controls-dock-head">
+                  <span class="caption-3">Interactive physical &amp; electrical stimuli</span>
+                  <span class="caption-5">Drag sliders to test normal operating range and datasheet limits</span>
+                </div>
+                <div class="controls-grid" id="controlsGrid"></div>
+              </div>
+            </div>
+
+            <!-- Calm 4-Tab Deep Learning Dock -->
+            <section class="learn-dock" id="learningDock" aria-label="Theory, datasheet, code, and quiz dock">
+              <div class="learn-dock-bar">
+                <div class="learn-dock-tabs" id="learnDockTabs" role="tablist" aria-label="Deep learning tabs">
+                  <button type="button" role="tab" class="learn-dock-tab button-sm active" data-dock="theory" aria-selected="true">
+                    <span>1. Theory &amp; Circuit</span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="datasheet" aria-selected="false">
+                    <span>2. Interactive Datasheet</span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="code" aria-selected="false">
+                    <span>3. Arduino Code</span>
+                  </button>
+                  <button type="button" role="tab" class="learn-dock-tab button-sm" data-dock="quiz" aria-selected="false">
+                    <span>4. Datasheet Quiz</span>
+                    <span class="dock-quiz-dot" id="dockQuizDot" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <button type="button" class="learn-dock-all button-xsm" id="btnDockShowAll" aria-pressed="false">Show all</button>
+              </div>
+
+              <!-- Tab 1: Theory & Circuit -->
+              <div class="dock-panel" data-dock-panel="theory">
+                <div class="dock-card">
+                  <div class="dock-card-head">
+                    <span class="caption-3 dock-kicker">1. First principles &amp; wiring</span>
+                    <h4 class="heading-6">How it senses or moves, and how to wire it safely</h4>
+                  </div>
+
+                  <div class="theory-two-col">
+                    <article class="inner-box">
+                      <span class="caption-3 inner-kicker is-teal">Beginner intuition</span>
+                      <p class="body-5" id="theoryBeginner"></p>
+                    </article>
+                    <article class="inner-box">
+                      <span class="caption-3 inner-kicker is-cobalt">Internal physical mechanism</span>
+                      <p class="body-5" id="theoryMechanism"></p>
+                    </article>
+                  </div>
+
+                  <div class="equation-card">
+                    <span class="caption-3 inner-kicker">Governing engineering equation</span>
+                    <div class="equation-expr" id="theoryEquation"></div>
+                    <p class="body-6 equation-note" id="theoryEquationNote"></p>
+                  </div>
+
+                  <div class="wiring-meta-grid" id="wiringMetaGrid"></div>
+
+                  <div class="wiring-summary-box">
+                    <span class="caption-3 inner-kicker">Bench wiring notes</span>
+                    <p class="body-5" id="wiringSummaryText"></p>
+                  </div>
+
+                  <div class="table-scroll">
+                    <table class="spec-table pinout-table">
+                      <thead>
+                        <tr>
+                          <th>Pin</th>
+                          <th>Signal Name</th>
+                          <th>Direction</th>
+                          <th>Arduino UNO</th>
+                          <th>Wiring &amp; External Part Note</th>
+                        </tr>
+                      </thead>
+                      <tbody id="pinoutTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Interactive Datasheet -->
+              <div class="dock-panel" data-dock-panel="datasheet" hidden>
+                <div class="dock-card">
+                  <div class="ds-doc-header">
+                    <div class="ds-doc-meta">
+                      <span class="caption-3 ds-mfg" id="dsManufacturer"></span>
+                      <span class="caption-4 ds-ref" id="dsDocRef"></span>
+                    </div>
+                    <h4 class="heading-6" id="dsHeadingTitle">Interactive manufacturer specification sheet</h4>
+                    <p class="body-5 ds-summary" id="dsSummary"></p>
+                  </div>
+
+                  <!-- Highlighted Plain English Datasheet Decoder Callout -->
+                  <div class="decoder-callout" id="decoderCallout" aria-live="polite">
+                    <div class="decoder-callout-top">
+                      <div class="decoder-callout-title">
+                        <span class="caption-3 decoder-kicker">Plain English Datasheet Decoder</span>
+                        <strong class="title-3" id="decoderParamName">Click any row below to decode it</strong>
+                      </div>
+                      <div class="decoder-nav">
+                        <span class="caption-4" id="decoderRowCounter">Row 1 of 1</span>
+                        <button type="button" class="btn btn-sm" id="btnDecoderPrev" aria-label="Previous datasheet row">&larr;</button>
+                        <button type="button" class="btn btn-sm" id="btnDecoderNext" aria-label="Next datasheet row">&rarr;</button>
+                      </div>
+                    </div>
+                    <div class="decoder-values-strip" id="decoderValuesStrip"></div>
+                    <p class="body-5 decoder-text" id="decoderText"></p>
+                  </div>
+
+                  <div class="ds-table-hint caption-4">
+                    Click any row in the specification table below to inspect what Min, Typ, Max, and Abs Max mean on a real breadboard.
+                  </div>
+
+                  <div class="table-scroll">
+                    <table class="spec-table ds-spec-table">
+                      <thead>
+                        <tr>
+                          <th>Parameter</th>
+                          <th>Min</th>
+                          <th>Typ</th>
+                          <th>Max</th>
+                          <th class="col-abs">Abs Max</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dsSpecBody"></tbody>
+                    </table>
+                  </div>
+
+                  <div class="ds-tips-grid">
+                    <article class="inner-box is-tip-box">
+                      <span class="caption-3 inner-kicker is-emerald">Engineer pro tip</span>
+                      <p class="body-6" id="dsProTip"></p>
+                    </article>
+                    <article class="inner-box is-mistake-box">
+                      <span class="caption-3 inner-kicker is-coral">Common beginner mistake</span>
+                      <p class="body-6" id="dsCommonMistake"></p>
+                    </article>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Arduino Code -->
+              <div class="dock-panel" data-dock-panel="code" hidden>
+                <div class="dock-card">
+                  <div class="code-head">
+                    <div>
+                      <span class="caption-3 dock-kicker">3. Runnable Arduino C++ sketch</span>
+                      <h4 class="heading-6" id="codeSketchTitle">Arduino UNO Sketch</h4>
+                    </div>
+                    <div class="code-head-actions">
+                      <button type="button" class="btn btn-sm primary" id="btnCopyCode">
+                        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="88" y="88" width="128" height="128" rx="8"/><path d="M168 88V48a8 8 0 0 0-8-8H48a8 8 0 0 0-8 8v112a8 8 0 0 0 8 8h40"/></svg>
+                        <span id="btnCopyCodeLabel">Copy sketch</span>
+                      </button>
+                      <a href="../arduino/?part=sim" class="btn btn-sm" id="btnCodeSimLink" hidden>Run in Simulator &rarr;</a>
+                    </div>
+                  </div>
+
+                  <div class="code-frame">
+                    <pre class="code-pre"><code id="codeBlock"></code></pre>
+                  </div>
+
+                  <div class="serial-preview-card">
+                    <div class="serial-preview-head">
+                      <span class="caption-3">Live Serial Monitor Preview (9600 baud)</span>
+                      <span class="caption-4">Updates live as you drag sliders above</span>
+                    </div>
+                    <pre class="serial-preview-out" id="liveSerialPreview"></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 4: Datasheet Quiz -->
+              <div class="dock-panel" data-dock-panel="quiz" hidden>
+                <div class="dock-card">
+                  <div class="quiz-head">
+                    <div>
+                      <span class="caption-3 dock-kicker">4. Datasheet reading challenge</span>
+                      <h4 class="heading-6">Verify your answer using the spec table</h4>
+                    </div>
+                    <button type="button" class="btn btn-sm" id="btnPeekDatasheet">Check Datasheet tab</button>
+                  </div>
+
+                  <p class="title-2 quiz-question" id="quizQuestion"></p>
+                  <div class="quiz-options" id="quizOptions" role="group" aria-label="Quiz answer choices"></div>
+                  <div class="quiz-feedback" id="quizFeedback" aria-live="polite" hidden></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Guided Next Module Footer Card -->
+            <div class="next-item-card" id="nextItemCard">
+              <div class="next-item-info">
+                <span class="caption-3 next-item-kicker" id="nextItemKicker">Up next in the studio</span>
+                <strong class="title-2" id="nextItemTitle"></strong>
+                <p class="body-6 next-item-sub" id="nextItemSub"></p>
+              </div>
+              <button type="button" class="btn-primary button-sm next-item-cta" id="btnGoNextItem">Continue &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="caption-2">&copy; <span id="year"></span> Dr. Praveen Shenoy K &middot; kapushenoy.com/sensors</p>
+      <div class="site-footer-links caption-1">
+        <a href="../">Home</a>
+        <a href="../arduino/">Arduino Studio</a>
+        <a href="../fem/">FEM Studio</a>
+        <a href="../math/">Living Math</a>
+        <a href="../learn/">96 Visual Labs</a>
+        <a href="../research/">Research</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Visual 26-Part Grid Catalog Modal -->
+  <div id="catalogModal" class="catalog-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle" aria-hidden="true">
+    <div class="catalog-modal-dialog" data-lenis-prevent>
+      <div class="catalog-modal-top">
+        <div class="catalog-modal-head-copy">
+          <span class="caption-3 catalog-modal-kicker">Full Hardware Catalog &middot; 20 Sensors + 6 Motors</span>
+          <h2 id="catalogModalTitle" class="heading-5">Browse all 26 interactive parts</h2>
+        </div>
+        <button type="button" id="btnCloseCatalog" class="catalog-modal-close" aria-label="Close hardware catalog">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>
+        </button>
+      </div>
+
+      <div class="catalog-modal-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="112" cy="112" r="80"/><line x1="168.57" y1="168.57" x2="224" y2="224"/></svg>
+          <input type="search" id="modalSearch" class="search-input body-6" placeholder="Search by name, part number, domain, or bus (I2C, 1-Wire, PWM, Stepper)..." aria-label="Search 26 parts in catalog" autocomplete="off">
+        </div>
+        <div class="catalog-modal-cats" id="modalCatBar" role="tablist" aria-label="Filter catalog parts">
+          <button type="button" role="tab" aria-selected="true" class="cat-pill caption-3 active" data-mcat="all">All 26</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-mcat="analog">Analog Sensors (10)</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-mcat="digital">Digital &amp; Bus (10)</button>
+          <button type="button" role="tab" aria-selected="false" class="cat-pill caption-3" data-mcat="motor">Motors &amp; Drivers (6)</button>
+        </div>
+      </div>
+
+      <div id="catalogModalGrid" class="catalog-modal-grid" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Scripts in Exact Shared-Contract Order -->
+  <script src="../assets/theme.js?v=5.2"></script>
+  <script src="./sensors-data-analog.js?v=1.0"></script>
+  <script src="./sensors-data-digital.js?v=1.0"></script>
+  <script src="./motors-data.js?v=1.0"></script>
+  <script src="./sensors-canvas.js?v=1.0"></script>
+  <script src="./sensors-engine.js?v=1.0"></script>
+</body>
+</html>

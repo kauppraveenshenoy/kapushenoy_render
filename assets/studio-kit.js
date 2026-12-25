@@ -15,6 +15,7 @@ window.KSKit = (function () {
 
   const PASSPORT_KEY = 'ks_passport_v1';
   const MATH_PROG_KEY = 'ks_math_progress_v4';
+  const SENSORS_PROG_KEY = 'ks_sensors_progress_v1';
   const REDUCE_MOTION = () =>
     Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -421,6 +422,8 @@ window.KSKit = (function () {
       femConverged: false,
       arduinoRuns: 0,
       arduinoLabs: [],
+      sensorsExplored: [],
+      sensorsQuizzes: [],
       learnLabs: [],
       receiptsPrinted: 0,
       lastLab: null
@@ -435,6 +438,12 @@ window.KSKit = (function () {
       if (Array.isArray(mp.explored)) base.mathExplored = Array.from(new Set([...base.mathExplored, ...mp.explored]));
       if (Array.isArray(mp.missions)) base.mathMissions = Array.from(new Set([...base.mathMissions, ...mp.missions]));
       if (Array.isArray(mp.puzzles)) base.mathPuzzles = Array.from(new Set([...base.mathPuzzles, ...mp.puzzles]));
+    } catch (_) {}
+    // Merge Sensors, Motors & Datasheet Lab progress automatically!
+    try {
+      const sp = JSON.parse(localStorage.getItem(SENSORS_PROG_KEY) || '{}');
+      if (Array.isArray(sp.explored)) base.sensorsExplored = Array.from(new Set([...base.sensorsExplored, ...sp.explored]));
+      if (Array.isArray(sp.quizzes)) base.sensorsQuizzes = Array.from(new Set([...base.sensorsQuizzes, ...sp.quizzes]));
     } catch (_) {}
     return base;
   }
@@ -453,6 +462,8 @@ window.KSKit = (function () {
       p.arduinoRuns = (p.arduinoRuns || 0) + 1;
       if (clean && !p.arduinoLabs.includes(clean)) p.arduinoLabs.push(clean);
     }
+    if (kind === 'sensor_lab' && clean && !p.sensorsExplored.includes(clean)) p.sensorsExplored.push(clean);
+    if (kind === 'sensor_quiz' && clean && !p.sensorsQuizzes.includes(clean)) p.sensorsQuizzes.push(clean);
     if (kind === 'learn_lab' && clean && !p.learnLabs.includes(clean)) p.learnLabs.push(clean);
     if (kind === 'receipt') p.receiptsPrinted = (p.receiptsPrinted || 0) + 1;
     if (clean && kind !== 'page') {
@@ -467,15 +478,17 @@ window.KSKit = (function () {
     const mathUnlocked = data.mathMissions.length >= 1 || data.mathPuzzles.length >= 1 || data.mathExplored.length >= 3;
     const femUnlocked = data.femSolves >= 1 || data.femConverged || data.visitedPages.includes('/fem/');
     const arduinoUnlocked = data.arduinoRuns >= 1 || data.arduinoLabs.length >= 1 || data.visitedPages.includes('/arduino/');
+    const sensorsUnlocked = data.sensorsQuizzes.length >= 1 || data.sensorsExplored.length >= 2 || data.visitedPages.includes('/sensors/');
     const labsUnlocked = data.learnLabs.length >= 1 || data.visitedPages.includes('/learn/');
-    const studiosVisited = ['/math/', '/fem/', '/arduino/', '/learn/'].filter((s) => data.visitedPages.includes(s)).length;
-    const systemsUnlocked = studiosVisited >= 3 || (mathUnlocked && femUnlocked && arduinoUnlocked);
+    const studiosVisited = ['/math/', '/fem/', '/arduino/', '/sensors/', '/learn/'].filter((s) => data.visitedPages.includes(s)).length;
+    const systemsUnlocked = studiosVisited >= 3 || (mathUnlocked && femUnlocked && (arduinoUnlocked || sensorsUnlocked));
     return [
-      { id: 'math',    title: 'Math Explorer',    sub: `${data.mathExplored.length}/24 explored · ${data.mathMissions.length} missions`, tone: 'cobalt',  unlocked: mathUnlocked },
-      { id: 'fem',     title: 'FEM Converger',    sub: data.femConverged ? 'Convergence verified' : (data.femSolves ? `${data.femSolves} FEA solves` : 'Run 2D/3D FEA'), tone: 'teal',    unlocked: femUnlocked },
-      { id: 'arduino', title: 'Circuit Builder',  sub: data.arduinoRuns ? `${data.arduinoRuns} live simulations` : 'Run an Arduino circuit', tone: 'amber',   unlocked: arduinoUnlocked },
-      { id: 'learn',   title: 'Lab Investigator', sub: data.learnLabs.length ? `${data.learnLabs.length} core labs explored` : 'Explore 96 Labs', tone: 'violet',  unlocked: labsUnlocked },
-      { id: 'systems', title: 'Systems Thinker',  sub: `${studiosVisited}/4 core studios explored`, tone: 'emerald', unlocked: systemsUnlocked }
+      { id: 'math',    title: 'Math Explorer',     sub: `${data.mathExplored.length}/24 explored · ${data.mathMissions.length} missions`, tone: 'cobalt',  unlocked: mathUnlocked },
+      { id: 'fem',     title: 'FEM Converger',     sub: data.femConverged ? 'Convergence verified' : (data.femSolves ? `${data.femSolves} FEA solves` : 'Run 2D/3D FEA'), tone: 'teal',    unlocked: femUnlocked },
+      { id: 'arduino', title: 'Circuit Builder',   sub: data.arduinoRuns ? `${data.arduinoRuns} live simulations` : 'Run an Arduino circuit', tone: 'amber',   unlocked: arduinoUnlocked },
+      { id: 'sensors', title: 'Datasheet Decoder', sub: `${data.sensorsExplored.length}/26 parts · ${data.sensorsQuizzes.length} quizzes`, tone: 'teal',    unlocked: sensorsUnlocked },
+      { id: 'learn',   title: 'Lab Investigator',  sub: data.learnLabs.length ? `${data.learnLabs.length} core labs explored` : 'Explore 96 Labs', tone: 'violet',  unlocked: labsUnlocked },
+      { id: 'systems', title: 'Systems Thinker',   sub: `${studiosVisited}/5 core studios explored`, tone: 'emerald', unlocked: systemsUnlocked }
     ];
   }
 
@@ -686,6 +699,32 @@ window.KSKit = (function () {
         const elTxt = document.getElementById('wb2ElementTheory')?.textContent?.replace(/\s+/g, ' ').trim();
         if (elTxt) sections.push({ title: 'Inspected 2D Element Theory', text: elTxt.slice(0, 700) });
       }
+    } else if (p.includes('/sensors')) {
+      kicker = 'kapushenoy.com/sensors · Sensors, Motors & Datasheet Lab Report';
+      title = document.getElementById('stageTitle')?.textContent?.trim() || 'Sensors, Motors & Datasheet Lab';
+      subtitle = document.getElementById('stagePartNo')?.textContent?.trim() || document.getElementById('stageTagline')?.textContent?.trim() || '';
+      const png = safeCanvasPng('#sensorCircuitCanvas');
+      if (png) snapshots.push({ title: 'Live Circuit Wiring & Datasheet Curve', dataUrl: png, caption: document.getElementById('stagePrimaryReadout')?.textContent?.trim() || '' });
+      document.querySelectorAll('#telemetryGrid .telemetry-card').forEach((card, idx) => {
+        if (idx >= 4) return;
+        const lbl = card.querySelector('.telemetry-lbl')?.textContent?.trim();
+        const val = card.querySelector('.telemetry-val')?.textContent?.trim();
+        if (lbl && val) kpis.push({ label: lbl, value: val });
+      });
+      const specRows = [];
+      document.querySelectorAll('#dsSpecBody tr').forEach((tr) => {
+        const tds = Array.from(tr.querySelectorAll('td')).map((td) => td.textContent.replace(/\s+/g, ' ').trim());
+        if (tds.length >= 5) specRows.push(tds.slice(0, 5));
+      });
+      if (specRows.length) {
+        sections.push({
+          title: 'Key Manufacturer Datasheet Specifications',
+          headers: ['Parameter', 'Min', 'Typ', 'Max', 'Abs Max'],
+          rows: specRows
+        });
+      }
+      const codeTxt = document.getElementById('codeBlock')?.textContent?.trim();
+      if (codeTxt) sections.push({ title: 'Arduino UNO Reference Sketch', code: codeTxt.slice(0, 2600) });
     } else if (p.includes('/arduino')) {
       kicker = 'kapushenoy.com/arduino · Arduino & Electronics Lab Report';
       const activeTitle = document.querySelector('#ardActiveLabTitle, .ard-lab-title, .ard-stage-title, h2')?.textContent?.trim();
@@ -772,13 +811,13 @@ window.KSKit = (function () {
     printReport({
       kicker: 'kapushenoy.com · Student Engineering Lab Passport',
       title: 'Personal Learning & Simulation Progress Summary',
-      subtitle: 'Browser-verified activity across Living Math Studio, 2D/3D FEM Studio, Arduino Electronics Studio, and 96 Visual Engineering Labs',
+      subtitle: 'Browser-verified activity across Living Math Studio, 2D/3D FEM Studio, Arduino Studio, Sensors & Motors Lab, and 96 Visual Engineering Labs',
       docTitle: 'kapushenoy_Lab_Passport',
       kpis: [
-        { label: 'Badges Unlocked', value: `${unlocked} / 5` },
+        { label: 'Badges Unlocked', value: `${unlocked} / ${stickers.length}` },
         { label: 'Math Missions', value: `${p.mathMissions.length} / 24` },
-        { label: 'FEM Solves', value: `${p.femSolves}` },
-        { label: 'Arduino Runs', value: `${p.arduinoRuns}` }
+        { label: 'Sensors & Motors', value: `${p.sensorsExplored.length} / 26` },
+        { label: 'FEM / Arduino', value: `${p.femSolves} / ${p.arduinoRuns}` }
       ],
       sections: [
         {
@@ -841,10 +880,12 @@ window.KSKit = (function () {
     const studioName = o.studio || (
       p.includes('/math') ? 'Living Math Studio' :
       p.includes('/fem') ? '2D/3D FEM Workbench' :
+      p.includes('/sensors') ? 'Sensors, Motors & Datasheet Lab' :
       p.includes('/arduino') ? 'Arduino Electronics Studio' :
       p.includes('/learn') ? '96 Visual Engineering Labs' : 'kapushenoy.com Engineering Studio'
     );
     const labTitle = o.labTitle ||
+      document.getElementById('stageTitle')?.textContent?.trim() ||
       document.getElementById('labTitle')?.textContent?.trim() ||
       document.querySelector('#ardActiveLabTitle, h1')?.textContent?.trim() ||
       studioName;
@@ -853,6 +894,7 @@ window.KSKit = (function () {
     const metricLine = o.metric || (
       p.includes('/math') ? (document.getElementById('missionStatus')?.textContent?.trim() || 'Interactive formula verified') :
       p.includes('/fem') ? (`Peak σ_vm: ${document.getElementById('wbMV_0')?.textContent?.trim() || document.getElementById('wb3MV_0')?.textContent?.trim() || 'Solved'}`) :
+      p.includes('/sensors') ? (document.getElementById('stagePrimaryReadout')?.textContent?.trim() || 'Datasheet & circuit verified') :
       'Live browser simulation completed'
     );
 
@@ -895,7 +937,7 @@ window.KSKit = (function () {
                   <div><span>Experiment</span><strong>${esc(labTitle.slice(0, 56))}</strong></div>
                   <div><span>Result</span><strong>${esc(metricLine.slice(0, 52))}</strong></div>
                   <div><span>Completed</span><strong>${esc(ts)}</strong></div>
-                  <div><span>Badges</span><strong>${unlockedCount} of 5 Unlocked</strong></div>
+                  <div><span>Badges</span><strong>${unlockedCount} of ${stickers.length} Unlocked</strong></div>
                 </div>
                 <div class="ks-rcpt-tear"></div>
                 <div class="ks-rcpt-foot-row">
@@ -910,7 +952,7 @@ window.KSKit = (function () {
           </div>
           <div class="ks-sticker-col">
             <div class="caption-3" style="color:var(--amber);text-transform:uppercase;letter-spacing:0.06em;">Peel on mastery stickers</div>
-            <h4 class="title-3" style="margin:4px 0 12px;">${unlockedCount} of 5 Engineering Badges Unlocked</h4>
+            <h4 class="title-3" style="margin:4px 0 12px;">${unlockedCount} of ${stickers.length} Engineering Badges Unlocked</h4>
             <div class="ks-sticker-grid">
               ${stickers.map((st, idx) => `
                 <div class="ks-sticker ks-st-${st.tone} ${st.unlocked ? 'is-unlocked' : 'is-locked'}" style="--st-delay:${(0.28 + idx * 0.14).toFixed(2)}s;">
@@ -1167,6 +1209,7 @@ window.KSKit = (function () {
     { cat: 'Page', title: 'FEM Studio (2D & 3D ANSYS-Class Workbench)', sub: '24 CAD parts, HEX8/TET4 solver, convergence & 2D vs 3D dissector', url: '/fem/' },
     { cat: 'Page', title: 'Living Math Studio v5 (24 Visual Labs)', sub: '24 dual-reality visual labs, Start from Zero path, Cinema stories & live missions', url: '/math/' },
     { cat: 'Page', title: 'Arduino & Electronics Studio (19 Progressive Labs)', sub: 'Cirkit-inspired 3-pane GUI, 34 components, MOSFETs & oscilloscope', url: '/arduino/' },
+    { cat: 'Page', title: 'Sensors, Motors & Datasheet Lab (20 Sensors + 6 Motors)', sub: 'Interactive circuits, live transfer curves, timing analyzers & click-to-decode datasheets', url: '/sensors/' },
     { cat: 'Page', title: '96 Visual Engineering Labs', sub: 'Vibrations, Aeronautics, Controls, Mechanical & Electronics semester labs', url: '/learn/' },
     { cat: 'Page', title: 'Research, Publications, Patents & Grants', sub: 'MRE torsional isolators, co-axial rotors, CubeSats & vibration R&D', url: '/research/' },
     { cat: 'Page', title: 'Engineering Calculators & Tools', sub: 'ISA atmosphere, Reynolds, Mach, cantilever beam & vibration calculators', url: '/tools/' },
@@ -1219,6 +1262,34 @@ window.KSKit = (function () {
     { cat: 'Arduino', title: 'Arduino Advanced Track — RC Timing, MOSFETs, PSU & Oscilloscope', sub: 'IRFZ44N power switching, signal generator & dual-channel scope probing', url: '/arduino/#simulator' },
     { cat: 'Arduino', title: '18 Sensors, Actuators & Drivers Hardware Encyclopedia', sub: 'Pinouts, schematics, driver ratings & Simulate Live links', url: '/arduino/#encyclopedia' },
 
+    // Sensors, Motors & Datasheet Lab (20 Sensors + 6 Motors)
+    { cat: 'Sensors', title: '01 TMP36 Linear Analog Temperature Sensor', sub: 'Analog Devices · 10 mV/°C, 500 mV offset, -40 to 125 °C transfer curve', url: '/sensors/?item=tmp36' },
+    { cat: 'Sensors', title: '02 NTC 10kΩ Thermistor (B3950)', sub: 'Vishay · Nonlinear Steinhart-Hart beta curve in 10kΩ voltage divider', url: '/sensors/?item=ntc10k' },
+    { cat: 'Sensors', title: '03 GL5528 CdS Photoresistor / LDR', sub: 'Optical resistance 10kΩ to 1MΩ in 10kΩ voltage divider', url: '/sensors/?item=ldr' },
+    { cat: 'Sensors', title: '04 10kΩ Linear Rotary Potentiometer', sub: 'Bourns PTV09 · Ratiometric 0 to 270° wiper divider & 10-bit ADC', url: '/sensors/?item=pot10k' },
+    { cat: 'Sensors', title: '05 FSR-402 Force-Sensitive Resistor', sub: 'Interlink · Tactile 0.1 to 10 N force conductance curve', url: '/sensors/?item=fsr402' },
+    { cat: 'Sensors', title: '06 5 kg Strain Gauge Load Cell + HX711', sub: 'Wheatstone bridge 1.0 mV/V + 24-bit PGA gain 128 amplifier', url: '/sensors/?item=loadcell' },
+    { cat: 'Sensors', title: '07 MQ-2 Combustible Gas & Smoke Sensor', sub: 'Hanwei SnO2 5V heater coil, log-log Rs/R0 ppm curve & RL divider', url: '/sensors/?item=mq2' },
+    { cat: 'Sensors', title: '08 ACS712-20A Hall-Effect Current Sensor', sub: 'Allegro · 100 mV/A at 2.50 V zero-current bias, -20 to +20 A isolation', url: '/sensors/?item=acs712' },
+    { cat: 'Sensors', title: '09 MPX5010DP Differential Airspeed / Pressure Sensor', sub: 'NXP · 0 to 10 kPa Pitot tube ΔP to airspeed, 450 mV/kPa', url: '/sensors/?item=mpx5010' },
+    { cat: 'Sensors', title: '10 ADXL335 3-Axis Analog MEMS Accelerometer', sub: 'Analog Devices · ±3g, 300 mV/g, strict 3.3 V max supply limit', url: '/sensors/?item=adxl335' },
+    { cat: 'Sensors', title: '11 HC-SR04 Ultrasonic Sonar Sensor', sub: '40 kHz 10µs TRIG to ECHO pulse timing, 2 to 400 cm distance', url: '/sensors/?item=hcsr04' },
+    { cat: 'Sensors', title: '12 VL53L0X Laser Time-of-Flight (ToF)', sub: 'STMicroelectronics · 940 nm VCSEL laser, I2C 0x29, 30 to 2000 mm', url: '/sensors/?item=vl53l0x' },
+    { cat: 'Sensors', title: '13 DHT22 (AM2302) Climate Sensor', sub: 'Aosong · Single-wire 40-bit temperature & humidity frame, 0.5 Hz max', url: '/sensors/?item=dht22' },
+    { cat: 'Sensors', title: '14 BME280 Pressure, Temp & Humidity Sensor', sub: 'Bosch Sensortec · I2C 0x76/0x77 barometric altitude, 3.3 V core', url: '/sensors/?item=bme280' },
+    { cat: 'Sensors', title: '15 HC-SR501 PIR Infrared Motion Sensor', sub: 'BISS0001 pyroelectric Fresnel dome, sensitivity & hold time pots', url: '/sensors/?item=pir501' },
+    { cat: 'Sensors', title: '16 MPU-6050 6-Axis MEMS IMU', sub: 'TDK InvenSense · I2C 0x68 accelerometer + gyroscope LSB/g scale', url: '/sensors/?item=mpu6050' },
+    { cat: 'Sensors', title: '17 A3144 Hall-Effect Magnetic Switch', sub: 'Allegro · South-pole hysteresis, open-collector 10kΩ pull-up RPM', url: '/sensors/?item=a3144' },
+    { cat: 'Sensors', title: '18 KY-040 Quadrature Rotary Encoder', sub: '20 PPR CLK/DT 90° phase-shifted Gray code CW/CCW direction', url: '/sensors/?item=ky040' },
+    { cat: 'Sensors', title: '19 TCRT5000 Reflective IR Line Sensor', sub: 'Vishay · 950 nm IR LED, phototransistor & LM393 comparator pot', url: '/sensors/?item=tcrt5000' },
+    { cat: 'Sensors', title: '20 DS18B20 Waterproof 1-Wire Thermometer', sub: 'Analog Devices/Maxim · 64-bit ROM multi-drop bus & 4.7kΩ pull-up', url: '/sensors/?item=ds18b20' },
+    { cat: 'Sensors', title: 'M1 Brushed PMDC Motor (12V + L298N H-Bridge)', sub: 'Back-EMF, linear torque-speed line, stall current & flyback diodes', url: '/sensors/?item=motor_dc' },
+    { cat: 'Sensors', title: 'M2 Closed-Loop RC Servo Motor (SG90 / MG996R)', sub: '50 Hz 1.0 to 2.0 ms PWM pulse, 0 to 180° horn & BEC stall limit', url: '/sensors/?item=motor_servo' },
+    { cat: 'Sensors', title: 'M3 Bipolar Hybrid Stepper (NEMA-17 + A4988)', sub: '200 steps/rev, microstepping, Vref chopper current & pull-out curve', url: '/sensors/?item=motor_nema17' },
+    { cat: 'Sensors', title: 'M4 Unipolar Geared Stepper (28BYJ-48 + ULN2003)', sub: '5-wire unipolar coils, 1:63.68 gearbox, 4096 half-steps/rev', url: '/sensors/?item=motor_28byj' },
+    { cat: 'Sensors', title: 'M5 3-Phase BLDC Outrunner (2212 1000KV + 30A ESC)', sub: 'KV RPM law, 6-step commutation, 1000 to 2000µs arming & thrust', url: '/sensors/?item=motor_bldc' },
+    { cat: 'Sensors', title: 'M6 DC Gearmotor with Quadrature Hall Encoder', sub: 'JGA25-370 + L298N · Gearbox torque multiplication & Hall A/B CPR', url: '/sensors/?item=motor_enc_dc' },
+
     // 96 Labs Domains
     { cat: 'Labs', title: 'Vibrations Engineering Labs (10 Experiments)', sub: 'SDOF, Tuned Mass Damper, MRE isolation, FRF, transmissibility & modal', url: '/learn/#vibrations' },
     { cat: 'Labs', title: 'Aeronautics & Propulsion Labs', sub: 'Airfoil lift/drag, wind tunnel, climb performance & stability', url: '/learn/#aero' },
@@ -1253,6 +1324,7 @@ window.KSKit = (function () {
           <button type="button" class="ks-cmd-cat" data-cat="Math">Math</button>
           <button type="button" class="ks-cmd-cat" data-cat="FEM">FEM</button>
           <button type="button" class="ks-cmd-cat" data-cat="Arduino">Arduino</button>
+          <button type="button" class="ks-cmd-cat" data-cat="Sensors">Sensors</button>
           <button type="button" class="ks-cmd-cat" data-cat="Labs">Labs</button>
           <button type="button" class="ks-cmd-cat" data-cat="Action">Tools</button>
         </div>
@@ -1460,8 +1532,8 @@ window.KSKit = (function () {
         <div class="ks-pass-kpis">
           <div class="ks-pass-kpi"><span class="caption-4">Living Math</span><strong>${p.mathExplored.length}/24 · ${p.mathMissions.length} solved</strong></div>
           <div class="ks-pass-kpi"><span class="caption-4">FEM Studio</span><strong>${p.femSolves} solves${p.femConverged ? ' · Conv ✓' : ''}</strong></div>
-          <div class="ks-pass-kpi"><span class="caption-4">Arduino Studio</span><strong>${p.arduinoRuns} sim runs</strong></div>
-          <div class="ks-pass-kpi"><span class="caption-4">Mastery Badges</span><strong>${unlocked} of 5</strong></div>
+          <div class="ks-pass-kpi"><span class="caption-4">Sensors &amp; Motors</span><strong>${p.sensorsExplored.length}/26 · ${p.sensorsQuizzes.length} quizzes</strong></div>
+          <div class="ks-pass-kpi"><span class="caption-4">Mastery Badges</span><strong>${unlocked} of ${stickers.length}</strong></div>
         </div>
         <div class="ks-sticker-grid">
           ${stickers.map((st) => `
@@ -1506,6 +1578,7 @@ window.KSKit = (function () {
     const p = window.location.pathname || '/';
     if (p.includes('/math')) recordActivity('page', '/math/');
     else if (p.includes('/fem')) recordActivity('page', '/fem/');
+    else if (p.includes('/sensors')) recordActivity('page', '/sensors/');
     else if (p.includes('/arduino')) recordActivity('page', '/arduino/');
     else if (p.includes('/learn')) recordActivity('page', '/learn/');
 
@@ -1610,8 +1683,8 @@ window.KSKit = (function () {
       }
     });
 
-    // 6. Auto-mount floating studio utility bar on interactive studio pages (/math, /fem, /arduino, /learn)
-    if (p.includes('/math') || p.includes('/fem') || p.includes('/arduino') || p.includes('/learn')) {
+    // 6. Auto-mount floating studio utility bar on interactive studio pages (/math, /fem, /arduino, /sensors, /learn)
+    if (p.includes('/math') || p.includes('/fem') || p.includes('/arduino') || p.includes('/sensors') || p.includes('/learn')) {
       if (!document.getElementById('ksStudioUtilityBar')) {
         const bar = document.createElement('div');
         bar.id = 'ksStudioUtilityBar';
@@ -1639,16 +1712,25 @@ window.KSKit = (function () {
       }
     }
 
-    // 7. Handle clean deep-link query parameters (?lab=... on /math, ?mode=... on /fem)
+    // 7. Handle clean deep-link query parameters (?lab=... on /math, ?mode=... on /fem, ?item=... on /sensors)
     try {
       const qs = new URLSearchParams(window.location.search);
       const qLab = qs.get('lab');
       const qMode = qs.get('mode');
+      const qItem = qs.get('item');
       if (p.includes('/math') && qLab && window.MathStudio && typeof window.MathStudio.selectLab === 'function') {
         const isCurrent = () => typeof window.MathStudio.getActiveLabId === 'function' && window.MathStudio.getActiveLabId() === qLab;
         if (!isCurrent()) {
           setTimeout(() => {
             if (!isCurrent()) window.MathStudio.selectLab(qLab);
+          }, 80);
+        }
+      }
+      if (p.includes('/sensors') && qItem && window.SensorsStudio && typeof window.SensorsStudio.selectItem === 'function') {
+        const isCurrentItem = () => typeof window.SensorsStudio.getActiveItemId === 'function' && window.SensorsStudio.getActiveItemId() === qItem;
+        if (!isCurrentItem()) {
+          setTimeout(() => {
+            if (!isCurrentItem()) window.SensorsStudio.selectItem(qItem, { syncUrl: false, scrollToStudio: true });
           }, 80);
         }
       }
