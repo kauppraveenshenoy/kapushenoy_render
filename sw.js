@@ -4,7 +4,7 @@
  * Stale-while-revalidate for local JS/CSS/icons + offline font cache
  * ============================================================================ */
 
-const CACHE_VERSION = 'ks-app-v7';
+const CACHE_VERSION = 'ks-app-v8';
 const FONT_CACHE = 'ks-fonts-v1';
 
 const CRITICAL_SHELL = [
@@ -154,7 +154,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Same-origin static assets (JS, CSS, SVG, PNG, JPG): Stale-While-Revalidate
+  // 3. Same-origin JS & CSS: Network-First so new deploys never mix fresh HTML with stale JS
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_VERSION);
+          const hit = await cache.match(req, { ignoreSearch: true });
+          return hit || new Response('', { status: 504 });
+        })
+    );
+    return;
+  }
+
+  // 4. Other same-origin static media (SVG, PNG, JPG, WOFF2): Stale-While-Revalidate
   event.respondWith(
     caches.open(CACHE_VERSION).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });

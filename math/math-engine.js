@@ -171,7 +171,8 @@ window.MathStudio = (function () {
     },
     gradCache: { key: '', canvas: null },
     computed: {},
-    reduceMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    reduceMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+    userPlayOverride: false
   };
 
   /* ---------- Accessible Palette (Day Mode & B4 Obsidian Night Mode) ---------- */
@@ -220,7 +221,7 @@ window.MathStudio = (function () {
     return `rgba(${parseInt(m.slice(0, 2), 16)},${parseInt(m.slice(2, 4), 16)},${parseInt(m.slice(4, 6), 16)},${a})`;
   }
   function isMotionLive() {
-    return !state.reduceMotion && !state.paused;
+    return (!state.reduceMotion || state.userPlayOverride) && !state.paused;
   }
 
   /* ---------- Smooth Parameter Tweening & User Override ---------- */
@@ -261,7 +262,8 @@ window.MathStudio = (function () {
       () => {
         syncControlValues();
         if (typeof opts.onDone === 'function') opts.onDone();
-      }
+      },
+      Boolean(opts.forceAnimate || state.userPlayOverride)
     );
     if (modeChanged || opts.refreshControls) {
       renderControls();
@@ -2244,21 +2246,67 @@ window.MathStudio = (function () {
     if (lab.id === 'resonance') state.anim.resT = 0;
     if (lab.id === 'markov') state.anim.markovT = 0;
 
-    tweenParams(cfg, 650, {
+    const tweenDur = typeof opts.durationMs === 'number' ? opts.durationMs : 650;
+    tweenParams(cfg, tweenDur, {
       instant: Boolean(opts.instant),
       refreshControls: true,
+      forceAnimate: Boolean(opts.fromCinema),
       onDone: () => {
         if (lab.id === 'taylor') {
           state.anim.pendA = { th: 1.28, w: 0 };
           state.anim.pendB = { th: 1.28, w: 0 };
         }
-        if (lab.id === 'gradient') {
+        if (lab.id === 'gradient' && !opts.fromCinema) {
           state.anim.gradTrail = [];
         }
       }
     });
     renderStories();
   }
+
+  /* Live Cinema choreography so parameter-driven labs visibly animate from frame 1 */
+  const CINEMA_CHOREO = {
+    deriv: [
+      { start: { fn: 'quad', x: 0.45, h: 1.45 }, end: { fn: 'quad', x: 2.05, h: 1.40 }, dur: 3200 },
+      { start: { fn: 'quad', x: 1.20, h: 1.40 }, end: { fn: 'quad', x: 1.20, h: 0.02 }, dur: 2600 },
+      { start: { fn: 'sin',  x: 0.65, h: 0.02 }, end: { fn: 'sin',  x: 2.55, h: 0.02 }, dur: 3400 }
+    ],
+    integral: [
+      { start: { fnIdx: 0, rule: 'mid', a: 0.0, b: 0.7, n: 4 },  end: { fnIdx: 0, rule: 'mid', a: 0.0, b: 4.0, n: 4 },  dur: 3000 },
+      { start: { fnIdx: 0, rule: 'mid', a: 0.0, b: 4.0, n: 4 },  end: { fnIdx: 0, rule: 'mid', a: 0.0, b: 4.0, n: 60 }, dur: 2800 },
+      { start: { fnIdx: 2, rule: 'mid', a: 0.0, b: 0.8, n: 28 }, end: { fnIdx: 2, rule: 'mid', a: 0.0, b: 4.2, n: 28 }, dur: 3200 }
+    ],
+    matrix: [
+      { start: { a: 1.0, b: 0.0, c: 0.0, d: 1.0 }, end: { a: 1.0, b: 1.1, c: 0.0, d: 1.0 }, dur: 2400 },
+      { start: { a: 1.0, b: 0.2, c: 0.1, d: 1.0 }, end: { a: -1.0, b: 0.2, c: 0.1, d: 1.0 }, dur: 2400 },
+      { start: { a: 1.4, b: 0.1, c: 0.1, d: 1.1 }, end: { a: 1.4, b: 0.7, c: 0.8, d: 0.4 }, dur: 2600 }
+    ],
+    dot: [
+      { start: { fMag: 3.0, deg: 5 },  end: { fMag: 3.0, deg: 35 },  dur: 2600 },
+      { start: { fMag: 3.0, deg: 35 }, end: { fMag: 3.0, deg: 90 },  dur: 2600 },
+      { start: { fMag: 3.0, deg: 90 }, end: { fMag: 3.0, deg: 145 }, dur: 2600 }
+    ],
+    gradient: [
+      { start: { surf: 'peaks', px: -0.35, py: -0.25, rollDir: 1 }, end: { surf: 'peaks', rollDir: 1 }, dur: 100 },
+      { start: { surf: 'bowl',  px: 1.75,  py: 1.45,  rollDir: -1 }, end: { surf: 'bowl',  rollDir: -1 }, dur: 100 },
+      { start: { surf: 'saddle', px: 0.35, py: 0.85,  rollDir: -1 }, end: { surf: 'saddle', rollDir: -1 }, dur: 100 }
+    ],
+    cross: [
+      { start: { rLen: 0.50, fMag: 45, deg: 15 }, end: { rLen: 0.60, fMag: 60, deg: 55 }, dur: 2600 },
+      { start: { rLen: 0.60, fMag: 60, deg: 55 }, end: { rLen: 0.85, fMag: 80, deg: 90 }, dur: 2600 },
+      { start: { rLen: 0.85, fMag: 80, deg: 90 }, end: { rLen: 0.60, fMag: 90, deg: 0 },  dur: 2600 }
+    ],
+    svd: [
+      { start: { img: 'airfoil', rank: 8, noise: 0 }, end: { img: 'airfoil', rank: 1, noise: 0 },  dur: 2600 },
+      { start: { img: 'airfoil', rank: 1, noise: 0 }, end: { img: 'airfoil', rank: 2, noise: 0 },  dur: 2000 },
+      { start: { img: 'orbit',   rank: 6, noise: 35 }, end: { img: 'orbit',  rank: 2, noise: 35 }, dur: 2600 }
+    ],
+    linprog: [
+      { start: { maxW: 24, maxV: 24, px: 5.0, py: 4.0 }, end: { maxW: 44, maxV: 40, px: 5.0, py: 4.0 }, dur: 2600 },
+      { start: { maxW: 44, maxV: 40, px: 5.0, py: 4.0 }, end: { maxW: 26, maxV: 52, px: 5.0, py: 4.0 }, dur: 2600 },
+      { start: { maxW: 44, maxV: 40, px: 5.0, py: 4.0 }, end: { maxW: 44, maxV: 40, px: 2.5, py: 9.0 }, dur: 2800 }
+    ]
+  };
 
   function getCinemaBeats(lab) {
     const cData = getLabCuriosity(lab.id);
@@ -2295,6 +2343,7 @@ window.MathStudio = (function () {
   function enterCinemaBeat(idx) {
     const beats = state.cinema.beats;
     if (!beats || !beats[idx]) return;
+    const lab = getLab();
     const beat = beats[idx];
     state.cinema.beatIdx = idx;
     state.cinema.beatElapsedMs = 0;
@@ -2304,7 +2353,31 @@ window.MathStudio = (function () {
     state.cinema.caption = beat.caption || '';
 
     const sIdx = typeof beat.storyIdx === 'number' ? beat.storyIdx : idx;
-    selectStory(sIdx, { fromCinema: true });
+    const choreoList = CINEMA_CHOREO[lab.id];
+    const choreo = choreoList && choreoList[sIdx] ? choreoList[sIdx] : null;
+
+    if (choreo) {
+      state.storyIdx = sIdx;
+      if (lab.id === 'matrix') { state.anim.morph = 1; state.anim.morphing = false; }
+      if (lab.id === 'gradient') state.anim.gradTrail = [];
+      if (choreo.start) {
+        Object.keys(choreo.start).forEach(k => {
+          if (k === 'fnIdx') state.anim.intFnIdx = choreo.start[k];
+          else state.params[k] = choreo.start[k];
+        });
+      }
+      renderControls();
+      renderStories();
+      tweenParams(choreo.end, Math.round((choreo.dur || 2400) / Math.max(0.5, state.speed)), {
+        refreshControls: true,
+        forceAnimate: true
+      });
+    } else {
+      selectStory(sIdx, { fromCinema: true, durationMs: Math.round(1400 / Math.max(0.5, state.speed)) });
+      if (lab.id === 'gaussian') {
+        runAction('dropSamples');
+      }
+    }
 
     const pillTxt = beat.badge && beat.caption
       ? `${beat.badge} · ${beat.caption}`
@@ -2316,6 +2389,7 @@ window.MathStudio = (function () {
     const lab = getLab();
     const beats = getCinemaBeats(lab);
     if (!beats.length) return;
+    state.userPlayOverride = true;
     if (state.paused) setPaused(false);
     tweener.cancel();
 

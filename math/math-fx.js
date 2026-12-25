@@ -936,7 +936,7 @@ window.MathFX = (function () {
       return active;
     }
 
-    function tweenTo(targetObj, destMap, durationMs, onStep, onDone) {
+    function tweenTo(targetObj, destMap, durationMs, onStep, onDone, forceAnimate) {
       cancel();
       if (!targetObj || typeof targetObj !== 'object' || !destMap || typeof destMap !== 'object') {
         if (typeof onDone === 'function') onDone();
@@ -963,8 +963,8 @@ window.MathFX = (function () {
         }
       }
 
-      // Instant set under prefers-reduced-motion, zero duration, or no numeric deltas
-      if (prefersReducedMotion() || !(dur > 0) || numTracks.length === 0) {
+      // Instant set under prefers-reduced-motion (unless explicitly playing), zero duration, or no numeric deltas
+      if ((!forceAnimate && prefersReducedMotion()) || !(dur > 0) || numTracks.length === 0) {
         for (let i = 0; i < numTracks.length; i++) {
           targetObj[numTracks[i].key] = numTracks[i].to;
         }

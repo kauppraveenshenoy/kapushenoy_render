@@ -743,10 +743,19 @@
     const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
       || window.navigator.standalone === true;
 
-    // 14a. Register offline-capable Service Worker at root scope
+    // 14a. Register offline-capable Service Worker at root scope & auto-refresh cleanly when upgrading an old SW
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then((reg) => { if (reg && typeof reg.update === 'function') reg.update().catch(() => {}); })
+          .catch(() => {});
       });
     }
 

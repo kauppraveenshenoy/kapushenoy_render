@@ -25,7 +25,7 @@ window.MathExtraDrawers = (function () {
   const FONT_MONO = '"Geist Mono", ui-monospace, monospace';
 
   function isLive(state) {
-    return Boolean(state && !state.reduceMotion && !state.paused);
+    return Boolean(state && (!state.reduceMotion || state.userPlayOverride) && !state.paused);
   }
 
   function speedOf(api) {
@@ -855,11 +855,11 @@ window.MathExtraDrawers = (function () {
     const rw = rBayes.w - 444;
     const postCol = post >= 75 ? P.emerald : (post >= 50 ? P.blue : P.amber);
 
-    ctx.font = `600 12px ${FONT_MONO}`;
+    ctx.font = `600 11px ${FONT_MONO}`;
     ctx.fillStyle = P.ink; ctx.textAlign = 'left';
-    ctx.fillText('GIVEN AN ALARM RANG: TP vs FP', rx0, rBayes.y + 42);
+    ctx.fillText('ALARMS ONLY · TP vs FP', rx0, rBayes.y + 42);
     ctx.fillStyle = postCol; ctx.textAlign = 'right';
-    ctx.font = `700 14px ${FONT_MONO}`;
+    ctx.font = `700 13px ${FONT_MONO}`;
     ctx.fillText(`P(Fault|Alarm) = ${fmt(post, 1)}%`, rx0 + rw, rBayes.y + 42);
 
     const barY = rBayes.y + 56, barH = 34;
